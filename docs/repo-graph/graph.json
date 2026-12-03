@@ -752,7 +752,7 @@
     {
       "id": "tests/conftest.py",
       "layer": "tests",
-      "purpose": "Shared pytest configuration: the session repo(name) fixture over the catalogue, and the prscope-dev and prscope-ci Hypothesis profiles",
+      "purpose": "Shared pytest configuration: the session repo(name) fixture over the catalogue, and the prscope-dev and prscope-ci Hypothesis profiles; autouse fixture that sets the git runner's host environment for every test",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -760,6 +760,8 @@
         "hypothesis",
         "hypothesis.settings",
         "os",
+        "prscope.git",
+        "prscope.git.runner",
         "pytest",
         "support.catalogue",
         "support.repo_builder",
@@ -795,6 +797,52 @@
       "id": "tests/golden/renamed-module/report.json",
       "layer": "tests",
       "purpose": "Golden report.json for the renamed-module fixture (versions normalised)"
+    },
+    {
+      "id": "tests/integration/__init__.py",
+      "layer": "tests",
+      "purpose": "Package marker for integration and gate tests"
+    },
+    {
+      "id": "tests/integration/test_gate_g1.py",
+      "layer": "tests",
+      "purpose": "Gate G1 checks: every catalogue fixture against independent plain-git parsing in SHA-1 and SHA-256, hostile path round trips, no shell strings, refs refused before git runs, no working-tree reads, symlinks never opened, rename limit, behind-base, echo check, identical runs",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "ast",
+        "builtins",
+        "collections.abc",
+        "io",
+        "json",
+        "os",
+        "pathlib",
+        "prscope.analysis.classify",
+        "prscope.analysis.classify.role",
+        "prscope.git.changes",
+        "prscope.git.changes.behind_base",
+        "prscope.git.changes.changed_files",
+        "prscope.git.changes.merge_base",
+        "prscope.git.runner",
+        "prscope.git.snapshot",
+        "prscope.model.changes",
+        "prscope.model.diagnostics",
+        "prscope.model.ids",
+        "prscope.model.policy",
+        "prscope.pipeline",
+        "prscope.pipeline.analyze",
+        "prscope.pipeline.detect_changes",
+        "pytest",
+        "shutil",
+        "subprocess",
+        "support.catalogue",
+        "support.goldens",
+        "support.goldens.cli",
+        "support.repo_builder",
+        "support.repo_builder.build",
+        "support.repo_builder.git",
+        "typing"
+      ]
     },
     {
       "id": "tests/support/__init__.py",
@@ -1008,20 +1056,6 @@
       "purpose": "Package marker for the git layer unit tests"
     },
     {
-      "id": "tests/unit/git/conftest.py",
-      "layer": "tests",
-      "purpose": "Autouse fixture that sets the git runner's host environment (PATH, SYSTEMROOT) for every git-layer test, as cli.py does",
-      "modules": [
-        "__future__",
-        "__future__.annotations",
-        "collections.abc",
-        "os",
-        "prscope.git",
-        "prscope.git.runner",
-        "pytest"
-      ]
-    },
-    {
       "id": "tests/unit/git/test_changes.py",
       "layer": "tests",
       "purpose": "Tests every change kind in SHA-1 and SHA-256, renames across directories and to .txt, hostile names, source-change flag, shallow clone, criss-cross merge-base, rename limit and parser errors",
@@ -1170,6 +1204,34 @@
         "prscope.reporting.text.markdown_code",
         "prscope.reporting.text.terminal",
         "pytest"
+      ]
+    },
+    {
+      "id": "tools/bench_snapshot.py",
+      "layer": "tools",
+      "purpose": "Benchmark of the git layer on large_synthetic: changed files, tree listing and reading every Python file, best of N runs",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "argparse",
+        "os",
+        "pathlib",
+        "platform",
+        "prscope.analysis.classify",
+        "prscope.analysis.classify.role",
+        "prscope.git",
+        "prscope.git.changes",
+        "prscope.git.changes.changed_files",
+        "prscope.git.runner",
+        "prscope.git.snapshot",
+        "prscope.model.ids",
+        "prscope.model.policy",
+        "support.repo_builder",
+        "support.repo_builder.build",
+        "support.repo_builder.large_synthetic",
+        "sys",
+        "tempfile",
+        "time"
       ]
     },
     {
@@ -1696,6 +1758,16 @@
     },
     {
       "from": "tests/conftest.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/conftest.py",
+      "to": "src/prscope/git/runner.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/conftest.py",
       "to": "tests/support/catalogue.py",
       "kind": "python-sibling"
     },
@@ -1703,6 +1775,81 @@
       "from": "tests/conftest.py",
       "to": "tests/support/repo_builder.py",
       "kind": "python-sibling"
+    },
+    {
+      "from": "tests/integration/test_gate_g1.py",
+      "to": ".gitattributes",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/integration/test_gate_g1.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g1.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g1.py",
+      "to": "src/prscope/analysis/classify.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g1.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g1.py",
+      "to": "src/prscope/git/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g1.py",
+      "to": "src/prscope/git/runner.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g1.py",
+      "to": "src/prscope/git/snapshot.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g1.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g1.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g1.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g1.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g1.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g1.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g1.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
     },
     {
       "from": "tests/support/catalogue.py",
@@ -1812,16 +1959,6 @@
     {
       "from": "tests/unit/analysis/test_classify.py",
       "to": "src/prscope/model/policy.py",
-      "kind": "python"
-    },
-    {
-      "from": "tests/unit/git/conftest.py",
-      "to": "src/prscope/git/__init__.py",
-      "kind": "python-init"
-    },
-    {
-      "from": "tests/unit/git/conftest.py",
-      "to": "src/prscope/git/runner.py",
       "kind": "python"
     },
     {
@@ -2062,6 +2199,56 @@
     {
       "from": "tests/unit/reporting/test_text.py",
       "to": "src/prscope/reporting/text.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_snapshot.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench_snapshot.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench_snapshot.py",
+      "to": "src/prscope/analysis/classify.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_snapshot.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench_snapshot.py",
+      "to": "src/prscope/git/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_snapshot.py",
+      "to": "src/prscope/git/runner.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_snapshot.py",
+      "to": "src/prscope/git/snapshot.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_snapshot.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench_snapshot.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_snapshot.py",
+      "to": "src/prscope/model/policy.py",
       "kind": "python"
     },
     {

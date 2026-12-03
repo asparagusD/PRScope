@@ -14,11 +14,12 @@ HYPOTHESIS_PROFILE overrides the choice. No example database is ever written.
 from __future__ import annotations
 
 import os
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 
 import pytest
 from hypothesis import settings
 
+from prscope.git import runner
 from support.catalogue import CATALOGUE
 from support.repo_builder import BuiltRepo, build
 
@@ -52,3 +53,12 @@ def repo(tmp_path_factory: pytest.TempPathFactory) -> Callable[[str], BuiltRepo]
         return built[name]
 
     return get
+
+
+@pytest.fixture(autouse=True)
+def git_host() -> Iterator[None]:
+    """Every test runs with the git runner's host environment set, as cli.py does
+    (ADR-0018), and leaves it set the same way."""
+    runner.set_host(runner.Host.from_environment(os.environ))
+    yield
+    runner.set_host(runner.Host.from_environment(os.environ))
