@@ -80,7 +80,7 @@ A diagnostic is a problem with the analysis, not with the PR. `detail` is chosen
 
 ```python
 class ImportForm(StrEnum):    IMPORT="import"; FROM="from"; STAR="star"; DYNAMIC_LITERAL="dynamic-literal"
-class ImportContext(StrEnum): TOP_LEVEL="top-level"; TYPE_CHECKING="type-checking"; GUARDED="guarded"; FUNCTION_LOCAL="function-local"
+class ImportContext(StrEnum): TOP_LEVEL="top-level"; TYPE_CHECKING="type-checking"; GUARDED="guarded"; FUNCTION_LOCAL="function-local"; LAZY="lazy"   # LAZY: ADR-0024
 
 @dataclass(frozen=True, slots=True)
 class ImportRecord:
@@ -114,7 +114,7 @@ class Basis(IntEnum):   # higher is stronger; JSON uses the names below
     CONDITIONAL  = 2    # "conditional"
     CONFIRMED    = 3    # "confirmed"
 class EdgeKind(StrEnum): IMPORT="import"; PACKAGE_INIT="package-init"
-class Reason(StrEnum):   TYPE_CHECKING="type-checking"; GUARDED="guarded"; LOCAL="local"; AMBIGUOUS="ambiguous"; DYNAMIC_LITERAL="dynamic-literal"; ATTRIBUTE_OR_SUBMODULE="attribute-or-submodule"
+class Reason(StrEnum):   TYPE_CHECKING="type-checking"; GUARDED="guarded"; LOCAL="local"; LAZY="lazy"; AMBIGUOUS="ambiguous"; DYNAMIC_LITERAL="dynamic-literal"; ATTRIBUTE_OR_SUBMODULE="attribute-or-submodule"
 
 @dataclass(frozen=True, slots=True)
 class Edge:

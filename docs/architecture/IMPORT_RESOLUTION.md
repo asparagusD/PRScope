@@ -114,6 +114,7 @@ An import's basis (A4, honest-impact 1) comes from the chain of AST nodes that e
 | `type-checking` | the body of an `If` whose test is typing's flag: a bare `TYPE_CHECKING`, a name bound by `from typing|typing_extensions import TYPE_CHECKING [as X]`, or `<m>.TYPE_CHECKING` where `m` is `typing`, `typing_extensions` or an alias of either. A name the file binds in any other way (assignment, another module's import, def, `global`) does not count. Wins over everything: that code never runs | `conditional` | `type-checking` |
 | `function-local` | anywhere in a `FunctionDef`, `AsyncFunctionDef` or `Lambda` body, nested or not (methods included); also annotations, which may be deferred, and generator-expression bodies, which are lazy | `conditional` | `local` |
 | `guarded` | any part of `Try`/`TryStar`; the bodies of every other `If` and of all `else`/`elif` branches (including `if __name__ == "__main__"`, version checks and `if not TYPE_CHECKING`); `While`, `For`, `AsyncFor` bodies and their `else`; `With`/`AsyncWith` bodies; `Match` cases; for calls inside expressions, `IfExp` branches, `BoolOp` operands after the first, and list, set and dict comprehension bodies after the first iterable | `conditional` | `guarded` |
+| `lazy` | a statement written `lazy import` or `lazy from` (PEP 810, Python 3.15) whose context would otherwise be `top-level`; in any other context the statement keeps that context. It means "written lazy: loaded on first use of the name, if at all" (ADR-0024) | `conditional` | `lazy` |
 | `top-level` | module level, and class bodies, which take their enclosing context | `confirmed` | — |
 
 Tests, iterables, `with` items, match subjects, decorators and defaults are evaluated where their statement is, so they keep the enclosing context. Edge-level reasons added by the resolver:
@@ -162,6 +163,7 @@ A dotted name is **ambiguous** for a file when it resolves to different files in
 - `pkgutil.extend_path` and `pkg_resources.declare_namespace` namespace declarations. These packages have an `__init__.py`, so they are treated as regular packages;
 - `importlib` or `__import__` with computed names, `getattr(importlib, …)`, `exec`/`eval` of import strings;
 - plugin entry points;
+- lazy imports made lazy outside the source syntax: `__lazy_modules__`, `-X lazy_imports`, `PYTHON_LAZY_IMPORTS`, `sys.set_lazy_imports()` and its filter. Those edges stay `confirmed` (ADR-0024);
 - framework string references (`"app.models.User"` in settings, `INSTALLED_APPS`, Celery task names);
 - stub-only packages (`.pyi`) and compiled extension modules: only `.py` files are indexed;
 - files that stopped importing a module in this PR are changed files, never "affected". The merge-base parse of changed files reports them as the info finding `import-dropped-in-change` (ADR-0007).

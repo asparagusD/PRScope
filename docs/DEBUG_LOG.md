@@ -15,6 +15,14 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 
 ## Entries
 
+## 2026-12-04 · C7.0 · 32 model tests failed with KeyError: ImportContext.LAZY
+- Reproduce: `uv run python tools/dev.py verify` after adding `ImportContext.LAZY` (ADR-0024): 32 failed in `tests/unit/model/test_imports.py::test_basis_and_reasons_for_every_form_and_context`, `KeyError: <ImportContext.LAZY: 'lazy'>` at line 60.
+- Layer: model (the test's own table), before any fixture or git layer.
+- Hypotheses: (1) the test keeps its own tag-to-reason table, which lacked the new tag: confirmed, `TAG_REASON` in the test had three entries while `TAGS` is computed from the enum; (2) `reasons_of` mapped the tag wrongly: refuted, `model/imports.py` `_TAG_REASON` has `LAZY`.
+- Root cause: a test oracle written by hand did not list the new context tag.
+- Fix: the test's table gains `ImportContext.LAZY: Reason.LAZY`; every combination now passes (verify: 1036 passed). Same commit as ADR-0024.
+- Recognize it next time: a new enum member and a KeyError in a test that enumerates the enum against a hand-written table.
+
 ## 2026-12-04 · C5.G · gate G3: worked examples E20 and E23 had no passing test
 - Reproduce: mapping IMPORT_RESOLUTION §12 to tests (grep for `_eNN` test names): E1, E12, E15, E19, E22 were tested without their row's name or only in part; E20 (ghosts) and E23 (`possibly-internal`) had no implementation. In `renamed-module`, `src/admin.py`'s `import auth` was classified external instead of reaching the ghost `src/auth.py`.
 - Layer: resolver (ghost names, IR §3) and graph (`possibly-internal`, IR §7 rule 4).

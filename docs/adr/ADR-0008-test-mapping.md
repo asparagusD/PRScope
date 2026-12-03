@@ -1,6 +1,6 @@
 # ADR-0008 Test mapping
 
-Status: accepted · Date: 2026-12-03 · Chunk: C1.6
+Status: accepted, amended by ADR-0024 (lazy edges count) · Date: 2026-12-03 · Chunk: C1.6
 
 ## Context
 D8 asks which tests are "related" to the change and which changed modules count as untested. SPEC §5 F4 defines import and naming heuristics, and SPEC §5 F4 forbids claiming that tests exercise the change. A12 adds conftest scope. RISK_MODEL's test gap uses "import-confirmed".

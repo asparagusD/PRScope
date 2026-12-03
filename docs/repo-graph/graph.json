@@ -403,6 +403,11 @@
       "purpose": "ADR: an __init__'s module-scope bindings (blocks included, walrus, type and match captures; unaliased `from . import x` excluded) make a submodule edge attribute-or-submodule; absolute self-imports stay counted"
     },
     {
+      "id": "docs/adr/ADR-0024-lazy-imports.md",
+      "layer": "docs",
+      "purpose": "ADR: a top-level `lazy import` (PEP 810, is_lazy) is conditional with reason lazy; other contexts keep theirs; __lazy_modules__ and runtime modes are limitations"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -1994,6 +1999,7 @@
         "pytest",
         "support.catalogue",
         "support.repo_builder",
+        "sys",
         "textwrap"
       ]
     },

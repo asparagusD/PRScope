@@ -75,6 +75,7 @@ Gate: G4 (the blast radius matches a brute-force oracle): **G4: PASS** (2026-12-
 ## C7 tests and risk
 Time: planned 6 / actual —
 Gate: G5
+- [ ] C7.0 prerequisites. ADR-0024 (lazy imports: a top-level `lazy import` is `conditional` [lazy]; the report schema records the new reason with the C7.4b bump).
 - [ ] C7.1 test classification
 - [ ] C7.2 heuristics
 - [ ] C7.3 risk factors
@@ -180,12 +181,12 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Follow-ups
 - Before C8.1, decide with an ADR how report.json bounds why-path length: every path is kept in full, so a chain of n modules gives about n²/2 path entries (G4 scope note). `max_report_affected` bounds the count only.
-- Decide the basis of Python 3.15 explicit lazy imports (PEP 810) with an ADR before C7.1 (carried from C6; see the entry below).
+- ~~Decide the basis of Python 3.15 explicit lazy imports (PEP 810) with an ADR before C7.1 (carried from C6; see the entry below).~~ Done in C7.0: ADR-0024.
 - Add ADR-0007's bulk-added-files fixture (a PR cannot push real importers out of the parse budget with added files) before C7.G.
 - Write `tests/integration/test_large.py` (SPEC §11 case 16, marker `slow`) before C13.2; G4 measured it with a scratch script.
 - Optional: `prscope why --trace` for the C6 debug ladder (frontier hop by hop, chosen predecessor).
 - Emit `roots-suspect` (ADR-0015, IR §2) before C7.4: its thresholds read the strong `possibly-internal` matches (done in C5.G) and the internal edge count. Also `bad-root` for a configured root missing from both snapshots, `excluded-target`, and the symlink or submodule note on imports (C5.2 deferrals).
-- Decide at the start of C6, with an ADR, the basis of Python 3.15 explicit lazy imports (PEP 810). Not done in C5: no C5 brief included it. Until then a `lazy import` is an ordinary record, `confirmed` at top level on 3.15. Checked with context7 (`/python/cpython`, ast.rst): `ast.Import` and `ast.ImportFrom` gain `is_lazy` in 3.15 (`lazy import x`, `lazy from m import y`), and `__lazy_modules__` makes listed module-scope imports lazy too. Today such a statement is an ordinary record (confirmed at top level) on 3.15 and a syntax error on 3.11; a module loaded only on first use is arguably `conditional`. Also add it to IMPORT_RESOLUTION §10's limitations if it stays unmodelled.
+- ~~Decide at the start of C6, with an ADR, the basis of Python 3.15 explicit lazy imports (PEP 810).~~ Done in C7.0 (ADR-0024). Not done in C5: no C5 brief included it. Until then a `lazy import` is an ordinary record, `confirmed` at top level on 3.15. Checked with context7 (`/python/cpython`, ast.rst): `ast.Import` and `ast.ImportFrom` gain `is_lazy` in 3.15 (`lazy import x`, `lazy from m import y`), and `__lazy_modules__` makes listed module-scope imports lazy too. Today such a statement is an ordinary record (confirmed at top level) on 3.15 and a syntax error on 3.11; a module loaded only on first use is arguably `conditional`. Also add it to IMPORT_RESOLUTION §10's limitations if it stays unmodelled.
 - ~~Add `bindings` (an `__init__`'s module-level names) to the parse outcome before C5 resolves E8c and E22 (`attribute-or-submodule`).~~ Done in C5.2a: `FileFlags.bindings`, module scope including module-level blocks (the weaker claim, honest-impact 5).
 - ~~Decide `max_ast_depth` with an ADR before G2.~~ Done: ADR-0022, 1,000, measured below CPython's ceiling.
 - Publish PRScope to PyPI.
