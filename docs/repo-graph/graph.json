@@ -383,6 +383,11 @@
       "purpose": "ADR: one long-lived cat-file --batch reader per snapshot with strict framing, dead-on-fault, per-read and whole-reader timeouts; supersedes ADR-0002's subprocess.run batch rule"
     },
     {
+      "id": "docs/adr/ADR-0020-parse-outcome-contract.md",
+      "layer": "docs",
+      "purpose": "ADR: import records and one parse outcome per file, completed for IMPORT_RESOLUTION §8 (branch context, tag tuples, package= anchor, dynamic sites), pathless cached diagnostics, explicit analysed flag"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -589,6 +594,16 @@
       "purpose": "Layer docstring: pure data types, policy and report schema; standard library only, no I/O"
     },
     {
+      "id": "src/prscope/model/basis.py",
+      "layer": "model",
+      "purpose": "Basis (ordered not-analysed < heuristic < conditional < confirmed, weakest is min) and the closed Reason enum for conditional edges",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "enum"
+      ]
+    },
+    {
       "id": "src/prscope/model/changes.py",
       "layer": "model",
       "purpose": "ChangeKind, Role and ChangedFile with the SPEC F1 .py filter and invariants (old_path only for renames, counts both known or both unknown)",
@@ -626,6 +641,20 @@
         "dataclasses",
         "dataclasses.dataclass",
         "re"
+      ]
+    },
+    {
+      "id": "src/prscope/model/imports.py",
+      "layer": "model",
+      "purpose": "Import records, contexts, file flags and the parse outcome; basis_of and reasons_of map form and context to an edge's starting basis (IR §8); total record order",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "enum",
+        "prscope.model.basis",
+        "prscope.model.diagnostics"
       ]
     },
     {
@@ -1170,6 +1199,24 @@
       ]
     },
     {
+      "id": "tests/unit/model/test_imports.py",
+      "layer": "tests",
+      "purpose": "Tests the form-and-context basis mapping for every combination, record shape rules, total order, immutability and hashing, file flags and failed-parse outcomes",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "dataclasses",
+        "itertools",
+        "prscope.model.basis",
+        "prscope.model.diagnostics",
+        "prscope.model.imports",
+        "prscope.model.imports.basis_of",
+        "prscope.model.imports.reasons_of",
+        "prscope.model.paths",
+        "pytest"
+      ]
+    },
+    {
       "id": "tests/unit/model/test_paths.py",
       "layer": "tests",
       "purpose": "Tests RepoPath acceptance and rejection rules, code-point ordering and Hypothesis totality on bytes and text",
@@ -1594,6 +1641,26 @@
     {
       "from": "src/prscope/model/diagnostics.py",
       "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/imports.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/model/imports.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/model/imports.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/imports.py",
+      "to": "src/prscope/model/diagnostics.py",
       "kind": "python"
     },
     {
@@ -2164,6 +2231,36 @@
     {
       "from": "tests/unit/model/test_ids.py",
       "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/model/test_imports.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/model/test_imports.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/model/test_imports.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/model/test_imports.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/model/test_imports.py",
+      "to": "src/prscope/model/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/model/test_imports.py",
+      "to": "src/prscope/model/paths.py",
       "kind": "python"
     },
     {

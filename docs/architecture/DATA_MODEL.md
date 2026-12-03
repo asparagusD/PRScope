@@ -76,28 +76,33 @@ A diagnostic is a problem with the analysis, not with the PR. `detail` is chosen
 
 ## 4. Parsing
 
+`src/prscope/model/imports.py` (ADR-0020, which replaced the `Parsed | NotParsed` sketch).
+
 ```python
-class ImportForm(StrEnum):  IMPORT="import"; FROM="from"; DYNAMIC="dynamic"
-class ContextTag(StrEnum):  TYPE_CHECKING="type-checking"; GUARDED="guarded"; BRANCH="branch"; LOCAL="local"
+class ImportForm(StrEnum):    IMPORT="import"; FROM="from"; STAR="star"; DYNAMIC_LITERAL="dynamic-literal"
+class ImportContext(StrEnum): TOP_LEVEL="top-level"; TYPE_CHECKING="type-checking"; GUARDED="guarded"; BRANCH="branch"; FUNCTION_LOCAL="function-local"
 
 @dataclass(frozen=True, slots=True)
 class ImportRecord:
     form: ImportForm
-    module: str | None            # dotted text after `import`/`from`; None for `from . import x`
-    names: tuple[str, ...]        # imported names in source order; ("*",) for star; () for `import a.b`
+    module: str | None            # dotted text after `import`/`from`; None only for a relative `from . import x` or `from . import *`
+    names: tuple[str, ...]        # FROM only: imported names in source order; () for IMPORT, STAR, DYNAMIC_LITERAL
     level: int                    # 0 absolute, n leading dots
     line: int
-    context: tuple[ContextTag, ...]   # sorted, unique; () means top level, class body or `with`
+    context: tuple[ImportContext, ...]  # (TOP_LEVEL,) for module level, class body or `with`; else sorted, unique tags
+    package: str | None = None    # relative DYNAMIC_LITERAL only: the literal `package=` anchor
 
 @dataclass(frozen=True, slots=True)
-class Parsed:     path: RepoPath; blob: Sha; imports: tuple[ImportRecord, ...]; dynamic_sites: tuple[int, ...]
+class FileFlags:  dynamic_sites: tuple[int, ...] = (); is_effectively_empty: bool = False
 @dataclass(frozen=True, slots=True)
-class NotParsed:  path: RepoPath; blob: Sha; diagnostic: Diagnostic
-ParseOutcome = Parsed | NotParsed
+class ParseOutcome:  imports: tuple[ImportRecord, ...]; flags: FileFlags; diagnostics: tuple[Diagnostic, ...]; analysed: bool
 ```
-- **What a record holds.** An `ImportRecord` is only what the syntax says (IR §4 step 1). Resolution and basis come later, so parsing stays independent of roots and configuration and can be cached by blob id across both snapshots (A6).
-- **Literal dynamic imports** become `DYNAMIC` records. `dynamic_sites` holds the lines of non-literal calls (IR §8).
-- **Order.** `imports` by `(line, form, module, names)`, and `dynamic_sites` ascending.
+- **What a record holds.** An `ImportRecord` is only what the syntax says (IR §4 step 1). Resolution comes later, so parsing stays independent of roots and configuration and can be cached by blob id across both snapshots (A6). For that reason the outcome holds no path, and its diagnostics have `path=None` until the outcome is bound to a file.
+- **Basis.** `basis_of(form, context)` and `reasons_of(form, context)` give an edge's starting basis and reasons (IR §8). `(TOP_LEVEL,)` with a static form is `confirmed`; each tag adds its reason (`function-local` → `local`), and `DYNAMIC_LITERAL` adds `dynamic-literal`. The resolver may only add `ambiguous` or `attribute-or-submodule`.
+- **Dynamic imports.** Literal calls become `DYNAMIC_LITERAL` records. `FileFlags.dynamic_sites` holds the lines of non-literal calls, and `has_unresolvable_dynamic_import` is true when there is one (IR §8).
+- **Empty `__init__`.** `is_effectively_empty`: the body is empty or a docstring alone (comments are not in the tree). False whenever it is not known.
+- **Failure.** `analysed` is false exactly when the outcome holds one diagnostic from `PARSE_FAILURE_CODES` (§3 parse row). Such an outcome has no imports and default flags.
+- **Order.** `imports` by `(line, module or "", form, names, level, package or "", context)`, which is total. `dynamic_sites` are ascending and unique.
 
 ## 5. Basis, edges and the graph
 
