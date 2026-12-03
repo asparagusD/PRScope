@@ -49,6 +49,7 @@ desktop.ini
 .claude/skills/stageshow/kit/brands/amex-tile.svg
 .claude/skills/stageshow/kit/brands/usdc.svg
 
-# Skill runtime state
+# Skill and MCP runtime state
 .impeccable/
 .taste-skill/
+.playwright-mcp/

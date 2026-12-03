@@ -1,0 +1,48 @@
+{
+  "comment": "Forbidden edges checked by tools/repo_graph/check.py. 'from' and 'except_from' are path globs. 'forbid_modules' matches imported module names (Python dotted names after resolving relative imports; JS package names) exactly or as a dotted prefix. 'forbid_paths' matches the target file of an import edge. 'allow_only' limits Python imports to the listed internal prefixes plus the standard library.",
+  "rules": [
+    {
+      "name": "model and analysis stay pure",
+      "from": ["src/prscope/model/**", "src/prscope/analysis/**"],
+      "forbid_modules": ["subprocess", "socket", "urllib", "http", "prscope.git", "prscope.github", "prscope.reporting", "prscope.cli"]
+    },
+    {
+      "name": "only the git runner may import subprocess",
+      "from": ["src/**"],
+      "except_from": ["src/prscope/git/runner.py"],
+      "forbid_modules": ["subprocess"]
+    },
+    {
+      "name": "only the github package may use urllib or http.client",
+      "from": ["src/**"],
+      "except_from": ["src/prscope/github/**"],
+      "forbid_modules": ["urllib", "http.client"]
+    },
+    {
+      "name": "reporting imports only prscope.model and the standard library",
+      "from": ["src/prscope/reporting/**"],
+      "allow_only": ["prscope.model", "prscope.reporting"]
+    },
+    {
+      "name": "src never imports tests, tools or web",
+      "from": ["src/**"],
+      "forbid_paths": ["tests/**", "tools/**", "web/**"]
+    },
+    {
+      "name": "plot is independent of the explorer and the site",
+      "from": ["web/src/plot/**"],
+      "forbid_paths": ["web/src/explorer/**", "web/site/**"]
+    },
+    {
+      "name": "web/src never imports the site",
+      "from": ["web/src/**"],
+      "forbid_paths": ["web/site/**"]
+    },
+    {
+      "name": "React only inside the site demos island",
+      "from": ["**"],
+      "except_from": ["web/site/src/demos/**"],
+      "forbid_modules": ["react", "react-dom"]
+    }
+  ]
+}
