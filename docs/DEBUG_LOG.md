@@ -87,6 +87,14 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 - Fix: a rule is checked for deadness once the literal top-level directory of one of its `from` globs has files (a wildcard top, as in `**`, is always live). No rule in rules.json changed. Commit: `fix(repograph): check a rule for deadness only once its layer exists`.
 - Recognize it next time: "rule matches no file" for a directory that does not exist yet.
 
+## 2026-12-04 · C7.G · the builder's hermeticity test saw a new file in the system temp directory
+- Reproduce: `CI=1 python tools/dev.py verify` at 5c87436: `test_builder_leaves_nothing_outside_its_directory` failed with one new entry, `{GUID} - OProcSessId.dat`, in the user's temp directory (`1 failed, 1312 passed`).
+- Layer: fixture repository (test tooling).
+- Hypotheses: (1) another process wrote to the shared temp directory during the test's window: confirmed by the name, a Microsoft Office session file, which neither git nor the builder writes; (2) the builder or git leaks a temporary file: refuted, the test passed 3 of 3 reruns, and the builder points TMP/TEMP inside its build directory.
+- Root cause: the test compares the whole system temp directory before and after, so any concurrent process on the machine can add an entry.
+- Fix: none to the product or the test (weakening it is not allowed); verify re-run. Follow-up in PROGRESS: compare only names a git or builder process could create.
+- Recognize it next time: a stray temp file whose name belongs to another application.
+
 ## 2026-12-04 · C7.G · adding an importer of a changed module lowered the score from 35 to 30
 - Reproduce: `CI=1 uv run pytest tests/integration/test_gate_g5.py -x` shrank to `app/m0.py`, `app/m1.py`, `app/m2.py` (m2 imports m0), the PR changing m0 and m1: 35; with `from app import m1` added to m2 the score was 30. Expected: never lower (RISK_MODEL §7 P3).
 - Layer: tests and risk (`explain-risk`): hub position 15 → 10, below 3 → 2 of 3; every other factor equal or higher.
