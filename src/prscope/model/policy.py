@@ -49,3 +49,25 @@ class IngestPolicy:
 
 
 DEFAULT_INGEST = IngestPolicy()
+
+
+@dataclass(frozen=True, slots=True)
+class RolePolicy:
+    """Which `.py` files are tests (SPEC §5 F4, DATA_MODEL §10, ADR-0008).
+
+    A pattern is either ``<dir>/**``, meaning some parent directory is named ``<dir>``, or a
+    file-name glob such as ``test_*.py``. Configurable in C7.5 (ADR-0010).
+    """
+
+    test_patterns: tuple[str, ...] = ("test_*.py", "*_test.py", "tests/**", "test/**")
+    # Test-support files: role `test`, never a source module (SPEC §5 F4, A3).
+    support_names: tuple[str, ...] = ("conftest.py",)
+
+    def __post_init__(self) -> None:
+        for pattern in self.test_patterns:
+            directory = pattern.removesuffix("/**")
+            if not pattern or "/" in directory or directory in ("", ".", "..", "**"):
+                raise ValueError("a test pattern is a file-name glob or '<dir>/**'")
+
+
+DEFAULT_ROLES = RolePolicy()

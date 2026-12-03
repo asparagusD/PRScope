@@ -462,6 +462,20 @@
       "purpose": "Layer docstring: pure analysis stages; no git, github, reporting, cli, subprocess or network"
     },
     {
+      "id": "src/prscope/analysis/classify.py",
+      "layer": "analysis",
+      "purpose": "Pure role classifier: source, test or other from the path and the test patterns only, conftest.py as test support",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "fnmatch",
+        "fnmatch.fnmatchcase",
+        "prscope.model.changes",
+        "prscope.model.paths",
+        "prscope.model.policy"
+      ]
+    },
+    {
       "id": "src/prscope/cli.py",
       "layer": "cli",
       "purpose": "Command-line entry point: argparse with the analyze subcommand and --version, one-line errors, exit codes 0/1/2 (SPEC 6, A17); hands PATH and SYSTEMROOT to the git runner (ADR-0018)",
@@ -489,6 +503,27 @@
       "id": "src/prscope/git/__init__.py",
       "layer": "git",
       "purpose": "Layer docstring: the only layer that runs git, via git/runner.py with argument lists"
+    },
+    {
+      "id": "src/prscope/git/changes.py",
+      "layer": "git",
+      "purpose": "Changed files from the merge-base: merge-base --all with the smallest-id rule, NUL-parsed diff --raw and --numstat, rename handling, symlink and submodule roles, typed ShallowHistory, rename-limit and path-rejected diagnostics",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "pathlib",
+        "prscope.git.runner",
+        "prscope.git.runner.run",
+        "prscope.git.runner.run_with_stderr",
+        "prscope.model.changes",
+        "prscope.model.diagnostics",
+        "prscope.model.ids",
+        "prscope.model.paths",
+        "prscope.model.policy"
+      ]
     },
     {
       "id": "src/prscope/git/runner.py",
@@ -531,6 +566,8 @@
         "dataclasses",
         "dataclasses.dataclass",
         "enum",
+        "prscope.model.diagnostics",
+        "prscope.model.ids",
         "prscope.model.paths"
       ]
     },
@@ -789,6 +826,26 @@
       "purpose": "Package marker for unit tests, so test modules in different layers can share base names"
     },
     {
+      "id": "tests/unit/analysis/__init__.py",
+      "layer": "tests",
+      "purpose": "Package marker for the analysis unit tests"
+    },
+    {
+      "id": "tests/unit/analysis/test_classify.py",
+      "layer": "tests",
+      "purpose": "Tests the role classifier against the default and configured test patterns and pattern validation",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "prscope.analysis.classify",
+        "prscope.analysis.classify.role",
+        "prscope.model.changes",
+        "prscope.model.paths",
+        "prscope.model.policy",
+        "pytest"
+      ]
+    },
+    {
       "id": "tests/unit/git/__init__.py",
       "layer": "tests",
       "purpose": "Package marker for the git layer unit tests"
@@ -805,6 +862,37 @@
         "prscope.git",
         "prscope.git.runner",
         "pytest"
+      ]
+    },
+    {
+      "id": "tests/unit/git/test_changes.py",
+      "layer": "tests",
+      "purpose": "Tests every change kind in SHA-1 and SHA-256, renames across directories and to .txt, hostile names, source-change flag, shallow clone, criss-cross merge-base, rename limit and parser errors",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "pathlib",
+        "prscope.analysis.classify",
+        "prscope.analysis.classify.role",
+        "prscope.git.changes",
+        "prscope.git.changes.changed_files",
+        "prscope.git.changes.merge_base",
+        "prscope.git.changes.parse_numstat",
+        "prscope.git.changes.parse_raw",
+        "prscope.git.runner",
+        "prscope.git.runner.run",
+        "prscope.model.changes",
+        "prscope.model.diagnostics",
+        "prscope.model.ids",
+        "prscope.model.paths",
+        "prscope.model.policy",
+        "pytest",
+        "subprocess",
+        "support.catalogue",
+        "support.repo_builder",
+        "support.repo_builder.build",
+        "support.repo_builder.git"
       ]
     },
     {
@@ -1011,6 +1099,31 @@
       "kind": "python"
     },
     {
+      "from": "src/prscope/analysis/classify.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/classify.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/classify.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/classify.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/classify.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/cli.py",
       "to": "src/prscope/__init__.py",
       "kind": "python"
@@ -1046,6 +1159,51 @@
       "kind": "python"
     },
     {
+      "from": "src/prscope/git/changes.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/git/changes.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/git/changes.py",
+      "to": "src/prscope/git/runner.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/git/changes.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/git/changes.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/git/changes.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/git/changes.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/git/changes.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/git/changes.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/git/runner.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -1074,6 +1232,16 @@
       "from": "src/prscope/model/changes.py",
       "to": "src/prscope/model/__init__.py",
       "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/model/changes.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/changes.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
     },
     {
       "from": "src/prscope/model/changes.py",
@@ -1191,6 +1359,46 @@
       "kind": "path-ref"
     },
     {
+      "from": "tests/unit/analysis/test_classify.py",
+      "to": "README.md",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/unit/analysis/test_classify.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_classify.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_classify.py",
+      "to": "src/prscope/analysis/classify.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_classify.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_classify.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_classify.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_classify.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
       "from": "tests/unit/git/conftest.py",
       "to": "src/prscope/git/__init__.py",
       "kind": "python-init"
@@ -1199,6 +1407,76 @@
       "from": "tests/unit/git/conftest.py",
       "to": "src/prscope/git/runner.py",
       "kind": "python"
+    },
+    {
+      "from": "tests/unit/git/test_changes.py",
+      "to": "README.md",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/unit/git/test_changes.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/git/test_changes.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/git/test_changes.py",
+      "to": "src/prscope/analysis/classify.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/git/test_changes.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/git/test_changes.py",
+      "to": "src/prscope/git/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/git/test_changes.py",
+      "to": "src/prscope/git/runner.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/git/test_changes.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/git/test_changes.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/git/test_changes.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/git/test_changes.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/git/test_changes.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/git/test_changes.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/git/test_changes.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
     },
     {
       "from": "tests/unit/git/test_runner.py",

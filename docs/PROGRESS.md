@@ -37,7 +37,7 @@ Time: planned 6 / actual —
 Gate: G1
 - [x] C3.1 model types. Deviation from the C3.1 brief, kept to ADR-0002, DATA_MODEL §1 and THREAT_MODEL T5 after a second opinion: paths decode as strict UTF-8 (not surrogateescape) and a newline or other C0 control character gives `path-rejected`; the policy lives in `model/policy.py`, not `src/prscope/policy.py` (ARCHITECTURE layer table, repo-graph reporting rule).
 - [x] C3.2 git runner (ADR-0018: `--attr-source` on the empty tree, git 2.43.0 or newer; the dubious-ownership retry is not verified locally).
-- [ ] C3.3 changes
+- [x] C3.3 changes. Decided: `x.py` renamed to `x.txt` stays one `renamed` record (is_python true, role of `x.py`), a deletion for Python by its old side; role comes from the regular-file side, so a `.py` turned symlink keeps its source role with `symlink-skipped` (ADR-0007), while symlink- or submodule-only entries are `other`.
 - [ ] C3.4 snapshots
 - [ ] C3.5 CLI wiring
 - [ ] C3.G gate G1
@@ -192,9 +192,11 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 - Add `python tools/dev.py workflows` and run it in `verify` (actions-security 9, TEST_STRATEGY workflow lint). It covers actionlint, zizmor and the grep gates: no `pull_request_target`, no `${{` in `run:`, no `pip install` under `actions/`, and 40-hex `uses:` pins. actionlint and zizmor become dev dependencies, each with a licence and age check. C2.5 linted ci.yml with one-off `uvx` runs of actionlint 1.7.12 (actionlint-py) and zizmor 1.32.0.
 - Decide in C3.3/C3.4 how a `path-rejected` diagnostic shows the rejected name: `Diagnostic.path` is `RepoPath | None`, so it needs `path=None` plus a capped, escaped rendering, which DATA_MODEL §3's fixed-vocabulary `detail` rule does not allow yet (second opinion, C3.1).
 - Add a crash test in C3.4/C3.5: a tree with a name holding the byte 0xFF and a name holding a newline gives valid UTF-8 JSON and two `path-rejected` diagnostics.
+- C3.3 used `diff --raw` instead of the brief's name-status: the same records plus both modes, which the symlink and submodule rule needs. Still to build for G1: the 1,200-file rename fixture and `.gitattributes` fixture in the catalogue (`git-hostile`), and `behind_base` and partial-clone detection (C3.5).
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **C3.3 over the ~200-line rule:** about 720 hand-written lines (changes 230, classify and model 90, catalogue 100, tests 300). The C3.3 brief fixed it as one commit.
 - **C3.2 over the ~200-line rule:** about 600 hand-written lines (runner 290, tests 250, ADR-0018 37, cli and policy 20). The C3.2 brief fixed it as one commit.
 - **C3.1 over the ~200-line rule:** about 650 hand-written lines (model 339, tests 307). The C3.1 brief fixed it as one commit.
 - **C2 commits over the ~200-line rule:** the C2.2 commit, about 510 hand-written lines (scanner 172, its tests 130, configuration and verify). The brief fixed it as one commit. C2.3a, about 510 lines (builder 330, tests 180). The builder alone is over the limit, and splitting it further would leave a commit whose code its tests cannot exercise. The C2.4 commit, about 420 lines (cli, pipeline, report, Markdown and the end-to-end tests); the brief fixed it as one commit.

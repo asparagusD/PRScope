@@ -230,7 +230,7 @@ def _base_argv(repo: Path, trust: bool) -> list[str]:
 
 def _execute(
     repo: Path, args: Sequence[str], stdin: bytes | None, timeout: float, attr_source: bool
-) -> bytes:
+) -> subprocess.CompletedProcess[bytes]:
     def once(trust: bool) -> subprocess.CompletedProcess[bytes]:
         argv = _base_argv(repo, trust)
         if attr_source:
@@ -242,7 +242,7 @@ def _execute(
         result = once(trust=True)  # this one path, never "*" (ADR-0018)
     if result.returncode != 0:
         raise GitError(excerpt(result.stderr), result.returncode)
-    return result.stdout
+    return result
 
 
 @functools.cache
@@ -253,7 +253,7 @@ def _object_format(repo: Path) -> str:
         None,
         DEFAULT_INGEST.git_timeout_seconds,
         attr_source=False,
-    )
+    ).stdout
     name = output.decode("ascii", "replace").strip()
     if name not in EMPTY_TREE:
         raise GitError("unsupported object format")
@@ -287,10 +287,23 @@ def run(
     Raises ``GitTooOld`` before anything else runs on an old git, ``GitTimeout`` when the
     policy timeout passes and ``GitError`` (with the exit code) on a non-zero exit.
     """
+    return run_with_stderr(args, cwd=cwd, stdin=stdin, timeout=timeout)[0]
+
+
+def run_with_stderr(
+    args: Sequence[str],
+    *,
+    cwd: Path,
+    stdin: bytes | None = None,
+    timeout: float | None = None,
+) -> tuple[bytes, bytes]:
+    """``run``, also returning stderr of a successful call so the caller can look for a
+    known warning. The stderr bytes are matched, never printed or logged."""
     _check_arguments(args)
     git_version()
     limit = DEFAULT_INGEST.git_timeout_seconds if timeout is None else timeout
-    return _execute(cwd.resolve(), args, stdin, limit, attr_source=True)
+    result = _execute(cwd.resolve(), args, stdin, limit, attr_source=True)
+    return result.stdout, result.stderr
 
 
 def resolve_commit(text: str, *, cwd: Path) -> Sha:
