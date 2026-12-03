@@ -26,6 +26,7 @@ TASKS: dict[str, tuple[str, str]] = {
     ),
 }
 VERIFY_ABOUT = "run every standard check in order, stopping at the first failure"
+GOLDENS_ABOUT = "rewrite golden files deliberately: goldens --update <case>... (via uv run)"
 
 
 def _verify_steps(uv: str) -> list[tuple[str, list[str]]]:
@@ -59,16 +60,24 @@ def verify() -> int:
 
 
 def main(argv: list[str]) -> int:
-    known = (*TASKS, "verify")
+    known = (*TASKS, "verify", "goldens")
     if not argv or argv[0] in ("-h", "--help", "help") or argv[0] not in known:
         print((__doc__ or "").strip())
         print("\nTasks:")
         for name, (_, about) in TASKS.items():
             print(f"  {name:<12} {about}")
         print(f"  {'verify':<12} {VERIFY_ABOUT}")
+        print(f"  {'goldens':<12} {GOLDENS_ABOUT}")
         return 0 if argv and argv[0] in ("-h", "--help", "help") else 2
     if argv[0] == "verify":
         return verify()
+    if argv[0] == "goldens":
+        uv = shutil.which("uv")
+        if uv is None:
+            print("goldens FAIL: `uv` is not on PATH")
+            return 2
+        script = str(ROOT / "tools" / "goldens.py")
+        return subprocess.call([uv, "run", "--locked", "python", script, *argv[1:]], cwd=ROOT)
     script, _ = TASKS[argv[0]]
     return subprocess.call([sys.executable, str(ROOT / script), *argv[1:]], cwd=ROOT)
 

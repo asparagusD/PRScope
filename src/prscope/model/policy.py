@@ -1,0 +1,110 @@
+"""The policy: every limit and weight PRScope uses (DATA_MODEL.md §10, honest-impact 9).
+
+C3.1 adds the ingest part, the values the git layer needs before any file is parsed. Later
+chunks add parsing, resolution, scoring and report values to this module, never elsewhere.
+Values marked "fixed" change only through an ADR; "configurable" values are overridden from
+``[tool.prscope]`` at the merge-base in C7.5 (ADR-0010).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, fields
+from fnmatch import fnmatchcase
+
+
+@dataclass(frozen=True, slots=True)
+class IngestPolicy:
+    # Larger blobs get `too-large` and are never read; the size comes from `ls-tree -l`.
+    # Configurable. ADR-0009 (D9) and SPEC §5 F2; A24.
+    max_file_bytes: int = 1_000_000
+    # Python files kept per snapshot, dropped beyond it in ADR-0007 order with
+    # `too-many-files`. ADR-0007 (D7), ADR-0009 (D9); A24.
+    max_files: int = 20_000
+    # Bytes parsed per snapshot; the rest is `not-analysed` with `limit-hit`.
+    # ADR-0007 (D7), ADR-0009 (D9); A24.
+    max_total_parse_bytes: int = 200_000_000
+    # Longer paths get `path-rejected`; also the cap on every path in report.json.
+    # ADR-0011 (D11).
+    max_path_length: int = 1_024
+    # Each git call is killed after this many seconds and the analysis is `incomplete`.
+    # ADR-0002 (D2).
+    git_timeout_seconds: int = 60
+    # Whole lifetime of one snapshot's cat-file reader; each read also gets at most
+    # git_timeout_seconds. ADR-0019.
+    git_batch_seconds: int = 600
+    # Characters of git's first stderr line kept, as printable ASCII, in a GitError; stderr
+    # is never echoed raw. ADR-0018.
+    git_error_excerpt_chars: int = 200
+    # Longer revision names are refused before git runs. Fixed. ADR-0018.
+    max_revision_length: int = 256
+    # `-M50%`: git's default similarity threshold, named by SPEC §5 F1. Fixed. ADR-0003 (D3).
+    rename_similarity: int = 50
+    # `-l1000`: git's documented default, explicit so user config cannot change results;
+    # a hit gives `rename-limit-hit`. Fixed. ADR-0003 (D3).
+    rename_limit: int = 1_000
+
+    def __post_init__(self) -> None:
+        for field in fields(self):
+            value = getattr(self, field.name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{field.name} must be a positive integer")
+        if self.rename_similarity > 100:
+            raise ValueError("rename_similarity is a percentage")
+
+
+DEFAULT_INGEST = IngestPolicy()
+
+
+@dataclass(frozen=True, slots=True)
+class RolePolicy:
+    """Which `.py` files are tests (SPEC §5 F4, DATA_MODEL §10, ADR-0008).
+
+    A pattern is either ``<dir>/**``, meaning some parent directory is named ``<dir>``, or a
+    file-name glob such as ``test_*.py``. Configurable in C7.5 (ADR-0010).
+    """
+
+    test_patterns: tuple[str, ...] = ("test_*.py", "*_test.py", "tests/**", "test/**")
+    # Test-support files: role `test`, never a source module (SPEC §5 F4, A3).
+    support_names: tuple[str, ...] = ("conftest.py",)
+
+    def __post_init__(self) -> None:
+        for pattern in self.test_patterns:
+            directory = pattern.removesuffix("/**")
+            if not pattern or "/" in directory or directory in ("", ".", "..", "**"):
+                raise ValueError("a test pattern is a file-name glob or '<dir>/**'")
+
+
+DEFAULT_ROLES = RolePolicy()
+
+
+@dataclass(frozen=True, slots=True)
+class IndexPolicy:
+    """Files never indexed or parsed (DATA_MODEL §10 `exclude`, SPEC §5 F2, ADR-0004).
+
+    ``exclude_dirs`` are globs matched against each parent directory name;
+    ``exclude`` holds configured globs matched against the whole path (C7.5, ADR-0010).
+    """
+
+    exclude_dirs: tuple[str, ...] = (
+        ".git",
+        ".venv",
+        "venv",
+        "env",
+        ".tox",
+        ".nox",
+        "build",
+        "dist",
+        "node_modules",
+        "__pycache__",
+        "*.egg-info",
+    )
+    exclude: tuple[str, ...] = ()
+
+    def excluded(self, path: str) -> bool:
+        *parents, _ = path.split("/")
+        if any(fnmatchcase(part, glob) for part in parents for glob in self.exclude_dirs):
+            return True
+        return any(fnmatchcase(path, glob) for glob in self.exclude)
+
+
+DEFAULT_INDEX = IndexPolicy()

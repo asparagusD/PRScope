@@ -1,9 +1,10 @@
-"""The report, reduced to what the C2.4 walking skeleton carries.
+"""The report, reduced to what the pipeline computes so far (C3.5).
 
 The full contract (DATA_MODEL.md §8, ADR-0011) replaces this in C8.1: its field table,
-validator and schema 1.0. Until then the report says plainly that nothing was analysed:
-``status`` is ``incomplete``, every finding list is empty, and the score is 0 with the
-reason ``not-yet-computed`` and no level.
+validator and schema 1.0. Until then the report carries the git stages only: the commits,
+the merge-base, the changed files with kind and role, the stats so far and the
+diagnostics. ``status`` stays ``incomplete``, the finding lists are empty, and the score is
+0 with the reason ``not-yet-computed`` and no level.
 """
 
 from __future__ import annotations
@@ -12,8 +13,12 @@ import json
 from dataclasses import dataclass
 from typing import Literal
 
+from prscope.model.changes import ChangedFile
+from prscope.model.diagnostics import Diagnostic
+
 # Not "1.0": this skeleton does not meet the 1.0 contract, so it must not claim it.
-SKELETON_SCHEMA_VERSION = "0.1"
+# 0.2 adds the merge-base, changed files, stats and diagnostics (C3.5).
+SKELETON_SCHEMA_VERSION = "0.2"
 
 # Always printed (honest-impact 8, DATA_MODEL §8); the renderers own the sentences.
 PERMANENT_LIMITATIONS = (
@@ -30,12 +35,23 @@ class Tool:
     name: str
     version: str
     python: str
+    git: str  # the `git version` line (A16, ADR-0001)
 
 
 @dataclass(frozen=True, slots=True)
 class PullRequestRefs:
     base: str
     head: str
+    merge_base: str | None  # None when base and head share no history here
+    behind_base: int | None  # commits on base not in head (ADR-0003); None as above
+
+
+@dataclass(frozen=True, slots=True)
+class Stats:
+    python_files: int  # regular, non-excluded .py files in the head snapshot, after the cap
+    changed_python: int
+    changed_other: int
+    python_source_changed: bool  # RISK_MODEL §2: false means nothing is scored
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,21 +64,45 @@ class Risk:
 NOT_YET_COMPUTED = Risk(score=0, level=None, reason="not-yet-computed")
 
 
+def changed_file_dict(changed: ChangedFile) -> dict[str, object]:
+    return {
+        "path": changed.path.value,
+        "old_path": changed.old_path.value if changed.old_path is not None else None,
+        "kind": changed.kind.value,
+        "is_python": changed.is_python,
+        "role": changed.role.value,
+        "lines_added": changed.lines_added,
+        "lines_removed": changed.lines_removed,
+    }
+
+
+def diagnostic_dict(diagnostic: Diagnostic) -> dict[str, object]:
+    return {
+        "code": diagnostic.code.value,
+        "severity": diagnostic.severity.value,
+        "path": diagnostic.path.value if diagnostic.path is not None else None,
+        "line": diagnostic.line,
+        "detail": diagnostic.detail,
+    }
+
+
 @dataclass(frozen=True, slots=True)
 class Report:
     schema_version: str
     status: Literal["complete", "incomplete"]
     tool: Tool
     pull_request: PullRequestRefs
-    changed: tuple[str, ...]
+    stats: Stats
+    changed: tuple[ChangedFile, ...]
     affected: tuple[str, ...]
     tests: tuple[str, ...]
     findings: tuple[str, ...]
-    diagnostics: tuple[str, ...]
+    diagnostics: tuple[Diagnostic, ...]
     risk: Risk
     limitations: tuple[str, ...]
 
     def to_dict(self) -> dict[str, object]:
+        refs, stats = self.pull_request, self.stats
         return {
             "schema_version": self.schema_version,
             "status": self.status,
@@ -70,13 +110,27 @@ class Report:
                 "name": self.tool.name,
                 "version": self.tool.version,
                 "python": self.tool.python,
+                "git": self.tool.git,
             },
-            "pull_request": {"base": self.pull_request.base, "head": self.pull_request.head},
-            "changed": sorted(self.changed),
+            "pull_request": {
+                "base": refs.base,
+                "head": refs.head,
+                "merge_base": refs.merge_base,
+                "behind_base": refs.behind_base,
+            },
+            "stats": {
+                "python_files": stats.python_files,
+                "changed_python": stats.changed_python,
+                "changed_other": stats.changed_other,
+                "python_source_changed": stats.python_source_changed,
+            },
+            "changed": [changed_file_dict(c) for c in sorted(self.changed, key=lambda c: c.path)],
             "affected": sorted(self.affected),
             "tests": sorted(self.tests),
             "findings": sorted(self.findings),
-            "diagnostics": sorted(self.diagnostics),
+            "diagnostics": [
+                diagnostic_dict(d) for d in sorted(self.diagnostics, key=Diagnostic.sort_key)
+            ],
             "risk": {
                 "score": self.risk.score,
                 "level": self.risk.level,

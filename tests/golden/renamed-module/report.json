@@ -1,0 +1,58 @@
+{
+  "affected": [],
+  "changed": [
+    {
+      "is_python": true,
+      "kind": "renamed",
+      "lines_added": 4,
+      "lines_removed": 0,
+      "old_path": "src/auth.py",
+      "path": "src/authentication.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "src/users.py",
+      "role": "source"
+    }
+  ],
+  "diagnostics": [],
+  "findings": [],
+  "limitations": [
+    "dynamic-not-traced",
+    "merge-base-only",
+    "python-version",
+    "static-only",
+    "unsupported-imports"
+  ],
+  "pull_request": {
+    "base": "41b7a0225ac926e1fa81e6bef6b9d305eb79a70c",
+    "behind_base": 0,
+    "head": "8772e26844e6bac5f8de48750faf8bf8a54fd57f",
+    "merge_base": "41b7a0225ac926e1fa81e6bef6b9d305eb79a70c"
+  },
+  "risk": {
+    "level": null,
+    "reason": "not-yet-computed",
+    "score": 0
+  },
+  "schema_version": "0.2",
+  "stats": {
+    "changed_other": 0,
+    "changed_python": 2,
+    "python_files": 3,
+    "python_source_changed": true
+  },
+  "status": "incomplete",
+  "tests": [],
+  "tool": {
+    "git": "<normalised>",
+    "name": "prscope",
+    "python": "<normalised>",
+    "version": "<normalised>"
+  }
+}

@@ -9,18 +9,26 @@ import pytest
 from support.catalogue import CATALOGUE, CHAIN, FAN_IN
 from support.repo_builder import BuiltRepo, git
 
-KIND = {"A": "added", "M": "modified", "D": "deleted", "T": "type-changed"}
+KIND = {"A": "added", "M": "modified", "D": "deleted", "T": "type-changed", "R": "renamed"}
 
 
 def _changes(built: BuiltRepo) -> list[tuple[str, str]]:
+    """Independent of prscope.git: name-status records read by NUL, two paths for R."""
     out = git(built.path, "diff", "-M", "--name-status", "-z", built.base, built.head)
-    fields = [f.decode() for f in out.split(b"\0") if f]
-    return [(fields[i + 1], KIND[fields[i]]) for i in range(0, len(fields), 2)]
+    fields = [f.decode("utf-8", "surrogateescape") for f in out.split(b"\0")][:-1]
+    found, index = [], 0
+    while index < len(fields):
+        status = fields[index][0]
+        index += 3 if status == "R" else 2
+        found.append((fields[index - 1], KIND[status]))
+    return sorted(found)
 
 
 @pytest.mark.parametrize("name", sorted(CATALOGUE))
 def test_expected_changes_match_git(name: str, repo: Callable[[str], BuiltRepo]) -> None:
-    assert _changes(repo(name)) == CATALOGUE[name].expected["changed"]
+    expected = CATALOGUE[name].expected["changed"]
+    assert isinstance(expected, list)
+    assert _changes(repo(name)) == sorted(expected)
 
 
 def test_repo_fixture_builds_each_entry_once(repo: Callable[[str], BuiltRepo]) -> None:
