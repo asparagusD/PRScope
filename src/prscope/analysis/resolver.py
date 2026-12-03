@@ -1,4 +1,4 @@
-"""Resolve one absolute import record and classify it (IMPORT_RESOLUTION §5, §7, §9).
+"""Resolve one import record and classify it (IMPORT_RESOLUTION §5-§7, §9).
 
 Pure: a function of the record, the importer's path, the snapshot's ``Layout`` and the
 ``__init__`` bindings. Names are looked up per root in the importer's search order (§2),
@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from prscope.analysis.roots import INIT, Layout
 from prscope.model.basis import Basis, Reason
@@ -111,13 +111,24 @@ def resolve(
     dependencies: frozenset[str] = frozenset(),
     stdlib: frozenset[str] = STDLIB,
 ) -> Resolution:
-    """Resolve an absolute record (level 0). ``dependencies`` are normalised distribution
-    names from ``[project] dependencies`` (lowercase, ``-`` as ``_``). Relative records are
-    rewritten first by C5.3."""
-    if record.level or record.module is None:
-        raise ValueError("only absolute records are resolved here; relative imports are C5.3")
+    """Resolve one record. ``dependencies`` are normalised distribution names from
+    ``[project] dependencies`` (lowercase, ``-`` as ``_``). A relative record is first
+    rewritten to the absolute name it means (§6) and looked up in the importer's own root
+    first; one with nowhere to go is ``unresolved-relative`` with no target."""
+    relative = record.level > 0
+    if relative:
+        rewritten = _rewrite(record, importer, layout)
+        if isinstance(rewritten, str):
+            note = Diagnostic.of(
+                Code.UNRESOLVED_RELATIVE, path=importer, line=record.line, detail=rewritten
+            )
+            spelled = "." * record.level + (record.module or "")
+            return Resolution(Status.UNRESOLVED, spelled, (), (note,))
+        record, order = rewritten
+    else:
+        order = layout.search_order(importer)
+    assert record.module is not None  # absolute records always name a module (model)
     bound = bindings or {}
-    order = layout.search_order(importer)
     module = record.module
     top = module.split(".")[0]
     trace: list[Step] = []
@@ -148,9 +159,10 @@ def resolve(
         if any(i.get(top) is not None or i.is_namespace(top) for i in others):
             notes.add(Code.OTHER_PROJECT)
         return finish(Status.EXTERNAL)
-    if walk.regular_top and top in stdlib:
+    # Only an absolute statement can be shadowed; a relative one names its own package.
+    if walk.regular_top and not relative and top in stdlib:
         notes.add(Code.SHADOWS_STDLIB)
-    if walk.regular_top and top.lower() in dependencies:
+    if walk.regular_top and not relative and top.lower() in dependencies:
         notes.add(Code.SHADOWS_DEPENDENCY)
     if not walk.full:
         if not walk.regular_top:
@@ -190,6 +202,40 @@ def resolve(
     if not found and Code.NAMESPACE_OPEN in notes:
         return finish(Status.EXTERNAL)
     return finish(Status.INTERNAL)
+
+
+def _rewrite(
+    record: ImportRecord, importer: RepoPath, layout: Layout
+) -> tuple[ImportRecord, tuple[str, ...]] | str:
+    """§6: the absolute record a relative one means, and the roots to search; or the
+    ``unresolved-relative`` detail when it has nowhere to go.
+
+    1. Anchor: the importer's own package from its longest root (``a/b/c.py`` is in
+       ``a.b``; ``a/b/__init__.py`` is ``a.b`` itself), or a literal ``package=`` (§8).
+    2. Climb: level n removes n - 1 trailing components; removing all of them or more is
+       beyond the top-level package, as ``importlib.util.resolve_name`` says.
+    3. Rewrite: ``from .x import y`` is ``from B.x import y``; ``from . import x`` is
+       ``from B import x``. The importer's own root is searched first, since that is the
+       package the file is in; a name other roots also give stays ``ambiguous`` (§9).
+    """
+    order = layout.search_order(importer)
+    if record.package is not None:
+        package = record.package
+    else:
+        root, own = layout.own_name(importer)
+        if own is None:
+            return "not-importable"
+        is_init = importer.value.rsplit(SEPARATOR, 1)[-1] == INIT
+        package = own if is_init else own.rpartition(".")[0]
+        if not package:
+            return "no-package"
+        order = (root, *(r for r in order if r != root))
+    parts = package.split(".")
+    if record.level - 1 >= len(parts):
+        return "beyond-top"
+    base = ".".join(parts[: len(parts) - (record.level - 1)])
+    module = f"{base}.{record.module}" if record.module else base
+    return replace(record, module=module, level=0, package=None), order
 
 
 def _finish(

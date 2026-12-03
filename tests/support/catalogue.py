@@ -786,7 +786,20 @@ EXTERNAL_LOOKALIKE = Fixture(
                 (4, "sys", "stdlib", [], [], []),
                 (5, "typing", "stdlib", [], [], []),
             ],
-            "backend/billing/views.py": [(1, "core.models", "external", [], [], [])],
+            "backend/billing/views.py": [
+                (1, "core.models", "external", [], [], []),
+                (
+                    2,
+                    "backend.billing",
+                    "internal",
+                    [
+                        _t("backend/billing/__init__.py", "parent-package"),
+                        _t("backend/billing/forms.py", "submodule"),
+                    ],
+                    [],
+                    [],
+                ),
+            ],
         },
     },
 )
@@ -820,6 +833,121 @@ MISSING_MODULE = Fixture(
     },
 )
 
+# IMPORT_RESOLUTION E5, E6, E7, E8 (variants a, b and c as three packages) and E9. A relative
+# row's module is the rewritten absolute name; an unresolvable one keeps its dots.
+E8_USERS = b"from .. import config\n"
+E8_INIT = b"def load():\n    return {}\n\n\nconfig = load()\n"
+RELATIVE = Fixture(
+    "relative",
+    base={
+        b"src/app/__init__.py": b"",
+        b"src/app/api/__init__.py": b"from . import users\n",
+        b"src/app/api/database.py": b"def get_connection():\n    return None\n",
+        b"src/app/api/users.py": b"from .database import get_connection\n"
+        b"from ..services.payment import process_payment\n",
+        b"src/app/services/__init__.py": b"",
+        b"src/app/services/payment/__init__.py": b"def process_payment():\n    return None\n",
+        b"src/app/x.py": b"from ... import y\n",
+        b"src/e8a/__init__.py": b"",
+        b"src/e8a/config.py": b"DEBUG = False\n",
+        b"src/e8a/api/__init__.py": b"",
+        b"src/e8a/api/users.py": E8_USERS,
+        b"src/e8b/__init__.py": E8_INIT,
+        b"src/e8b/api/__init__.py": b"",
+        b"src/e8b/api/users.py": E8_USERS,
+        b"src/e8c/__init__.py": E8_INIT,
+        b"src/e8c/config.py": b"DEBUG = False\n",
+        b"src/e8c/api/__init__.py": b"",
+        b"src/e8c/api/users.py": E8_USERS,
+        b"src/tool.py": b"from . import helpers\n",
+        b"src/helpers.py": b"def helper():\n    return 1\n",
+    },
+    head=[
+        Modify(b"src/app/api/database.py", b"def get_connection():\n    return 1\n"),
+    ],
+    expected={
+        "changed": [("src/app/api/database.py", "modified")],
+        "dependencies": [],
+        "resolutions": {
+            "src/app/api/__init__.py": [
+                (
+                    1,
+                    "app.api",
+                    "internal",
+                    [
+                        _t("src/app/__init__.py", "parent-package"),
+                        _t("src/app/api/users.py", "submodule"),
+                    ],
+                    [],
+                    [],
+                )
+            ],
+            "src/app/api/users.py": [
+                (
+                    1,
+                    "app.api.database",
+                    "internal",
+                    [
+                        _t("src/app/__init__.py", "parent-package"),
+                        _t("src/app/api/__init__.py", "parent-package"),
+                        _t("src/app/api/database.py", "module"),
+                    ],
+                    [],
+                    [],
+                ),
+                (
+                    2,
+                    "app.services.payment",
+                    "internal",
+                    [
+                        _t("src/app/__init__.py", "parent-package"),
+                        _t("src/app/services/__init__.py", "parent-package"),
+                        _t("src/app/services/payment/__init__.py", "attribute-of-package"),
+                    ],
+                    [],
+                    [],
+                ),
+            ],
+            "src/app/x.py": [(1, "...", "unresolved", [], ["unresolved-relative"], [])],
+            "src/e8a/api/users.py": [
+                (
+                    1,
+                    "e8a",
+                    "internal",
+                    [
+                        _t("src/e8a/__init__.py", "parent-package"),
+                        _t("src/e8a/config.py", "submodule"),
+                    ],
+                    [],
+                    [],
+                )
+            ],
+            "src/e8b/api/users.py": [
+                (1, "e8b", "internal", [_t("src/e8b/__init__.py", "attribute-of-package")], [], [])
+            ],
+            "src/e8c/api/users.py": [
+                (
+                    1,
+                    "e8c",
+                    "internal",
+                    [
+                        _t("src/e8c/__init__.py", "parent-package"),
+                        _t(
+                            "src/e8c/config.py",
+                            "submodule",
+                            "conditional",
+                            "attribute-or-submodule",
+                        ),
+                    ],
+                    [],
+                    [],
+                )
+            ],
+            "src/tool.py": [(1, ".", "unresolved", [], ["unresolved-relative"], [])],
+        },
+    },
+)
+
 CATALOGUE: dict[str, Fixture] = {
     f.name: f
     for f in (
@@ -846,5 +974,6 @@ CATALOGUE: dict[str, Fixture] = {
         ABSOLUTE,
         EXTERNAL_LOOKALIKE,
         MISSING_MODULE,
+        RELATIVE,
     )
 }

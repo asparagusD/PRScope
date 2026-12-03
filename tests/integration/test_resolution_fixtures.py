@@ -1,5 +1,5 @@
-"""Absolute records of each resolution fixture, read and parsed from git, resolve to exactly the
-catalogue's rows (TEST_STRATEGY §3; IMPORT_RESOLUTION §5 and §7)."""
+"""Every record of each resolution fixture, read and parsed from git, resolves to exactly the
+catalogue's rows (TEST_STRATEGY §3; IMPORT_RESOLUTION §5, §6 and §7)."""
 
 from __future__ import annotations
 
@@ -32,8 +32,8 @@ def _head_outcomes(built: BuiltRepo) -> tuple[list[RepoPath], dict[RepoPath, Par
     return files, outcomes
 
 
-@pytest.mark.parametrize("name", ["absolute", "external-lookalike", "missing-module"])
-def test_ir5_ir7_fixture_resolutions_equal_the_catalogue(
+@pytest.mark.parametrize("name", ["absolute", "external-lookalike", "missing-module", "relative"])
+def test_ir5_ir6_ir7_fixture_resolutions_equal_the_catalogue(
     repo: Callable[[str], BuiltRepo], name: str
 ) -> None:
     expected = CATALOGUE[name].expected
@@ -44,8 +44,6 @@ def test_ir5_ir7_fixture_resolutions_equal_the_catalogue(
     for importer, rows in expected["resolutions"].items():  # type: ignore[attr-defined]
         found = []
         for record in outcomes[RepoPath(importer)].imports:
-            if record.level:
-                continue  # relative records are C5.3
             r = resolve(
                 record, RepoPath(importer), layout, bindings=bindings, dependencies=dependencies
             )

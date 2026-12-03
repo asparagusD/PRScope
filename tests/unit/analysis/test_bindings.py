@@ -33,6 +33,7 @@ def _bindings(source: str) -> tuple[str, ...]:
         ("import a.b.c\nimport x as y\n", ("a", "y")),
         ("from .core import Engine\nfrom m import n as o\n", ("Engine", "o")),
         ("from m import *\n", ()),  # names behind a star import are not seen (IR §10)
+        ("from . import users\nfrom .. import up\n", ("up",)),  # `from . import x` is x itself (E7)
         ("if FLAG:\n    p = 1\nelse:\n    q = 2\n", ("p", "q")),
         ("try:\n    import fast\nexcept ImportError as err:\n    fast = None\n", ("err", "fast")),
         ("with open(f) as (h, i):\n    j = 1\n", ("h", "i", "j")),

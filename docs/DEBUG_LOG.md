@@ -15,6 +15,14 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 
 ## Entries
 
+## 2026-12-04 · C5.3 · E7's own submodule edge came out conditional [attribute-or-submodule]
+- Reproduce: `uv run pytest tests/unit/analysis/test_resolver.py -k e7`: `src/app/api/__init__.py` doing `from . import users` gave `→ src/app/api/users.py · submodule · conditional [attribute-or-submodule]`; IMPORT_RESOLUTION E7 says confirmed.
+- Layer: parser (module bindings, C5.2a), seen through the resolver.
+- Hypotheses: (1) the binding comes from the very statement being resolved: confirmed, the `__init__`'s bindings listed `users` from `from . import users`. (2) The relative rewrite picked the wrong anchor: refuted, the module was `app.api` and the target the right file.
+- Root cause: in an `__init__.py`, `from . import x` binds the package's own submodule `x`, so the attribute and the submodule are the same file; counting it as a rival binding weakened a confirmed edge. It would also weaken every outside `from app.api import users`.
+- Fix: `module_bindings` skips names bound by `from . import x` (level 1, no module); a bindings test pins it. Commit: `feat(resolve): resolve relative imports from the importer's package`.
+- Recognize it next time: an `attribute-or-submodule` reason on a package whose `__init__` itself imports that submodule.
+
 ## 2026-12-03 · C4.G · a deep-nesting test failed on Linux with Python 3.15 only
 - Reproduce: PR 4, CI run 47157835062, ubuntu-latest with Python 3.15.2: `test_parser_depth_limits_become_too_deep` failed for the 100,000-level `+` and attribute chains, with "expected the parse to be refused". `ast.parse` returned a Module. The Windows legs and 3.11 passed.
 - Layer: tests (parser behaviour assumed by a C4.2 test).

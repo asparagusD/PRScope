@@ -315,6 +315,180 @@ def test_ir9_projects_make_the_same_import_unambiguous_e14() -> None:
     assert found.diagnostics == ()
 
 
+# --- §6 relative imports -------------------------------------------------------------------
+
+APP = {
+    "src/app/__init__.py": "",
+    "src/app/api/__init__.py": "",
+    "src/app/api/database.py": "def get_connection():\n    return None\n",
+    "src/app/services/__init__.py": "",
+}
+
+
+def test_ir6_step1_a_modules_anchor_is_its_package_e5_spec_f2() -> None:
+    files = {**APP, "src/app/api/users.py": "from .database import get_connection\n"}
+    found = _one(files, "src/app/api/users.py")
+    assert found.module == "app.api.database"
+    assert _edges(found) == {
+        ("src/app/api/database.py", "module", CONFIRMED, ()),
+        ("src/app/__init__.py", "parent-package", CONFIRMED, ()),
+        ("src/app/api/__init__.py", "parent-package", CONFIRMED, ()),
+    }
+
+
+@pytest.mark.parametrize(
+    ("payment", "via"),
+    [
+        ("src/app/services/payment/__init__.py", "attribute-of-package"),  # E6
+        ("src/app/services/payment.py", "module"),  # SPEC §5 F2's other reading
+    ],
+)
+def test_ir6_step2_two_dots_climb_one_package_e6_spec_f2(payment: str, via: str) -> None:
+    files = {
+        **APP,
+        payment: "def process_payment():\n    return None\n",
+        "src/app/api/users.py": "from ..services.payment import process_payment\n",
+    }
+    found = _one(files, "src/app/api/users.py")
+    assert found.module == "app.services.payment"
+    assert _edges(found) == {
+        (payment, via, CONFIRMED, ()),
+        ("src/app/__init__.py", "parent-package", CONFIRMED, ()),
+        ("src/app/services/__init__.py", "parent-package", CONFIRMED, ()),
+    }
+
+
+def test_ir6_step1_an_inits_anchor_is_the_package_itself_and_self_edges_drop_e7() -> None:
+    files = {**APP, "src/app/api/__init__.py": "from . import users\n", "src/app/api/users.py": ""}
+    found = _one(files, "src/app/api/__init__.py")
+    assert _edges(found) == {
+        ("src/app/api/users.py", "submodule", CONFIRMED, ()),
+        ("src/app/__init__.py", "parent-package", CONFIRMED, ()),
+    }
+
+
+def test_ir6_a_module_and_an_init_at_the_same_depth_share_their_anchor() -> None:
+    files = {
+        **APP,
+        "src/app/api/__init__.py": "from . import database\nfrom .. import services\n",
+        "src/app/api/users.py": "from . import database\nfrom .. import services\n",
+    }
+    from_init = [_edges(r) for r in _resolve(files, "src/app/api/__init__.py")]
+    from_module = [_edges(r) for r in _resolve(files, "src/app/api/users.py")]
+    parent_api = ("src/app/api/__init__.py", "parent-package", CONFIRMED, ())
+    assert from_module[0] - {parent_api} == from_init[0]  # the init drops its self-edge
+    assert from_module[1] == from_init[1]
+
+
+INIT_LOADS_CONFIG = "def load():\n    return {}\n\n\nconfig = load()\n"
+
+
+@pytest.mark.parametrize(
+    ("variant", "init", "with_module", "expected"),
+    [
+        (
+            "a",
+            "",
+            True,
+            {
+                ("src/app/config.py", "submodule", CONFIRMED, ()),
+                ("src/app/__init__.py", "parent-package", CONFIRMED, ()),
+            },
+        ),
+        (
+            "b",
+            INIT_LOADS_CONFIG,
+            False,
+            {("src/app/__init__.py", "attribute-of-package", CONFIRMED, ())},
+        ),
+        (
+            "c",
+            INIT_LOADS_CONFIG,
+            True,
+            {
+                ("src/app/config.py", "submodule", "conditional", ("attribute-or-submodule",)),
+                ("src/app/__init__.py", "parent-package", CONFIRMED, ()),
+            },
+        ),
+    ],
+)
+def test_ir6_step3_from_dots_import_name_tries_the_submodule_then_the_attribute_e8(
+    variant: str, init: str, with_module: bool, expected: set[Edge]
+) -> None:
+    files = {
+        "src/app/__init__.py": init,
+        "src/app/api/__init__.py": "",
+        "src/app/api/users.py": "from .. import config\n",
+    }
+    if with_module:
+        files["src/app/config.py"] = "DEBUG = False\n"
+    assert _edges(_one(files, "src/app/api/users.py")) == expected, variant
+
+
+def test_ir6_from_dot_import_a_b_tries_each_name_as_a_sibling() -> None:
+    files = {
+        **APP,
+        "src/app/api/__init__.py": "VERSION = 1\n",
+        "src/app/api/users.py": "from . import database, VERSION\n",
+    }
+    assert _edges(_one(files, "src/app/api/users.py")) == {
+        ("src/app/api/database.py", "submodule", CONFIRMED, ()),
+        ("src/app/api/__init__.py", "attribute-of-package", CONFIRMED, ()),
+        ("src/app/api/__init__.py", "parent-package", CONFIRMED, ()),
+        ("src/app/__init__.py", "parent-package", CONFIRMED, ()),
+    }
+
+
+@pytest.mark.parametrize(
+    ("importer", "source", "detail"),
+    [
+        ("src/app/x.py", "from ... import y\n", "beyond-top"),  # E9: removes 2 of 1
+        ("src/app/x.py", "from .. import y\n", "beyond-top"),  # removes all of app
+        ("src/tool.py", "from . import helpers\n", "no-package"),  # E9: longest root is src
+        ("src/app/my-module.py", "from . import x\n", "not-importable"),
+    ],
+)
+def test_ir6_step2_relative_imports_with_nowhere_to_go_are_unresolved_relative_e9(
+    importer: str, source: str, detail: str
+) -> None:
+    files = {"src/app/__init__.py": "", "src/helpers.py": "", importer: source}
+    found = _one(files, importer)
+    assert (found.status, found.targets) == (Status.UNRESOLVED, ())
+    assert [(d.code.value, d.path, d.line, d.detail) for d in found.diagnostics] == [
+        ("unresolved-relative", RepoPath(importer), 1, detail)
+    ]
+
+
+def test_ir8_a_relative_literal_dynamic_import_anchors_at_its_package_argument_e17() -> None:
+    files = {
+        "src/plugins/__init__.py": "",
+        "src/plugins/csv_export.py": "",
+        "src/loader.py": "from importlib import import_module\n"
+        'b = import_module(".csv_export", package="plugins")\n',
+    }
+    [_, dynamic] = _resolve(files, "src/loader.py")
+    assert _edges(dynamic) == {
+        ("src/plugins/csv_export.py", "module", "conditional", ("dynamic-literal",)),
+        ("src/plugins/__init__.py", "parent-package", "conditional", ("dynamic-literal",)),
+    }
+
+
+def test_ir6_a_package_under_two_roots_resolves_in_the_importers_root_conditionally() -> None:
+    files = {
+        "lib/pkg/__init__.py": "",
+        "lib/pkg/b.py": "",
+        "src/pkg/__init__.py": "",
+        "src/pkg/b.py": "",
+        "src/pkg/a.py": "from . import b\n",
+    }
+    found = _one(files, "src/pkg/a.py", config=RootsConfig(source_roots=("lib", "src")))
+    assert _edges(found) == {
+        ("src/pkg/b.py", "submodule", "conditional", ("ambiguous",)),
+        ("src/pkg/__init__.py", "parent-package", "conditional", ("ambiguous",)),
+    }
+    assert _codes(found) == ["ambiguous-module"]
+
+
 def test_the_lookup_sequence_is_recorded_for_explain() -> None:
     found = _one({**E2, "src/main.py": "import a.b.missing\n"}, "src/main.py")
     assert [(s.root, s.name, s.found) for s in found.trace] == [

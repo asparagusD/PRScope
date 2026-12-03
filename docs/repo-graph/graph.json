@@ -495,7 +495,7 @@
     {
       "id": "src/prscope/analysis/bindings.py",
       "layer": "analysis",
-      "purpose": "Names a module binds at module scope (assignment, def, class and import targets, including inside module-level blocks), found iteratively, for the attribute-or-submodule rule; star imports are not seen",
+      "purpose": "Names a module binds at module scope (assignment, def, class and import targets, including inside module-level blocks), found iteratively, for the attribute-or-submodule rule; star imports and `from . import x` (the package's own submodule) are not counted",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -584,13 +584,14 @@
     {
       "id": "src/prscope/analysis/resolver.py",
       "layer": "analysis",
-      "purpose": "Resolves one absolute import record by the IMPORT_RESOLUTION section 5 table in the importer's search order (first root with the top-level name owns it, namespace portions combined level by level) and classifies the rest: stdlib, external, open namespace, other project, unresolved with the longest prefix; shadowing, attribute-or-submodule and ambiguity weaken targets; records the lookup trace",
+      "purpose": "Resolves one import record by the IMPORT_RESOLUTION section 5 table in the importer's search order (first root with the top-level name owns it, namespace portions combined level by level); rewrites relative records from the importer's own package (anchor, climb, beyond-top, no-package, not-importable) and searches its own root first; classifies the rest: stdlib, external, open namespace, other project, unresolved with the longest prefix; shadowing, attribute-or-submodule and ambiguity weaken targets; records the lookup trace",
       "modules": [
         "__future__",
         "__future__.annotations",
         "collections.abc",
         "dataclasses",
         "dataclasses.dataclass",
+        "dataclasses.replace",
         "prscope.analysis.roots",
         "prscope.model.basis",
         "prscope.model.diagnostics",
@@ -1133,7 +1134,7 @@
     {
       "id": "tests/integration/test_resolution_fixtures.py",
       "layer": "tests",
-      "purpose": "Tests that the absolute records of the absolute, external-lookalike and missing-module fixtures, parsed from git, resolve to exactly the catalogue's rows",
+      "purpose": "Tests that every record of the absolute, external-lookalike, missing-module and relative fixtures, parsed from git, resolves to exactly the catalogue's rows",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1190,7 +1191,7 @@
     {
       "id": "tests/support/catalogue.py",
       "layer": "tests",
-      "purpose": "Fixture catalogue (pair, fan-in, chain, no-python-change, multi-change, deleted and renamed modules, hostile-paths, syntax-error, hostile-content, conditional-imports, dynamic-imports, tripwire, deep-limit, src-layout, init-packages, namespace-packages, monorepo-two-projects, absolute, external-lookalike, missing-module) with expected changes, parse results, contexts, module-index tables, resolution rows and SPEC blast radius",
+      "purpose": "Fixture catalogue (pair, fan-in, chain, no-python-change, multi-change, deleted and renamed modules, hostile-paths, syntax-error, hostile-content, conditional-imports, dynamic-imports, tripwire, deep-limit, src-layout, init-packages, namespace-packages, monorepo-two-projects, absolute, external-lookalike, missing-module, relative) with expected changes, parse results, contexts, module-index tables, resolution rows and SPEC blast radius",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1530,7 +1531,7 @@
     {
       "id": "tests/unit/analysis/test_resolver.py",
       "layer": "tests",
-      "purpose": "Tests absolute resolution one IMPORT_RESOLUTION section 5 row at a time, section 7 classification (stdlib, external look-alikes, shadowing, open namespaces, other projects), section 9 ambiguity, context reasons, self-edges and the lookup trace",
+      "purpose": "Tests resolution one IMPORT_RESOLUTION section 5 row at a time, section 6 relative imports (E5-E9, SPEC F2, anchors, beyond-top, no-package, not-importable, package= anchors, two roots), section 7 classification, section 9 ambiguity, context reasons, self-edges and the lookup trace",
       "modules": [
         "__future__",
         "__future__.annotations",

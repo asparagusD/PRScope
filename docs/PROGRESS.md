@@ -57,7 +57,7 @@ Time: planned 8 / actual —
 Gate: G3 (the product's engine agrees with tools/repo_graph on every Python edge of this repository)
 - [x] C5.1 roots + module index. `analysis/roots.py` follows A32 (src is a default root when it holds `.py` files and has no `src/__init__.py`), not the brief's "when it holds Python packages". `RootsConfig` is a plain value until C7.5 reads it from the merge-base. A configured root absent from one snapshot is set aside in `missing_roots`; `bad-root` for a root missing from both snapshots is the pipeline's to emit (C5.5). Ambiguity is recorded per search order (shared, and each project's).
 - [x] C5.2 absolute imports. Split: a (b4c60d5, `FileFlags.bindings`) and b (`analysis/resolver.py`, `model/resolution.py`). Search order is IR §2's (own project, shared roots, `.`), read from the brief's "own project's roots and nowhere else" as "never another project's" (A29). Targets say how they were reached (`Via`: module, package, submodule, attribute-of-package, parent-package; the last is the package-init kind). A namespace-only top-level name that is a stdlib name is standard library (IR §7 updated, PEP 420). Deferred: `excluded-target` and the symlink note (need excluded names in the index), ghosts (C6.3) and `possibly-internal` (an aggregate per top-level name, C5.4).
-- [ ] C5.3 relative imports
+- [x] C5.3 relative imports. The anchor comes from the longest root (IR §2, E9), not the brief's "first root"; the anchor's root is searched first, and only a name two roots give to different files is `conditional` [ambiguous] (a src-layout file is under both `src` and `.`, and tagging all of them would weaken E5–E8). Removing every package component is `beyond-top` (IR §6 wording fixed, checked with `importlib.util.resolve_name`). `from . import x` no longer counts as a rival binding in `module_bindings` (DEBUG_LOG). Relative records never get `shadows-stdlib` or `shadows-dependency`.
 - [ ] C5.4 dependency graph
 - [ ] C5.5 graph command + self-check
 - [ ] C5.G gate G3
@@ -199,6 +199,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **C5.3 over the ~200-line rule:** about 400 hand-written lines (resolver 60, unit tests 190, catalogue rows 130, bindings fix and docs 20). The C5.3 brief fixed it as one commit.
 - **C5.2b over the ~200-line rule:** about 850 hand-written lines (resolver 230, model 95, unit tests 300, fixture test 60, catalogue rows 230). The brief allowed one a/b split; the bindings went into C5.2a, and the decision table and its classification share one lookup, so they stay together.
 - **C5.1 over the ~200-line rule:** about 780 hand-written lines (roots 230, unit tests 210, fixture test 65, catalogue fixtures and index tables 270). The C5.1 brief fixed it as one commit.
 - **C4.1–C4.3 PROGRESS lines garbled:** 4b02b41, 9645dad and 0378710 wrote their C4 tick lines through PowerShell `python -c`, whose backtick escapes turned code spans into control characters (`\b`, `\a`) or dropped the backticks. Rewritten in the G2 verdict commit; a control-character scan of every tracked text file now finds none.

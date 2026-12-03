@@ -53,6 +53,10 @@ def _bound_by(node: ast.AST) -> list[str]:
     if isinstance(node, ast.Import):
         return [(alias.asname or alias.name).partition(".")[0] for alias in node.names]
     if isinstance(node, ast.ImportFrom):
+        if node.level == 1 and node.module is None:
+            # In an __init__.py, `from . import x` binds the package's own submodule x (or,
+            # when there is none, an attribute and no submodule): never a rival to x.
+            return []
         return [alias.asname or alias.name for alias in node.names if alias.name != "*"]
     if isinstance(node, ast.ExceptHandler):
         return [node.name] if node.name else []

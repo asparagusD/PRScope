@@ -79,13 +79,13 @@ The Language Reference §5.7: "A single leading dot indicates a relative import,
 
 1. **Anchor.** The anchor package `P` is the file's own package. For `a/b/c.py` that is `a.b`. For `a/b/__init__.py` it is `a.b`, the module itself (SPEC §5 F2).
 2. **Climb.** For level `n`, remove `n − 1` trailing components from `P` to get the base `B`.
-   - If `n − 1` exceeds the number of components, the result is `unresolved-relative` (detail `beyond-top`): a diagnostic, no edge, never a guess (SPEC §9).
+   - If `n − 1` reaches or exceeds the number of components, the result is `unresolved-relative` (detail `beyond-top`): a diagnostic, no edge, never a guess (SPEC §9). Removing every component is already beyond the top: `importlib.util.resolve_name("..x", "app")` raises "attempted relative import beyond top-level package" (checked on 3.11.9, C5.3).
    - If the file has no package (a top-level module directly under its root), any relative import is `unresolved-relative` (detail `no-package`): a diagnostic and no edge.
    - If the file is `not-importable` (§3), its relative imports get `unresolved-relative` (detail `not-importable`) and no edge.
 3. **Rewrite.**
    - `from .x import y` becomes `from B.x import y`.
    - `from . import x` and `from .. import x` become `from B import x`.
-4. **Resolve.** Apply §5 to the rewritten form. Ancestor `package-init` edges are added as for an absolute import. They often point at packages that are also the importer's own ancestors, and that is correct: the edge records that the importer depends on them.
+4. **Resolve.** Apply §5 to the rewritten form, searching the root that gave the anchor first, then the rest of the file's search order: the file's package is the one in its own root. A name that another root in the search order gives to a different file stays `conditional` with `ambiguous` (§9). Ancestor `package-init` edges are added as for an absolute import. They often point at packages that are also the importer's own ancestors, and that is correct: the edge records that the importer depends on them.
 
 ## 7. Classification
 
