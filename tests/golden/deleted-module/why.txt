@@ -1,0 +1,3 @@
+src/admin.py is potentially affected: 1 import from a changed file, basis confirmed.
+  src/admin.py:1 imports src/auth.py (import, confirmed)
+src/auth.py is changed (deleted).

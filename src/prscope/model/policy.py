@@ -11,6 +11,8 @@ from __future__ import annotations
 from dataclasses import dataclass, fields
 from fnmatch import fnmatchcase
 
+from prscope.model.basis import Basis
+
 
 @dataclass(frozen=True, slots=True)
 class IngestPolicy:
@@ -149,3 +151,63 @@ class GraphPolicy:
 
 
 DEFAULT_GRAPH = GraphPolicy()
+
+
+@dataclass(frozen=True, slots=True)
+class BlastPolicy:
+    """What the blast-radius traversal follows (DATA_MODEL §10, ADR-0006)."""
+
+    # Edge bases the reverse traversal follows, strongest first. Heuristic links are never
+    # traversed (honest-impact 4) and no edge is not-analysed, so only confirmed and
+    # conditional may appear. There is no hop cap (`max_hops`: none): a cap would hide real
+    # dependents. Fixed. ADR-0006 (D6).
+    follow_bases: tuple[Basis, ...] = (Basis.CONFIRMED, Basis.CONDITIONAL)
+    # File-name globs whose change gives `packaging-changed`: the roots or dependencies may
+    # move. Matched on the file name at any depth. A changed conftest.py is left to the test
+    # mapping (C7). Fixed. DATA_MODEL §6; tox.ini added in C6.4.
+    packaging_files: tuple[str, ...] = (
+        "MANIFEST.in",
+        "pyproject.toml",
+        "requirements*.txt",
+        "setup.cfg",
+        "setup.py",
+        "tox.ini",
+    )
+
+    def __post_init__(self) -> None:
+        bases = self.follow_bases
+        if (
+            not bases
+            or list(bases) != sorted(set(bases), reverse=True)
+            or not set(bases) <= {Basis.CONFIRMED, Basis.CONDITIONAL}
+        ):
+            raise ValueError("follow_bases is a non-empty, strongest-first subset of edge bases")
+
+
+DEFAULT_BLAST = BlastPolicy()
+
+
+@dataclass(frozen=True, slots=True)
+class ReportPolicy:
+    """Caps on what report.json carries (DATA_MODEL §10, ADR-0011)."""
+
+    # Affected records kept in report.json, nearest first; beyond it a `limit-hit`
+    # diagnostic (detail `max_report_affected`). ADR-0011 (D11).
+    max_report_affected: int = 5_000
+    # Nodes of the report's graph, the subgraph induced on the changed files and the
+    # affected modules: changed files first, then affected modules by (hops, path);
+    # `truncated` is set when the cap cuts it. ADR-0011 (D11).
+    report_graph_node_cap: int = 2_000
+    # Edges of the report's graph, those between the nearest kept nodes first. ADR-0011.
+    report_graph_edge_cap: int = 10_000
+    # Source lines kept per edge in report.json; `line_count` keeps the total. ADR-0011.
+    max_lines_per_edge: int = 20
+
+    def __post_init__(self) -> None:
+        for field in fields(self):
+            value = getattr(self, field.name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{field.name} must be a positive integer")
+
+
+DEFAULT_REPORT = ReportPolicy()

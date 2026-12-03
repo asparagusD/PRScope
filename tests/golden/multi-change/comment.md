@@ -7,12 +7,17 @@
 Base `b1e80f5116b7a9b948996cc65c38794c3177191c` · head `8d01c1d6257ecb0561406b6bd93f618da8de066d`
 Compared from merge-base `b1e80f5116b7a9b948996cc65c38794c3177191c`
 
-**Status:** import analysis is not implemented yet. Only the changed files were listed, and no impact was scored.
+**Status:** the blast radius is computed. Related tests and the potential change impact score are not computed yet.
 
 ### Changed Python files (2)
 
 - <code>src/auth.py</code> modified
 - <code>src/billing.py</code> modified
+
+### Directly affected (2)
+
+- <code>src/api.py</code> · confirmed
+- <code>src/users.py</code> · confirmed
 
 ## Limitations
 

@@ -152,6 +152,7 @@ class Affected:
     path: RepoPath
     hops: int                       # ≥ 1; minimum over all followed paths
     why: tuple[RepoPath, ...]       # path[0] == self … path[-1] == a changed file
+    why_edges: tuple[Edge, ...]     # the edge taken at each step of `why` (C6.2): gives why_basis, the limiting edge and its notes
     basis: Basis                    # best path basis: max over followed paths of each path's weakest edge (ADR-0006)
     strongest_why: tuple[RepoPath, ...] | None   # set only when the strongest path is not `why`
     origins: tuple[RepoPath, ...]   # every changed file reachable from here, sorted
@@ -159,7 +160,9 @@ class Affected:
     type_checking_only: bool        # every followed path uses an edge whose only reason is type-checking (ADR-0006)
 ```
 - **Which path `why` shows.** Among the shortest paths, the one with the strongest basis, then the lexicographically smallest sequence. This is a refinement of SPEC §5 F3's tie-break. `basis` reports the strongest evidence for the node. It combines paths and upgrades none (ADR-0006). When a longer path is stronger, `strongest_why` shows it. `package_init_only` and `type_checking_only` nodes are listed but not scored (ADR-0009).
+- **Derived from `why_edges`** (C6.2). `why_basis` is the weakest edge on `why`, stored by the traversal (C6.G: recomputing it per record made a 5,000-module chain quadratic; the oracles check it against the edges); `basis` is never weaker, and `strongest_why` is set exactly when it is stronger. `limiting_edge` is the first edge on `why` at `why_basis`, when that is below confirmed ("type-checking import at users.py:4"). `why_notes` are the sorted reasons on `why`, plus `package-init` when a step is a package-init edge. Between one importer and one imported file the step is the strongest followed edge, an `import` edge before a `package-init` edge of the same basis.
 - **Who is excluded.** Changed files are never `Affected`. Test files are reported as `TestImpact`, not `Affected` (A3).
+- **Origins and the split (C6.4).** The traversal starts from the changed Python files present at head and the ghosts of deleted, renamed-away and type-changed ones (ADR-0007); changed test files are origins too. `BlastRadius` holds `origins`, `affected` (source modules only), `test_dependents` (the test and test-support files reached, for the test mapping) and `changed`: one `ChangedDependency(path, depends_on)` per changed file that reaches other changed files, since it is never listed as affected.
 - **Order.** By `(hops, path)` (SPEC §5 F3).
 
 ```python
@@ -183,16 +186,17 @@ class Finding:
     subject: RepoPath
     evidence: tuple[tuple[str, str], ...]   # sorted (key, value) pairs from a fixed key vocabulary
 ```
-A finding is a fact about the change, unlike a diagnostic, which is about the analysis. Order: `(code, subject)`. The starting codes are:
+A finding is a fact about the change, unlike a diagnostic, which is about the analysis. Order: `(code, subject)`, then evidence. Evidence values are fixed words or integers of at most 64 code points, except `module`, `package` and `target`, which are names and paths capped by `max_path_length`. The starting codes are:
 
 | Code | Raised when | Evidence keys |
 |---|---|---|
 | `import-no-longer-resolves` | an import resolved internally at the merge-base and does not resolve internally at head, whatever the cause (ADR-0007). If the PR changed roots, the evidence adds `roots_changed` and the floor does not apply | `module`, `line`, `target`, `roots_changed` |
-| `import-dropped-in-change` (info) | a changed file imported D at the merge-base and no longer does | `module`, `roots_changed` |
+| `import-dropped-in-change` (info) | a changed file imported a repository file D at the merge-base and no longer does; following D's rename counts as kept | `module`, `target`, `roots_changed` |
 | `config-changed-in-pr` | `[tool.prscope]` differs between merge-base and head (A7) | `keys` |
-| `init-changed` | a changed file is an `__init__.py` | `package` |
-| `packaging-changed` | `pyproject.toml`, `setup.py`, `setup.cfg`, `MANIFEST.in` or `requirements*.txt` changed (the roots may move) | `file` |
-| `parse-failed-in-change` | a changed Python file is `NotParsed` at head | `diagnostic` |
+| `init-changed` | a changed `__init__.py` has source dependents (C6.4) | `dependents`, `package_init_only` (those reaching it only through package-init edges), `package` |
+| `packaging-changed` | a file named like `pyproject.toml`, `setup.py`, `setup.cfg`, `MANIFEST.in`, `requirements*.txt` or `tox.ini` changed, at any depth (the roots may move; policy `packaging_files`) | `file` (the matching name) |
+| `parse-failed-in-change` | a changed Python file is not analysed at head; its dependents are still found, since their edges come from their own parses | `diagnostic`, `dependents` |
+| `dynamic-import-in-change` | a changed Python file has imports with computed names (C6.4; RISK_MODEL's `dynamic_import_in_change`) | `line` (the first), `sites` |
 
 ## 7. Potential change impact (score)
 
@@ -235,7 +239,8 @@ class Risk:   score: int; level: Literal["low", "medium", "high"]; factors: tupl
              "edges": int, "changed_python": int, "changed_other": int,
              "direct": int, "transitive": int, "package_init_only": int,
              "related_tests": int, "no_importing_test": int, "no_related_test": int },
-  "changed":   [ChangedFile],     "affected": [Affected],
+  "changed":   [ChangedFile],     "affected": [Affected],     (with why_basis; why_edges stay in graph)
+  "changed_dependencies": [ { "path", "depends_on": [path] } ],   (C6.4)
   "tests":     [TestImpact],      "no_related_test": [path],   (ADR-0008)
   "findings":  [Finding],         "risk": Risk | null,
   "graph": { "nodes": [NodeInfo], "edges": [[src_index, dst_index, kind, basis, reasons, lines, line_count]], "truncated": bool },  (ADR-0011)
@@ -334,14 +339,14 @@ tests/test_auth.py     from auth import verify_token
 tests/test_users.py    from users import get_user
 tests/test_payments.py from payments import charge
 ```
-**Pull request:** it modifies `src/auth.py` (+80 / −40) and deletes `src/notifications.py` (25 lines). The SHAs are illustrative: merge-base `9a8b7c6d…` (`9a8b7c6`), head `5d6e7f80…` (`5d6e7f8`), event base `1a2b3c4d…`.
+**Pull request:** it modifies `src/auth.py` (+80 / −40) and deletes `src/notifications.py` (25 lines). The SHAs and line counts are illustrative; the `worked-example` fixture checks every other value up to the blast radius (`tests/integration/test_worked_example.py`, C6.5): merge-base `9a8b7c6d…` (`9a8b7c6`), head `5d6e7f80…` (`5d6e7f8`), event base `1a2b3c4d…`.
 
 | Stage | Value |
 |---|---|
 | context | `Sha` ×3 validated; `merge_base = 9a8b7c6…`; config from `merge-base:pyproject.toml`, roots `["src", "."]`, `changed_in_pr = false` |
 | changes | `ChangedFile(src/auth.py, None, modified, py, source, 80, 40)`, `ChangedFile(src/notifications.py, None, deleted, py, source, 0, 25)` |
 | snapshots | head: 8 `.py` blobs + `pyproject.toml`; merge-base: the same plus `src/notifications.py`. No symlinks, nothing oversize |
-| parse | head: 8 × `Parsed`. Merge-base: only the 2 blobs that differ are parsed (cache by blob id); the other 7 are reused. `admin.py` gives `ImportRecord(import, "auth", (), 0, 1, ())` and `ImportRecord(import, "notifications", (), 0, 2, ())` |
+| parse | head: 8 × `Parsed`. Merge-base: only the 2 changed files are parsed (ADR-0007), through the same blob-keyed cache; nothing else is read there. `admin.py` gives `ImportRecord(import, "auth", (), 0, 1, ())` and `ImportRecord(import, "notifications", (), 0, 2, ())` |
 | index | head names under `src`: `admin auth main payments users`; under `.`: `src.*`, `tests.*`. Ghost: `notifications → src/notifications.py` (from the merge-base) |
 | resolve | `admin:2 notifications`: not in the head index, but a ghost, so internal. `smtplib`: standard library (base file only). Everything else as in SPEC §2 |
 | graph (head + ghost) | `admin→auth`, `admin→notifications(ghost)`, `main→users`, `payments→auth`, `users→auth`, `tests/test_auth→auth`, `tests/test_payments→payments`, `tests/test_users→users`. All `import`, `confirmed`. 8 edges |
@@ -363,14 +368,18 @@ tests/test_payments.py from payments import charge
              "package_init_only": 0, "related_tests": 3, "no_importing_test": 0, "no_related_test": 2 },
   "affected": [
     { "path": "src/admin.py", "hops": 1, "why": ["src/admin.py", "src/auth.py"],
-      "basis": "confirmed", "origins": ["src/auth.py", "src/notifications.py"],
+      "basis": "confirmed", "why_basis": "confirmed", "strongest_why": null,
+      "origins": ["src/auth.py", "src/notifications.py"],
       "package_init_only": false, "type_checking_only": false },
     { "path": "src/payments.py", "hops": 1, "why": ["src/payments.py", "src/auth.py"],
-      "basis": "confirmed", "origins": ["src/auth.py"], "package_init_only": false, "type_checking_only": false },
+      "basis": "confirmed", "why_basis": "confirmed", "strongest_why": null,
+      "origins": ["src/auth.py"], "package_init_only": false, "type_checking_only": false },
     { "path": "src/users.py", "hops": 1, "why": ["src/users.py", "src/auth.py"],
-      "basis": "confirmed", "origins": ["src/auth.py"], "package_init_only": false, "type_checking_only": false },
+      "basis": "confirmed", "why_basis": "confirmed", "strongest_why": null,
+      "origins": ["src/auth.py"], "package_init_only": false, "type_checking_only": false },
     { "path": "src/main.py", "hops": 2, "why": ["src/main.py", "src/users.py", "src/auth.py"],
-      "basis": "confirmed", "origins": ["src/auth.py"], "package_init_only": false, "type_checking_only": false }
+      "basis": "confirmed", "why_basis": "confirmed", "strongest_why": null,
+      "origins": ["src/auth.py"], "package_init_only": false, "type_checking_only": false }
   ],
   "findings": [ { "code": "import-no-longer-resolves", "severity": "notice",
                   "subject": "src/admin.py",

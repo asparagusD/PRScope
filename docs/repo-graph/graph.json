@@ -508,6 +508,49 @@
       ]
     },
     {
+      "id": "src/prscope/analysis/blast_radius.py",
+      "layer": "analysis",
+      "purpose": "Blast radius (SPEC F3, ADR-0006): multi-source breadth-first search over followed importer edges; each dependent gets hops, the shortest-then-strongest-then-smallest why-path with its edges, the best basis with a longer strongest path when stronger, every reachable origin and the package-init-only and type-checking-only flags; reachability with an edge filter and changed files that reach other changed files; direct and transitive views",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections",
+        "collections.abc",
+        "collections.deque",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "dataclasses.field",
+        "prscope.model.basis",
+        "prscope.model.graph",
+        "prscope.model.impact",
+        "prscope.model.paths",
+        "prscope.model.policy",
+        "prscope.model.resolution"
+      ]
+    },
+    {
+      "id": "src/prscope/analysis/changeset.py",
+      "layer": "analysis",
+      "purpose": "Change set to traversal origins (changed Python files at head and ghosts of removed ones, tests included), the blast radius split into source affected and test dependents with changed-file dependencies, and structural findings: init-changed, packaging-changed, parse-failed-in-change, dynamic-import-in-change",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "fnmatch",
+        "fnmatch.fnmatchcase",
+        "prscope.analysis.blast_radius",
+        "prscope.analysis.blast_radius.changed_dependencies",
+        "prscope.analysis.blast_radius.dependents",
+        "prscope.analysis.blast_radius.not_package_init",
+        "prscope.analysis.blast_radius.reachable",
+        "prscope.model.changes",
+        "prscope.model.graph",
+        "prscope.model.impact",
+        "prscope.model.paths",
+        "prscope.model.policy"
+      ]
+    },
+    {
       "id": "src/prscope/analysis/classify.py",
       "layer": "analysis",
       "purpose": "Pure role classifier: source, test or other from the path and the test patterns only, conftest.py as test support",
@@ -531,6 +574,24 @@
         "ast",
         "prscope.analysis.aliases",
         "typing"
+      ]
+    },
+    {
+      "id": "src/prscope/analysis/findings.py",
+      "layer": "analysis",
+      "purpose": "Findings about the change (ADR-0007): import-no-longer-resolves for head imports of files present at the merge-base that reached a repository file there and reach only a ghost or nothing at head, and import-dropped-in-change for repository files a changed file stopped importing (renames followed), from merge-base parses of changed files; with the roots-changed caveat",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "prscope.analysis.graph",
+        "prscope.analysis.resolver",
+        "prscope.analysis.resolver.resolve",
+        "prscope.analysis.roots",
+        "prscope.model.impact",
+        "prscope.model.imports",
+        "prscope.model.paths",
+        "prscope.model.resolution"
       ]
     },
     {
@@ -612,6 +673,21 @@
       ]
     },
     {
+      "id": "src/prscope/analysis/report_graph.py",
+      "layer": "analysis",
+      "purpose": "The report's graph: the subgraph induced on the changed and affected files, changed files then affected by (hops, path) up to the node cap, edges between the nearest nodes up to the edge cap, lines capped per edge with the full count, a truncated flag",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "prscope.model.graph",
+        "prscope.model.impact",
+        "prscope.model.paths",
+        "prscope.model.policy",
+        "prscope.model.report"
+      ]
+    },
+    {
       "id": "src/prscope/analysis/resolver.py",
       "layer": "analysis",
       "purpose": "Resolves one import record by the IMPORT_RESOLUTION section 5 table in the importer's search order (first root with the top-level name owns it, namespace portions combined level by level); rewrites relative records from the importer's own package (anchor, climb, beyond-top, no-package, not-importable) and searches its own root first; classifies the rest: stdlib, external, open namespace, other project, unresolved with the longest prefix; shadowing, attribute-or-submodule and ambiguity weaken targets; records the lookup trace; falls back to ghost names when the head has none",
@@ -652,7 +728,7 @@
     {
       "id": "src/prscope/cli.py",
       "layer": "cli",
-      "purpose": "Command-line entry point: analyze, changes, imports and graph subcommands, --version, one-line errors, exit codes 0/1/2 (SPEC 6, A17); hands PATH and SYSTEMROOT to the git runner (ADR-0018)",
+      "purpose": "Command-line entry point: analyze, changes, imports, graph and why subcommands, --version, one-line errors, exit codes 0/1/2 (SPEC 6, A17); hands PATH and SYSTEMROOT to the git runner (ADR-0018)",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -671,11 +747,13 @@
         "prscope.pipeline.explain_file",
         "prscope.pipeline.graph_at",
         "prscope.pipeline.inspect_file",
+        "prscope.pipeline.why_at",
         "prscope.reporting",
         "prscope.reporting.changes",
         "prscope.reporting.graph",
         "prscope.reporting.imports",
         "prscope.reporting.markdown",
+        "prscope.reporting.why",
         "re",
         "sys",
         "traceback",
@@ -835,6 +913,24 @@
       ]
     },
     {
+      "id": "src/prscope/model/impact.py",
+      "layer": "model",
+      "purpose": "Impact records: Affected (path, hops, why-path and its edges, best basis, strongest path, origins, package-init-only and type-checking-only) with its derived basis, limiting edge and notes; Finding with fixed codes and evidence vocabulary; ChangedDependency; BlastRadius (origins, source affected, test dependents, changed dependencies); WhyAnswer for prscope why",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "enum",
+        "prscope.model.basis",
+        "prscope.model.changes",
+        "prscope.model.graph",
+        "prscope.model.paths",
+        "prscope.model.resolution",
+        "typing"
+      ]
+    },
+    {
       "id": "src/prscope/model/imports.py",
       "layer": "model",
       "purpose": "Import records, contexts, file flags and the parse outcome; basis_of and reasons_of map form and context to an edge's starting basis (IR §8); total record order",
@@ -862,7 +958,7 @@
     {
       "id": "src/prscope/model/policy.py",
       "layer": "model",
-      "purpose": "Policy module, ingest part: file, count, byte and path limits, git timeout and rename settings, each naming its ADR; ParsePolicy with the per-file import cap",
+      "purpose": "Policy module: ingest limits, git settings, parse, role, index and graph values, the blast-radius followed bases and packaging names, and the report caps (affected records, graph nodes and edges, lines per edge), each naming its ADR",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -870,21 +966,26 @@
         "dataclasses.dataclass",
         "dataclasses.fields",
         "fnmatch",
-        "fnmatch.fnmatchcase"
+        "fnmatch.fnmatchcase",
+        "prscope.model.basis"
       ]
     },
     {
       "id": "src/prscope/model/report.py",
       "layer": "model",
-      "purpose": "Skeleton report (schema 0.3): tool with git version, refs with merge-base and behind-base, stats with parsed, not_analysed and diagnostics by code, changed files, diagnostics, not-yet-computed risk, limitations; deterministic to_json",
+      "purpose": "Skeleton report (schema 0.5): tool, refs, stats (parse, graph and blast-radius counts), changed files, affected records, changed dependencies, findings, the capped report graph with index edges, diagnostics, not-yet-computed risk, limitations; deterministic to_json",
       "modules": [
         "__future__",
         "__future__.annotations",
         "dataclasses",
         "dataclasses.dataclass",
         "json",
+        "prscope.model.basis",
         "prscope.model.changes",
         "prscope.model.diagnostics",
+        "prscope.model.graph",
+        "prscope.model.impact",
+        "prscope.model.resolution",
         "typing"
       ]
     },
@@ -906,7 +1007,7 @@
     {
       "id": "src/prscope/pipeline.py",
       "layer": "pipeline",
-      "purpose": "Wires the stages git -> analysis -> report: resolves commits, lists changed files from the merge-base, parses the head snapshot in ADR-0007 order through a blob-keyed cache with the byte budget, and inspects one file for prscope imports; later stages are stubs",
+      "purpose": "Wires the stages git -> analysis -> report: resolves commits, lists changed files from the merge-base, parses the head snapshot in ADR-0007 order and the merge-base's changed Python files through a blob-keyed cache with the byte budget, builds the head graph with ghosts, finds the blast radius, imports that no longer resolve and structural findings (blast_at), why_at for prscope why, and the report with its capped graph, and inspects one file for prscope imports and graph; tests and score are stubs",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -918,11 +1019,22 @@
         "pathlib",
         "platform",
         "prscope",
+        "prscope.analysis.blast_radius",
+        "prscope.analysis.blast_radius.reachable",
+        "prscope.analysis.changeset",
+        "prscope.analysis.changeset.blast_radius",
+        "prscope.analysis.changeset.ghost_paths",
+        "prscope.analysis.changeset.structural_findings",
         "prscope.analysis.classify",
         "prscope.analysis.classify.role",
+        "prscope.analysis.findings",
+        "prscope.analysis.findings.dropped_in_change",
+        "prscope.analysis.findings.no_longer_resolves",
         "prscope.analysis.graph",
         "prscope.analysis.graph.build_graph",
         "prscope.analysis.parse_cache",
+        "prscope.analysis.report_graph",
+        "prscope.analysis.report_graph.report_graph",
         "prscope.analysis.resolver",
         "prscope.analysis.resolver.resolve",
         "prscope.analysis.roots",
@@ -938,6 +1050,7 @@
         "prscope.model.changes",
         "prscope.model.diagnostics",
         "prscope.model.ids",
+        "prscope.model.impact",
         "prscope.model.imports",
         "prscope.model.paths",
         "prscope.model.policy",
@@ -1016,13 +1129,14 @@
     {
       "id": "src/prscope/reporting/markdown.py",
       "layer": "reporting",
-      "purpose": "Placeholder Markdown renderer: marker, honesty sentences, commit ids and merge-base, changed Python files in escaped code elements, no-source-change line and Limitations with diagnostic counts",
+      "purpose": "Placeholder Markdown renderer: marker, honesty sentences, commit ids and merge-base, changed Python files, findings with evidence, directly and transitively affected modules with basis, the not-analysed sentence, no-source-change line and Limitations with diagnostic counts; every path and name in escaped code elements",
       "modules": [
         "__future__",
         "__future__.annotations",
         "collections",
         "prscope.model.changes",
         "prscope.model.diagnostics",
+        "prscope.model.impact",
         "prscope.model.report",
         "prscope.reporting.text",
         "prscope.reporting.text.markdown_code"
@@ -1036,6 +1150,21 @@
         "__future__",
         "__future__.annotations",
         "string"
+      ]
+    },
+    {
+      "id": "src/prscope/reporting/why.py",
+      "layer": "reporting",
+      "purpose": "Output of prscope why: one file's import chain to the change, one import per line with file, line, kind and basis, the stronger longer path and only-flags, or why the file is not listed (changed, no path, edges not followed, not analysed); paths escaped",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "prscope.model.changes",
+        "prscope.model.graph",
+        "prscope.model.impact",
+        "prscope.model.paths",
+        "prscope.reporting.text",
+        "prscope.reporting.text.terminal"
       ]
     },
     {
@@ -1058,9 +1187,29 @@
       ]
     },
     {
+      "id": "tests/golden/chain/changes.txt",
+      "layer": "tests",
+      "purpose": "Golden prscope changes output for the chain fixture"
+    },
+    {
+      "id": "tests/golden/chain/comment.md",
+      "layer": "tests",
+      "purpose": "Golden Markdown comment for the chain fixture"
+    },
+    {
       "id": "tests/golden/chain/graph.mmd",
       "layer": "tests",
       "purpose": "Golden prscope graph --format mermaid output for the head of the chain fixture"
+    },
+    {
+      "id": "tests/golden/chain/report.json",
+      "layer": "tests",
+      "purpose": "Golden report.json for the chain fixture (versions normalised)"
+    },
+    {
+      "id": "tests/golden/chain/why.txt",
+      "layer": "tests",
+      "purpose": "Golden prscope why output for src/main.py in the chain fixture"
     },
     {
       "id": "tests/golden/conditional-imports/imports.json",
@@ -1071,6 +1220,41 @@
       "id": "tests/golden/conditional-imports/imports.txt",
       "layer": "tests",
       "purpose": "Golden prscope imports text output for src/report.py (IMPORT_RESOLUTION E15) in the conditional-imports fixture"
+    },
+    {
+      "id": "tests/golden/cycle/changes.txt",
+      "layer": "tests",
+      "purpose": "Golden prscope changes output for the cycle fixture"
+    },
+    {
+      "id": "tests/golden/cycle/comment.md",
+      "layer": "tests",
+      "purpose": "Golden Markdown comment for the cycle fixture"
+    },
+    {
+      "id": "tests/golden/cycle/report.json",
+      "layer": "tests",
+      "purpose": "Golden report.json for the cycle fixture (versions normalised)"
+    },
+    {
+      "id": "tests/golden/deleted-module/changes.txt",
+      "layer": "tests",
+      "purpose": "Golden prscope changes output for the deleted-module fixture"
+    },
+    {
+      "id": "tests/golden/deleted-module/comment.md",
+      "layer": "tests",
+      "purpose": "Golden Markdown comment for the deleted-module fixture"
+    },
+    {
+      "id": "tests/golden/deleted-module/report.json",
+      "layer": "tests",
+      "purpose": "Golden report.json for the deleted-module fixture (versions normalised)"
+    },
+    {
+      "id": "tests/golden/deleted-module/why.txt",
+      "layer": "tests",
+      "purpose": "Golden prscope why output for src/admin.py in the deleted-module fixture"
     },
     {
       "id": "tests/golden/multi-change/changes.txt",
@@ -1106,6 +1290,51 @@
       "id": "tests/integration/__init__.py",
       "layer": "tests",
       "purpose": "Package marker for integration and gate tests"
+    },
+    {
+      "id": "tests/integration/test_blast_fixtures.py",
+      "layer": "tests",
+      "purpose": "Tests that direct and transitive dependents found on head graphs built from git equal the catalogue for pair, chain and no-python-change",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "prscope.analysis.blast_radius",
+        "prscope.analysis.blast_radius.dependents",
+        "prscope.analysis.blast_radius.direct",
+        "prscope.analysis.blast_radius.transitive",
+        "prscope.analysis.graph",
+        "prscope.analysis.graph.build_graph",
+        "prscope.analysis.parse_cache",
+        "prscope.analysis.roots",
+        "prscope.analysis.roots.build_layout",
+        "prscope.git.snapshot",
+        "prscope.model.ids",
+        "prscope.model.imports",
+        "prscope.model.paths",
+        "pytest",
+        "support.catalogue",
+        "support.repo_builder"
+      ]
+    },
+    {
+      "id": "tests/integration/test_changeset_fixtures.py",
+      "layer": "tests",
+      "purpose": "Tests change-set semantics on git fixtures: an __init__ change separating import and package-init dependents, a syntax error in a hub still listing its dependents, changed and dependent tests kept out of affected",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "prscope.analysis.blast_radius",
+        "prscope.analysis.blast_radius.direct",
+        "prscope.analysis.blast_radius.transitive",
+        "prscope.model.impact",
+        "prscope.pipeline",
+        "prscope.pipeline.blast_at",
+        "pytest",
+        "support.catalogue",
+        "support.repo_builder"
+      ]
     },
     {
       "id": "tests/integration/test_gate_g1.py",
@@ -1227,6 +1456,36 @@
       ]
     },
     {
+      "id": "tests/integration/test_gate_g4.py",
+      "layer": "tests",
+      "purpose": "Gate G4: on random graphs of up to 60 nodes the traversal equals a repeated-relaxation oracle (affected set, hops, why-path and best basis, origins, only-flags) with every why-path a real path of its length; SPEC F3 and DATA_MODEL 11 examples; the cycle fixture and a 5,000-node cycle terminate; catalogue-predicted findings exactly; no changed file listed as affected in any fixture",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "hypothesis",
+        "hypothesis.given",
+        "hypothesis.strategies",
+        "json",
+        "prscope.analysis.blast_radius",
+        "prscope.analysis.blast_radius.dependents",
+        "prscope.analysis.blast_radius.direct",
+        "prscope.analysis.blast_radius.transitive",
+        "prscope.model.basis",
+        "prscope.model.changes",
+        "prscope.model.graph",
+        "prscope.model.impact",
+        "prscope.model.paths",
+        "prscope.model.resolution",
+        "prscope.pipeline",
+        "prscope.pipeline.analyze",
+        "prscope.pipeline.blast_at",
+        "pytest",
+        "support.catalogue",
+        "support.repo_builder"
+      ]
+    },
+    {
       "id": "tests/integration/test_graph_fixtures.py",
       "layer": "tests",
       "purpose": "Tests that the cycle fixture's head graph, built from git, has exactly the catalogue's edges and components",
@@ -1285,6 +1544,25 @@
       ]
     },
     {
+      "id": "tests/integration/test_removed_modules.py",
+      "layer": "tests",
+      "purpose": "Tests deleted, renamed and type-changed modules and dropped imports through the pipeline: dependents, import-no-longer-resolves and import-dropped-in-change findings equal the catalogue, stale importers lead back to the ghost, a same-name move is an ordinary dependent, two runs agree",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "prscope.analysis.blast_radius",
+        "prscope.analysis.blast_radius.direct",
+        "prscope.analysis.blast_radius.transitive",
+        "prscope.model.impact",
+        "prscope.pipeline",
+        "prscope.pipeline.blast_at",
+        "pytest",
+        "support.catalogue",
+        "support.repo_builder"
+      ]
+    },
+    {
       "id": "tests/integration/test_resolution_fixtures.py",
       "layer": "tests",
       "purpose": "Tests that every record of the absolute, external-lookalike, missing-module and relative fixtures, parsed from git, resolves to exactly the catalogue's rows",
@@ -1323,6 +1601,21 @@
       ]
     },
     {
+      "id": "tests/integration/test_worked_example.py",
+      "layer": "tests",
+      "purpose": "Tests that DATA_MODEL 11's worked example equals the real report and stages up to the blast radius: changes, stats, affected records, the finding, graph edges with the ghost, test dependents and the merge-base parse count",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "json",
+        "prscope.pipeline",
+        "prscope.pipeline.analyze",
+        "prscope.pipeline.blast_at",
+        "support.repo_builder"
+      ]
+    },
+    {
       "id": "tests/property/__init__.py",
       "layer": "tests",
       "purpose": "Package marker for the Hypothesis property tests"
@@ -1353,6 +1646,28 @@
       ]
     },
     {
+      "id": "tests/property/test_traversal.py",
+      "layer": "tests",
+      "purpose": "Property test: on random graphs of 2-8 nodes with both kinds and bases, the blast radius equals a brute force over every simple path (hops, why, why basis, best basis, strongest path, origins, package-init-only, type-checking-only) and is unchanged by shuffled adjacency and origin order",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "hypothesis",
+        "hypothesis.given",
+        "hypothesis.strategies",
+        "prscope.analysis.blast_radius",
+        "prscope.analysis.blast_radius.dependents",
+        "prscope.model.basis",
+        "prscope.model.changes",
+        "prscope.model.graph",
+        "prscope.model.impact",
+        "prscope.model.paths",
+        "prscope.model.resolution",
+        "random"
+      ]
+    },
+    {
       "id": "tests/support/__init__.py",
       "layer": "tests",
       "purpose": "Marks tests/support as a package of shared test helpers"
@@ -1360,7 +1675,7 @@
     {
       "id": "tests/support/catalogue.py",
       "layer": "tests",
-      "purpose": "Fixture catalogue (pair, fan-in, chain, no-python-change, multi-change, deleted and renamed modules, hostile-paths, syntax-error, hostile-content, conditional-imports, dynamic-imports, tripwire, deep-limit, src-layout, init-packages, namespace-packages, monorepo-two-projects, absolute, external-lookalike, missing-module, relative, cycle) with expected changes, parse results, contexts, module-index tables, resolution rows, graph edges and components and SPEC blast radius",
+      "purpose": "Fixture catalogue (pair, fan-in, worked-example, chain, no-python-change, multi-change, deleted and renamed modules (unused, updated, same-name and roots-moved variants), dropped-import, hostile-paths, syntax-error, hostile-content, conditional-imports, dynamic-imports, tripwire, deep-limit, src-layout, init-packages (and an __init__ change), syntax-error-hub, namespace-packages, monorepo-two-projects, absolute, external-lookalike, missing-module, relative, cycle) with expected changes, parse results, contexts, module-index tables, resolution rows, graph edges and components SPEC blast radius and imports that no longer resolve",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1370,7 +1685,7 @@
     {
       "id": "tests/support/goldens.py",
       "layer": "tests",
-      "purpose": "Golden producer: builds a catalogue fixture, runs the CLI as python -I -m prscope from an empty directory (analyze and changes, or imports for one file), normalises version fields",
+      "purpose": "Golden producer: builds a catalogue fixture, runs the CLI as python -I -m prscope from an empty directory (analyze and changes, plus graph or why for some cases, or imports for one file), normalises version fields",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1498,9 +1813,23 @@
       ]
     },
     {
+      "id": "tests/test_cli_why.py",
+      "layer": "tests",
+      "purpose": "Tests prscope why: a transitive dependent's chain, an unaffected file, a changed file noted with what it depends on, a stale importer leading to the deleted path, a test dependent, and a non-Python path as a usage error",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "pathlib",
+        "support.goldens",
+        "support.goldens.cli",
+        "support.repo_builder"
+      ]
+    },
+    {
       "id": "tests/test_goldens.py",
       "layer": "tests",
-      "purpose": "Tests that report.json, comment.md and changes output equal the reviewed goldens for each golden case",
+      "purpose": "Tests that report.json, comment.md, changes, graph and why outputs equal the reviewed goldens for each golden case",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1587,6 +1916,47 @@
         "prscope.model.imports",
         "pytest",
         "sys"
+      ]
+    },
+    {
+      "id": "tests/unit/analysis/test_blast_radius.py",
+      "layer": "tests",
+      "purpose": "Tests the reverse traversal: SPEC F3 example exactly, diamond tie-break, a cycle through the origin, overlapping origins, empty results, package-init notes, a type-only shortcut beside a longer confirmed path, conditional-only reach and its limiting edge, strongest-before-smallest, per-level predecessors, a confirmed-only followed set, import before package-init, BlastPolicy and Affected checks, a 3,000-long chain; Finding evidence checks",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "prscope.analysis.blast_radius",
+        "prscope.analysis.blast_radius.dependents",
+        "prscope.analysis.blast_radius.direct",
+        "prscope.analysis.blast_radius.transitive",
+        "prscope.model.basis",
+        "prscope.model.changes",
+        "prscope.model.graph",
+        "prscope.model.impact",
+        "prscope.model.paths",
+        "prscope.model.policy",
+        "prscope.model.resolution",
+        "pytest"
+      ]
+    },
+    {
+      "id": "tests/unit/analysis/test_changeset.py",
+      "layer": "tests",
+      "purpose": "Tests change-set semantics on hand-built graphs: origins by change kind, source and test dependents apart, a tests-only change, a changed file noted once, the package-init-only and type-checking-only flags, and each structural finding",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "prscope.analysis.changeset",
+        "prscope.analysis.changeset.blast_radius",
+        "prscope.analysis.changeset.origins",
+        "prscope.analysis.changeset.structural_findings",
+        "prscope.model.basis",
+        "prscope.model.changes",
+        "prscope.model.graph",
+        "prscope.model.impact",
+        "prscope.model.imports",
+        "prscope.model.paths",
+        "prscope.model.resolution"
       ]
     },
     {
@@ -1738,6 +2108,26 @@
         "support.repo_builder",
         "sys",
         "warnings"
+      ]
+    },
+    {
+      "id": "tests/unit/analysis/test_report_graph.py",
+      "layer": "tests",
+      "purpose": "Tests the report graph: induced on changed and affected files, node and edge caps keeping the nearest hops, lines capped with the count, conditional edges kept with reasons, ReportPolicy checks",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "prscope.analysis.blast_radius",
+        "prscope.analysis.blast_radius.dependents",
+        "prscope.analysis.report_graph",
+        "prscope.analysis.report_graph.report_graph",
+        "prscope.model.basis",
+        "prscope.model.changes",
+        "prscope.model.graph",
+        "prscope.model.paths",
+        "prscope.model.policy",
+        "prscope.model.resolution",
+        "pytest"
       ]
     },
     {
@@ -1963,6 +2353,50 @@
         "prscope.reporting.text.markdown_code",
         "prscope.reporting.text.terminal",
         "pytest"
+      ]
+    },
+    {
+      "id": "tools/bench_blast.py",
+      "layer": "tools",
+      "purpose": "Benchmark for gate G4: stage times up to the blast radius (changes, snapshots and parse, index and graph, blast radius, findings, report graph) and pipeline.analyze on large_synthetic with its hub changed, plus the traversal on a 5,000-node single cycle and blast_at on the cycle fixture",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "argparse",
+        "collections.abc",
+        "os",
+        "pathlib",
+        "platform",
+        "prscope",
+        "prscope.analysis.blast_radius",
+        "prscope.analysis.blast_radius.dependents",
+        "prscope.analysis.changeset",
+        "prscope.analysis.changeset.blast_radius",
+        "prscope.analysis.changeset.ghost_paths",
+        "prscope.analysis.changeset.structural_findings",
+        "prscope.analysis.findings",
+        "prscope.analysis.findings.dropped_in_change",
+        "prscope.analysis.findings.no_longer_resolves",
+        "prscope.analysis.parse_cache",
+        "prscope.analysis.report_graph",
+        "prscope.analysis.report_graph.report_graph",
+        "prscope.analysis.roots",
+        "prscope.analysis.roots.build_layout",
+        "prscope.git",
+        "prscope.git.runner",
+        "prscope.model.basis",
+        "prscope.model.changes",
+        "prscope.model.graph",
+        "prscope.model.paths",
+        "prscope.model.resolution",
+        "prscope.pipeline",
+        "support.catalogue",
+        "support.repo_builder",
+        "support.repo_builder.build",
+        "support.repo_builder.large_synthetic",
+        "sys",
+        "tempfile",
+        "time"
       ]
     },
     {
@@ -2201,6 +2635,91 @@
       "kind": "python"
     },
     {
+      "from": "src/prscope/analysis/blast_radius.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/blast_radius.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/blast_radius.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/blast_radius.py",
+      "to": "src/prscope/model/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/blast_radius.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/blast_radius.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/blast_radius.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/blast_radius.py",
+      "to": "src/prscope/model/resolution.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/changeset.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/changeset.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/changeset.py",
+      "to": "src/prscope/analysis/blast_radius.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/changeset.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/changeset.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/changeset.py",
+      "to": "src/prscope/model/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/changeset.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/changeset.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/changeset.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/analysis/classify.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -2238,6 +2757,56 @@
     {
       "from": "src/prscope/analysis/dynamic.py",
       "to": "src/prscope/analysis/aliases.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/findings.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/findings.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/findings.py",
+      "to": "src/prscope/analysis/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/findings.py",
+      "to": "src/prscope/analysis/resolver.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/findings.py",
+      "to": "src/prscope/analysis/roots.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/findings.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/findings.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/findings.py",
+      "to": "src/prscope/model/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/findings.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/findings.py",
+      "to": "src/prscope/model/resolution.py",
       "kind": "python"
     },
     {
@@ -2421,6 +2990,41 @@
       "kind": "python"
     },
     {
+      "from": "src/prscope/analysis/report_graph.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/report_graph.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/report_graph.py",
+      "to": "src/prscope/model/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/report_graph.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/report_graph.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/report_graph.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/report_graph.py",
+      "to": "src/prscope/model/report.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/analysis/resolver.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -2556,6 +3160,11 @@
       "kind": "python"
     },
     {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/reporting/why.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/git/changes.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -2746,6 +3355,41 @@
       "kind": "python"
     },
     {
+      "from": "src/prscope/model/impact.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/model/impact.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/model/impact.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/impact.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/impact.py",
+      "to": "src/prscope/model/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/impact.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/impact.py",
+      "to": "src/prscope/model/resolution.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/model/imports.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -2766,6 +3410,26 @@
       "kind": "python"
     },
     {
+      "from": "src/prscope/model/policy.py",
+      "to": "pyproject.toml",
+      "kind": "path-ref"
+    },
+    {
+      "from": "src/prscope/model/policy.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/model/policy.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/model/policy.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/model/report.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -2777,12 +3441,32 @@
     },
     {
       "from": "src/prscope/model/report.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report.py",
       "to": "src/prscope/model/changes.py",
       "kind": "python"
     },
     {
       "from": "src/prscope/model/report.py",
       "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report.py",
+      "to": "src/prscope/model/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report.py",
+      "to": "src/prscope/model/resolution.py",
       "kind": "python"
     },
     {
@@ -2827,7 +3511,22 @@
     },
     {
       "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/analysis/blast_radius.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/analysis/changeset.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
       "to": "src/prscope/analysis/classify.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/analysis/findings.py",
       "kind": "python"
     },
     {
@@ -2838,6 +3537,11 @@
     {
       "from": "src/prscope/pipeline.py",
       "to": "src/prscope/analysis/parse_cache.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/analysis/report_graph.py",
       "kind": "python"
     },
     {
@@ -2893,6 +3597,11 @@
     {
       "from": "src/prscope/pipeline.py",
       "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/model/impact.py",
       "kind": "python"
     },
     {
@@ -3077,6 +3786,11 @@
     },
     {
       "from": "src/prscope/reporting/markdown.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/markdown.py",
       "to": "src/prscope/model/report.py",
       "kind": "python"
     },
@@ -3087,6 +3801,46 @@
     },
     {
       "from": "src/prscope/reporting/markdown.py",
+      "to": "src/prscope/reporting/text.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/why.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/why.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/why.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/why.py",
+      "to": "src/prscope/model/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/why.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/why.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/why.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/why.py",
       "to": "src/prscope/reporting/text.py",
       "kind": "python"
     },
@@ -3114,6 +3868,106 @@
       "from": "tests/conftest.py",
       "to": "tests/support/repo_builder.py",
       "kind": "python-sibling"
+    },
+    {
+      "from": "tests/integration/test_blast_fixtures.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_blast_fixtures.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_blast_fixtures.py",
+      "to": "src/prscope/analysis/blast_radius.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_blast_fixtures.py",
+      "to": "src/prscope/analysis/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_blast_fixtures.py",
+      "to": "src/prscope/analysis/parse_cache.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_blast_fixtures.py",
+      "to": "src/prscope/analysis/roots.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_blast_fixtures.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_blast_fixtures.py",
+      "to": "src/prscope/git/snapshot.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_blast_fixtures.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_blast_fixtures.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_blast_fixtures.py",
+      "to": "src/prscope/model/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_blast_fixtures.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_blast_fixtures.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
+      "from": "tests/integration/test_changeset_fixtures.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_changeset_fixtures.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_changeset_fixtures.py",
+      "to": "src/prscope/analysis/blast_radius.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_changeset_fixtures.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_changeset_fixtures.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_changeset_fixtures.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_changeset_fixtures.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
     },
     {
       "from": "tests/integration/test_gate_g1.py",
@@ -3351,6 +4205,66 @@
       "kind": "fixture"
     },
     {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/analysis/blast_radius.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/model/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/model/resolution.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
       "from": "tests/integration/test_graph_fixtures.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -3516,6 +4430,41 @@
       "kind": "fixture"
     },
     {
+      "from": "tests/integration/test_removed_modules.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_removed_modules.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_removed_modules.py",
+      "to": "src/prscope/analysis/blast_radius.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_removed_modules.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_removed_modules.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_removed_modules.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_removed_modules.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
       "from": "tests/integration/test_resolution_fixtures.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -3586,6 +4535,21 @@
       "kind": "python"
     },
     {
+      "from": "tests/integration/test_worked_example.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_worked_example.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_worked_example.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
       "from": "tests/property/test_parse.py",
       "to": "src/prscope/__init__.py",
       "kind": "python"
@@ -3633,6 +4597,56 @@
     {
       "from": "tests/property/test_parse.py",
       "to": "src/prscope/model/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/property/test_traversal.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/property/test_traversal.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/property/test_traversal.py",
+      "to": "src/prscope/analysis/blast_radius.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/property/test_traversal.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/property/test_traversal.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/property/test_traversal.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/property/test_traversal.py",
+      "to": "src/prscope/model/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/property/test_traversal.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/property/test_traversal.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/property/test_traversal.py",
+      "to": "src/prscope/model/resolution.py",
       "kind": "python"
     },
     {
@@ -3706,6 +4720,26 @@
       "kind": "python-sibling"
     },
     {
+      "from": "tests/test_cli_why.py",
+      "to": "README.md",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/test_cli_why.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
+      "from": "tests/test_cli_why.py",
+      "to": "tests/support/goldens.py",
+      "kind": "python-sibling"
+    },
+    {
+      "from": "tests/test_cli_why.py",
+      "to": "tests/support/repo_builder.py",
+      "kind": "python-sibling"
+    },
+    {
       "from": "tests/test_goldens.py",
       "to": "tests/support/goldens.py",
       "kind": "python-sibling"
@@ -3764,6 +4798,136 @@
       "from": "tests/unit/analysis/test_bindings.py",
       "to": "src/prscope/model/imports.py",
       "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_blast_radius.py",
+      "to": "README.md",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/unit/analysis/test_blast_radius.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_blast_radius.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_blast_radius.py",
+      "to": "src/prscope/analysis/blast_radius.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_blast_radius.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_blast_radius.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_blast_radius.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_blast_radius.py",
+      "to": "src/prscope/model/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_blast_radius.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_blast_radius.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_blast_radius.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_blast_radius.py",
+      "to": "src/prscope/model/resolution.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_changeset.py",
+      "to": "README.md",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/unit/analysis/test_changeset.py",
+      "to": "pyproject.toml",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/unit/analysis/test_changeset.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_changeset.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_changeset.py",
+      "to": "src/prscope/analysis/changeset.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_changeset.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_changeset.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_changeset.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_changeset.py",
+      "to": "src/prscope/model/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_changeset.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_changeset.py",
+      "to": "src/prscope/model/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_changeset.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_changeset.py",
+      "to": "src/prscope/model/resolution.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_changeset.py",
+      "to": "tests/conftest.py",
+      "kind": "path-ref"
     },
     {
       "from": "tests/unit/analysis/test_classify.py",
@@ -4124,6 +5288,61 @@
       "from": "tests/unit/analysis/test_parser.py",
       "to": "tests/conftest.py",
       "kind": "fixture"
+    },
+    {
+      "from": "tests/unit/analysis/test_report_graph.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_report_graph.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_report_graph.py",
+      "to": "src/prscope/analysis/blast_radius.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_report_graph.py",
+      "to": "src/prscope/analysis/report_graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_report_graph.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_report_graph.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_report_graph.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_report_graph.py",
+      "to": "src/prscope/model/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_report_graph.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_report_graph.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_report_graph.py",
+      "to": "src/prscope/model/resolution.py",
+      "kind": "python"
     },
     {
       "from": "tests/unit/analysis/test_resolver.py",
@@ -4503,6 +5722,91 @@
     {
       "from": "tests/unit/reporting/test_text.py",
       "to": "src/prscope/reporting/text.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/analysis/blast_radius.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/analysis/changeset.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/analysis/findings.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/analysis/parse_cache.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/analysis/report_graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/analysis/roots.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/git/runner.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/model/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/model/resolution.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/pipeline.py",
       "kind": "python"
     },
     {

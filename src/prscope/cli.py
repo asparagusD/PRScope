@@ -4,7 +4,7 @@ Exit codes (SPEC §6, A17): 0 the analysis ran; 1 an internal error; 2 invalid u
 invalid commit id. Errors are one line on stderr; --debug adds the traceback.
 
 Subcommands arrive one per feature chunk (A17): C2.4 adds ``analyze``, C3.5 ``changes``,
-C4.5 ``imports``, C5.5 ``graph``.
+C4.5 ``imports``, C5.5 ``graph``, C6.5 ``why``.
 """
 
 from __future__ import annotations
@@ -30,11 +30,13 @@ from prscope.pipeline import (
     explain_file,
     graph_at,
     inspect_file,
+    why_at,
 )
 from prscope.reporting import changes as changes_output
 from prscope.reporting import graph as graph_output
 from prscope.reporting import imports as imports_output
 from prscope.reporting import markdown
+from prscope.reporting import why as why_output
 
 EXIT_OK, EXIT_INTERNAL_ERROR, EXIT_USAGE = 0, 1, 2
 OBJECT_ID = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
@@ -89,6 +91,12 @@ def _parser() -> _Parser:
         "--explain", metavar="PATH", help="show how each import of one file resolves"
     )
     graph.add_argument("--debug", action="store_true", help="print a traceback on failure")
+    why = commands.add_parser("why", help="explain why one file is or is not affected")
+    why.add_argument("path", help="the repository path of a .py file at head")
+    why.add_argument("--repo", type=Path, default=Path("."), help="the repository")
+    why.add_argument("--base", type=_object_id, required=True, help="base commit id")
+    why.add_argument("--head", type=_object_id, required=True, help="head commit id")
+    why.add_argument("--debug", action="store_true", help="print a traceback on failure")
     return parser
 
 
@@ -166,6 +174,21 @@ def _graph(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _why(args: argparse.Namespace) -> int:
+    path = RepoPath.parse(args.path, DEFAULT_INGEST.max_path_length)
+    if path is None:
+        sys.stderr.write("prscope: error: the path is not a repository path\n")
+        return EXIT_USAGE
+    try:
+        answer = why_at(args.repo, args.base, args.head, path)
+    except NotAPythonFile:
+        sys.stderr.write("prscope: error: the path is not a Python file in the head graph\n")
+        return EXIT_USAGE
+    sys.stdout.buffer.write(why_output.render_text(answer).encode("utf-8"))
+    sys.stdout.flush()
+    return EXIT_OK
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
@@ -174,7 +197,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     # The only environment read for git: PATH and SYSTEMROOT, nothing else (ADR-0018).
     runner.set_host(runner.Host.from_environment(os.environ))
     try:
-        command = {"analyze": _analyze, "changes": _changes, "imports": _imports, "graph": _graph}
+        command = {
+            "analyze": _analyze,
+            "changes": _changes,
+            "imports": _imports,
+            "graph": _graph,
+            "why": _why,
+        }
         return command[args.command](args)
     except (runner.CommitNotFound, runner.InvalidRevision):
         sys.stderr.write("prscope: error: a commit id given is not a commit in --repo\n")

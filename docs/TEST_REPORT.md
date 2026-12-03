@@ -10,7 +10,7 @@ Status values: `pass`, `fail`, `not run`, `not verified`. Evidence is a command 
 | G1 | C3.G | **pass** | see "G1 evidence" below; CI run 47134061841 |
 | G2 | C4.G | **pass** | see "G2 evidence" below; CI run 47159142841 |
 | G3 | C5.G | **pass** | see "G3 evidence" below; CI run 47179820062 |
-| G4 | C6.G | not run | |
+| G4 | C6.G | **pass** | see "G4 evidence" below; CI run 47199073546 |
 | G5 | C7.G | not run | |
 | G6 | C8.G | not run | |
 | G7 | C12.G | not run | |
@@ -215,26 +215,62 @@ Scope notes:
 
 Verdict: **G3: PASS.**
 
+## G4 evidence (2026-12-04)
+
+The gate checks are in `tests/integration/test_gate_g4.py` and `tools/bench_blast.py` (commit e532bb9). Each item names its proof.
+
+1. **The traversal equals a separately written oracle.** `test_traversal_equals_the_relaxation_oracle` generates directed graphs of 2–60 nodes: random edges of both kinds and both bases, reasons including type-checking, a long cycle half of the time, 1–5 origins, and both followed sets. The oracle shares no code or method with the breadth-first walk. It runs repeated relaxation over every edge until nothing changes, for distance, the best weakest edge among shortest paths, the best weakest edge over any path, reachability per origin, and reachability without package-init or type-checking-only edges. Checked for every dependent: the affected set, hops, the why-path's basis, the best basis, origins and both only-flags. Each why-path is a real, simple path of exactly `hops` followed edges ending at an origin, and its weakest edge is `why_basis`.
+   - Under `CI=1` (`prscope-ci`): `500 passing, 0 failing, and 88 invalid test cases`.
+   - The C6.2 simple-path oracle (`tests/property/test_traversal.py`, up to 8 nodes, also checks the lexicographic tie-break and `strongest_why`): `500 passing, 0 failing`.
+   - Mutation check: following every edge basis, or dropping the best-path basis, each made the relaxation oracle fail. Both were reverted.
+2. **SPEC §5 F3 and DATA_MODEL §11 are reproduced exactly.** `test_spec_f3_example`: direct `admin, payments, users`, transitive `main`, `auth` in neither. `test_data_model_worked_example` and `tests/integration/test_worked_example.py`: every affected record, the finding, the stats, the eight head edges with the ghost, the test dependents and the two merge-base parses. Two statements in DATA_MODEL §11 were wrong and were fixed in C6.5; the code was right.
+3. **Cycles terminate.** `test_the_cycle_fixture_terminates` (`b` and `c`, the five-cycle untouched) and `test_a_5000_node_single_cycle_terminates` (4,999 dependents, hops 1 to 4,999). Times are in docs/BENCHMARKS.md, "Blast radius". The first measurement, 8.023 s for the 5,000-node cycle, was quadratic path rebuilding. DEBUG_LOG has the entry; 812718d fixed it, and the time is now 0.420 s.
+4. **Findings are exactly the catalogue's.** `test_findings_are_exactly_the_catalogue_prediction`, over the 8 fixtures whose entries predict findings. These include deleted, deleted-to-symlink, deleted-unused, renamed with a stale importer, renamed with every reference updated (no finding), a same-name move (no finding), roots moved (`roots_changed`) and dropped-import. Both `import-no-longer-resolves` and `import-dropped-in-change` are compared.
+5. **No changed file is listed.** `test_no_changed_file_is_ever_listed_as_affected`, over all 33 catalogue fixtures: no head or old path of a changed file is in `affected` or `test_dependents`.
+6. **5,000 modules with a hub changed.** `pipeline.analyze` takes **4.100 s**, under the 10 s budget of ARCHITECTURE §9, with stage times in docs/BENCHMARKS.md. This was measured on Windows (Ryzen 5 5600X), not `ubuntu-latest`; C13.2 measures there.
+7. **Other TEST_STRATEGY G4 conditions.**
+   - SPEC §11 cases 2–4 and 9–11 pass (table below).
+   - Case 16: two runs of `large_synthetic(2000, 1)`, 1.905 s and 1.874 s, byte-identical. This was a scratch measurement; `test_large.py` is a follow-up.
+   - The ghost, type-change and roots-caveat fixtures give their findings (item 4).
+   - Two runs give byte-identical `report.json`: `test_analyze_writes_a_deterministic_report`, the goldens, and case 16.
+8. **Checks.**
+   - Local `python tools/dev.py verify`: OK, 999 passed.
+   - `graph-check OK: 710 files, 682 edges, 0 without purpose, 0 stale outputs, 0 forbidden edges (9 rules)`.
+   - CI run 47199073546 on PR 6 at e532bb9:
+
+| CI leg | Result |
+|---|---|
+| ubuntu-latest, Python 3.11 | `999 passed, 1 skipped in 58.36s`, `verify OK: 6 steps` |
+| ubuntu-latest, Python 3.15 | `1000 passed in 65.05s (0:01:05)`, `verify OK: 6 steps` |
+| windows-latest, Python 3.11 | `999 passed, 1 skipped in 180.79s (0:03:00)`, `verify OK: 6 steps` |
+| windows-latest, Python 3.15 | `1000 passed in 174.72s (0:02:54)`, `verify OK: 6 steps` |
+
+Scope notes:
+- report.json carries each why-path in full, so its size grows with the square of a chain's depth. A 5,000-module chain would make a very large report. The cap on affected records bounds the count, not the length (PROGRESS follow-up, before C8.1).
+- Not built yet, and recorded in PROGRESS follow-ups: the bulk-added-files fixture (ADR-0007), the PEP 810 lazy-import ADR, and `tests/integration/test_large.py`.
+
+Verdict: **G4: PASS.**
+
 ## SPEC §11 test cases
 
 | # | Case | Test file | Status |
 |---|---|---|---|
 | 1 | One file importing another | `tests/integration/test_gate_g3.py` (E1), `tests/unit/analysis/test_graph.py` | pass at graph level (G3); blast radius in C6 |
-| 2 | Multiple direct dependents | | not run |
-| 3 | Multi-level chains | | not run |
-| 4 | Circular imports | | not run |
+| 2 | Multiple direct dependents | `tests/integration/test_blast_fixtures.py` (`chain`), `tests/integration/test_gate_g4.py` | pass (G4): three direct dependents of `auth` |
+| 3 | Multi-level chains | `tests/unit/analysis/test_blast_radius.py` (F3 example, a 3,000-long chain), `tests/integration/test_blast_fixtures.py` | pass (G4) |
+| 4 | Circular imports | `tests/integration/test_gate_g4.py` (`cycle` fixture, a 5,000-node cycle), `tests/unit/analysis/test_blast_radius.py` | pass (G4): terminates, the changed file is never listed |
 | 5 | Relative imports | `tests/integration/test_gate_g3.py` (E5–E9), `relative` fixture in `tests/integration/test_resolution_fixtures.py` | pass at graph level (G3), including beyond the top-level package |
 | 6 | Absolute imports | `tests/integration/test_gate_g3.py` (E1–E4), `absolute` fixture | pass at graph level (G3), with `__init__` edges |
 | 7 | External package imports | `tests/integration/test_gate_g3.py` (E11, E12, E23), `external-lookalike` fixture | pass at graph level (G3): no edge, never by file name |
 | 8 | Missing modules | `tests/integration/test_gate_g3.py` (E13), `missing-module` fixture | pass at graph level (G3): `unresolved-internal`, no edge |
-| 9 | Deleted modules | | not run |
-| 10 | Renamed modules | | not run |
-| 11 | Multiple changed files | | not run |
+| 9 | Deleted modules | `tests/integration/test_removed_modules.py`, `tests/integration/test_gate_g4.py` | pass (G4): ghosts keep stale importers, one finding per importing line |
+| 10 | Renamed modules | `tests/integration/test_removed_modules.py`, `tests/integration/test_gate_g4.py` | pass (G4): stale importers only; none when references were updated |
+| 11 | Multiple changed files | `tests/unit/analysis/test_blast_radius.py`, `tests/golden/multi-change` | pass (G4): one multi-source search, nearest origin wins, every origin listed |
 | 12 | Files with syntax errors | `tests/unit/analysis/test_parser.py`, `tests/integration/test_parse_stage.py` | pass at parse level (G2): a syntax error and NUL bytes are not analysed with their diagnostic, every other file's outcome is intact, and the report completes; the report section wording comes in C8.2 |
 | 13 | Packages containing `__init__.py` | `tests/integration/test_gate_g3.py` (E2, E3, E18, E19, E21, E22), `init-packages` fixture | pass at graph level (G3) |
 | 14 | Namespace packages | `tests/integration/test_gate_g3.py` (E10), `namespace-packages` fixture | pass at graph level (G3): no file, no init edge, open namespace external |
 | 15 | Test files importing modified modules | | not run |
-| 16 | Large dependency graphs | | not run |
+| 16 | Large dependency graphs | docs/BENCHMARKS.md, "Blast radius" | pass by measurement (G4): 2,000 modules in 1.905 s and 1.874 s, byte-identical; `test_large.py` still to write |
 | — | Risk algorithm in isolation | | not run |
 | — | Report with no affected modules | | not run |
 

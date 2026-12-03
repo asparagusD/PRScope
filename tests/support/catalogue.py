@@ -8,7 +8,7 @@ Each ``expected`` holds only facts the fixture itself determines (honest-impact 
 
 from __future__ import annotations
 
-from support.repo_builder import AddSymlink, Delete, Fixture, Modify, Rename
+from support.repo_builder import Add, AddSymlink, Delete, Fixture, Modify, Rename
 
 SRC_ROOTS = b'[tool.prscope]\nsource_roots = ["src"]\n'
 
@@ -61,6 +61,23 @@ FAN_IN = Fixture(
     },
 )
 
+# DATA_MODEL §11: the SPEC §2 repository with admin.py also importing notifications, which
+# the pull request deletes while auth.py is modified. Line counts and SHAs are this
+# fixture's own; DATA_MODEL calls its numbers illustrative.
+WORKED_EXAMPLE = Fixture(
+    "worked-example",
+    base={
+        **FAN_IN.base,
+        b"src/admin.py": b"import auth\nimport notifications\n",
+    },
+    head=[Modify(b"src/auth.py", AUTH_CHANGED), Delete(b"src/notifications.py")],
+    expected={
+        "changed": [("src/auth.py", "modified"), ("src/notifications.py", "deleted")],
+        "direct": ["src/admin.py", "src/payments.py", "src/users.py"],
+        "transitive": ["src/main.py"],
+    },
+)
+
 NO_PYTHON_CHANGE = Fixture(
     "no-python-change",
     base={b"README.md": b"# Example\n", b"app.py": b"import util\n", b"util.py": b""},
@@ -94,13 +111,41 @@ DELETED_MODULE = Fixture(
     "deleted-module",
     base=E20_BASE,
     head=[Delete(b"src/auth.py")],
-    expected={"changed": [("src/auth.py", "deleted")]},
+    expected={
+        "changed": [("src/auth.py", "deleted")],
+        "direct": ["src/admin.py", "src/users.py"],
+        "transitive": [],
+        "no_longer_resolves": [
+            ("src/admin.py", 1, "auth", "src/auth.py"),
+            ("src/users.py", 1, "auth", "src/auth.py"),
+        ],
+    },
 )
 DELETED_MODULE_SYMLINK = Fixture(
     "deleted-module-symlink",
     base=E20_BASE,
     head=[Delete(b"src/auth.py"), AddSymlink(b"src/auth.py", b"users.py")],
-    expected={"changed": [("src/auth.py", "type-changed")]},
+    expected={
+        "changed": [("src/auth.py", "type-changed")],
+        "direct": ["src/admin.py", "src/users.py"],
+        "transitive": [],
+        "no_longer_resolves": [
+            ("src/admin.py", 1, "auth", "src/auth.py"),
+            ("src/users.py", 1, "auth", "src/auth.py"),
+        ],
+    },
+)
+# ADR-0007: a deleted module that nothing imported has no dependents and no finding.
+DELETED_MODULE_UNUSED = Fixture(
+    "deleted-module-unused",
+    base={**E20_BASE, b"src/users.py": b"TOKEN = 1\n", b"src/admin.py": b"import users\n"},
+    head=[Delete(b"src/auth.py")],
+    expected={
+        "changed": [("src/auth.py", "deleted")],
+        "direct": [],
+        "transitive": [],
+        "no_longer_resolves": [],
+    },
 )
 
 # IMPORT_RESOLUTION E20: auth.py renamed (with an edit), one importer updated, one not.
@@ -118,6 +163,82 @@ RENAMED_MODULE = Fixture(
     expected={
         "changed": [("src/authentication.py", "renamed"), ("src/users.py", "modified")],
         "renamed_from": {"src/authentication.py": "src/auth.py"},
+        # users.py now imports the new path, but it is changed, so never affected.
+        "direct": ["src/admin.py"],
+        "transitive": [],
+        "no_longer_resolves": [("src/admin.py", 1, "auth", "src/auth.py")],
+        "dropped": [],  # users.py followed the rename: auth.py is now authentication.py
+    },
+)
+
+# ADR-0007: every importer updated in the same pull request, so nothing still names auth.
+RENAMED_MODULE_UPDATED = Fixture(
+    "renamed-module-updated",
+    base=E20_BASE,
+    head=[
+        Rename(b"src/auth.py", b"src/authentication.py"),
+        Modify(b"src/users.py", b"from authentication import verify_token\n"),
+        Modify(b"src/admin.py", b"import authentication\n"),
+    ],
+    expected={
+        "changed": [
+            ("src/admin.py", "modified"),
+            ("src/authentication.py", "renamed"),
+            ("src/users.py", "modified"),
+        ],
+        "direct": [],
+        "transitive": [],
+        "no_longer_resolves": [],
+        "dropped": [],
+    },
+)
+
+# ADR-0007: a changed file that stops importing a module gives the information finding
+# import-dropped-in-change; the module it still imports gives none.
+DROPPED_IMPORT = Fixture(
+    "dropped-import",
+    base={
+        b"src/auth.py": b"VALUE = 1\n",
+        b"src/util.py": b"VALUE = 2\n",
+        b"src/billing.py": b"import auth\nimport util\n",
+        b"src/api.py": b"import billing\n",
+    },
+    head=[Modify(b"src/billing.py", b"import auth\n")],
+    expected={
+        "changed": [("src/billing.py", "modified")],
+        "direct": ["src/api.py"],
+        "transitive": [],
+        "no_longer_resolves": [],
+        "dropped": [("src/billing.py", "util", "src/util.py")],
+    },
+)
+
+# A move between roots that keeps the dotted name `auth` (src/auth.py -> auth.py): the
+# unchanged importer resolves to the new path, an ordinary dependent, and nothing is lost.
+RENAMED_MODULE_SAME_NAME = Fixture(
+    "renamed-module-same-name",
+    base={b"src/auth.py": E20_BASE[b"src/auth.py"], b"src/users.py": E20_BASE[b"src/users.py"]},
+    head=[Rename(b"src/auth.py", b"auth.py")],
+    expected={
+        "changed": [("auth.py", "renamed")],
+        "renamed_from": {"auth.py": "src/auth.py"},
+        "direct": ["src/users.py"],
+        "transitive": [],
+        "no_longer_resolves": [],
+    },
+)
+
+# ADR-0007 roots caveat: adding src/__init__.py makes src a package, not a root (A32), so
+# the unchanged `import core` stops resolving although no module was deleted.
+ROOTS_MOVED = Fixture(
+    "roots-moved",
+    base={b"src/core.py": b"VALUE = 1\n", b"src/main.py": b"import core\n"},
+    head=[Add(b"src/__init__.py", b"")],
+    expected={
+        "changed": [("src/__init__.py", "added")],
+        "direct": [],
+        "transitive": [],
+        "no_longer_resolves": [("src/main.py", 1, "core", "src/core.py", "roots_changed")],
     },
 )
 
@@ -482,6 +603,47 @@ INIT_PACKAGES = Fixture(
                 "ambiguous": [],
             }
         },
+    },
+)
+
+# A5, ADR-0005: an active change to src/app/__init__.py. loader.py imports a name the
+# package itself binds (an import edge). cli.py (`from app.services import ...`) and
+# api/users.py (`from .. import config`, a submodule) reach it only as a parent package,
+# through package-init edges.
+INIT_PACKAGES_INIT_CHANGE = Fixture(
+    "init-packages-init-change",
+    base={**INIT_PACKAGES.base, b"src/loader.py": b"from app import load\n"},
+    head=[
+        Modify(
+            b"src/app/__init__.py",
+            b"def load():\n    return {'debug': True}\n\n\nconfig = load()\n",
+        )
+    ],
+    expected={
+        "changed": [("src/app/__init__.py", "modified")],
+        "direct": ["src/app/api/users.py", "src/app/cli.py", "src/loader.py"],
+        "transitive": [],
+        "package_init_only": ["src/app/api/users.py", "src/app/cli.py"],
+        "init_changed": {"dependents": "3", "package": "app", "package_init_only": "2"},
+    },
+)
+
+# A syntax error introduced in a hub: its importers' edges come from their own parses, so
+# the hub's dependents are still found, and the finding says how many there are.
+SYNTAX_ERROR_HUB = Fixture(
+    "syntax-error-hub",
+    base={
+        b"src/hub.py": b"def f():\n    return 1\n",
+        b"src/a.py": b"import hub\n",
+        b"src/b.py": b"from hub import f\n",
+        b"src/c.py": b"import a\n",
+    },
+    head=[Modify(b"src/hub.py", b"def f(:\n    return 1\n")],
+    expected={
+        "changed": [("src/hub.py", "modified")],
+        "direct": ["src/a.py", "src/b.py"],
+        "transitive": ["src/c.py"],
+        "parse_failed": {"dependents": "3", "diagnostic": "syntax-error"},
     },
 )
 
@@ -985,10 +1147,16 @@ CATALOGUE: dict[str, Fixture] = {
         FAN_IN,
         CHAIN,
         NO_PYTHON_CHANGE,
+        WORKED_EXAMPLE,
         MULTI_CHANGE,
         DELETED_MODULE,
         DELETED_MODULE_SYMLINK,
+        DELETED_MODULE_UNUSED,
         RENAMED_MODULE,
+        RENAMED_MODULE_UPDATED,
+        DROPPED_IMPORT,
+        RENAMED_MODULE_SAME_NAME,
+        ROOTS_MOVED,
         HOSTILE_PATHS,
         SYNTAX_ERROR,
         HOSTILE_CONTENT,
@@ -999,6 +1167,8 @@ CATALOGUE: dict[str, Fixture] = {
         SRC_LAYOUT,
         SRC_LAYOUT_PACKAGE,
         INIT_PACKAGES,
+        INIT_PACKAGES_INIT_CHANGE,
+        SYNTAX_ERROR_HUB,
         NAMESPACE_PACKAGES,
         MONOREPO_TWO_PROJECTS,
         ABSOLUTE,
