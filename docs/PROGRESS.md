@@ -13,7 +13,7 @@ Time: planned 1.5 / actual 1.0. Measured from git and file timestamps: the C0 pl
 - [x] C0.7 guardrails + logs
 
 ## C1 system design
-Time: planned 8 / actual 1.6. Measured from git and file timestamps: the C1 plan began about 18:05 +0600; first commit 18:16; G0 recorded about 19:40.
+Time: planned 8 (2.25 in the close brief) / actual 1.6 (about 1 h 37 min). Measured from git and file timestamps: the C1 plan began about 18:05 +0600; first commit 18:16; merge fb84aec at 19:36; close finished 19:42.
 Gate: G0 (design complete and reviewed): **G0: PASS** (2026-12-03, docs/TEST_REPORT.md)
 - [x] C1.1 architecture + amendments
 - [x] C1.2 import resolution
@@ -198,6 +198,9 @@ History is never rewritten; known faults in pushed commits are recorded here.
   - ca92d33: 430 (the C1.6c alignment, a brief-fixed commit);
   - 01d0619: 248;
   - the C1.G commit, which carries the G0 review fixes as one gate commit.
+- **C1 close:**
+  - PR 1 was merged during C1.G, before the close brief arrived, with subject `merge(C1): system design`. The close brief asked for `merge(C1): system design and decisions` and the PR title "C1: System design". The PR title and body were edited afterwards (bullets from `git log` plus the decision table). The merge commit is not rewritten.
+  - Two MCP checks planned in C1 were run late, at close. `claude-code-docs` (planned for C1.6, subagent tool restrictions) confirmed that the `tools` field limits a subagent to the listed tools. The `github` server (planned for C1.G) confirmed PR 1 merged, 15 commits, 32 files. Neither changes any decision.
 - **Subjects over the 72-character limit.** Six subjects are longer than the CLAUDE.md format allows:
   - 64bc00f (90 characters);
   - 1c36af3 (82);
