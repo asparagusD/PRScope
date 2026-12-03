@@ -5,8 +5,8 @@ The git stages are real (C3.5): both commits are resolved and the changed files 
 the merge-base. The parse stage is real (C4.5): the head snapshot is parsed in ADR-0007's
 order through a blob-keyed cache. The head graph is real (C5.5): roots from the head tree
 (configuration arrives in C7.5), every record resolved. ``blast_at`` adds the blast
-radius, with ghosts as seeds (C6.3). The report's blast radius, tests and score are still
-stubs, so the report is ``incomplete``.
+radius, with ghosts as seeds, and the imports that no longer resolve (C6.3). The report's
+blast radius, tests and score are still stubs, so the report is ``incomplete``.
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ from pathlib import Path
 from prscope import __version__
 from prscope.analysis.blast_radius import dependents
 from prscope.analysis.classify import role
+from prscope.analysis.findings import no_longer_resolves
 from prscope.analysis.graph import GraphResult, build_graph
 from prscope.analysis.parse_cache import ParseCache
 from prscope.analysis.resolver import resolve
@@ -31,7 +32,7 @@ from prscope.model.basis import Basis
 from prscope.model.changes import ChangedFile, ChangeKind, Changes
 from prscope.model.diagnostics import Code, Diagnostic
 from prscope.model.ids import Sha
-from prscope.model.impact import Affected
+from prscope.model.impact import Affected, Finding
 from prscope.model.imports import ImportRecord, ParseOutcome
 from prscope.model.paths import RepoPath
 from prscope.model.policy import DEFAULT_INGEST, IngestPolicy
@@ -215,6 +216,21 @@ def _origins(changes: Changes) -> tuple[RepoPath, ...]:
     return tuple(sorted(present | set(_ghost_paths(changes))))
 
 
+def _merge_base_paths(
+    changes: Changes, at_merge_base: Collection[RepoPath]
+) -> dict[RepoPath, RepoPath]:
+    """Head path -> merge-base path for every Python file present at both (a renamed file
+    maps to its old path)."""
+    moved = {
+        c.path: c.old_path
+        for c in changes.files
+        if c.kind is ChangeKind.RENAMED and c.old_path is not None
+    }
+    pairs = {path: path for path in at_merge_base}
+    pairs.update({new: old for new, old in moved.items() if old in at_merge_base})
+    return pairs
+
+
 @dataclass(frozen=True, slots=True)
 class BlastView:
     """The blast radius of one pull request, for ``prscope why`` and the report (C6)."""
@@ -223,24 +239,34 @@ class BlastView:
     head: GraphResult
     origins: tuple[RepoPath, ...]  # sorted
     affected: tuple[Affected, ...]  # by (hops, path)
+    findings: tuple[Finding, ...]  # by (code, subject, evidence)
 
 
 def blast_at(repo: Path, base: str, head: str) -> BlastView:
-    """Parse the head, build its graph with ghosts, and find every dependent of the
-    change, including the unchanged importers of removed modules (ADR-0007)."""
+    """Parse the head, build its graph with ghosts and the merge-base's names, and find
+    every dependent of the change and every import that no longer resolves (ADR-0007)."""
     found = detect_changes(AnalyzeRequest(repo, base, head))
     if found.changes is None:
         raise ShallowHistory()
     changes = found.changes
     stage = _parse_head(repo, changes, found.head, ParseCache())
     head_layout = build_layout(stage.head_files, ghosts=_ghost_paths(changes))
+    base_layout = build_layout(stage.base_files)
     graph = _head_graph(stage.parsed, head_layout, stage.at_merge_base)
     origins = _origins(changes)
+    findings = no_longer_resolves(
+        graph,
+        dict(stage.parsed.outcomes),
+        head_layout,
+        base_layout,
+        _merge_base_paths(changes, stage.at_merge_base),
+    )
     return BlastView(
         changes=changes,
         head=graph,
         origins=origins,
         affected=tuple(dependents(graph.graph, origins)),
+        findings=tuple(findings),
     )
 
 

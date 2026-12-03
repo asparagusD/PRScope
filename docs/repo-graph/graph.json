@@ -554,6 +554,24 @@
       ]
     },
     {
+      "id": "src/prscope/analysis/findings.py",
+      "layer": "analysis",
+      "purpose": "Findings about the change (ADR-0007): import-no-longer-resolves for head imports of files present at the merge-base that reached a repository file there and reach only a ghost or nothing at head, resolved again against the merge-base's names, with the roots-changed caveat",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "prscope.analysis.graph",
+        "prscope.analysis.resolver",
+        "prscope.analysis.resolver.resolve",
+        "prscope.analysis.roots",
+        "prscope.model.impact",
+        "prscope.model.imports",
+        "prscope.model.paths",
+        "prscope.model.resolution"
+      ]
+    },
+    {
       "id": "src/prscope/analysis/graph.py",
       "layer": "analysis",
       "purpose": "Builds one snapshot's dependency graph: resolves every record, merges statements per (src, dst, kind) to the strongest basis with its reasons and every line, adds nodes for every Python file and target; keeps unresolved imports and external and stdlib names per file, never as nodes",
@@ -857,16 +875,18 @@
     {
       "id": "src/prscope/model/impact.py",
       "layer": "model",
-      "purpose": "Impact records: Affected (path, hops, why-path and its edges, best basis, strongest path when longer and stronger, sorted origins) with consistency checks, the why-path's weakest basis, limiting edge and notes, and the (hops, path) sort key",
+      "purpose": "Impact records: Affected (path, hops, why-path and its edges, best basis, strongest path when longer and stronger, sorted origins) with consistency checks, the why-path's weakest basis, limiting edge and notes; Finding (fixed code, severity, subject, fixed-vocabulary evidence) with a total sort key",
       "modules": [
         "__future__",
         "__future__.annotations",
         "dataclasses",
         "dataclasses.dataclass",
+        "enum",
         "prscope.model.basis",
         "prscope.model.graph",
         "prscope.model.paths",
-        "prscope.model.resolution"
+        "prscope.model.resolution",
+        "typing"
       ]
     },
     {
@@ -942,7 +962,7 @@
     {
       "id": "src/prscope/pipeline.py",
       "layer": "pipeline",
-      "purpose": "Wires the stages git -> analysis -> report: resolves commits, lists changed files from the merge-base, parses the head snapshot in ADR-0007 order through a blob-keyed cache with the byte budget, builds the head graph with ghosts, finds the blast radius with ghosts as seeds (blast_at), and inspects one file for prscope imports and graph; tests and score are stubs",
+      "purpose": "Wires the stages git -> analysis -> report: resolves commits, lists changed files from the merge-base, parses the head snapshot in ADR-0007 order through a blob-keyed cache with the byte budget, builds the head graph with ghosts, finds the blast radius and imports that no longer resolve (blast_at), and inspects one file for prscope imports and graph; tests and score are stubs",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -958,6 +978,8 @@
         "prscope.analysis.blast_radius.dependents",
         "prscope.analysis.classify",
         "prscope.analysis.classify.role",
+        "prscope.analysis.findings",
+        "prscope.analysis.findings.no_longer_resolves",
         "prscope.analysis.graph",
         "prscope.analysis.graph.build_graph",
         "prscope.analysis.parse_cache",
@@ -1352,7 +1374,7 @@
     {
       "id": "tests/integration/test_removed_modules.py",
       "layer": "tests",
-      "purpose": "Tests deleted, renamed and type-changed modules through the pipeline: dependents equal the catalogue, stale importers lead back to the ghost, a same-name move is an ordinary dependent, two runs agree",
+      "purpose": "Tests deleted, renamed and type-changed modules through the pipeline: dependents and import-no-longer-resolves findings equal the catalogue, stale importers lead back to the ghost, a same-name move is an ordinary dependent, two runs agree",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1360,6 +1382,7 @@
         "prscope.analysis.blast_radius",
         "prscope.analysis.blast_radius.direct",
         "prscope.analysis.blast_radius.transitive",
+        "prscope.model.impact",
         "prscope.pipeline",
         "prscope.pipeline.blast_at",
         "pytest",
@@ -1697,7 +1720,7 @@
     {
       "id": "tests/unit/analysis/test_blast_radius.py",
       "layer": "tests",
-      "purpose": "Tests the reverse traversal: SPEC F3 example exactly, diamond tie-break, a cycle through the origin, overlapping origins, empty results, package-init notes, a type-only shortcut beside a longer confirmed path, conditional-only reach and its limiting edge, strongest-before-smallest, per-level predecessors, a confirmed-only followed set, import before package-init, BlastPolicy and Affected checks, a 3,000-long chain",
+      "purpose": "Tests the reverse traversal: SPEC F3 example exactly, diamond tie-break, a cycle through the origin, overlapping origins, empty results, package-init notes, a type-only shortcut beside a longer confirmed path, conditional-only reach and its limiting edge, strongest-before-smallest, per-level predecessors, a confirmed-only followed set, import before package-init, BlastPolicy and Affected checks, a 3,000-long chain; Finding evidence checks",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -2407,6 +2430,56 @@
       "kind": "python"
     },
     {
+      "from": "src/prscope/analysis/findings.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/findings.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/findings.py",
+      "to": "src/prscope/analysis/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/findings.py",
+      "to": "src/prscope/analysis/resolver.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/findings.py",
+      "to": "src/prscope/analysis/roots.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/findings.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/findings.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/findings.py",
+      "to": "src/prscope/model/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/findings.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/findings.py",
+      "to": "src/prscope/model/resolution.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/analysis/graph.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -3044,6 +3117,11 @@
     {
       "from": "src/prscope/pipeline.py",
       "to": "src/prscope/analysis/classify.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/analysis/findings.py",
       "kind": "python"
     },
     {
@@ -3814,6 +3892,16 @@
     {
       "from": "tests/integration/test_removed_modules.py",
       "to": "src/prscope/analysis/blast_radius.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_removed_modules.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_removed_modules.py",
+      "to": "src/prscope/model/impact.py",
       "kind": "python"
     },
     {

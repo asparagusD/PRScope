@@ -10,6 +10,8 @@ yet: they arrive with the changed-set semantics (C6.4).
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import StrEnum
+from typing import Literal
 
 from prscope.model.basis import Basis
 from prscope.model.graph import Edge
@@ -90,3 +92,47 @@ class Affected:
     def sort_key(self) -> tuple[int, RepoPath]:
         """SPEC §5 F3: by distance, then path."""
         return (self.hops, self.path)
+
+
+class FindingCode(StrEnum):
+    """A fact about the change, never about the analysis (DATA_MODEL §6)."""
+
+    IMPORT_NO_LONGER_RESOLVES = "import-no-longer-resolves"
+    IMPORT_DROPPED_IN_CHANGE = "import-dropped-in-change"
+    CONFIG_CHANGED_IN_PR = "config-changed-in-pr"
+    INIT_CHANGED = "init-changed"
+    PACKAGING_CHANGED = "packaging-changed"
+    PARSE_FAILED_IN_CHANGE = "parse-failed-in-change"
+
+
+# The fixed evidence vocabulary (DATA_MODEL §6). `module` and `target` hold names and paths,
+# capped by max_path_length; every other value is a fixed word or an integer, at most 64.
+EVIDENCE_KEYS = frozenset(
+    {"diagnostic", "file", "keys", "line", "module", "package", "roots_changed", "target"}
+)
+_PATH_VALUED = frozenset({"module", "target"})
+_SHORT_VALUE = 64
+
+
+@dataclass(frozen=True, slots=True)
+class Finding:
+    """One reportable fact about the change, with its evidence. Renderers own the words."""
+
+    code: FindingCode
+    severity: Literal["info", "notice"]
+    subject: RepoPath
+    evidence: tuple[tuple[str, str], ...]  # sorted by key, unique keys
+
+    def __post_init__(self) -> None:
+        keys = [key for key, _ in self.evidence]
+        if keys != sorted(set(keys)):
+            raise ValueError("evidence keys are sorted and unique")
+        if not set(keys) <= EVIDENCE_KEYS:
+            raise ValueError("evidence keys come from the fixed vocabulary")
+        if any(k not in _PATH_VALUED and len(v) > _SHORT_VALUE for k, v in self.evidence):
+            raise ValueError("evidence values other than module and target are at most 64")
+
+    @property
+    def sort_key(self) -> tuple[str, RepoPath, tuple[tuple[str, str], ...]]:
+        """DATA_MODEL §6: by (code, subject), then evidence, which makes the order total."""
+        return (self.code.value, self.subject, self.evidence)

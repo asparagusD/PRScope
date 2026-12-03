@@ -1,7 +1,7 @@
 """Deleted, renamed and type-changed modules against the merge-base (ADR-0007, SPEC §9, A6).
 
 Each fixture is built as a real repository and run through ``pipeline.blast_at``: the
-dependents equal the catalogue's.
+dependents, and the ``import-no-longer-resolves`` findings, equal the catalogue's.
 """
 
 from __future__ import annotations
@@ -11,6 +11,7 @@ from collections.abc import Callable
 import pytest
 
 from prscope.analysis.blast_radius import direct, transitive
+from prscope.model.impact import Finding, FindingCode
 from prscope.pipeline import blast_at
 from support.catalogue import CATALOGUE
 from support.repo_builder import BuiltRepo
@@ -26,13 +27,29 @@ FIXTURES = (
 )
 
 
+def _row(finding: Finding) -> tuple[object, ...]:
+    evidence = dict(finding.evidence)
+    row: tuple[object, ...] = (
+        finding.subject.value,
+        int(evidence["line"]),
+        evidence["module"],
+        evidence["target"],
+    )
+    return (*row, "roots_changed") if evidence.get("roots_changed") == "true" else row
+
+
 @pytest.mark.parametrize("name", FIXTURES)
-def test_dependents_match_the_catalogue(repo: Callable[[str], BuiltRepo], name: str) -> None:
+def test_dependents_and_findings_match_the_catalogue(
+    repo: Callable[[str], BuiltRepo], name: str
+) -> None:
     built = repo(name)
     view = blast_at(built.path, built.base, built.head)
     expected = CATALOGUE[name].expected
     assert [a.path.value for a in direct(view.affected)] == expected["direct"]
     assert [a.path.value for a in transitive(view.affected)] == expected["transitive"]
+    gone = [f for f in view.findings if f.code is FindingCode.IMPORT_NO_LONGER_RESOLVES]
+    assert [_row(f) for f in gone] == expected["no_longer_resolves"]
+    assert all(f.severity == "notice" for f in gone)
 
 
 def test_a_stale_importer_of_a_deleted_module_leads_back_to_its_ghost(

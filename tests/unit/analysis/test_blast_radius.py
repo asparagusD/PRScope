@@ -8,7 +8,7 @@ from prscope.analysis.blast_radius import dependents, direct, transitive
 from prscope.model.basis import Basis, Reason
 from prscope.model.changes import Role
 from prscope.model.graph import DepGraph, Edge, NodeInfo
-from prscope.model.impact import Affected
+from prscope.model.impact import Affected, Finding, FindingCode
 from prscope.model.paths import RepoPath
 from prscope.model.policy import BlastPolicy
 from prscope.model.resolution import EdgeKind
@@ -304,3 +304,28 @@ def _good() -> dict[str, object]:
 def test_affected_rejects_inconsistent_values(kwargs: dict[str, object], message: str) -> None:
     with pytest.raises(ValueError, match=message):
         Affected(**{**_good(), **kwargs})  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("evidence", "message"),
+    [
+        ((("module", "a"), ("line", "1")), "sorted"),
+        ((("line", "1"), ("line", "2")), "sorted"),
+        ((("text", "x"),), "vocabulary"),
+        ((("line", "1" * 65),), "64"),
+    ],
+)
+def test_finding_rejects_bad_evidence(evidence: tuple[tuple[str, str], ...], message: str) -> None:
+    with pytest.raises(ValueError, match=message):
+        Finding(FindingCode.IMPORT_NO_LONGER_RESOLVES, "notice", _p("a.py"), evidence)
+
+
+def test_finding_keeps_long_paths_in_module_and_target() -> None:
+    long = "d/" * 100 + "m.py"
+    found = Finding(
+        FindingCode.IMPORT_NO_LONGER_RESOLVES,
+        "notice",
+        _p("a.py"),
+        (("line", "3"), ("module", "m"), ("target", long)),
+    )
+    assert found.sort_key == ("import-no-longer-resolves", _p("a.py"), found.evidence)
