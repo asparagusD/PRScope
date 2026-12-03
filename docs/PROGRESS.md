@@ -17,7 +17,7 @@ Time: planned 8 / actual —
 Gate: G0 (design complete and reviewed)
 - [x] C1.1 architecture + amendments
 - [x] C1.2 import resolution
-- [ ] C1.3 data model + policy
+- [x] C1.3 data model + policy
 - [ ] C1.4 risk model
 - [ ] C1.5 threat model
 - [ ] C1.6 decisions D1–D14 and ADRs

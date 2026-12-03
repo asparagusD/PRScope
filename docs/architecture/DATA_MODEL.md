@@ -243,7 +243,7 @@ class Risk:   score: int; level: Literal["low", "medium", "high"]; factors: tupl
 | `config.changed_keys[]` | configuration TOML keys | 128 each, at most 64 |
 | evidence values other than `module` and `target` | fixed vocabularies or integers | 64 |
 
-Everything else is an enum, an integer, a SHA or a version string that PRScope generated. **Every list's order** is given in §2–§7, with these additions: `untested` by path, `graph.nodes` by path, `graph.edges` by `(src, dst)`, `limitations` by `code`, and `changed_keys` sorted. The canonical JSON writer uses `sort_keys=True`, `ensure_ascii=False`, `separators=(",", ":")`, LF and a final newline (HC4).
+Everything else is an enum, an integer, a SHA or a version string that PRScope generated. **Every list's order** is given in §2–§7, with these additions: `untested` by path, `graph.nodes` by path, `graph.edges` by `(src, dst)`, `limitations` by `code`, and `changed_keys` sorted. The canonical JSON writer uses `sort_keys=True`, `ensure_ascii=False`, `separators=(",", ":")`, `allow_nan=False`, LF and a final newline (HC4). These options were checked with context7 `/python/cpython`, `json.dumps`.
 
 ## 9. Schema versions
 
@@ -253,3 +253,142 @@ Everything else is an enum, an integer, a SHA or a version string that PRScope g
 - **Publisher.** It accepts its own major version and any minor version up to its own. For anything else it posts nothing, writes "report schema X.Y is not supported by this PRScope (supports up to A.B)" to its job summary, and exits 0. Both actions are normally pinned to the same SHA, so this happens only when a user pins them apart.
 - **Explorer.** It embeds the JSON produced by the same build, so the versions match. When it is opened with any other report and the version is unknown, it renders only the message "made by a newer PRScope (X.Y); this explorer reads up to A.B" and no data.
 - **Site demo.** It is regenerated from a fresh report on every site build (C11).
+
+## 10. The policy table
+
+Every limit and weight lives in one module, `prscope/model/policy.py`. The analysis and renderers read no number from anywhere else (honest-impact 9).
+- **Overrides.** "Configurable" values can be overridden from `[tool.prscope]` in the configuration snapshot (A7). Each override is type- and range-checked, and an invalid one falls back to the default with `config-invalid` (SPEC §5 F5).
+- **Fixed values** change only through an ADR.
+- **Owner.** The decision named in the last column owns each value, and C1.6 confirms or changes the defaults.
+
+| Name | Default | Controls | Why this value | Owner |
+|---|---|---|---|---|
+| `max_file_bytes` | 1,000,000 (configurable) | larger blobs get `too-large` and are not read | SPEC §5 F2; checked from the `ls-tree -l` size before any read | D10, A24 |
+| `max_files` | 20,000 Python files per snapshot | beyond this, files are dropped by path order with `too-many-files` | 4× the 5,000-module budget, and bounds memory | D10, A24 |
+| `max_total_parse_bytes` | 200,000,000 | stops parsing; the rest is `not-analysed` with `limit-hit` | a hostile PR full of 1 MB files | D10, A24 |
+| `max_imports_per_file` | 5,000 | `too-many-imports`; the file is `not-analysed` | real files have under 200 | D10, A24 |
+| `max_ast_depth` | 200 (checked iteratively) | `too-deep` | far above real code; well inside the parser's own nesting limits | D10, A24 |
+| `max_path_length` | 1,024 characters | `path-rejected` | longer than any real path; bounds every table cell | D10 |
+| `git_timeout_seconds` | 60 per git call | the git runner kills the call; the analysis is `incomplete` | `cat-file --batch` on 5,000 blobs takes seconds | D2 |
+| `rename_similarity` | 50% (fixed) | `-M50%` | git's default, the value SPEC §5 F1 names | D2 |
+| `test_patterns` | `test_*.py`, `*_test.py`, `tests/**`, `test/**`; `conftest.py` is support (configurable) | `Role.TEST` | SPEC §5 F4 | D11 |
+| `exclude` | `.git`, `.venv`, `venv`, `env`, `.tox`, `.nox`, `build`, `dist`, `node_modules`, `__pycache__`, `*.egg-info`, plus configured globs | not indexed, not parsed | SPEC §5 F2 | D11 |
+| `follow_bases` | `confirmed`, `conditional` (fixed) | which edges blast radius traverses | heuristic links are never traversed (honest-impact 4); `conditional` is real code | D11 |
+| `max_hops` | none (fixed) | traversal depth | a cap would hide real dependents; the list caps below bound the output | D11 |
+| factor `direct_dependents` | `per_unit` 8, `unit_size` 1, cap 30 → saturates at 4 | points | SPEC §5 F5 | D12 |
+| factor `transitive_dependents` | 3, 1, cap 15 → saturates at 5 | points | SPEC §5 F5 | D12 |
+| factor `untested_modules` | 5, 1, cap 15 → saturates at 3 | points | SPEC §5 F5 | D12 |
+| factor `deleted_or_renamed` | 10, 1, cap 20 → saturates at 2 | points | SPEC §5 F5 | D12 |
+| factor `lines_changed` | 1, 20, cap 10 → saturates at 200 lines | points | SPEC §5 F5 | D12 |
+| factor `package_init_changed` | 10, 1, cap 10 → saturates at 1 | points | SPEC §5 F5 | D12 |
+| level thresholds | medium ≥ 30, high ≥ 60 (fixed) | level | SPEC §5 F5: fixed | D12 |
+| floor `deleted-with-importers` | at least medium (score ≥ 30) | applies when a deleted or renamed module still has importers at head | such an importer is the clearest potential impact; C1.4 decides | D12 |
+| `comment_char_budget` | 60,000 | the truncation in SPEC §5 F6 | under GitHub's 65,536 (SPEC §5 F6; not checked in GitHub docs, verified against the API in the C8.6 sandbox) | D10 |
+| `summary_byte_budget` | 1,000,000 bytes | job summary truncation | checked: "each step is restricted to a maximum size of 1MiB" (workflow commands page) | D3 |
+| `max_items_inline` | 10 (configurable) | rows before `<details>` | SPEC §5 F6 | D10 |
+| `max_items_listed` | 500 per list | rows inside `<details>`; then "N more not shown" | keeps worst cases under the character budget | D10 |
+| `mermaid_node_cap` | 25 | the optional mini-graph in the comment; omitted above it | readable in a comment column; safe-to-cut item 4 | D14 |
+| `report_graph_node_cap` | 2,000 nodes, 10,000 edges | `graph` in report.json; `truncated` set | bounds the artifact and the explorer | D14 |
+| `explorer_aggregate_above` | 300 nodes | the explorer groups nodes by package above this | readable plot at laptop size; C10 measures it | D14 |
+| `artifact_max_bytes` | 25,000,000 bytes, at most 4 entries | the publish job rejects larger or extra files before unzipping | report plus explorer at the caps above, with margin | D3 |
+
+## 11. Worked example
+
+**Repository** (SPEC §2 plus one import). `pyproject.toml` at the merge-base has `[tool.prscope] source_roots = ["src"]`.
+```text
+src/auth.py            (no internal imports)
+src/users.py           from auth import verify_token
+src/payments.py        from auth import require_login
+src/admin.py           import auth                  (line 1)
+                       import notifications         (line 2)
+src/notifications.py   import smtplib
+src/main.py            from users import get_user
+tests/test_auth.py     from auth import verify_token
+tests/test_users.py    from users import get_user
+tests/test_payments.py from payments import charge
+```
+**Pull request:** it modifies `src/auth.py` (+80 / −40) and deletes `src/notifications.py` (25 lines). The SHAs are illustrative: merge-base `9a8b7c6d…` (`9a8b7c6`), head `5d6e7f80…` (`5d6e7f8`), event base `1a2b3c4d…`.
+
+| Stage | Value |
+|---|---|
+| context | `Sha` ×3 validated; `merge_base = 9a8b7c6…`; config from `merge-base:pyproject.toml`, roots `["src", "."]`, `changed_in_pr = false` |
+| changes | `ChangedFile(src/auth.py, None, modified, py, source, 80, 40)`, `ChangedFile(src/notifications.py, None, deleted, py, source, 0, 25)` |
+| snapshots | head: 8 `.py` blobs + `pyproject.toml`; merge-base: the same plus `src/notifications.py`. No symlinks, nothing oversize |
+| parse | head: 8 × `Parsed`. Merge-base: only the 2 blobs that differ are parsed (cache by blob id); the other 7 are reused. `admin.py` gives `ImportRecord(import, "auth", (), 0, 1, ())` and `ImportRecord(import, "notifications", (), 0, 2, ())` |
+| index | head names under `src`: `admin auth main payments users`; under `.`: `src.*`, `tests.*`. Ghost: `notifications → src/notifications.py` (from the merge-base) |
+| resolve | `admin:2 notifications`: not in the head index, but a ghost, so internal. `smtplib`: standard library (base file only). Everything else as in SPEC §2 |
+| graph (head + ghost) | `admin→auth`, `admin→notifications(ghost)`, `main→users`, `payments→auth`, `users→auth`, `tests/test_auth→auth`, `tests/test_payments→payments`, `tests/test_users→users`. All `import`, `confirmed`. 8 edges |
+| base graph (A6) | importers of `notifications` at the merge-base: `admin`. Nothing to add |
+| blast radius | seeds `auth`, `notifications` (hops 0). Hop 1: `admin` (from both), `payments`, `users`, `tests/test_auth`. Hop 2: `main`, `tests/test_payments`, `tests/test_users` |
+| affected | `admin` (1, why `[admin, auth]`, the tie-break picks `auth` over `notifications`, origins `[auth, notifications]`), `payments` (1), `users` (1), `main` (2, why `[main, users, auth]`). All `confirmed`, none package-init-only |
+| test impact | `test_auth` imports-changed `auth`; `test_auth` name-match `auth` (heuristic); `test_payments` imports-affected `auth` via `payments`; `test_users` imports-affected `auth` via `users` |
+| untested | a module has a related test when a test imports it directly or matches it by name. `admin`, `main`. A deleted module is not counted, because it no longer exists |
+| findings | `import-no-longer-resolves` on `src/admin.py` (`line` 2, `module` notifications, `target` src/notifications.py) |
+| score | direct 3 → 24; transitive 1 → 3; untested 2 → 10; deleted 1 → 10; lines 145 → ⌊145/20⌋ = 7; init 0 → 0. **Sum 54 → medium**. Floor `deleted-with-importers` holds (admin) and changes nothing, since 54 ≥ 30 |
+
+**`report.json` fragment.** The file itself is compact canonical JSON; it is pretty-printed here.
+```json
+{
+  "schema_version": "1.0", "status": "complete",
+  "pull_request": { "base": "1a2b3c4d…", "head": "5d6e7f80…", "merge_base": "9a8b7c6d…" },
+  "stats": { "python_files": 8, "parsed": 8, "not_analysed": 0, "edges": 8,
+             "changed_python": 2, "changed_other": 0, "direct": 3, "transitive": 1,
+             "package_init_only": 0, "related_tests": 3, "untested": 2 },
+  "affected": [
+    { "path": "src/admin.py", "hops": 1, "why": ["src/admin.py", "src/auth.py"],
+      "basis": "confirmed", "origins": ["src/auth.py", "src/notifications.py"],
+      "package_init_only": false },
+    { "path": "src/payments.py", "hops": 1, "why": ["src/payments.py", "src/auth.py"],
+      "basis": "confirmed", "origins": ["src/auth.py"], "package_init_only": false },
+    { "path": "src/users.py", "hops": 1, "why": ["src/users.py", "src/auth.py"],
+      "basis": "confirmed", "origins": ["src/auth.py"], "package_init_only": false },
+    { "path": "src/main.py", "hops": 2, "why": ["src/main.py", "src/users.py", "src/auth.py"],
+      "basis": "confirmed", "origins": ["src/auth.py"], "package_init_only": false }
+  ],
+  "findings": [ { "code": "import-no-longer-resolves", "severity": "notice",
+                  "subject": "src/admin.py",
+                  "evidence": [["line", "2"], ["module", "notifications"], ["target", "src/notifications.py"]] } ],
+  "risk": { "score": 54, "level": "medium",
+            "factors": [
+              { "id": "direct_dependents", "raw": 3, "normalised": 750, "weight": 30, "points": 24, "reason": "direct-dependents" },
+              { "id": "transitive_dependents", "raw": 1, "normalised": 200, "weight": 15, "points": 3, "reason": "transitive-dependents" },
+              { "id": "untested_modules", "raw": 2, "normalised": 666, "weight": 15, "points": 10, "reason": "untested-modules" },
+              { "id": "deleted_or_renamed", "raw": 1, "normalised": 500, "weight": 20, "points": 10, "reason": "deleted-or-renamed" },
+              { "id": "lines_changed", "raw": 145, "normalised": 725, "weight": 10, "points": 7, "reason": "lines-changed" },
+              { "id": "package_init_changed", "raw": 0, "normalised": 0, "weight": 10, "points": 0, "reason": "package-init-changed" } ],
+            "floors": [ { "id": "deleted-with-importers", "applied": true, "minimum_level": "medium" } ] },
+  "limitations": [ { "code": "dynamic-not-traced", "count": 1 }, { "code": "static-only", "count": 1 } ]
+}
+```
+
+**First screen of the comment.** The renderer produces this from the report only. The wording follows A15, and every path goes through the Markdown escaper (A14).
+```markdown
+<!-- PRSCOPE_REPORT -->
+## PRScope impact report
+
+> PRScope reports **potential** impact found by static import analysis.
+> A dependency on a changed file does not mean the dependent is broken.
+
+**Summary:** 2 Python files changed · 3 directly affected · 1 transitively affected · 3 related test files · Potential change impact **MEDIUM (54/100)**
+
+### Findings
+
+| Module | Finding |
+|---|---|
+| <code>src/admin.py</code> | still imports deleted module <code>notifications</code> (line 2) |
+
+### Changed files
+
+| File | Status | Lines |
+|---|---|---|
+| <code>src/auth.py</code> | modified | +80 / −40 |
+| <code>src/notifications.py</code> | deleted | +0 / −25 |
+
+### Directly affected (3)
+
+| Module | Reason | Basis |
+|---|---|---|
+| <code>src/admin.py</code> | imports <code>auth</code>; imports deleted <code>notifications</code> | confirmed |
+| <code>src/payments.py</code> | imports <code>auth</code> | confirmed |
+| <code>src/users.py</code> | imports <code>auth</code> | confirmed |
+```
