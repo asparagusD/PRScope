@@ -146,6 +146,59 @@ HOSTILE_PATHS = Fixture(
     },
 )
 
+# TEST_STRATEGY §3. ``parse`` maps each head .py file to the parse result it must give: a
+# diagnostic code, or "ok". ``parse_since`` names files that parse only from that Python on
+# and are a syntax-error before it (the remedy is to run on the newest Python).
+SIBLING = b"def helper():\n    return 1\n"
+SYNTAX_ERROR = Fixture(
+    "syntax-error",
+    base={
+        b"src/broken.py": b'"""A module with a typo."""\n\n\ndef broken(:\n    return 1\n',
+        b"src/nul.py": b"x = 1\x00\ny = 2\n",
+        b"src/newer.py": b"try:\n    pass\nexcept ValueError, TypeError:\n    pass\n",
+        b"src/sibling.py": SIBLING,
+    },
+    head=[Modify(b"src/sibling.py", SIBLING + b"\n\ndef other():\n    return 2\n")],
+    expected={
+        "changed": [("src/sibling.py", "modified")],
+        "parse": {
+            "src/broken.py": "syntax-error",
+            "src/nul.py": "null-bytes",
+            "src/newer.py": "syntax-error",
+            "src/sibling.py": "ok",
+        },
+        "parse_since": {"src/newer.py": (3, 14)},  # PEP 758
+    },
+)
+
+FIVE_THOUSAND_AND_ONE_IMPORTS = b"".join(b"import m%d\n" % i for i in range(5_001))
+HOSTILE_CONTENT = Fixture(
+    "hostile-content",
+    base={
+        b"src/parens.py": b"x = " + b"(" * 100_000 + b"1" + b")" * 100_000 + b"\n",
+        b"src/nul.py": b"\x00",
+        b"src/huge.py": b"x = 1\n" + b"#" * (1_000_001 - 7) + b"\n",
+        b"src/latin1.py": b"# -*- coding: latin-1 -*-\nname = '\xe9t\xe9'\n",
+        b"src/bom.py": b"\xef\xbb\xbfname = '\xc3\xa9'\n",
+        b"src/many_imports.py": FIVE_THOUSAND_AND_ONE_IMPORTS,
+        b"src/sibling.py": SIBLING,
+    },
+    head=[Modify(b"src/sibling.py", SIBLING + b"\n\ndef other():\n    return 2\n")],
+    expected={
+        "changed": [("src/sibling.py", "modified")],
+        "parse": {
+            "src/bom.py": "ok",
+            "src/huge.py": "too-large",  # 1,000,001 bytes: refused before any read
+            "src/latin1.py": "ok",
+            "src/many_imports.py": "ok",  # too-many-imports is counted by the extractor (C4.3)
+            "src/nul.py": "null-bytes",
+            "src/parens.py": "syntax-error",
+            "src/sibling.py": "ok",
+        },
+        "parse_since": {},
+    },
+)
+
 CATALOGUE: dict[str, Fixture] = {
     f.name: f
     for f in (
@@ -158,5 +211,7 @@ CATALOGUE: dict[str, Fixture] = {
         DELETED_MODULE_SYMLINK,
         RENAMED_MODULE,
         HOSTILE_PATHS,
+        SYNTAX_ERROR,
+        HOSTILE_CONTENT,
     )
 }

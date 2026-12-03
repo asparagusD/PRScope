@@ -46,7 +46,7 @@ Gate: G1 (exact and injection-proof): **G1: PASS** (2026-12-03, docs/TEST_REPORT
 Time: planned 6 / actual —
 Gate: G2
 - [x] C4.1 import records. ADR-0020: the brief's types, completed for IMPORT_RESOLUTION §8 (a ranch context, tag tuples, a package= anchor, dynamic-site lines, an explicit nalysed field); parse diagnostics carry no path so outcomes can be cached by blob; Basis and Reason added in model/basis.py.
-- [ ] C4.2 guarded parse
+- [x] C4.2 guarded parse. No interpreter crash on 18 deep-nesting shapes at 100,000 levels on 3.11.9, 3.12.13 and 3.14.3 (child-process probe; a CI test repeats ten of them on 3.15). The parser's MemoryError and OverflowError are 	oo-deep as the brief says, and out-of-memory stays reserved. NUL bytes and decoding are checked before st.parse, so the diagnostics are the same on every Python. An unexpected parser exception is a per-file internal-error.
 - [ ] C4.3 import extraction
 - [ ] C4.4 context and dynamic imports
 - [ ] C4.5 cache + explain
@@ -196,6 +196,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **C4.2 over the ~200-line rule:** about 400 hand-written lines (parser 85, tests 230, catalogue 55, docs 10). The C4.2 brief fixed it as one commit.
 - **C4.1 over the ~200-line rule:** about 560 hand-written lines (model 200, tests 250, ADR-0020 and DATA_MODEL 110). The C4.1 brief fixed it as one commit.
 - **C3.5 over the ~200-line rule:** about 700 hand-written lines (pipeline, report, renderers, cli 380; golden tooling 120; tests 200), plus 162 lines of reviewed goldens. The C3.5 brief fixed it as one commit.
 - **C3.4 over the ~200-line rule:** about 640 hand-written lines (reader 170, snapshot 170, tests 250, ADR-0019 and docs 50). The C3.4 brief fixed it as one commit.

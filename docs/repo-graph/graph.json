@@ -486,6 +486,22 @@
       ]
     },
     {
+      "id": "src/prscope/analysis/parser.py",
+      "layer": "analysis",
+      "purpose": "Guarded parse of untrusted bytes: size cap first, NUL and PEP 263/BOM decoding checks, ast.parse on the bytes with a placeholder filename and warnings suppressed; every failure becomes one diagnostic with line and exception type, never text",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "ast",
+        "io",
+        "prscope.model.diagnostics",
+        "prscope.model.paths",
+        "prscope.model.policy",
+        "tokenize",
+        "warnings"
+      ]
+    },
+    {
       "id": "src/prscope/cli.py",
       "layer": "cli",
       "purpose": "Command-line entry point: analyze and changes subcommands, --version, one-line errors, exit codes 0/1/2 (SPEC 6, A17); hands PATH and SYSTEMROOT to the git runner (ADR-0018)",
@@ -621,7 +637,7 @@
     {
       "id": "src/prscope/model/diagnostics.py",
       "layer": "model",
-      "purpose": "Closed diagnostic code enum with one fixed severity per code, Diagnostic.of constructor and DATA_MODEL sort key",
+      "purpose": "Closed diagnostic code enum with one fixed severity per code, Diagnostic.of constructor and DATA_MODEL sort key; REMEDY text per code",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -881,7 +897,7 @@
     {
       "id": "tests/support/catalogue.py",
       "layer": "tests",
-      "purpose": "Fixture catalogue (pair, fan-in, chain, no-python-change) with each entry's expected changes and SPEC blast radius",
+      "purpose": "Fixture catalogue (pair, fan-in, chain, no-python-change, multi-change, deleted and renamed modules, hostile-paths, syntax-error, hostile-content) with each entry's expected changes, parse results and SPEC blast radius",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1077,6 +1093,32 @@
         "prscope.model.paths",
         "prscope.model.policy",
         "pytest"
+      ]
+    },
+    {
+      "id": "tests/unit/analysis/test_parser.py",
+      "layer": "tests",
+      "purpose": "Tests the guarded parse: syntax-error line without text, NUL bytes, deep nesting in a child process, oversize refused unread, latin-1, BOM, unknown codec, newer syntax, warnings silenced, placeholder filename, catalogue files read from git",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "ast",
+        "collections.abc",
+        "pathlib",
+        "prscope.analysis",
+        "prscope.analysis.parser",
+        "prscope.analysis.parser.parse_module",
+        "prscope.git.snapshot",
+        "prscope.model.diagnostics",
+        "prscope.model.ids",
+        "prscope.model.paths",
+        "prscope.model.policy",
+        "pytest",
+        "subprocess",
+        "support.catalogue",
+        "support.repo_builder",
+        "sys",
+        "warnings"
       ]
     },
     {
@@ -1450,6 +1492,31 @@
     },
     {
       "from": "src/prscope/analysis/classify.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/parser.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/parser.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/parser.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/parser.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/parser.py",
       "to": "src/prscope/model/policy.py",
       "kind": "python"
     },
@@ -2027,6 +2094,61 @@
       "from": "tests/unit/analysis/test_classify.py",
       "to": "src/prscope/model/policy.py",
       "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_parser.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_parser.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_parser.py",
+      "to": "src/prscope/analysis/parser.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_parser.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_parser.py",
+      "to": "src/prscope/git/snapshot.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_parser.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_parser.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_parser.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_parser.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_parser.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_parser.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
     },
     {
       "from": "tests/unit/git/test_changes.py",
