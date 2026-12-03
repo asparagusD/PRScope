@@ -15,6 +15,14 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 
 ## Entries
 
+## 2026-12-04 · C7.4 prerequisite · two checks failed while adding roots-suspect
+- Reproduce: (1) `uv run pytest -q` failed `tests/integration/test_self_graph.py`: PRScope found the edge `src/prscope/analysis/graph.py -> src/prscope/model/changes.py` that repo_graph did not. (2) `verify` failed `test_codes_and_severities_match_the_data_model_table` after the DATA_MODEL §3 edit.
+- Layer: tooling and docs, not the product.
+- Hypotheses: (1a) the committed repo graph was stale after graph.py gained `from prscope.model.changes import Role`: confirmed, the self-check compares with docs/repo-graph; regenerating fixed it. (1b) a resolution difference: refuted by the same rerun. (2a) the test reads every backticked hyphenated word in the §3 table as a code, except inside `(detail …)`: confirmed, the new row began `(warning; detail …`, so `no-internal-edges` looked like an undocumented code.
+- Root cause: (1) running the suite before `python tools/dev.py graph`; (2) a table row written outside the table's own `(detail …)` convention.
+- Fix: graph regenerated; the row now reads `(warning) (detail …)`. Same commit as roots-suspect.
+- Recognize it next time: run `python tools/dev.py graph` before the full suite after any import change; detail vocabularies in DATA_MODEL §3 go in `(detail …)`.
+
 ## 2026-12-04 · C7.3 · a deep but allowed `__init__` counted as active
 - Reproduce: `uv run pytest -q tests/unit/analysis/test_init_change.py` failed `test_deep_but_allowed_code_is_compared_without_recursion`: `is_active` returned True for two files that differ only in `__version__`.
 - Layer: parser (the test's input), before the comparison.

@@ -253,12 +253,22 @@ class GraphPolicy:
     # Candidate paths kept on one `possibly-internal` diagnostic, sorted; the match count
     # says how many there were. Fixed. ADR-0015.
     max_possibly_internal_candidates: int = 20
+    # `roots-suspect` when at least this many source modules have 0 internal import edges:
+    # below it, no internal import is plausible. Fixed. ADR-0004 (D4).
+    roots_suspect_min_modules: int = 20
+    # `roots-suspect` from strong `possibly-internal` matches (files importing a strongly
+    # matched top-level name): at least 1, and at least this many... Fixed. ADR-0015 (D4).
+    possibly_internal_min_count: int = 20
+    # ...or at least this percent of the internal import edges, in integer arithmetic.
+    possibly_internal_min_percent: int = 10
 
     def __post_init__(self) -> None:
         for field in fields(self):
             value = getattr(self, field.name)
             if isinstance(value, bool) or not isinstance(value, int) or value < 1:
                 raise ValueError(f"{field.name} must be a positive integer")
+        if self.possibly_internal_min_percent > 100:
+            raise ValueError("possibly_internal_min_percent is at most 100")
 
 
 DEFAULT_GRAPH = GraphPolicy()

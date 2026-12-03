@@ -10,6 +10,14 @@ never strengthens the other's (ADR-0005). Self-edges were already dropped by the
 External and standard-library names are kept per file for the report's statistics, never as
 nodes. Unresolved imports are kept with their missing names: C6 compares them across
 snapshots (A6).
+
+**Roots that look wrong (IR §2, ADR-0004, ADR-0015).** One `roots-suspect` warning per
+reason, never a change to resolution: `no-internal-edges` (at least
+`roots_suspect_min_modules` source modules and no internal import edge), `nested-src`
+(Python files under a `src` directory below the top level that is not a root), and
+`possibly-internal` (files importing a strongly matched top-level name number at least 1
+and reach `possibly_internal_min_count`, or `possibly_internal_min_percent` of the internal
+import edges, in integer arithmetic).
 """
 
 from __future__ import annotations
@@ -22,6 +30,7 @@ from prscope.analysis.classify import role
 from prscope.analysis.resolver import resolve
 from prscope.analysis.roots import INIT, PY_SUFFIX, Layout
 from prscope.model.basis import Basis, Reason
+from prscope.model.changes import Role
 from prscope.model.diagnostics import Code, Diagnostic
 from prscope.model.graph import DepGraph, Edge, NodeInfo, PossiblyInternal, UnresolvedImport
 from prscope.model.imports import FileFlags, ParseOutcome
@@ -70,6 +79,45 @@ def _lookalikes(
             strength: Literal["strong", "weak"] = "strong" if strong else "weak"
             found.append(PossiblyInternal(name, strength, len(matches), tuple(matches[:cap])))
     return tuple(found)
+
+
+def _roots_suspect(
+    nodes: list[NodeInfo],
+    edges: list[Edge],
+    external: Mapping[RepoPath, set[str]],
+    lookalikes: tuple[PossiblyInternal, ...],
+    layout: Layout,
+    policy: GraphPolicy,
+) -> list[Diagnostic]:
+    internal = sum(1 for edge in edges if edge.kind is EdgeKind.IMPORT)
+    sources = sum(1 for node in nodes if node.role is Role.SOURCE and node.status != "ghost")
+    reasons = []
+    if sources >= policy.roots_suspect_min_modules and internal == 0:
+        reasons.append("no-internal-edges")
+    roots = {*layout.shared_roots, *(r for project in layout.projects for r in project.roots)}
+    for node in nodes:
+        parents = node.path.value.split(SEPARATOR)[:-1]
+        nested = (
+            SEPARATOR.join(parents[: depth + 1])
+            for depth in range(1, len(parents))
+            if parents[depth] == "src"
+        )
+        if node.status != "ghost" and any(directory not in roots for directory in nested):
+            reasons.append("nested-src")
+            break
+    strong = {item.name for item in lookalikes if item.strength == "strong"}
+    matches = sum(
+        1
+        for names in external.values()
+        for top in {n.split(".")[0] for n in names}
+        if top in strong
+    )
+    if matches >= 1 and (
+        matches >= policy.possibly_internal_min_count
+        or 100 * matches >= policy.possibly_internal_min_percent * internal
+    ):
+        reasons.append("possibly-internal")
+    return [Diagnostic.of(Code.ROOTS_SUSPECT, detail=reason) for reason in reasons]
 
 
 def build_graph(
@@ -146,6 +194,7 @@ def build_graph(
     for item in lookalikes:  # one per name; the path names the first candidate
         where = RepoPath(item.candidates[0])
         notes.add(Diagnostic.of(Code.POSSIBLY_INTERNAL, path=where, detail=item.strength))
+    notes.update(_roots_suspect(nodes, edges, external, lookalikes, layout, policy))
     return GraphResult(
         graph=DepGraph.of(nodes, edges),
         unresolved=tuple(sorted(unresolved, key=lambda u: (u.path, u.line, u.module))),

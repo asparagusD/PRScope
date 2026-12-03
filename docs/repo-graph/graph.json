@@ -607,7 +607,7 @@
     {
       "id": "src/prscope/analysis/graph.py",
       "layer": "analysis",
-      "purpose": "Builds one snapshot's dependency graph: resolves every record, merges statements per (src, dst, kind) to the strongest basis with its reasons and every line, adds nodes for every Python file and target; keeps unresolved imports and external and stdlib names per file, never as nodes",
+      "purpose": "Builds one snapshot's dependency graph: resolves every record, merges statements per (src, dst, kind) to the strongest basis with its reasons and every line, adds nodes for every Python file and target; keeps unresolved imports and external and stdlib names per file, never as nodes; emits roots-suspect per reason (no internal edges, nested src, strong possibly-internal matches)",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -620,6 +620,7 @@
         "prscope.analysis.resolver.resolve",
         "prscope.analysis.roots",
         "prscope.model.basis",
+        "prscope.model.changes",
         "prscope.model.diagnostics",
         "prscope.model.graph",
         "prscope.model.imports",
@@ -3013,6 +3014,11 @@
     {
       "from": "src/prscope/analysis/graph.py",
       "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/graph.py",
+      "to": "src/prscope/model/changes.py",
       "kind": "python"
     },
     {
