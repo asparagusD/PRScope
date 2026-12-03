@@ -24,16 +24,18 @@ from prscope.analysis.changeset import blast_radius, ghost_paths, structural_fin
 from prscope.analysis.classify import role
 from prscope.analysis.findings import dropped_in_change, no_longer_resolves
 from prscope.analysis.graph import GraphResult, build_graph
+from prscope.analysis.init_change import is_active
 from prscope.analysis.parse_cache import ParseCache
 from prscope.analysis.report_graph import report_graph
 from prscope.analysis.resolver import resolve
+from prscope.analysis.risk import measure
 from prscope.analysis.roots import Layout, build_layout
 from prscope.analysis.test_impact import related_tests
 from prscope.git.changes import ShallowHistory, behind_base, changed_files
 from prscope.git.runner import git_version, resolve_commit
 from prscope.git.snapshot import EntryKind, Snapshot
 from prscope.model.basis import Basis
-from prscope.model.changes import ChangedFile, ChangeKind, Changes
+from prscope.model.changes import ChangedFile, ChangeKind, Changes, Role
 from prscope.model.diagnostics import Code, Diagnostic
 from prscope.model.ids import Sha
 from prscope.model.impact import Affected, ChangedDependency, Finding, TestMapping, WhyAnswer
@@ -57,6 +59,7 @@ from prscope.model.report import (
     Tool,
 )
 from prscope.model.resolution import Resolution
+from prscope.model.risk import RawFactors, RiskInputs
 
 
 @dataclass(frozen=True, slots=True)
@@ -175,6 +178,35 @@ class HeadParse:
     base_files: tuple[RepoPath, ...]  # every regular file at the merge-base
     at_merge_base: frozenset[RepoPath]  # the merge-base's Python files
     base_parsed: ParsedSnapshot  # the merge-base's changed Python files only (ADR-0007)
+    # Changed `__init__.py` files (by head path, or merge-base path when deleted): their
+    # bytes at the merge-base and at head, None where absent or unreadable (ADR-0016).
+    init_contents: tuple[tuple[RepoPath, bytes | None, bytes | None], ...] = ()
+
+
+_INIT = "__init__.py"
+
+
+def _init_pairs(changes: Changes) -> list[tuple[RepoPath, RepoPath | None, RepoPath | None]]:
+    """Each changed `__init__.py`: (key, merge-base path or None, head path or None)."""
+    pairs = []
+    for c in changes.files:
+        before = None if c.kind is ChangeKind.ADDED else (c.old_path or c.path)
+        after = None if c.kind in (ChangeKind.DELETED, ChangeKind.TYPE_CHANGED) else c.path
+        names = [p.value.rsplit("/", 1)[-1] for p in (before, after) if p is not None]
+        if c.is_python and _INIT in names:
+            pairs.append((c.path, before, after))
+    return sorted(pairs, key=lambda pair: pair[0])
+
+
+def _read_paths(snapshot: Snapshot, paths: Collection[RepoPath]) -> dict[RepoPath, bytes]:
+    """The bytes of these regular files; a file the snapshot refuses is left out."""
+    found: dict[RepoPath, bytes] = {}
+    for entry in snapshot.entries:
+        if entry.kind is EntryKind.FILE and entry.path in paths:
+            content = snapshot.read(entry)
+            if isinstance(content, bytes):
+                found[entry.path] = content
+    return found
 
 
 def _parse_head(repo: Path, changes: Changes, head: Sha, cache: ParseCache) -> HeadParse:
@@ -189,15 +221,23 @@ def _parse_head(repo: Path, changes: Changes, head: Sha, cache: ParseCache) -> H
         for c in changes.files
         if c.is_python and c.kind is not ChangeKind.ADDED
     }
+    inits = _init_pairs(changes)
     with Snapshot.open(repo, changes.merge_base) as base_snapshot:
         at_merge_base = {entry.path for entry in base_snapshot.python_files()}
         base_files = _regular_files(base_snapshot)
         base_parsed = parse_snapshot(base_snapshot, cache, before, only=before)
+        old = _read_paths(base_snapshot, {b for _, b, _ in inits if b is not None})
     with Snapshot.open(repo, head) as head_snapshot:
         parsed = parse_snapshot(head_snapshot, cache, changed, at_merge_base)
         files = _regular_files(head_snapshot)
         notes = head_snapshot.diagnostics
-    return HeadParse(parsed, notes, files, base_files, frozenset(at_merge_base), base_parsed)
+        new = _read_paths(head_snapshot, {a for _, _, a in inits if a is not None})
+    contents = tuple(
+        (key, old.get(b) if b else None, new.get(a) if a else None) for key, b, a in inits
+    )
+    return HeadParse(
+        parsed, notes, files, base_files, frozenset(at_merge_base), base_parsed, contents
+    )
 
 
 def _head_graph(
@@ -255,6 +295,7 @@ class BlastView:
     affected: tuple[Affected, ...]  # source modules, by (hops, path)
     test_dependents: tuple[Affected, ...]  # test files, by (hops, path), for C7
     tests: TestMapping  # related tests, conftest scopes and the unmapped lists (C7.1, C7.2)
+    factors: RawFactors  # the six raw potential-impact values and their inputs (C7.3)
     changed: tuple[ChangedDependency, ...]  # changed files that depend on others, by path
     findings: tuple[Finding, ...]  # by (code, subject, evidence)
     merge_base_parsed: int  # changed Python files read at the merge-base (ADR-0007)
@@ -306,20 +347,35 @@ def _blast(repo: Path, found: ChangesResult) -> tuple[BlastView, HeadParse]:
     )
     notes = {*stage.diagnostics, *stage.parsed.diagnostics, *head_layout.diagnostics}
     notes |= set(graph.diagnostics)
+    ordered = tuple(sorted(findings, key=lambda finding: finding.sort_key))
+    tests = related_tests(
+        graph.graph,
+        changes.files,
+        radius,
+        projects={n.path: head_layout.project_of(n.path) for n in graph.graph.nodes},
+    )
     view = BlastView(
         changes=changes,
         head=graph,
         origins=radius.origins,
         affected=radius.affected,
         test_dependents=radius.test_dependents,
-        tests=related_tests(
+        tests=tests,
+        factors=measure(
+            RiskInputs(
+                files=changes.files,
+                radius=radius,
+                tests=tests,
+                findings=ordered,
+                population=tuple(sorted(p for p in stage.at_merge_base if role(p) is Role.SOURCE)),
+                active_inits=tuple(
+                    key for key, before, after in stage.init_contents if is_active(before, after)
+                ),
+            ),
             graph.graph,
-            changes.files,
-            radius,
-            projects={n.path: head_layout.project_of(n.path) for n in graph.graph.nodes},
         ),
         changed=radius.changed,
-        findings=tuple(sorted(findings, key=lambda finding: finding.sort_key)),
+        findings=ordered,
         merge_base_parsed=stage.base_parsed.listed,
         diagnostics=tuple(sorted(notes, key=Diagnostic.sort_key)),
     )

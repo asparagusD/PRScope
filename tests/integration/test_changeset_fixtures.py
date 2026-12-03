@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from pathlib import Path
 
 import pytest
 
 from prscope.analysis.blast_radius import direct, transitive
 from prscope.model.impact import FindingCode
+from prscope.model.risk import FactorId
 from prscope.pipeline import BlastView, blast_at
 from support.catalogue import CATALOGUE
 from support.repo_builder import BuiltRepo
@@ -119,3 +121,32 @@ def test_a_changed_conftest_from_git(repo: Callable[[str], BuiltRepo]) -> None:
     ]
     assert rows == CATALOGUE["conftest-scope"].expected["conftest"]
     assert view.affected == () and view.tests.relations == ()
+
+
+@pytest.mark.parametrize("name", ["init-packages-init-change", "init-packages-version-bump"])
+def test_raw_factors_of_an_init_change_from_git(
+    repo: Callable[[str], BuiltRepo], name: str
+) -> None:
+    # ADR-0016 end to end: the merge-base and head bytes of the changed __init__ decide.
+    built = repo(name)
+    view = blast_at(built.path, built.base, built.head)
+    expected = CATALOGUE[name].expected
+    wanted = expected["raw"]
+    assert isinstance(wanted, dict)
+    raw = {f.id.value: f.raw for f in view.factors.factors if f.id.value in wanted}
+    assert raw == wanted
+    assert list(view.factors.get(FactorId.STRUCTURAL_FLAGS).subjects) == expected["flags"]
+
+
+def test_spec_section_2_raw_factors_from_git(repo: Callable[[str], BuiltRepo]) -> None:
+    # RISK_MODEL R0 and the DATA_MODEL §11 cross-check (auth modified, notifications
+    # deleted while admin still imports it).
+    r0 = blast_at(*_built(repo("fan-in"))).factors
+    assert [f.raw for f in r0.factors] == [3, 4, 5, 1, 0, 0]
+    cross = blast_at(*_built(repo("worked-example"))).factors
+    assert [f.raw for f in cross.factors] == [3, 4, 5, 2, 0, 8]
+    assert dict(cross.get(FactorId.TRANSITIVE_REACH).inputs)["population"] == 6
+
+
+def _built(built: BuiltRepo) -> tuple[Path, str, str]:
+    return built.path, built.base, built.head

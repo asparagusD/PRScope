@@ -15,6 +15,14 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 
 ## Entries
 
+## 2026-12-04 · C7.3 · a deep but allowed `__init__` counted as active
+- Reproduce: `uv run pytest -q tests/unit/analysis/test_init_change.py` failed `test_deep_but_allowed_code_is_compared_without_recursion`: `is_active` returned True for two files that differ only in `__version__`.
+- Layer: parser (the test's input), before the comparison.
+- Hypotheses: (1) the 900-deep bracket nesting never parsed: confirmed, CPython's tokenizer refuses more than 200 nested brackets, so both sides were `syntax-error` and therefore active, as specified; (2) `deeper_than` counted `ctx` children past the limit: refuted, 900 levels plus `Load` nodes stay under 1,000; (3) the fingerprint differed: not reached.
+- Root cause: the test built depth with brackets, which the tokenizer caps; the code was right.
+- Fix: the depth tests use a 900-term and a 2,000-term `+` chain (nested `BinOp`), which parse; same commit as C7.3.
+- Recognize it next time: depth tests need operator chains, not brackets.
+
 ## 2026-12-04 · C7.1 · the new fixture failed to import: unterminated byte string
 - Reproduce: `uv run pytest -q tests/unit/analysis/test_test_impact.py tests/integration/test_changeset_fixtures.py` gave `SyntaxError: unterminated string literal` at tests/support/catalogue.py:110.
 - Layer: fixture (test code), before any product layer.

@@ -721,6 +721,43 @@ INIT_PACKAGES_INIT_CHANGE = Fixture(
         "transitive": [],
         "package_init_only": ["src/app/api/users.py", "src/app/cli.py"],
         "init_changed": {"dependents": "3", "package": "app", "package_init_only": "2"},
+        # Active (a new def and call, ADR-0016): the package-init-only dependents count in
+        # transitive reach, never in direct reach.
+        "raw": {
+            "direct_reach": 1,
+            "transitive_reach": 3,
+            "change_breadth": 1,
+            "test_gap": 1,
+            "structural_flags": 8,
+        },
+        "flags": ["init_changed_active"],
+    },
+)
+
+# RISK_MODEL R7 in small: only `__version__` changes in a package `__init__` (inert,
+# ADR-0016), so its package-init-only dependents are listed but not counted.
+INIT_PACKAGES_VERSION_BUMP = Fixture(
+    "init-packages-version-bump",
+    base={
+        **INIT_PACKAGES_INIT_CHANGE.base,
+        b"src/app/__init__.py": b'__version__ = "1.0"\n\n\ndef load():\n    return {}\n',
+    },
+    head=[
+        Modify(
+            b"src/app/__init__.py",
+            b'__version__ = "1.1"\n\n\ndef load():\n    return {}\n',
+        )
+    ],
+    expected={
+        "changed": [("src/app/__init__.py", "modified")],
+        "raw": {
+            "direct_reach": 1,
+            "transitive_reach": 1,
+            "change_breadth": 1,
+            "test_gap": 1,
+            "structural_flags": 5,
+        },
+        "flags": ["init_changed_with_dependents"],
     },
 )
 
@@ -1266,6 +1303,7 @@ CATALOGUE: dict[str, Fixture] = {
         SRC_LAYOUT_PACKAGE,
         INIT_PACKAGES,
         INIT_PACKAGES_INIT_CHANGE,
+        INIT_PACKAGES_VERSION_BUMP,
         SYNTAX_ERROR_HUB,
         NAMESPACE_PACKAGES,
         MONOREPO_TWO_PROJECTS,

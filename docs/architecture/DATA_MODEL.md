@@ -242,6 +242,7 @@ class Floor:  id: str; applied: bool; minimum_level: str   # ids: import-no-long
 @dataclass(frozen=True, slots=True)
 class Risk:   score: int; level: Literal["low", "medium", "high"]; factors: tuple[RiskFactor, ...]; floors: tuple[Floor, ...]
 ```
+- **Raw values first (C7.3).** `analysis/risk.py` `measure(RiskInputs, DepGraph) -> RawFactors` computes the six raw values before any weight: each `RawFactor(id, raw, inputs, subjects)` carries the integer counts it came from (`direct`, `conditional`, `package_init_only`, `type_checking_only`; `affected`, `population`, `denominator`, `through_package_init`; `below`, `fan_in`, `others`; `changed`, `deleted`, `renamed`; `untested`, `live`; one entry per flag present with its points) and its subjects (the hub module, the untested modules, the flags in RISK_MODEL §3.6 order). `RiskInputs` is the report so far: changes, blast radius, test mapping, findings, the merge-base source population (ghosts included) and the actively changed `__init__` files (ADR-0016). C7.4 turns them into `RiskFactor`s.
 - **Integers only.** There are no floats anywhere in the report, which removes any question of float formatting differences between Python builds (HC4). The class name `Risk` is internal. Every output calls it "potential change impact" (A15).
 - **The arithmetic** (saturation, floors) is in RISK_MODEL.md (C1.4), and the values are in §10.
 - **Order.** `factors` follow the policy's factor order, which is fixed (SPEC §5 F5 table order). `floors` are ordered by `id`.

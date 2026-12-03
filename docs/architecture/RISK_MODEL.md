@@ -59,6 +59,7 @@ The inputs:
 
 ### 3.3 Hub position
 - **Formula.** The percentile of the most-imported changed module, by fan-in among the other source modules. A module with fan-in 0 scores 0.
+- **Ties and edge cases (C7.3).** Fan-in counts distinct source modules with a followed `import` edge (not package-init, not type-checking-only) at head. When several changed modules share the highest fan-in, the hub is the smallest path; other modules that tie with it are not below it. A hub absent from the merge-base population (an added or renamed-to path) is compared with every population module, and `below` is capped at `max(1, N − 1)`. With no changed source module, or an empty population, `below` is 0.
 - **Why a percentile.** It ranks the changed module against this repository's own structure, so a fan-in of 5 counts for more in a flat repository than in one full of hubs.
 - **Rewards:** changes away from central modules. **Punishes:** edits to shared utilities.
 - **How it can mislead.** In a small repository, any module with one importer can rank above most others (example R0). It counts importers, not how much of the module they use.
