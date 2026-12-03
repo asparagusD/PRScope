@@ -948,6 +948,36 @@ RELATIVE = Fixture(
     },
 )
 
+# TEST_STRATEGY §3 and SPEC §9 "Dependency Cycles": a <-> b with c -> a, and a five-module ring.
+# ``edges`` are (src, dst, kind, basis, reasons, lines); ``components`` the strongly connected
+# components with more than one file.
+CYCLE = Fixture(
+    "cycle",
+    base={
+        b"src/a.py": b"import b\n\n\ndef f():\n    return b\n",
+        b"src/b.py": b"import a\n",
+        b"src/c.py": b"import a\n",
+        **{b"src/p%d.py" % i: b"import p%d\n" % (i % 5 + 1) for i in range(1, 6)},
+    },
+    head=[Modify(b"src/a.py", b"import b\n\n\ndef f():\n    return b.a\n")],
+    expected={
+        "changed": [("src/a.py", "modified")],
+        "edges": [
+            ("src/a.py", "src/b.py", "import", "confirmed", (), (1,)),
+            ("src/b.py", "src/a.py", "import", "confirmed", (), (1,)),
+            ("src/c.py", "src/a.py", "import", "confirmed", (), (1,)),
+            *(
+                (f"src/p{i}.py", f"src/p{i % 5 + 1}.py", "import", "confirmed", (), (1,))
+                for i in range(1, 6)
+            ),
+        ],
+        "components": [
+            ["src/a.py", "src/b.py"],
+            ["src/p1.py", "src/p2.py", "src/p3.py", "src/p4.py", "src/p5.py"],
+        ],
+    },
+)
+
 CATALOGUE: dict[str, Fixture] = {
     f.name: f
     for f in (
@@ -975,5 +1005,6 @@ CATALOGUE: dict[str, Fixture] = {
         EXTERNAL_LOOKALIKE,
         MISSING_MODULE,
         RELATIVE,
+        CYCLE,
     )
 }

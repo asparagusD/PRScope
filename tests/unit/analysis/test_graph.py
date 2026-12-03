@@ -1,0 +1,261 @@
+"""The dependency graph (DATA_MODEL §5; IMPORT_RESOLUTION §4 steps 5-6; ADR-0005, ADR-0006).
+
+Edges are written (src, dst, kind, basis, reasons, lines).
+"""
+
+from __future__ import annotations
+
+import ast
+
+from hypothesis import given, settings
+from hypothesis import strategies as st
+
+from prscope.analysis.graph import GraphResult, build_graph
+from prscope.analysis.imports import extract_imports
+from prscope.analysis.roots import build_layout
+from prscope.model.basis import Basis
+from prscope.model.changes import Role
+from prscope.model.diagnostics import Code
+from prscope.model.graph import DepGraph
+from prscope.model.imports import ParseOutcome
+from prscope.model.paths import RepoPath
+from prscope.model.resolution import EdgeKind
+
+Row = tuple[str, str, str, str, tuple[str, ...], tuple[int, ...]]
+
+
+def _build(files: dict[str, str], unparsed: tuple[str, ...] = ()) -> GraphResult:
+    paths = [RepoPath(p) for p in files]
+    outcomes: dict[RepoPath, ParseOutcome] = {
+        RepoPath(p): extract_imports(ast.parse(text))
+        for p, text in files.items()
+        if p.endswith(".py") and p not in unparsed
+    }
+    python = [p for p in paths if p.value.endswith(".py")]
+    return build_graph(python, outcomes, build_layout(paths))
+
+
+def _rows(graph: DepGraph) -> set[Row]:
+    return {
+        (
+            e.src.value,
+            e.dst.value,
+            e.kind.value,
+            e.basis.label,
+            tuple(r.value for r in e.reasons),
+            e.lines,
+        )
+        for _, edges in graph.forward
+        for e in edges
+    }
+
+
+def _p(value: str) -> RepoPath:
+    return RepoPath(value)
+
+
+# SPEC §5 F3 (= §2): main -> users -> auth, payments -> auth, admin -> auth, tests importing.
+F3 = {
+    "src/auth.py": "def verify_token(token):\n    return bool(token)\n",
+    "src/users.py": "from auth import verify_token\n",
+    "src/payments.py": "from auth import require_login\n",
+    "src/admin.py": "import auth\n",
+    "src/main.py": "from users import get_user\n",
+    "src/notifications.py": "import smtplib\n",
+    "tests/test_auth.py": "from auth import verify_token\n",
+    "tests/test_users.py": "from users import get_user\n",
+    "tests/test_payments.py": "from payments import charge\n",
+}
+
+
+def test_spec_f3_example_graph_edge_for_edge() -> None:
+    result = _build(F3)
+    assert _rows(result.graph) == {
+        ("src/users.py", "src/auth.py", "import", "confirmed", (), (1,)),
+        ("src/payments.py", "src/auth.py", "import", "confirmed", (), (1,)),
+        ("src/admin.py", "src/auth.py", "import", "confirmed", (), (1,)),
+        ("src/main.py", "src/users.py", "import", "confirmed", (), (1,)),
+        ("tests/test_auth.py", "src/auth.py", "import", "confirmed", (), (1,)),
+        ("tests/test_users.py", "src/users.py", "import", "confirmed", (), (1,)),
+        ("tests/test_payments.py", "src/payments.py", "import", "confirmed", (), (1,)),
+    }
+    graph = result.graph
+    assert [p.value for p in graph.importers_of(_p("src/auth.py"))] == [
+        "src/admin.py",
+        "src/payments.py",
+        "src/users.py",
+        "tests/test_auth.py",
+    ]
+    assert [p.value for p in graph.imports_of(_p("src/main.py"))] == ["src/users.py"]
+    assert graph.fan_in(_p("src/auth.py")) == 4
+    assert graph.fan_out(_p("src/notifications.py")) == 0
+    assert graph.components() == ()  # no cycle
+
+
+def test_spec_f2_example_graph_edge_for_edge() -> None:
+    files = {
+        "src/app/__init__.py": "",
+        "src/app/api/__init__.py": "",
+        "src/app/api/database.py": "def get_connection():\n    return None\n",
+        "src/app/api/users.py": "from .database import get_connection\n"
+        "from ..services.payment import process_payment\n",
+        "src/app/services/__init__.py": "",
+        "src/app/services/payment.py": "def process_payment():\n    return None\n",
+    }
+    assert _rows(_build(files).graph) == {
+        ("src/app/api/users.py", "src/app/api/database.py", "import", "confirmed", (), (1,)),
+        ("src/app/api/users.py", "src/app/services/payment.py", "import", "confirmed", (), (2,)),
+        ("src/app/api/users.py", "src/app/__init__.py", "package-init", "confirmed", (), (1, 2)),
+        ("src/app/api/users.py", "src/app/api/__init__.py", "package-init", "confirmed", (), (1,)),
+        (
+            "src/app/api/users.py",
+            "src/app/services/__init__.py",
+            "package-init",
+            "confirmed",
+            (),
+            (2,),
+        ),
+    }
+
+
+def test_ir4_merge_top_level_and_function_local_keeps_confirmed_and_both_lines_e16() -> None:
+    files = {"src/b.py": "", "src/a.py": "import b\ndef f():\n    import b\n"}
+    assert _rows(_build(files).graph) == {
+        ("src/a.py", "src/b.py", "import", "confirmed", (), (1, 3))
+    }
+
+
+def test_ir4_merge_keeps_the_reasons_of_the_strongest_basis_only() -> None:
+    files = {
+        "src/b.py": "",
+        "src/a.py": "try:\n    import b\nexcept ImportError:\n    b = None\n"
+        "def f():\n    import b\n",
+    }
+    assert _rows(_build(files).graph) == {
+        ("src/a.py", "src/b.py", "import", "conditional", ("guarded", "local"), (2, 6))
+    }
+
+
+def test_ir4_kinds_merge_separately_e21() -> None:
+    files = {
+        "src/a/__init__.py": "",
+        "src/a/b/__init__.py": "",
+        "src/a/b/c.py": "",
+        "src/user.py": "from typing import TYPE_CHECKING\nimport a.b.c\nif TYPE_CHECKING:\n"
+        "    from a import Thing\n",
+    }
+    assert _rows(_build(files).graph) == {
+        ("src/user.py", "src/a/__init__.py", "package-init", "confirmed", (), (2,)),
+        ("src/user.py", "src/a/__init__.py", "import", "conditional", ("type-checking",), (4,)),
+        ("src/user.py", "src/a/b/c.py", "import", "confirmed", (), (2,)),
+        ("src/user.py", "src/a/b/__init__.py", "package-init", "confirmed", (), (2,)),
+    }
+
+
+def test_ir4_self_edges_are_dropped_e7() -> None:
+    files = {
+        "src/app/__init__.py": "",
+        "src/app/api/__init__.py": "from . import users\nimport app.api\n",
+        "src/app/api/users.py": "",
+    }
+    rows = _rows(_build(files).graph)
+    assert all(src != dst for src, dst, *_ in rows)
+
+
+CYCLES = {
+    "src/a.py": "import b\n",
+    "src/b.py": "import a\n",
+    "src/c.py": "import a\n",
+    **{f"src/p{i}.py": f"import p{i % 5 + 1}\n" for i in range(1, 6)},
+}
+
+
+def test_cycles_of_length_two_and_five_are_components() -> None:
+    graph = _build(CYCLES).graph
+    assert [[p.value for p in component] for component in graph.components()] == [
+        ["src/a.py", "src/b.py"],
+        ["src/p1.py", "src/p2.py", "src/p3.py", "src/p4.py", "src/p5.py"],
+    ]
+
+
+def test_nodes_are_python_files_with_role_names_and_status_never_external_packages() -> None:
+    files = {
+        "src/app/__init__.py": "",
+        "src/app/core.py": "import os\nimport requests\nimport app.missing\n",
+        "src/broken.py": "def broken(:\n",
+        "tests/test_core.py": "from app import core\n",
+        "README.md": "",
+    }
+    result = _build(files, unparsed=("src/broken.py",))
+    nodes = {n.path.value: n for n in result.graph.nodes}
+    assert sorted(nodes) == [
+        "src/app/__init__.py",
+        "src/app/core.py",
+        "src/broken.py",
+        "tests/test_core.py",
+    ]
+    core = nodes["src/app/core.py"]
+    assert (core.modules, core.role, core.is_init, core.status) == (
+        ("app.core", "src.app.core"),
+        Role.SOURCE,
+        False,
+        "parsed",
+    )
+    assert nodes["src/app/__init__.py"].is_init
+    assert nodes["tests/test_core.py"].role is Role.TEST
+    assert nodes["src/broken.py"].status == "not-analysed"
+    assert dict(result.external) == {RepoPath("src/app/core.py"): ("requests",)}
+    assert dict(result.stdlib) == {RepoPath("src/app/core.py"): ("os",)}
+    [missing] = result.unresolved
+    assert (missing.path.value, missing.line, missing.module, missing.missing, missing.code) == (
+        "src/app/core.py",
+        3,
+        "app.missing",
+        ("app.missing",),
+        Code.UNRESOLVED_INTERNAL,
+    )
+    assert any(d.code is Code.UNRESOLVED_INTERNAL for d in result.diagnostics)
+
+
+def test_an_edge_never_points_outside_the_node_set() -> None:
+    # A file beyond the max_files cap is not in the node list but can still be a target:
+    # it becomes a not-analysed node instead of losing the dependency.
+    files = {"src/a.py": "import b\n", "src/b.py": ""}
+    paths = [RepoPath(p) for p in files]
+    outcomes = {RepoPath("src/a.py"): extract_imports(ast.parse(files["src/a.py"]))}
+    graph = build_graph([RepoPath("src/a.py")], outcomes, build_layout(paths)).graph
+    assert {(n.path.value, n.status) for n in graph.nodes} == {
+        ("src/a.py", "parsed"),
+        ("src/b.py", "not-analysed"),
+    }
+
+
+def test_edges_carry_only_confirmed_or_conditional() -> None:
+    graph = _build(CYCLES).graph
+    assert {e.basis for _, edges in graph.forward for e in edges} <= {
+        Basis.CONFIRMED,
+        Basis.CONDITIONAL,
+    }
+    assert all(
+        e.kind in (EdgeKind.IMPORT, EdgeKind.PACKAGE_INIT)
+        for _, edges in graph.reverse
+        for e in edges
+    )
+
+
+MIXED = {
+    **CYCLES,
+    "src/pkg/__init__.py": "from .core import Engine\n",
+    "src/pkg/core.py": "import os\n",
+    "src/use.py": "from pkg import Engine\nimport requests\n"
+    "try:\n    import pkg.core\nexcept ImportError:\n    pass\n",
+}
+
+
+@settings(max_examples=50)
+@given(st.permutations(sorted(MIXED)))
+def test_graph_is_independent_of_input_order(order: list[str]) -> None:
+    paths = [RepoPath(p) for p in order]
+    outcomes = {RepoPath(p): extract_imports(ast.parse(MIXED[p])) for p in reversed(order)}
+    shuffled = build_graph(paths, outcomes, build_layout(reversed(paths)))
+    assert shuffled == _build(MIXED)
