@@ -4,7 +4,7 @@ Exit codes (SPEC §6, A17): 0 the analysis ran; 1 an internal error; 2 invalid u
 invalid commit id. Errors are one line on stderr; --debug adds the traceback.
 
 Subcommands arrive one per feature chunk (A17): C2.4 adds ``analyze``, C3.5 ``changes``,
-C4.5 ``imports``.
+C4.5 ``imports``, C5.5 ``graph``.
 """
 
 from __future__ import annotations
@@ -27,9 +27,12 @@ from prscope.pipeline import (
     NotAPythonFile,
     analyze,
     detect_changes,
+    explain_file,
+    graph_at,
     inspect_file,
 )
 from prscope.reporting import changes as changes_output
+from prscope.reporting import graph as graph_output
 from prscope.reporting import imports as imports_output
 from prscope.reporting import markdown
 
@@ -76,6 +79,16 @@ def _parser() -> _Parser:
     one.add_argument("--repo", type=Path, default=Path("."), help="the repository")
     one.add_argument("--json", action="store_true", help="print JSON instead of lines")
     one.add_argument("--debug", action="store_true", help="print a traceback on failure")
+    graph = commands.add_parser("graph", help="print one commit's import graph (debugging)")
+    graph.add_argument("--at", type=_object_id, required=True, help="commit id")
+    graph.add_argument("--repo", type=Path, default=Path("."), help="the repository")
+    graph.add_argument(
+        "--format", choices=("text", "json", "mermaid"), default="text", help="output format"
+    )
+    graph.add_argument(
+        "--explain", metavar="PATH", help="show how each import of one file resolves"
+    )
+    graph.add_argument("--debug", action="store_true", help="print a traceback on failure")
     return parser
 
 
@@ -119,6 +132,40 @@ def _imports(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _graph(args: argparse.Namespace) -> int:
+    if args.explain is not None:
+        path = RepoPath.parse(args.explain, DEFAULT_INGEST.max_path_length)
+        if path is None:
+            sys.stderr.write("prscope: error: the path is not a repository path\n")
+            return EXIT_USAGE
+        try:
+            found = explain_file(args.repo, args.at, path)
+        except NotAPythonFile:
+            sys.stderr.write("prscope: error: the path is not a Python file at that commit\n")
+            return EXIT_USAGE
+        text = graph_output.render_explain(
+            found.path.value,
+            found.commit,
+            found.root,
+            found.module,
+            found.project,
+            found.search_order,
+            found.analysed,
+            found.rows,
+        )
+    else:
+        view = graph_at(args.repo, args.at)
+        graph, roots = view.result.graph, view.layout.shared_roots
+        if args.format == "mermaid":
+            text = graph_output.render_mermaid(view.commit, graph)
+        else:
+            render = graph_output.render_json if args.format == "json" else graph_output.render_text
+            text = render(view.commit, roots, graph, view.result.unresolved, view.diagnostics)
+    sys.stdout.buffer.write(text.encode("utf-8"))
+    sys.stdout.flush()
+    return EXIT_OK
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
@@ -127,7 +174,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     # The only environment read for git: PATH and SYSTEMROOT, nothing else (ADR-0018).
     runner.set_host(runner.Host.from_environment(os.environ))
     try:
-        command = {"analyze": _analyze, "changes": _changes, "imports": _imports}
+        command = {"analyze": _analyze, "changes": _changes, "imports": _imports, "graph": _graph}
         return command[args.command](args)
     except (runner.CommitNotFound, runner.InvalidRevision):
         sys.stderr.write("prscope: error: a commit id given is not a commit in --repo\n")

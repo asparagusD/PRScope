@@ -153,11 +153,19 @@ class FileFlags:
     # The module body is empty or only a docstring (comments are not in the syntax tree).
     # Meaningful for `__init__.py` (ADR-0016); False whenever it is not known.
     is_effectively_empty: bool = False
+    # Names the module binds at module scope (assignment, def, class or import target),
+    # including inside module-level blocks; sorted and unique. Read for `__init__.py` by the
+    # attribute-or-submodule rule (IMPORT_RESOLUTION §10, ADR-0005). A star import's names
+    # are not seen.
+    bindings: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         sites = list(self.dynamic_sites)
         if sites != sorted(set(sites)) or any(line < 1 for line in sites):
             raise ValueError("dynamic sites are sorted, unique line numbers")
+        names = list(self.bindings)
+        if names != sorted(set(names)) or not all(name.isidentifier() for name in names):
+            raise ValueError("bindings are sorted, unique identifiers")
 
     @property
     def has_unresolvable_dynamic_import(self) -> bool:

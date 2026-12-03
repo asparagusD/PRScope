@@ -40,15 +40,22 @@
     "reason": "not-yet-computed",
     "score": 0
   },
-  "schema_version": "0.3",
+  "schema_version": "0.4",
   "stats": {
     "changed_other": 0,
     "changed_python": 2,
+    "cycles": 0,
     "diagnostics_by_code": {},
+    "edges_by_basis": {
+      "conditional": 0,
+      "confirmed": 3
+    },
+    "modules": 4,
     "not_analysed": 0,
     "parsed": 4,
     "python_files": 4,
-    "python_source_changed": true
+    "python_source_changed": true,
+    "unresolved_imports": 0
   },
   "status": "incomplete",
   "tests": [],

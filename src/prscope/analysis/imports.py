@@ -32,6 +32,7 @@ import ast
 from typing import NamedTuple
 
 from prscope.analysis.aliases import TYPE_CHECKING, Aliases, collect_aliases
+from prscope.analysis.bindings import module_bindings
 from prscope.analysis.dynamic import Literal, read_call
 from prscope.model.diagnostics import Code, Diagnostic
 from prscope.model.imports import FileFlags, ImportContext, ImportForm, ImportRecord, ParseOutcome
@@ -223,7 +224,11 @@ def extract_imports(tree: ast.Module, policy: ParsePolicy = DEFAULT_PARSE) -> Pa
     lines = tuple(sorted(set(sites)))
     return ParseOutcome(
         imports=tuple(sorted(first.values(), key=ImportRecord.sort_key)),
-        flags=FileFlags(dynamic_sites=lines, is_effectively_empty=_is_effectively_empty(tree)),
+        flags=FileFlags(
+            dynamic_sites=lines,
+            is_effectively_empty=_is_effectively_empty(tree),
+            bindings=module_bindings(tree),
+        ),
         diagnostics=tuple(Diagnostic.of(Code.DYNAMIC_IMPORT, line=line) for line in lines),
         analysed=True,
     )

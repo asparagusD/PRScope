@@ -3,8 +3,9 @@
 This is the only module besides cli that may use both git and analysis (ARCHITECTURE §5).
 The git stages are real (C3.5): both commits are resolved and the changed files come from
 the merge-base. The parse stage is real (C4.5): the head snapshot is parsed in ADR-0007's
-order through a blob-keyed cache. The graph, the blast radius, tests and the score are
-still stubs, so the report is ``incomplete``.
+order through a blob-keyed cache. The head graph is real (C5.5): roots from the head tree
+(configuration arrives in C7.5), every record resolved. The blast radius, tests and the
+score are still stubs, so the report is ``incomplete``.
 """
 
 from __future__ import annotations
@@ -17,14 +18,18 @@ from pathlib import Path
 
 from prscope import __version__
 from prscope.analysis.classify import role
+from prscope.analysis.graph import GraphResult, build_graph
 from prscope.analysis.parse_cache import ParseCache
+from prscope.analysis.resolver import resolve
+from prscope.analysis.roots import Layout, build_layout
 from prscope.git.changes import ShallowHistory, behind_base, changed_files
 from prscope.git.runner import git_version, resolve_commit
-from prscope.git.snapshot import Snapshot
+from prscope.git.snapshot import EntryKind, Snapshot
+from prscope.model.basis import Basis
 from prscope.model.changes import ChangedFile, ChangeKind, Changes
 from prscope.model.diagnostics import Code, Diagnostic
 from prscope.model.ids import Sha
-from prscope.model.imports import ParseOutcome
+from prscope.model.imports import ImportRecord, ParseOutcome
 from prscope.model.paths import RepoPath
 from prscope.model.policy import DEFAULT_INGEST, IngestPolicy
 from prscope.model.report import (
@@ -36,6 +41,7 @@ from prscope.model.report import (
     Stats,
     Tool,
 )
+from prscope.model.resolution import Resolution
 
 
 @dataclass(frozen=True, slots=True)
@@ -139,11 +145,17 @@ def parse_snapshot(
     )
 
 
+def _regular_files(snapshot: Snapshot) -> tuple[RepoPath, ...]:
+    """Every regular file of the tree: what roots and the module index are built from."""
+    return tuple(entry.path for entry in snapshot.entries if entry.kind is EntryKind.FILE)
+
+
 def _parse_head(
     repo: Path, changes: Changes, head: Sha, cache: ParseCache
-) -> tuple[ParsedSnapshot, tuple[Diagnostic, ...]]:
+) -> tuple[ParsedSnapshot, tuple[Diagnostic, ...], tuple[RepoPath, ...], frozenset[RepoPath]]:
     """List both snapshots; parse the head in ADR-0007's order (changed files, then files
-    present at the merge-base, then added files)."""
+    present at the merge-base, then added files). Also returns the head's regular files and
+    the merge-base's Python files."""
     changed: set[RepoPath] = {
         c.path for c in changes.files if c.is_python and c.kind is not ChangeKind.DELETED
     }
@@ -151,7 +163,94 @@ def _parse_head(
         at_merge_base = {entry.path for entry in base_snapshot.python_files()}
     with Snapshot.open(repo, head) as head_snapshot:
         parsed = parse_snapshot(head_snapshot, cache, changed, at_merge_base)
-        return parsed, head_snapshot.diagnostics
+        files = _regular_files(head_snapshot)
+        return parsed, head_snapshot.diagnostics, files, frozenset(at_merge_base)
+
+
+def _ghost_paths(changes: Changes) -> tuple[RepoPath, ...]:
+    """Merge-base paths of Python files the PR deleted, renamed away or type-changed: their
+    names stay importable as ghosts (A6, ADR-0007)."""
+    gone: set[RepoPath] = set()
+    for changed in changes.files:
+        if not changed.is_python:
+            continue
+        if changed.kind is ChangeKind.RENAMED and changed.old_path is not None:
+            gone.add(changed.old_path)
+        elif changed.kind in (ChangeKind.DELETED, ChangeKind.TYPE_CHANGED):
+            gone.add(changed.path)
+    return tuple(sorted(gone))
+
+
+def _head_graph(
+    parsed: ParsedSnapshot, layout: Layout, at_merge_base: Collection[RepoPath] = ()
+) -> GraphResult:
+    """Stage 3 (C5): resolve every record of the parsed snapshot into the import graph."""
+    python = [path for path, _ in parsed.outcomes] + list(parsed.skipped_paths)
+    return build_graph(python, dict(parsed.outcomes), layout, other_snapshot=at_merge_base)
+
+
+@dataclass(frozen=True, slots=True)
+class GraphView:
+    """One commit's graph, for ``prscope graph`` and the self-check (C5.5)."""
+
+    commit: Sha
+    layout: Layout
+    parsed: ParsedSnapshot
+    result: GraphResult
+    diagnostics: tuple[Diagnostic, ...]  # snapshot, parse and resolution, sorted
+
+
+def graph_at(repo: Path, at: str) -> GraphView:
+    """Parse every Python file at ``at`` and build its graph, with default roots."""
+    commit = resolve_commit(at, cwd=repo)
+    with Snapshot.open(repo, commit) as snapshot:
+        parsed = parse_snapshot(snapshot, ParseCache())
+        files, snapshot_notes = _regular_files(snapshot), snapshot.diagnostics
+    layout = build_layout(files)
+    result = _head_graph(parsed, layout)
+    notes = {*snapshot_notes, *parsed.diagnostics, *layout.diagnostics, *result.diagnostics}
+    return GraphView(commit, layout, parsed, result, tuple(sorted(notes, key=Diagnostic.sort_key)))
+
+
+@dataclass(frozen=True, slots=True)
+class FileExplanation:
+    """How each import of one file resolved, for ``prscope graph --explain`` (C5 ladder)."""
+
+    path: RepoPath
+    commit: Sha
+    root: str  # the longest root containing the file
+    module: str | None  # its own dotted name there; None when it has none
+    project: str | None
+    search_order: tuple[str, ...]
+    analysed: bool
+    rows: tuple[tuple[ImportRecord, Resolution], ...]
+
+
+def explain_file(repo: Path, at: str, path: RepoPath) -> FileExplanation:
+    view = graph_at(repo, at)
+    listed = {p for p, _ in view.parsed.outcomes} | set(view.parsed.skipped_paths)
+    if path not in listed:
+        raise NotAPythonFile(path.value)
+    outcomes = dict(view.parsed.outcomes)
+    outcome = outcomes.get(path)
+    bindings = {p: o.flags.bindings for p, o in outcomes.items()}
+    rows: tuple[tuple[ImportRecord, Resolution], ...] = ()
+    if outcome is not None and outcome.analysed:
+        rows = tuple(
+            (record, resolve(record, path, view.layout, bindings=bindings))
+            for record in outcome.imports
+        )
+    root, module = view.layout.own_name(path)
+    return FileExplanation(
+        path=path,
+        commit=view.commit,
+        root=root,
+        module=module,
+        project=view.layout.project_of(path),
+        search_order=view.layout.search_order(path),
+        analysed=outcome is not None and outcome.analysed,
+        rows=rows,
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -181,18 +280,28 @@ def inspect_file(repo: Path, at: str, path: RepoPath) -> FileImports:
     return FileImports(path, commit, result)
 
 
-def _graph(parsed: ParsedSnapshot) -> tuple[tuple[str, str], ...]:  # C5
-    return ()
-
-
-def _blast_radius(
-    graph: tuple[tuple[str, str], ...], changed: tuple[ChangedFile, ...]
-) -> tuple[str, ...]:
+def _blast_radius(graph: GraphResult | None, changed: tuple[ChangedFile, ...]) -> tuple[str, ...]:
     return ()  # C6
 
 
-def _test_impact(graph: tuple[tuple[str, str], ...], affected: tuple[str, ...]) -> tuple[str, ...]:
+def _test_impact(graph: GraphResult | None, affected: tuple[str, ...]) -> tuple[str, ...]:
     return ()  # C7
+
+
+def _with_graph_stats(stats: Stats, result: GraphResult | None) -> Stats:
+    """Stats gain the head graph's modules, edges by basis, unresolved imports and cycles."""
+    if result is None:
+        return stats
+    graph = result.graph
+    by_basis = Counter(e.basis.label for _, edges in graph.forward for e in edges)
+    labels = sorted((Basis.CONDITIONAL.label, Basis.CONFIRMED.label))
+    return replace(
+        stats,
+        modules=sum(1 for node in graph.nodes if node.modules and node.status != "ghost"),
+        edges_by_basis=tuple((label, by_basis[label]) for label in labels),
+        unresolved_imports=len(result.unresolved),
+        cycles=len(graph.components()),
+    )
 
 
 def analyze(request: AnalyzeRequest) -> Report:
@@ -202,14 +311,20 @@ def analyze(request: AnalyzeRequest) -> Report:
     merge_base: str | None = None
     behind: int | None = None
     parsed = EMPTY_PARSE
+    graph: GraphResult | None = None
     if found.changes is not None:
         files = found.changes.files
         merge_base = found.changes.merge_base.hex
         behind = behind_base(found.base, found.head, cwd=request.repo)
-        parsed, snapshot_notes = _parse_head(request.repo, found.changes, found.head, ParseCache())
+        parsed, snapshot_notes, head_files, at_merge_base = _parse_head(
+            request.repo, found.changes, found.head, ParseCache()
+        )
+        layout = build_layout(head_files, ghosts=_ghost_paths(found.changes))
+        graph = _head_graph(parsed, layout, at_merge_base)
         diagnostics += snapshot_notes
         diagnostics += parsed.diagnostics
-    graph = _graph(parsed)
+        diagnostics += layout.diagnostics
+        diagnostics += graph.diagnostics
     affected = _blast_radius(graph, files)
     tests = _test_impact(graph, affected)
     changed_python = sum(1 for c in files if c.is_python)
@@ -226,15 +341,18 @@ def analyze(request: AnalyzeRequest) -> Report:
         pull_request=PullRequestRefs(
             base=found.base.hex, head=found.head.hex, merge_base=merge_base, behind_base=behind
         ),
-        stats=Stats(
-            python_files=parsed.listed,
-            parsed=parsed.parsed,
-            not_analysed=parsed.skipped,
-            diagnostics_by_code=tuple(sorted(by_code.items())),
-            changed_python=changed_python,
-            changed_other=len(files) - changed_python,
-            python_source_changed=found.changes is not None
-            and found.changes.has_python_source_changes,
+        stats=_with_graph_stats(
+            Stats(
+                python_files=parsed.listed,
+                parsed=parsed.parsed,
+                not_analysed=parsed.skipped,
+                diagnostics_by_code=tuple(sorted(by_code.items())),
+                changed_python=changed_python,
+                changed_other=len(files) - changed_python,
+                python_source_changed=found.changes is not None
+                and found.changes.has_python_source_changes,
+            ),
+            graph,
         ),
         changed=files,
         affected=affected,

@@ -87,6 +87,10 @@ def test_analyze_writes_a_deterministic_report(cwd: Path, pair: BuiltRepo) -> No
         "changed_python": 1,
         "changed_other": 0,
         "python_source_changed": True,
+        "modules": 2,
+        "edges_by_basis": {"conditional": 0, "confirmed": 1},
+        "unresolved_imports": 0,
+        "cycles": 0,
     }
     for key in ("affected", "tests", "findings", "diagnostics"):
         assert report[key] == []

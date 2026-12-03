@@ -354,6 +354,630 @@ DEEP_LIMIT = Fixture(
     },
 )
 
+
+# TEST_STRATEGY §3, IMPORT_RESOLUTION §2-§3. ``layouts`` maps a variant to the roots
+# configuration it is analysed with (``config``: source_roots, or None for the A32 default,
+# and projects) and the head index that gives: shared ``roots``, each root's ``index``
+# (dotted name -> file), its ``namespaces``, ``shadowed`` and ``unimportable`` files (roots
+# with none are left out), ``ambiguous`` (project or None, name, candidates) and ``search``
+# orders for chosen files. A root other than "." whose tree has no __init__.py shows up under
+# "." with its path as a prefix, so ``_under`` writes those rows.
+def _under(prefix: str, table: dict[str, str]) -> dict[str, str]:
+    return {f"{prefix}.{name}": path for name, path in table.items()}
+
+
+DEFAULT_CONFIG: dict[str, object] = {"source_roots": None, "projects": []}
+
+SRC_LAYOUT_INDEX = {
+    "app": "src/app/__init__.py",
+    "app.cli": "src/app/cli.py",
+    "app.core": "src/app/core.py",
+}
+SRC_LAYOUT = Fixture(
+    "src-layout",
+    base={
+        b"src/app/__init__.py": b"",
+        b"src/app/core.py": b"def run():\n    return 1\n",
+        b"src/app/cli.py": b"from . import core\n",
+        b"src/app/my-module.py": b"VALUE = 1\n",
+        b"tests/test_core.py": b"from app import core\n",
+    },
+    head=[Modify(b"src/app/core.py", b"def run():\n    return 2\n")],
+    expected={
+        "changed": [("src/app/core.py", "modified")],
+        "layouts": {
+            "default": {
+                "config": DEFAULT_CONFIG,
+                "roots": ["src", "."],
+                "index": {
+                    "src": SRC_LAYOUT_INDEX,
+                    ".": {
+                        **_under("src", SRC_LAYOUT_INDEX),
+                        "tests.test_core": "tests/test_core.py",
+                    },
+                },
+                "namespaces": {".": ["src", "tests"]},
+                "shadowed": {},
+                "unimportable": {"src": ["src/app/my-module.py"], ".": ["src/app/my-module.py"]},
+                "ambiguous": [],
+            }
+        },
+    },
+)
+
+# ADR-0004: when src/ is itself a package, "." is its root and src is a top-level name.
+SRC_LAYOUT_PACKAGE = Fixture(
+    "src-layout-package",
+    base={
+        b"src/__init__.py": b"",
+        b"src/app/__init__.py": b"",
+        b"src/app/core.py": b"def run():\n    return 1\n",
+        b"src/app/cli.py": b"from . import core\n",
+    },
+    head=[Modify(b"src/app/core.py", b"def run():\n    return 2\n")],
+    expected={
+        "changed": [("src/app/core.py", "modified")],
+        "layouts": {
+            "default": {
+                "config": DEFAULT_CONFIG,
+                "roots": ["."],
+                "index": {".": {"src": "src/__init__.py", **_under("src", SRC_LAYOUT_INDEX)}},
+                "namespaces": {},
+                "shadowed": {},
+                "unimportable": {},
+                "ambiguous": [],
+            }
+        },
+    },
+)
+
+# IMPORT_RESOLUTION E2, E3, E8 variant c (= E22), E18 and E19 in one src tree. E18's importer
+# is src/consumer.py, because src/app/ is E3's package and would shadow an src/app.py.
+INIT_PACKAGES_INDEX = {
+    "a": "src/a/__init__.py",
+    "a.b": "src/a/b/__init__.py",
+    "a.b.c": "src/a/b/c.py",
+    "app": "src/app/__init__.py",
+    "app.api": "src/app/api/__init__.py",
+    "app.api.users": "src/app/api/users.py",
+    "app.cli": "src/app/cli.py",
+    "app.config": "src/app/config.py",
+    "app.services": "src/app/services/__init__.py",
+    "app.services.payment": "src/app/services/payment.py",
+    "consumer": "src/consumer.py",
+    "main": "src/main.py",
+    "pkg": "src/pkg/__init__.py",
+    "pkg.core": "src/pkg/core.py",
+}
+INIT_PACKAGES = Fixture(
+    "init-packages",
+    base={
+        b"src/a.py": b"SHADOWED = True\n",
+        b"src/a/__init__.py": b"",
+        b"src/a/b/__init__.py": b"",
+        b"src/a/b/c.py": b"VALUE = 1\n",
+        b"src/main.py": b"import a.b.c as abc\n",
+        b"src/app/__init__.py": b"def load():\n    return {}\n\n\nconfig = load()\n",
+        b"src/app/config.py": b"DEBUG = False\n",
+        b"src/app/api/__init__.py": b"",
+        b"src/app/api/users.py": b"from .. import config\n",
+        b"src/app/services/__init__.py": b"DEFAULT_TIMEOUT = 5\n",
+        b"src/app/services/payment.py": b"def process_payment():\n    return None\n",
+        b"src/app/cli.py": b"from app.services import (payment as pay, DEFAULT_TIMEOUT)\n",
+        b"src/pkg/__init__.py": b"from .core import Engine\n",
+        b"src/pkg/core.py": b"class Engine:\n    pass\n",
+        b"src/consumer.py": b"from pkg import Engine\n",
+    },
+    head=[Modify(b"src/pkg/core.py", b"class Engine:\n    speed = 2\n")],
+    expected={
+        "changed": [("src/pkg/core.py", "modified")],
+        "layouts": {
+            "default": {
+                "config": DEFAULT_CONFIG,
+                "roots": ["src", "."],
+                "index": {"src": INIT_PACKAGES_INDEX, ".": _under("src", INIT_PACKAGES_INDEX)},
+                "namespaces": {".": ["src"]},
+                "shadowed": {"src": ["src/a.py"], ".": ["src/a.py"]},
+                "unimportable": {},
+                "ambiguous": [],
+            }
+        },
+    },
+)
+
+# IMPORT_RESOLUTION E10 (PEP 420): ns has portions in two roots and no __init__.py anywhere.
+NAMESPACE_PACKAGES = Fixture(
+    "namespace-packages",
+    base={
+        b"pyproject.toml": b'[tool.prscope]\nsource_roots = ["src", "lib"]\n',
+        b"src/ns/mod.py": b"VALUE = 1\n",
+        b"src/ns/sub/deep.py": b"VALUE = 2\n",
+        b"src/main.py": b"import ns.mod\nfrom ns import plugin\n",
+        b"lib/ns/extra.py": b"VALUE = 3\n",
+    },
+    head=[Modify(b"src/ns/mod.py", b"VALUE = 10\n")],
+    expected={
+        "changed": [("src/ns/mod.py", "modified")],
+        "layouts": {
+            "configured": {
+                "config": {"source_roots": ["src", "lib"], "projects": []},
+                "roots": ["src", "lib", "."],
+                "index": {
+                    "src": {
+                        "main": "src/main.py",
+                        "ns.mod": "src/ns/mod.py",
+                        "ns.sub.deep": "src/ns/sub/deep.py",
+                    },
+                    "lib": {"ns.extra": "lib/ns/extra.py"},
+                    ".": {
+                        "lib.ns.extra": "lib/ns/extra.py",
+                        "src.main": "src/main.py",
+                        "src.ns.mod": "src/ns/mod.py",
+                        "src.ns.sub.deep": "src/ns/sub/deep.py",
+                    },
+                },
+                "namespaces": {
+                    "src": ["ns", "ns.sub"],
+                    "lib": ["ns"],
+                    ".": ["lib", "lib.ns", "src", "src.ns", "src.ns.sub"],
+                },
+                "shadowed": {},
+                "unimportable": {},
+                "ambiguous": [],
+            }
+        },
+    },
+)
+
+# IMPORT_RESOLUTION E14 (A26, A29), with and without projects, plus a shared root.
+MONOREPO_DOT_INDEX = {
+    "libs.common.src.shared": "libs/common/src/shared.py",
+    "services.api.src.utils": "services/api/src/utils.py",
+    "services.worker.src.job": "services/worker/src/job.py",
+    "services.worker.src.utils": "services/worker/src/utils.py",
+}
+MONOREPO_DOT_NAMESPACES = [
+    "libs",
+    "libs.common",
+    "libs.common.src",
+    "services",
+    "services.api",
+    "services.api.src",
+    "services.worker",
+    "services.worker.src",
+]
+MONOREPO_TWO_PROJECTS = Fixture(
+    "monorepo-two-projects",
+    base={
+        b"pyproject.toml": b'[tool.prscope]\nsource_roots = ["libs/common/src"]\n\n'
+        b'[[tool.prscope.projects]]\nname = "api"\nroots = ["services/api/src"]\n\n'
+        b'[[tool.prscope.projects]]\nname = "worker"\nroots = ["services/worker/src"]\n',
+        b"libs/common/src/shared.py": b"VALUE = 1\n",
+        b"services/api/src/utils.py": b"def helper():\n    return 'api'\n",
+        b"services/worker/src/utils.py": b"def helper():\n    return 'worker'\n",
+        b"services/worker/src/job.py": b"import utils\n",
+    },
+    head=[Modify(b"services/worker/src/utils.py", b"def helper():\n    return 'worker 2'\n")],
+    expected={
+        "changed": [("services/worker/src/utils.py", "modified")],
+        "layouts": {
+            "projects": {
+                "config": {
+                    "source_roots": ["libs/common/src"],
+                    "projects": [
+                        ("api", ["services/api/src"]),
+                        ("worker", ["services/worker/src"]),
+                    ],
+                },
+                "roots": ["libs/common/src", "."],
+                "index": {
+                    "libs/common/src": {"shared": "libs/common/src/shared.py"},
+                    "services/api/src": {"utils": "services/api/src/utils.py"},
+                    "services/worker/src": {
+                        "job": "services/worker/src/job.py",
+                        "utils": "services/worker/src/utils.py",
+                    },
+                    ".": MONOREPO_DOT_INDEX,
+                },
+                "namespaces": {".": MONOREPO_DOT_NAMESPACES},
+                "shadowed": {},
+                "unimportable": {},
+                "ambiguous": [],
+                "search": {
+                    "services/worker/src/job.py": ["services/worker/src", "libs/common/src", "."]
+                },
+            },
+            "roots-only": {
+                "config": {
+                    "source_roots": ["services/api/src", "services/worker/src"],
+                    "projects": [],
+                },
+                "roots": ["services/api/src", "services/worker/src", "."],
+                "index": {
+                    "services/api/src": {"utils": "services/api/src/utils.py"},
+                    "services/worker/src": {
+                        "job": "services/worker/src/job.py",
+                        "utils": "services/worker/src/utils.py",
+                    },
+                    ".": MONOREPO_DOT_INDEX,
+                },
+                "namespaces": {".": MONOREPO_DOT_NAMESPACES},
+                "shadowed": {},
+                "unimportable": {},
+                "ambiguous": [
+                    (None, "utils", ["services/api/src/utils.py", "services/worker/src/utils.py"])
+                ],
+                "search": {
+                    "services/worker/src/job.py": ["services/api/src", "services/worker/src", "."]
+                },
+            },
+        },
+    },
+)
+
+
+# TEST_STRATEGY §3, IMPORT_RESOLUTION §5 and §7. ``resolutions`` maps an importer to one row
+# per absolute record, in record order: (line, module, status, targets as sorted
+# (path, via, basis, reasons), sorted diagnostic codes, names that did not resolve).
+# ``dependencies`` are the normalised [project] dependency names the resolver is given.
+def _t(path: str, via: str, basis: str = "confirmed", *reasons: str) -> tuple[object, ...]:
+    return (path, via, basis, reasons)
+
+
+ABSOLUTE = Fixture(
+    "absolute",
+    base={
+        b"src/auth.py": b"def verify_token(token):\n    return bool(token)\n",
+        b"src/users.py": b"from auth import verify_token\n",  # E1
+        b"src/a/__init__.py": b"",
+        b"src/a/b/__init__.py": b"",
+        b"src/a/b/c.py": b"VALUE = 1\n",
+        b"src/main.py": b"import a.b.c as abc\n",  # E2
+        b"src/app/__init__.py": b"",
+        b"src/app/services/__init__.py": b"DEFAULT_TIMEOUT = 5\n",
+        b"src/app/services/payment.py": b"def process_payment():\n    return None\n",
+        b"src/app/cli.py": b"from app.services import (payment as pay, DEFAULT_TIMEOUT)\n",  # E3
+        b"src/app/models/__init__.py": b'__all__ = ["User"]\n',
+        b"src/app/models/user.py": b"class User:\n    pass\n",
+        b"src/app/views.py": b"from app.models import *\n",  # E4
+        b"src/multi.py": b"import auth, a.b.c\nfrom a.b import c, VALUE as v\n",
+    },
+    head=[Modify(b"src/auth.py", b"def verify_token(token):\n    return token is not None\n")],
+    expected={
+        "changed": [("src/auth.py", "modified")],
+        "dependencies": [],
+        "resolutions": {
+            "src/users.py": [(1, "auth", "internal", [_t("src/auth.py", "module")], [], [])],
+            "src/main.py": [
+                (
+                    1,
+                    "a.b.c",
+                    "internal",
+                    [
+                        _t("src/a/__init__.py", "parent-package"),
+                        _t("src/a/b/__init__.py", "parent-package"),
+                        _t("src/a/b/c.py", "module"),
+                    ],
+                    [],
+                    [],
+                )
+            ],
+            "src/app/cli.py": [
+                (
+                    1,
+                    "app.services",
+                    "internal",
+                    [
+                        _t("src/app/__init__.py", "parent-package"),
+                        _t("src/app/services/__init__.py", "attribute-of-package"),
+                        _t("src/app/services/__init__.py", "parent-package"),
+                        _t("src/app/services/payment.py", "submodule"),
+                    ],
+                    [],
+                    [],
+                )
+            ],
+            "src/app/views.py": [
+                (
+                    1,
+                    "app.models",
+                    "internal",
+                    [
+                        _t("src/app/__init__.py", "parent-package"),
+                        _t("src/app/models/__init__.py", "package"),
+                    ],
+                    [],
+                    [],
+                )
+            ],
+            "src/multi.py": [
+                (
+                    1,
+                    "a.b.c",
+                    "internal",
+                    [
+                        _t("src/a/__init__.py", "parent-package"),
+                        _t("src/a/b/__init__.py", "parent-package"),
+                        _t("src/a/b/c.py", "module"),
+                    ],
+                    [],
+                    [],
+                ),
+                (1, "auth", "internal", [_t("src/auth.py", "module")], [], []),
+                (
+                    2,
+                    "a.b",
+                    "internal",
+                    [
+                        _t("src/a/__init__.py", "parent-package"),
+                        _t("src/a/b/__init__.py", "attribute-of-package"),
+                        _t("src/a/b/__init__.py", "parent-package"),
+                        _t("src/a/b/c.py", "submodule"),
+                    ],
+                    [],
+                    [],
+                ),
+            ],
+        },
+    },
+)
+
+# IMPORT_RESOLUTION E11, E12 and E23 (variants a and c), a local json.py and a shadowed
+# [project] dependency. E23's relative import is resolved in C5.3.
+EXTERNAL_LOOKALIKE = Fixture(
+    "external-lookalike",
+    base={
+        b"pyproject.toml": b'[project]\nname = "lookalike"\ndependencies = ["attrs>=23"]\n',
+        b"src/utils/__init__.py": b"",
+        b"src/utils/requests.py": b"def get():\n    return None\n",
+        b"src/app.py": b"import os\nimport requests\nimport numpy as np\n"
+        b"from utils import requests as http\n",
+        b"src/logging.py": b"LEVEL = 1\n",
+        b"src/json.py": b"def dumps(value):\n    return str(value)\n",
+        b"src/attrs.py": b"VALUE = 1\n",
+        b"src/shadow_user.py": b"import logging\nimport json\nimport attrs\nimport sys\n"
+        b"import typing\n",
+        b"backend/core/__init__.py": b"",
+        b"backend/core/models.py": b"class Tenant:\n    pass\n",
+        b"backend/billing/__init__.py": b"",
+        b"backend/billing/views.py": b"from core.models import Tenant\nfrom . import forms\n",
+        b"backend/billing/forms.py": b"FIELDS = []\n",
+        b"myapp/logging.py": b"LEVEL = 2\n",
+    },
+    head=[Modify(b"src/utils/requests.py", b"def get():\n    return 1\n")],
+    expected={
+        "changed": [("src/utils/requests.py", "modified")],
+        "dependencies": ["attrs"],
+        "resolutions": {
+            "src/app.py": [
+                (1, "os", "stdlib", [], [], []),
+                (2, "requests", "external", [], [], []),
+                (3, "numpy", "external", [], [], []),
+                (
+                    4,
+                    "utils",
+                    "internal",
+                    [
+                        _t("src/utils/__init__.py", "parent-package"),
+                        _t("src/utils/requests.py", "submodule"),
+                    ],
+                    [],
+                    [],
+                ),
+            ],
+            "src/shadow_user.py": [
+                (
+                    1,
+                    "logging",
+                    "internal",
+                    [_t("src/logging.py", "module")],
+                    ["shadows-stdlib"],
+                    [],
+                ),
+                (2, "json", "internal", [_t("src/json.py", "module")], ["shadows-stdlib"], []),
+                (
+                    3,
+                    "attrs",
+                    "internal",
+                    [_t("src/attrs.py", "module")],
+                    ["shadows-dependency"],
+                    [],
+                ),
+                (4, "sys", "stdlib", [], [], []),
+                (5, "typing", "stdlib", [], [], []),
+            ],
+            "backend/billing/views.py": [
+                (1, "core.models", "external", [], [], []),
+                (
+                    2,
+                    "backend.billing",
+                    "internal",
+                    [
+                        _t("backend/billing/__init__.py", "parent-package"),
+                        _t("backend/billing/forms.py", "submodule"),
+                    ],
+                    [],
+                    [],
+                ),
+            ],
+        },
+    },
+)
+
+# IMPORT_RESOLUTION E13.
+MISSING_MODULE = Fixture(
+    "missing-module",
+    base={
+        b"src/app/__init__.py": b"",
+        b"src/app/b.py": b"VALUE = 1\n",
+        b"src/app/main.py": b"from app.missing import x\nimport app.b.c\n",
+    },
+    head=[Modify(b"src/app/main.py", b"from app.missing import x\nimport app.b.c\nimport app.b\n")],
+    expected={
+        "changed": [("src/app/main.py", "modified")],
+        "dependencies": [],
+        "resolutions": {
+            "src/app/main.py": [
+                (1, "app.missing", "unresolved", [], ["unresolved-internal"], ["app.missing"]),
+                (2, "app.b.c", "unresolved", [], ["unresolved-internal"], ["app.b.c"]),
+                (
+                    3,
+                    "app.b",
+                    "internal",
+                    [_t("src/app/__init__.py", "parent-package"), _t("src/app/b.py", "module")],
+                    [],
+                    [],
+                ),
+            ]
+        },
+    },
+)
+
+# IMPORT_RESOLUTION E5, E6, E7, E8 (variants a, b and c as three packages) and E9. A relative
+# row's module is the rewritten absolute name; an unresolvable one keeps its dots.
+E8_USERS = b"from .. import config\n"
+E8_INIT = b"def load():\n    return {}\n\n\nconfig = load()\n"
+RELATIVE = Fixture(
+    "relative",
+    base={
+        b"src/app/__init__.py": b"",
+        b"src/app/api/__init__.py": b"from . import users\n",
+        b"src/app/api/database.py": b"def get_connection():\n    return None\n",
+        b"src/app/api/users.py": b"from .database import get_connection\n"
+        b"from ..services.payment import process_payment\n",
+        b"src/app/services/__init__.py": b"",
+        b"src/app/services/payment/__init__.py": b"def process_payment():\n    return None\n",
+        b"src/app/x.py": b"from ... import y\n",
+        b"src/e8a/__init__.py": b"",
+        b"src/e8a/config.py": b"DEBUG = False\n",
+        b"src/e8a/api/__init__.py": b"",
+        b"src/e8a/api/users.py": E8_USERS,
+        b"src/e8b/__init__.py": E8_INIT,
+        b"src/e8b/api/__init__.py": b"",
+        b"src/e8b/api/users.py": E8_USERS,
+        b"src/e8c/__init__.py": E8_INIT,
+        b"src/e8c/config.py": b"DEBUG = False\n",
+        b"src/e8c/api/__init__.py": b"",
+        b"src/e8c/api/users.py": E8_USERS,
+        b"src/tool.py": b"from . import helpers\n",
+        b"src/helpers.py": b"def helper():\n    return 1\n",
+    },
+    head=[
+        Modify(b"src/app/api/database.py", b"def get_connection():\n    return 1\n"),
+    ],
+    expected={
+        "changed": [("src/app/api/database.py", "modified")],
+        "dependencies": [],
+        "resolutions": {
+            "src/app/api/__init__.py": [
+                (
+                    1,
+                    "app.api",
+                    "internal",
+                    [
+                        _t("src/app/__init__.py", "parent-package"),
+                        _t("src/app/api/users.py", "submodule"),
+                    ],
+                    [],
+                    [],
+                )
+            ],
+            "src/app/api/users.py": [
+                (
+                    1,
+                    "app.api.database",
+                    "internal",
+                    [
+                        _t("src/app/__init__.py", "parent-package"),
+                        _t("src/app/api/__init__.py", "parent-package"),
+                        _t("src/app/api/database.py", "module"),
+                    ],
+                    [],
+                    [],
+                ),
+                (
+                    2,
+                    "app.services.payment",
+                    "internal",
+                    [
+                        _t("src/app/__init__.py", "parent-package"),
+                        _t("src/app/services/__init__.py", "parent-package"),
+                        _t("src/app/services/payment/__init__.py", "attribute-of-package"),
+                    ],
+                    [],
+                    [],
+                ),
+            ],
+            "src/app/x.py": [(1, "...", "unresolved", [], ["unresolved-relative"], [])],
+            "src/e8a/api/users.py": [
+                (
+                    1,
+                    "e8a",
+                    "internal",
+                    [
+                        _t("src/e8a/__init__.py", "parent-package"),
+                        _t("src/e8a/config.py", "submodule"),
+                    ],
+                    [],
+                    [],
+                )
+            ],
+            "src/e8b/api/users.py": [
+                (1, "e8b", "internal", [_t("src/e8b/__init__.py", "attribute-of-package")], [], [])
+            ],
+            "src/e8c/api/users.py": [
+                (
+                    1,
+                    "e8c",
+                    "internal",
+                    [
+                        _t("src/e8c/__init__.py", "parent-package"),
+                        _t(
+                            "src/e8c/config.py",
+                            "submodule",
+                            "conditional",
+                            "attribute-or-submodule",
+                        ),
+                    ],
+                    [],
+                    [],
+                )
+            ],
+            "src/tool.py": [(1, ".", "unresolved", [], ["unresolved-relative"], [])],
+        },
+    },
+)
+
+# TEST_STRATEGY §3 and SPEC §9 "Dependency Cycles": a <-> b with c -> a, and a five-module ring.
+# ``edges`` are (src, dst, kind, basis, reasons, lines); ``components`` the strongly connected
+# components with more than one file.
+CYCLE = Fixture(
+    "cycle",
+    base={
+        b"src/a.py": b"import b\n\n\ndef f():\n    return b\n",
+        b"src/b.py": b"import a\n",
+        b"src/c.py": b"import a\n",
+        **{b"src/p%d.py" % i: b"import p%d\n" % (i % 5 + 1) for i in range(1, 6)},
+    },
+    head=[Modify(b"src/a.py", b"import b\n\n\ndef f():\n    return b.a\n")],
+    expected={
+        "changed": [("src/a.py", "modified")],
+        "edges": [
+            ("src/a.py", "src/b.py", "import", "confirmed", (), (1,)),
+            ("src/b.py", "src/a.py", "import", "confirmed", (), (1,)),
+            ("src/c.py", "src/a.py", "import", "confirmed", (), (1,)),
+            *(
+                (f"src/p{i}.py", f"src/p{i % 5 + 1}.py", "import", "confirmed", (), (1,))
+                for i in range(1, 6)
+            ),
+        ],
+        "components": [
+            ["src/a.py", "src/b.py"],
+            ["src/p1.py", "src/p2.py", "src/p3.py", "src/p4.py", "src/p5.py"],
+        ],
+    },
+)
+
 CATALOGUE: dict[str, Fixture] = {
     f.name: f
     for f in (
@@ -372,5 +996,15 @@ CATALOGUE: dict[str, Fixture] = {
         DYNAMIC_IMPORTS,
         TRIPWIRE,
         DEEP_LIMIT,
+        SRC_LAYOUT,
+        SRC_LAYOUT_PACKAGE,
+        INIT_PACKAGES,
+        NAMESPACE_PACKAGES,
+        MONOREPO_TWO_PROJECTS,
+        ABSOLUTE,
+        EXTERNAL_LOOKALIKE,
+        MISSING_MODULE,
+        RELATIVE,
+        CYCLE,
     )
 }

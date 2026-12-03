@@ -93,7 +93,7 @@ class ImportRecord:
     package: str | None = None    # relative DYNAMIC_LITERAL only: the literal `package=` anchor
 
 @dataclass(frozen=True, slots=True)
-class FileFlags:  dynamic_sites: tuple[int, ...] = (); is_effectively_empty: bool = False
+class FileFlags:  dynamic_sites: tuple[int, ...] = (); is_effectively_empty: bool = False; bindings: tuple[str, ...] = ()
 @dataclass(frozen=True, slots=True)
 class ParseOutcome:  imports: tuple[ImportRecord, ...]; flags: FileFlags; diagnostics: tuple[Diagnostic, ...]; analysed: bool
 ```
@@ -101,6 +101,7 @@ class ParseOutcome:  imports: tuple[ImportRecord, ...]; flags: FileFlags; diagno
 - **Basis.** `basis_of(form, context)` and `reasons_of(form, context)` give an edge's starting basis and reasons (IR §8). `(TOP_LEVEL,)` with a static form is `confirmed`; each tag adds its reason (`function-local` → `local`), and `DYNAMIC_LITERAL` adds `dynamic-literal`. The resolver may only add `ambiguous` or `attribute-or-submodule`.
 - **Dynamic imports.** Literal calls become `DYNAMIC_LITERAL` records. `FileFlags.dynamic_sites` holds the lines of non-literal calls, and `has_unresolvable_dynamic_import` is true when there is one (IR §8).
 - **Empty `__init__`.** `is_effectively_empty`: the body is empty or a docstring alone (comments are not in the tree). It is computed for every file, so the outcome stays independent of the path; readers use it for `__init__.py`. False whenever it is not known.
+- **Bindings.** `bindings` holds the names the module binds at module scope (assignment, def, class or import target), including inside module-level blocks, sorted. The resolver reads them for `__init__.py` (IR §10, `attribute-or-submodule`). Names behind a star import are not seen.
 - **Failure.** `analysed` is false exactly when the outcome holds one diagnostic from `PARSE_FAILURE_CODES`: the §3 parse row, plus `internal-error` when the parser itself fails on that blob (C4.5). Size and budget skips (`too-large`, `limit-hit`) are not outcomes. Such an outcome has no imports and default flags.
 - **Order.** `imports` by `(line, module or "", form, names, level, package or "", context)`, which is total. `dynamic_sites` are ascending and unique.
 
@@ -133,6 +134,7 @@ class Edge:
 class NodeInfo:
     path: RepoPath; modules: tuple[str, ...]; role: Role; is_init: bool
     status: Literal["parsed", "not-analysed", "ghost"]
+    flags: FileFlags = FileFlags()   # the parse's flags (dynamic sites, effectively empty, bindings); empty unless parsed
 
 @dataclass(frozen=True, slots=True)
 class DepGraph:
@@ -140,7 +142,7 @@ class DepGraph:
     forward: tuple[tuple[RepoPath, tuple[Edge, ...]], ...]   # by src; edges by dst
     reverse: tuple[tuple[RepoPath, tuple[Edge, ...]], ...]   # by dst; edges by src
 ```
-These are path-keyed adjacency lists, as in SPEC §6, stored as sorted tuples. Stages that need lookups build a `dict` locally from these sorted tuples, so iteration order never leaks into output. Ghost nodes (SPEC §9) have `status="ghost"`.
+`DepGraph` lives in `model/graph.py` and is built by `analysis/graph.py` (C5.4). Its methods are `edges_from`, `edges_to`, `imports_of`, `importers_of`, `fan_in` and `fan_out` (distinct files, optionally by edge kind), `components` (strongly connected components of more than one file, found iteratively) and `subgraph` (induced on a node set). These are path-keyed adjacency lists, as in SPEC §6, stored as sorted tuples. Stages that need lookups build a `dict` locally from these sorted tuples, so iteration order never leaks into output. Ghost nodes (SPEC §9) have `status="ghost"`.
 
 ## 6. Impact
 
@@ -308,6 +310,7 @@ Every limit and weight lives in one module, `prscope/model/policy.py`. The analy
 | `max_report_affected`, `max_report_tests`, `max_report_diagnostics` | 5,000, 5,000, 2,000 | list lengths in report.json; beyond them a `limit-hit` diagnostic, and the score is a lower bound | the worst-case report size is computed from these (ADR-0011) | D11 |
 | `max_conftest_tests` | 200 per changed `conftest.py` | `conftest-scope` relations listed (A12) | a large suite would otherwise drown the test section | D8 |
 | `possibly_internal_min_count`, `possibly_internal_min_percent` | 20, 10 | when strong matches (directories with `.py` files, in either snapshot) raise `roots-suspect`; requires at least 1 match, integer percent (ADR-0015) | a few look-alikes are normal; many mean wrong roots | D4 |
+| `max_possibly_internal_candidates` | 20 (fixed) | candidate paths kept on one `possibly-internal` diagnostic, sorted; the match count gives the total | ADR-0015's cap | D4 |
 | `summary_byte_budget` | 1,000,000 bytes | job summary truncation | checked: "each step is restricted to a maximum size of 1MiB" (workflow commands page) | D12 |
 | `max_items_inline` | 10 (configurable) | rows before `<details>` | SPEC §5 F6 | D11 |
 | `max_items_listed` | 500 per list | rows inside `<details>`; then "N more not shown" | keeps worst cases under the byte budget | D11 |

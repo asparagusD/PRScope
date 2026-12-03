@@ -67,7 +67,7 @@ The Language Reference §7.11 gives Python's rule for `from M import n`: "check 
 | `import a.b.c` | `a`, then `a.b`, then `a.b.c` in the index; the longest prefix found is recorded | full name found: `import` edge to its file (`.py`, or `__init__.py` for a package), plus `package-init` edges to `a/__init__.py` and `a/b/__init__.py` where they exist (namespace portions have none). Full name not found: `unresolved-internal`, with the longest prefix named in the diagnostic, and **no edge** (SPEC §11.8) | context |
 | `import a.b.c as x` | same | same; the alias is ignored | context |
 | `import a, b.c` | each name separately | each as above | context |
-| `from a.b import c` | `a.b` must resolve; then `a.b.c` | `a.b.c` in the index: `import` edge to it, plus `package-init` to `a/__init__.py` and `a/b/__init__.py`. If `a/b/__init__.py` also binds `c` at top level, the submodule edge is `conditional` with `attribute-or-submodule`. Otherwise `c` is an attribute: `import` edge to `a.b`'s file, plus `package-init` to `a/__init__.py` | context |
+| `from a.b import c` | `a.b` must resolve; then `a.b.c` | `a.b.c` in the index: `import` edge to it, plus `package-init` to `a/__init__.py` and `a/b/__init__.py`. If `a/b/__init__.py` also binds `c` at module scope (ADR-0023), the submodule edge is `conditional` with `attribute-or-submodule`. Otherwise `c` is an attribute: `import` edge to `a.b`'s file, plus `package-init` to `a/__init__.py` | context |
 | `from a.b import c, d as e` / `from a.b import (c, d)` | each name separately | each as above; parentheses and aliases make no difference | context |
 | `from a.b import *` | `a.b` | `import` edge to `a.b`'s file, plus `package-init` ancestors. `__all__` is not expanded (SPEC §9) | context |
 | `from a.b import c` where `a.b` is a namespace package and `a.b.c` is not in the index | — | a namespace package has no attributes, so `unresolved-internal` unless §7 rule 3 applies | — |
@@ -79,13 +79,13 @@ The Language Reference §5.7: "A single leading dot indicates a relative import,
 
 1. **Anchor.** The anchor package `P` is the file's own package. For `a/b/c.py` that is `a.b`. For `a/b/__init__.py` it is `a.b`, the module itself (SPEC §5 F2).
 2. **Climb.** For level `n`, remove `n − 1` trailing components from `P` to get the base `B`.
-   - If `n − 1` exceeds the number of components, the result is `unresolved-relative` (detail `beyond-top`): a diagnostic, no edge, never a guess (SPEC §9).
+   - If `n − 1` reaches or exceeds the number of components, the result is `unresolved-relative` (detail `beyond-top`): a diagnostic, no edge, never a guess (SPEC §9). Removing every component is already beyond the top: `importlib.util.resolve_name("..x", "app")` raises "attempted relative import beyond top-level package" (checked on 3.11.9, C5.3).
    - If the file has no package (a top-level module directly under its root), any relative import is `unresolved-relative` (detail `no-package`): a diagnostic and no edge.
    - If the file is `not-importable` (§3), its relative imports get `unresolved-relative` (detail `not-importable`) and no edge.
 3. **Rewrite.**
    - `from .x import y` becomes `from B.x import y`.
    - `from . import x` and `from .. import x` become `from B import x`.
-4. **Resolve.** Apply §5 to the rewritten form. Ancestor `package-init` edges are added as for an absolute import. They often point at packages that are also the importer's own ancestors, and that is correct: the edge records that the importer depends on them.
+4. **Resolve.** Apply §5 to the rewritten form, searching the root that gave the anchor first, then the rest of the file's search order: the file's package is the one in its own root. A name that another root in the search order gives to a different file stays `conditional` with `ambiguous` (§9). Ancestor `package-init` edges are added as for an absolute import. They often point at packages that are also the importer's own ancestors, and that is correct: the edge records that the importer depends on them.
 
 ## 7. Classification
 
@@ -97,6 +97,7 @@ Classification happens in this order, on the first component (the top-level name
 2. **Standard library.** The name is not internal and is in `sys.stdlib_module_names` of the running interpreter (A16).
    - Checked (context7 `/python/cpython`, sys.rst): "A frozenset of strings containing the names of standard library modules. It is the same on all platforms."
    - "For packages, only the main package is listed", which is why we test only the top-level name.
+   - **Namespace portions lose to the standard library** (C5.2). When the top-level name is internal only as namespace portions and is a stdlib name, the import is standard library with `namespace-open`, and no edge, even if the full name exists locally. PEP 420 creates a namespace package only when no path entry has a module or regular package by that name, and the standard library's package is one.
 3. **Open namespace.** The top-level name is internal **only** as namespace portions (no regular package or module in any root), and the full name is not found. The import is classified **external** with `namespace-open`. Under PEP 420, installed distributions can add portions we cannot see (`google.protobuf` beside a local `google/` folder).
 4. **External.** Everything else: third-party or unknown. No edge. If the top-level name equals a directory that holds `.py` files in either snapshot (a **strong** match), or a module stem that is not a stdlib name (a **weak** match), record one `possibly-internal` per top-level name, with a count and at most 20 sorted candidates. Strong matches feed `roots-suspect` and the score floor (ADR-0015).
 
@@ -151,7 +152,9 @@ A dotted name is **ambiguous** for a file when it resolves to different files in
 
 - **Re-exports are module-level.** When `pkg/__init__.py` does `from .core import Engine` and `app.py` does `from pkg import Engine`, the edges are `app.py → pkg/__init__.py` and `pkg/__init__.py → pkg/core.py`. A change to `core.py` makes `pkg/__init__.py` a direct dependent and `app.py` a transitive one, at distance 2, with the path `app → pkg → pkg.core`.
 - **Why names are not followed.** Following `Engine` to `core.py` would need a symbol table across modules: `__all__`, star chains, conditional definitions and PEP 562 module `__getattr__`. That is the "symbol-level analysis" of SPEC §13, and a partial version would make claims stronger than its evidence (HC3).
-- **Submodule over attribute.** For `from a.b import c`, Python checks the attribute first. If `a/b/__init__.py` binds `c` at top level (an assignment, def, class or import target) and `a/b/c.py` also exists, Python may bind the attribute. We keep the edge to `a/b/c.py`, but as `conditional` with `attribute-or-submodule`, and keep the ancestor edge to `a/b/__init__.py`. Both candidates stay dependents, and neither is claimed more strongly than the evidence allows (ADR-0005). Bindings hidden behind star imports or `__getattr__` are not seen, so the edge then stays `confirmed`.
+- **Submodule over attribute.** For `from a.b import c`, Python checks the attribute first. If `a/b/__init__.py` binds `c` at module scope and `a/b/c.py` also exists, Python may bind the attribute.
+  - **What counts as module scope (ADR-0023).** An assignment, def, class, import, walrus, `type` alias or match-capture target, including inside module-level `if`/`try`/`with`/loop/`match` blocks, but not in function or class bodies.
+  - **What does not count.** An unaliased `from . import c`: that binds the submodule itself (Language Reference §5.4.2). An alias, `from . import legacy as c`, does count. We keep the edge to `a/b/c.py`, but as `conditional` with `attribute-or-submodule`, and keep the ancestor edge to `a/b/__init__.py`. Both candidates stay dependents, and neither is claimed more strongly than the evidence allows (ADR-0005). Bindings hidden behind star imports, `__getattr__`, or a walrus inside a module-level def's decorators or defaults are not seen, so the edge then stays `confirmed`.
 
 **Unsupported, stated in every report's Limitations (HC3):**
 - `sys.path` or `sys.modules` manipulation, and conditional `sys.modules` tricks;
@@ -166,6 +169,13 @@ A dotted name is **ambiguous** for a file when it resolves to different files in
 ## 11. Diagnostics introduced here
 
 `bad-root`, `other-project`, `not-importable`, `shadowed-module`, `excluded-target`, `unresolved-internal`, `unresolved-relative`, `namespace-open`, `shadows-stdlib`, `shadows-dependency`, `ambiguous-module`, `dynamic-import`, `roots-suspect`, `possibly-internal`. Each carries the path and line, never source text (static-only 9). DATA_MODEL.md (C1.3) fixes their schema.
+
+**Where the details travel (C5).** A diagnostic's `detail` is a fixed word or a number (DATA_MODEL §3), so the facts this file says a diagnostic "names" or "lists" ride beside it:
+- the longest prefix and the missing names of `unresolved-internal`: `Resolution.prefix`, `Resolution.missing` and the graph's `UnresolvedImport`;
+- every candidate of `ambiguous-module`: `Resolution.candidates`;
+- the strength, match count and at most 20 candidates of `possibly-internal`: `PossiblyInternal`. The diagnostic's path is the first candidate, and its detail is `strong` or `weak`.
+
+`prscope graph --explain` prints them. Their report fields are part of the report contract (C8.1, ADR-0011).
 
 ## 12. Worked examples
 
@@ -428,7 +438,7 @@ backend/billing/forms.py
 ```
 No roots are configured, so the roots are `["."]`.
 - `from core.models import Tenant`: `core` is not in the index (it only knows `backend.core`) and is not standard library, so it is classified external, with `possibly-internal` naming `backend/core/` (a package-directory match).
-- `from . import forms` resolves normally: `backend/billing/views.py → backend/billing/forms.py` · import · confirmed.
+- `from . import forms` resolves normally: `backend/billing/views.py → backend/billing/forms.py` · import · confirmed, plus `→ backend/billing/__init__.py` · package-init · confirmed (§6 step 4).
 - If `backend/core/models.py` changes, it lies under the strongly matched `backend/core/`, so the score is a lower bound with the `analysis-truncated` floor (ADR-0016).
 - **Variant b:** the PR also deletes `backend/core/__init__.py`. The match still holds, because it is computed on both snapshots.
 - **Variant c:** `myapp/logging.py` exists and code does `import logging`. There is no `possibly-internal`, because `logging` is a stdlib name and `shadows-stdlib` applies instead.

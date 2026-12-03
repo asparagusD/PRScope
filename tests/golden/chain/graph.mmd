@@ -1,0 +1,11 @@
+%% prscope graph d1db10de0c0b97ff7163700d59e43a9f203e4a7b
+flowchart LR
+  n0["src/admin.py"]
+  n1["src/auth.py"]
+  n2["src/main.py"]
+  n3["src/payments.py"]
+  n4["src/users.py"]
+  n0 --> n1
+  n2 --> n4
+  n3 --> n1
+  n4 --> n1

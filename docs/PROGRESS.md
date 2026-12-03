@@ -54,13 +54,13 @@ Gate: G2 (never throws, never executes): **G2: PASS** (2026-12-03, docs/TEST_REP
 
 ## C5 resolution and graph
 Time: planned 8 / actual —
-Gate: G3 (the product's engine agrees with tools/repo_graph on every Python edge of this repository)
-- [ ] C5.1 roots + module index
-- [ ] C5.2 absolute imports
-- [ ] C5.3 relative imports
-- [ ] C5.4 dependency graph
-- [ ] C5.5 graph command + self-check
-- [ ] C5.G gate G3
+Gate: G3 (the product's engine agrees with tools/repo_graph on every Python edge of this repository): **G3: PASS** (2026-12-04, docs/TEST_REPORT.md; CI run 47179820062 green on ubuntu and windows × Python 3.11 and 3.15)
+- [x] C5.1 roots + module index. `analysis/roots.py` follows A32 (src is a default root when it holds `.py` files and has no `src/__init__.py`), not the brief's "when it holds Python packages". `RootsConfig` is a plain value until C7.5 reads it from the merge-base. A configured root absent from one snapshot is set aside in `missing_roots`; `bad-root` for a root missing from both snapshots is the pipeline's to emit (C5.5). Ambiguity is recorded per search order (shared, and each project's).
+- [x] C5.2 absolute imports. Split: a (b4c60d5, `FileFlags.bindings`) and b (`analysis/resolver.py`, `model/resolution.py`). Search order is IR §2's (own project, shared roots, `.`), read from the brief's "own project's roots and nowhere else" as "never another project's" (A29). Targets say how they were reached (`Via`: module, package, submodule, attribute-of-package, parent-package; the last is the package-init kind). A namespace-only top-level name that is a stdlib name is standard library (IR §7 updated, PEP 420). Deferred: `excluded-target` and the symlink note (need excluded names in the index), ghosts (C6.3) and `possibly-internal` (an aggregate per top-level name, C5.4).
+- [x] C5.3 relative imports. The anchor comes from the longest root (IR §2, E9), not the brief's "first root"; the anchor's root is searched first, and only a name two roots give to different files is `conditional` [ambiguous] (a src-layout file is under both `src` and `.`, and tagging all of them would weaken E5–E8). Removing every package component is `beyond-top` (IR §6 wording fixed, checked with `importlib.util.resolve_name`). `from . import x` no longer counts as a rival binding in `module_bindings` (DEBUG_LOG). Relative records never get `shadows-stdlib` or `shadows-dependency`.
+- [x] C5.4 dependency graph. Split: a (627a491, the model) and b (the builder). Types in `model/graph.py` (DATA_MODEL §5; reports read them), builder in `analysis/graph.py`. Edges merge per (src, dst, kind), not per pair: the brief's "every reason kept" would put reasons on a confirmed edge, which DATA_MODEL forbids, so an edge keeps the reasons of its strongest statements and every line (IR §4, ADR-0005). `build_graph(files, outcomes, layout, roles)` takes the Layout built from the snapshot's files. A target beyond the `max_files` cap becomes a not-analysed node. Deferred to C5.5, where both snapshots are at hand: `roots-suspect` and `possibly-internal` (ADR-0015).
+- [x] C5.5 graph command + self-check. `prscope graph --at <sha> [--format text|json|mermaid] [--explain <file>]`; the analyze pipeline builds the head graph (report schema 0.4: `modules`, `edges_by_basis`, `unresolved_imports`, `cycles`). Self-check on HEAD: PRScope and `tools/repo_graph` agree on every Python edge under src/ and tests/ except repo_graph's `python-sibling` edges (a test's own directory on `sys.path`, not modelled, IR §1). One repo_graph error fixed: `from a.b import c` (a submodule) now also links `a/__init__.py`. A rule forbids `tools/repo_graph/**` from importing prscope. Default roots only until C7.5 reads `[tool.prscope]`.
+- [x] C5.G gate G3. The first mapping failed: E20 (ghosts) and E23 (`possibly-internal`) had no implementation (DEBUG_LOG). Fixed in 0da7507 (ghost names, moved forward from C6.3; the "no longer resolves" finding stays in C6.3) and 8484887 (`possibly-internal`), then re-run. Gate checks and a graph benchmark in ac37017: 30 worked-example cases, 0 edges from 4 look-alike imports across every fixture, the unsupported list, 200 byte-identical shuffles, monorepo projects, and 3.767 s for the analysis so far at 5,000 modules (budget 10 s).
 
 ## C6 blast radius
 Time: planned 6 / actual —
@@ -179,8 +179,9 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 (none yet)
 
 ## Follow-ups
-- Decide in C5, with an ADR, the basis of Python 3.15 explicit lazy imports (PEP 810). Checked with context7 (`/python/cpython`, ast.rst): `ast.Import` and `ast.ImportFrom` gain `is_lazy` in 3.15 (`lazy import x`, `lazy from m import y`), and `__lazy_modules__` makes listed module-scope imports lazy too. Today such a statement is an ordinary record (confirmed at top level) on 3.15 and a syntax error on 3.11; a module loaded only on first use is arguably `conditional`. Also add it to IMPORT_RESOLUTION §10's limitations if it stays unmodelled.
-- Add `bindings` (an `__init__`'s module-level names) to the parse outcome before C5 resolves E8c and E22 (`attribute-or-submodule`). ADR-0020 placed it in C4.4; the C4.4 brief did not include it.
+- Emit `roots-suspect` (ADR-0015, IR §2) before C7.4: its thresholds read the strong `possibly-internal` matches (done in C5.G) and the internal edge count. Also `bad-root` for a configured root missing from both snapshots, `excluded-target`, and the symlink or submodule note on imports (C5.2 deferrals).
+- Decide at the start of C6, with an ADR, the basis of Python 3.15 explicit lazy imports (PEP 810). Not done in C5: no C5 brief included it. Until then a `lazy import` is an ordinary record, `confirmed` at top level on 3.15. Checked with context7 (`/python/cpython`, ast.rst): `ast.Import` and `ast.ImportFrom` gain `is_lazy` in 3.15 (`lazy import x`, `lazy from m import y`), and `__lazy_modules__` makes listed module-scope imports lazy too. Today such a statement is an ordinary record (confirmed at top level) on 3.15 and a syntax error on 3.11; a module loaded only on first use is arguably `conditional`. Also add it to IMPORT_RESOLUTION §10's limitations if it stays unmodelled.
+- ~~Add `bindings` (an `__init__`'s module-level names) to the parse outcome before C5 resolves E8c and E22 (`attribute-or-submodule`).~~ Done in C5.2a: `FileFlags.bindings`, module scope including module-level blocks (the weaker claim, honest-impact 5).
 - ~~Decide `max_ast_depth` with an ADR before G2.~~ Done: ADR-0022, 1,000, measured below CPython's ceiling.
 - Publish PRScope to PyPI.
 - ~~Run `gh auth refresh -s workflow` before the first push that adds `.github/workflows/`~~ Done: `gh auth status` lists the `workflow` scope (C0 close).
@@ -199,6 +200,11 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **C5.5 over the ~200-line rule:** about 680 hand-written lines (renderers 200, pipeline 110, cli 45, model and escaper 40, CLI tests 110, self-check 100, other tests and goldens tooling 25, rule and fix 6), plus one reviewed golden. The C5.5 brief fixed it as one commit.
+- **C5.4b over the ~200-line rule:** about 450 hand-written lines (builder 130, tests 280, catalogue 30, fixture test 45), after the brief's a/b split (C5.4a, the model, was about 330 with its tests).
+- **C5.3 over the ~200-line rule:** about 400 hand-written lines (resolver 60, unit tests 190, catalogue rows 130, bindings fix and docs 20). The C5.3 brief fixed it as one commit.
+- **C5.2b over the ~200-line rule:** about 850 hand-written lines (resolver 230, model 95, unit tests 300, fixture test 60, catalogue rows 230). The brief allowed one a/b split; the bindings went into C5.2a, and the decision table and its classification share one lookup, so they stay together.
+- **C5.1 over the ~200-line rule:** about 780 hand-written lines (roots 230, unit tests 210, fixture test 65, catalogue fixtures and index tables 270). The C5.1 brief fixed it as one commit.
 - **C4.1–C4.3 PROGRESS lines garbled:** 4b02b41, 9645dad and 0378710 wrote their C4 tick lines through PowerShell `python -c`, whose backtick escapes turned code spans into control characters (`\b`, `\a`) or dropped the backticks. Rewritten in the G2 verdict commit; a control-character scan of every tracked text file now finds none.
 - **C4.5 over the ~200-line rule:** about 560 hand-written lines (pipeline 110, cache 45, renderer 90, cli 30, report 10, tests 240, goldens tooling 15), plus 105 lines of reviewed goldens. The C4.5 brief fixed it as one commit.
 - **C4.4b over the ~200-line rule:** about 430 hand-written lines (aliases 85, dynamic 90, walker changes 60, tests 200). Splitting further would separate the dynamic-call reader from its tests.

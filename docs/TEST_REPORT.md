@@ -9,7 +9,7 @@ Status values: `pass`, `fail`, `not run`, `not verified`. Evidence is a command 
 | G0 | C1.G | **pass** | see "G0 evidence" below |
 | G1 | C3.G | **pass** | see "G1 evidence" below; CI run 47134061841 |
 | G2 | C4.G | **pass** | see "G2 evidence" below; CI run 47159142841 |
-| G3 | C5.G | not run | |
+| G3 | C5.G | **pass** | see "G3 evidence" below; CI run 47179820062 |
 | G4 | C6.G | not run | |
 | G5 | C7.G | not run | |
 | G6 | C8.G | not run | |
@@ -160,24 +160,79 @@ Scope notes:
 
 Verdict: **G2: PASS.**
 
+## G3 evidence (2026-12-04)
+
+The gate checks are in `tests/integration/test_gate_g3.py` and `tests/integration/test_self_graph.py`, plus `tools/bench_graph.py` (commit ac37017). Each item names its proof.
+
+1. **Every worked example is a passing test named after its row.** `test_ir12_worked_example`: 30 cases covering E1–E23. The variants are E8 a, b and c; E14 with and without projects; E20 rename and deletion; and E23 a, b and c (including the PR deleting `backend/core/__init__.py` and a `myapp/logging.py` stem).
+   - Each case is built as a git repository, and its **whole** edge set equals IMPORT_RESOLUTION §12: kind, basis, reasons and lines. Edges not listed do not exist.
+   - Each case also checks the diagnostics its row names, E20's ghost node, E19's `shadowed-module`, E23's strong candidate `backend/core`, and E17's dynamic-import sites 6 and 7.
+   - `test_every_worked_example_has_a_case` asserts that the numbers 1–23 are all present. **No row lacks a test.**
+   - The first mapping found E20 (ghosts) and E23 (`possibly-internal`) unimplemented, a gate failure (DEBUG_LOG). It was fixed in 0da7507 and 8484887 and re-run. E23's text now lists the package-init edge that §6 step 4 always gave.
+2. **No look-alike gets an edge.** `test_no_import_reaches_a_file_by_any_other_name`, over every catalogue fixture: `253 targets checked, 4 look-alike stdlib or external imports, 0 edges from them`. Every target's dotted names include the import's name, a parent or a named submodule, and no stdlib or external resolution has a target. E11 (`import requests` beside `utils/requests.py`) and E12 (`logging.py`, internal by design with `shadows-stdlib`) are in the worked examples too.
+3. **The unsupported list gives a diagnostic or nothing, never an edge.** `test_ir10_unsupported_imports_give_a_diagnostic_or_nothing_never_an_edge`, one git repository holding every item of IMPORT_RESOLUTION §10:
+
+| Item | Result |
+|---|---|
+| `sys.path` edit, `.pth` file (editable installs and `PYTHONPATH` alike) | external, nothing |
+| `sys.modules` edit | external, nothing |
+| import hook (`sys.meta_path`) | `unresolved-internal`, no edge |
+| `pkgutil.extend_path` package | treated as a regular package: `unresolved-internal`, no edge |
+| computed `importlib.import_module(name)` | `dynamic-import`, no edge |
+| `getattr(importlib, "import_module")(...)` | nothing |
+| `exec` and `eval` of import strings | nothing |
+| entry points (code and `pyproject.toml`) | nothing |
+| framework string references (`INSTALLED_APPS`, task names) | nothing |
+| `.pyi` stub and compiled `.so` | `unresolved-internal`, no edge |
+| an import the PR dropped | no edge at head |
+
+   The would-be target `src/app/target.py` has no importer at all.
+4. **Shuffles are byte-identical.** `test_200_shuffles_give_byte_identical_graph_json`: `200 passing, 0 failing, and 0 invalid test cases`. The tree has both bases, both kinds, cycles, unresolved imports, ambiguity, shadowing, open namespaces and look-alikes (`test_the_shuffled_tree_exercises_every_kind_of_result`). The Hypothesis permutation property of C5.1 (`Layout`) and C5.4 (`GraphResult`) also pass.
+5. **Monorepo.** `test_no_edge_crosses_projects_except_into_shared_roots`: with projects `api` and `worker` and the shared root `libs/common/src`, the edges are exactly each project's own `utils` and the shared module. Each import of the other project's name gives `other-project` and no edge. E14 with projects gives the worker's own `utils`, confirmed.
+6. **The differential self-check passes.** `test_prscope_agrees_with_the_repo_graph_on_this_repository` compares the working tree, committed into a temporary repository with alternates, against `docs/repo-graph/graph.json`. The only difference is repo_graph's documented `python-sibling` edges. One repo_graph error was found and fixed in 6a94ee7. With that fix reverted, the test fails on exactly that edge.
+7. **5,000 modules** (docs/BENCHMARKS.md, "Graph stage"): 5,250 files, 20,645 edges, 216 cycles.
+   - Index: 0.064 s.
+   - Resolve and build: 0.407 s.
+   - Heap peak: 13.7 MiB (tracemalloc).
+   - The whole analysis so far (`pipeline.analyze`) takes **3.767 s**, under the 10 s budget of ARCHITECTURE §9. This was measured on Windows (Ryzen 5 5600X), not `ubuntu-latest`; C13.2 measures there.
+8. **Other TEST_STRATEGY G3 conditions.** SPEC §11 cases 1, 5–8, 13 and 14 pass at graph level (table below). The order-independence property passes (item 4).
+9. **Checks.**
+   - Local `python tools/dev.py verify`: OK, 840 passed.
+   - `graph-check OK: 681 files, 508 edges, 0 without purpose, 0 stale outputs, 0 forbidden edges (9 rules)`.
+   - CI run 47179820062 on PR 5 at ac37017 (git 2.56.1 on Linux, 2.56.1.windows.1 on Windows):
+
+| CI leg | Result |
+|---|---|
+| ubuntu-latest, Python 3.11 | `840 passed in 33.10s`, `verify OK: 6 steps` |
+| ubuntu-latest, Python 3.15 | `840 passed in 34.57s`, `verify OK: 6 steps` |
+| windows-latest, Python 3.11 | `840 passed in 113.80s (0:01:53)`, `verify OK: 6 steps` |
+| windows-latest, Python 3.15 | `840 passed in 117.94s (0:01:57)`, `verify OK: 6 steps` |
+
+Scope notes:
+- Roots come from the head tree until C7.5 reads `[tool.prscope]`. Configured roots and projects are tested by passing the configuration as a value.
+- Not built yet, and recorded in PROGRESS follow-ups: `roots-suspect`; `bad-root` for a root missing from both snapshots; `excluded-target`; the symlink and submodule note. None is a worked example.
+- The "no longer resolves" finding for ghosts is C6.3; G3 checks the ghost edges.
+
+Verdict: **G3: PASS.**
+
 ## SPEC §11 test cases
 
 | # | Case | Test file | Status |
 |---|---|---|---|
-| 1 | One file importing another | | not run |
+| 1 | One file importing another | `tests/integration/test_gate_g3.py` (E1), `tests/unit/analysis/test_graph.py` | pass at graph level (G3); blast radius in C6 |
 | 2 | Multiple direct dependents | | not run |
 | 3 | Multi-level chains | | not run |
 | 4 | Circular imports | | not run |
-| 5 | Relative imports | | not run |
-| 6 | Absolute imports | | not run |
-| 7 | External package imports | | not run |
-| 8 | Missing modules | | not run |
+| 5 | Relative imports | `tests/integration/test_gate_g3.py` (E5–E9), `relative` fixture in `tests/integration/test_resolution_fixtures.py` | pass at graph level (G3), including beyond the top-level package |
+| 6 | Absolute imports | `tests/integration/test_gate_g3.py` (E1–E4), `absolute` fixture | pass at graph level (G3), with `__init__` edges |
+| 7 | External package imports | `tests/integration/test_gate_g3.py` (E11, E12, E23), `external-lookalike` fixture | pass at graph level (G3): no edge, never by file name |
+| 8 | Missing modules | `tests/integration/test_gate_g3.py` (E13), `missing-module` fixture | pass at graph level (G3): `unresolved-internal`, no edge |
 | 9 | Deleted modules | | not run |
 | 10 | Renamed modules | | not run |
 | 11 | Multiple changed files | | not run |
 | 12 | Files with syntax errors | `tests/unit/analysis/test_parser.py`, `tests/integration/test_parse_stage.py` | pass at parse level (G2): a syntax error and NUL bytes are not analysed with their diagnostic, every other file's outcome is intact, and the report completes; the report section wording comes in C8.2 |
-| 13 | Packages containing `__init__.py` | | not run |
-| 14 | Namespace packages | | not run |
+| 13 | Packages containing `__init__.py` | `tests/integration/test_gate_g3.py` (E2, E3, E18, E19, E21, E22), `init-packages` fixture | pass at graph level (G3) |
+| 14 | Namespace packages | `tests/integration/test_gate_g3.py` (E10), `namespace-packages` fixture | pass at graph level (G3): no file, no init edge, open namespace external |
 | 15 | Test files importing modified modules | | not run |
 | 16 | Large dependency graphs | | not run |
 | — | Risk algorithm in isolation | | not run |
