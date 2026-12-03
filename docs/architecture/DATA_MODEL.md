@@ -134,6 +134,7 @@ class Edge:
 class NodeInfo:
     path: RepoPath; modules: tuple[str, ...]; role: Role; is_init: bool
     status: Literal["parsed", "not-analysed", "ghost"]
+    flags: FileFlags = FileFlags()   # the parse's flags (dynamic sites, effectively empty, bindings); empty unless parsed
 
 @dataclass(frozen=True, slots=True)
 class DepGraph:
@@ -141,7 +142,7 @@ class DepGraph:
     forward: tuple[tuple[RepoPath, tuple[Edge, ...]], ...]   # by src; edges by dst
     reverse: tuple[tuple[RepoPath, tuple[Edge, ...]], ...]   # by dst; edges by src
 ```
-These are path-keyed adjacency lists, as in SPEC §6, stored as sorted tuples. Stages that need lookups build a `dict` locally from these sorted tuples, so iteration order never leaks into output. Ghost nodes (SPEC §9) have `status="ghost"`.
+`DepGraph` lives in `model/graph.py` and is built by `analysis/graph.py` (C5.4). Its methods are `edges_from`, `edges_to`, `imports_of`, `importers_of`, `fan_in` and `fan_out` (distinct files, optionally by edge kind), `components` (strongly connected components of more than one file, found iteratively) and `subgraph` (induced on a node set). These are path-keyed adjacency lists, as in SPEC §6, stored as sorted tuples. Stages that need lookups build a `dict` locally from these sorted tuples, so iteration order never leaks into output. Ghost nodes (SPEC §9) have `status="ghost"`.
 
 ## 6. Impact
 

@@ -769,6 +769,25 @@
       ]
     },
     {
+      "id": "src/prscope/model/graph.py",
+      "layer": "model",
+      "purpose": "Dependency graph types: Edge (src imports dst, kind, confirmed or conditional basis, reasons, lines), NodeInfo (path, dotted names, role, init, status, flags) and DepGraph with sorted forward and reverse adjacency, imports_of, importers_of, fan-in and fan-out, iterative strongly connected components and induced subgraphs",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "dataclasses.field",
+        "prscope.model.basis",
+        "prscope.model.changes",
+        "prscope.model.imports",
+        "prscope.model.paths",
+        "prscope.model.resolution",
+        "typing"
+      ]
+    },
+    {
       "id": "src/prscope/model/ids.py",
       "layer": "model",
       "purpose": "Sha: full lowercase 40- or 64-hex object ids only, rejected otherwise; short display form",
@@ -1673,6 +1692,21 @@
       ]
     },
     {
+      "id": "tests/unit/model/test_graph.py",
+      "layer": "tests",
+      "purpose": "Tests DepGraph built from values: sorted adjacency whatever the input order, distinct importers and fan by kind, cycles of 2 and 5 as components, a 20,000-file ring without recursion, induced subgraphs, edge invariants, self and dangling edges refused",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "prscope.model.basis",
+        "prscope.model.changes",
+        "prscope.model.graph",
+        "prscope.model.paths",
+        "prscope.model.resolution",
+        "pytest"
+      ]
+    },
+    {
       "id": "tests/unit/model/test_ids.py",
       "layer": "tests",
       "purpose": "Tests Sha accepts only full-length lowercase hex and rejects abbreviations, refs and dash-leading values",
@@ -2373,6 +2407,41 @@
     {
       "from": "src/prscope/model/diagnostics.py",
       "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/graph.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/model/graph.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/model/graph.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/graph.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/graph.py",
+      "to": "src/prscope/model/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/graph.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/graph.py",
+      "to": "src/prscope/model/resolution.py",
       "kind": "python"
     },
     {
@@ -3673,6 +3742,41 @@
     {
       "from": "tests/unit/model/test_changes_and_diagnostics.py",
       "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/model/test_graph.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/model/test_graph.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/model/test_graph.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/model/test_graph.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/model/test_graph.py",
+      "to": "src/prscope/model/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/model/test_graph.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/model/test_graph.py",
+      "to": "src/prscope/model/resolution.py",
       "kind": "python"
     },
     {
