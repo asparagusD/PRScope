@@ -23,7 +23,7 @@ Changes to docs/SPEC.md §1–§7 and §9–§14. CLAUDE.md makes SPEC "as amend
 
 ## A4 Every edge carries a basis
 - **Spec says:** SPEC §5 F2 treats conditional imports as unconditional.
-- **Proposed:** every edge, path and test mapping carries a basis: `confirmed`, `conditional` (inside `try`, `if TYPE_CHECKING`, other `if`, a function or class body, or an ambiguous target), `heuristic` (naming) or `not_analysed`. A path takes its weakest edge's basis, and nothing upgrades a basis. Conditional edges stay in the graph and are traversed. Heuristic links are never traversed.
+- **Proposed:** every edge, path and test mapping carries a basis: `confirmed`, `conditional` (inside `try`, `if TYPE_CHECKING`, other `if`, a loop, a function body, an ambiguous target or a literal dynamic import; class bodies run at import time and stay `confirmed`, IMPORT_RESOLUTION.md §8), `heuristic` (naming) or `not_analysed`. A path takes its weakest edge's basis, and nothing upgrades a basis. Conditional edges stay in the graph and are traversed. Heuristic links are never traversed.
 - **Why:** HC3. Dropping type-only imports would hide real dependents; tagging them keeps the dependents and tells the reader how strong each one is.
 - **Status:** proposed (D11; scoring weight in D12).
 
@@ -156,3 +156,27 @@ Changes to docs/SPEC.md §1–§7 and §9–§14. CLAUDE.md makes SPEC "as amend
 - **Proposed:** the report never contains the PR title, body or branch name. Only SHAs, the PR number and repository paths are used.
 - **Why:** less untrusted text means less escaping surface. A14 still applies if this ever changes.
 - **Status:** proposed (D10).
+
+## A26 Ambiguous names resolve by root order
+- **Spec says:** SPEC §9 prefers the importer's own root, and otherwise adds edges to all candidates.
+- **Proposed:** the first candidate in the file's search order (its project's roots, then the shared roots, then `.`) wins. The edge is `conditional` with reason `ambiguous`, and an `ambiguous-module` diagnostic lists every candidate (IMPORT_RESOLUTION.md §9).
+- **Why:** Python loads exactly one candidate, and the search order models which one. Projects give each file its own roots first, which keeps the spec's "same root" intent. The diagnostic keeps the other candidates visible instead of turning them into edges.
+- **Status:** proposed (D11).
+
+## A27 Literal dynamic imports become conditional edges
+- **Spec says:** SPEC §9 detects `importlib.import_module` and `__import__` but resolves nothing, "not even for string literals".
+- **Proposed:** a call whose name argument (and `package=`, if relative) is an `ast.Constant` string resolves like `import <name>`, with basis `conditional` and reason `dynamic_literal`. Non-literal calls stay detection-only (IMPORT_RESOLUTION.md §8).
+- **Why:** a literal is as static as an import statement, so ignoring it hides real dependents. Nothing is evaluated, so HC1 holds.
+- **Status:** proposed (D11).
+
+## A28 Open namespace names are external
+- **Spec says:** SPEC §9 calls an import "unresolved internal" when its top-level name exists in the index but the module does not.
+- **Proposed:** when the top-level name exists *only* as PEP 420 namespace portions, an unknown submodule is classified external, with a `namespace-open` diagnostic.
+- **Why:** installed distributions can add portions to a namespace package (a local `google/` folder next to an installed `google.protobuf`), so "unresolved internal" would be a false claim.
+- **Status:** proposed (D11).
+
+## A29 Projects scope resolution in monorepos
+- **Spec says:** SPEC §9 offers multiple `source_roots` and says per-project reports are not MVP.
+- **Proposed:** optional `[[tool.prscope.projects]]` entries, each with `name` and `roots`. A file's imports search its own project's roots, then the shared roots, then `.`. A name found only in another project gives `other-project` and no edge. Reports and scoring stay repository-wide.
+- **Why:** two services that each have a `utils` package should not look like each other's dependents. The cost is one optional configuration table.
+- **Status:** proposed (D4, D11).
