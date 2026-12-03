@@ -66,7 +66,7 @@ Gate: G3 (the product's engine agrees with tools/repo_graph on every Python edge
 Time: planned 6 / actual —
 Gate: G4
 - [x] C6.1 reverse traversal. `analysis/blast_radius.py` (the brief's name) and `model/impact.py`. `Affected.origins` follows DATA_MODEL §6, every changed file reachable from the module at any distance, not the brief's "origins at that distance": the report contract and the G4 oracle define it so, and hops and `why` already name the nearest origin. `Affected` holds no `basis` until C6.2 computes one (honest-impact 2). The `chain` naming follow-up stays open (not in the C6.1 brief).
-- [ ] C6.2 path basis
+- [x] C6.2 path basis. `BlastPolicy.follow_bases` (fixed, strongest first). `Affected` gains `why_edges`, `basis` (ADR-0006's best path basis, not the brief's "basis of its why-path", which is kept as `why_basis`) and `strongest_why`; `limiting_edge` and `why_notes` are derived. The tie-break keeps one predecessor per basis level: the smallest conditional route can leave a predecessor by a path that is not its own `why`. The traversal-oracle property (simple paths, shuffled adjacency) starts here and passed 500 `prscope-ci` examples. Still open: `package_init_only` and `type_checking_only` (C6.4), and the PEP 810 lazy-import ADR, due before C6.G.
 - [ ] C6.3 deleted + renamed
 - [ ] C6.4 changed-set semantics
 - [ ] C6.5 pipeline + why
@@ -200,6 +200,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **C6.2 over the ~200-line rule:** about 500 hand-written lines (traversal 150, model 75, policy 25, unit tests 140, oracle property 125). The C6.2 brief fixed it as one commit. Its dictated header was 83 characters; the commit uses a 71-character subject instead.
 - **C6.1 over the ~200-line rule:** about 350 hand-written lines (traversal 90, model 40, unit tests 180, fixture test 40). The C6.1 brief fixed it as one commit.
 - **a2a88b1 subject:** it starts with a UTF-8 byte order mark, added by PowerShell when the message was piped to `git commit -F -`, and it is 80 characters, over the 72 limit, as the C6.1 brief dictated it. Commit messages are now written through a Bash heredoc.
 - **C5.5 over the ~200-line rule:** about 680 hand-written lines (renderers 200, pipeline 110, cli 45, model and escaper 40, CLI tests 110, self-check 100, other tests and goldens tooling 25, rule and fix 6), plus one reviewed golden. The C5.5 brief fixed it as one commit.

@@ -152,6 +152,7 @@ class Affected:
     path: RepoPath
     hops: int                       # ≥ 1; minimum over all followed paths
     why: tuple[RepoPath, ...]       # path[0] == self … path[-1] == a changed file
+    why_edges: tuple[Edge, ...]     # the edge taken at each step of `why` (C6.2): gives why_basis, the limiting edge and its notes
     basis: Basis                    # best path basis: max over followed paths of each path's weakest edge (ADR-0006)
     strongest_why: tuple[RepoPath, ...] | None   # set only when the strongest path is not `why`
     origins: tuple[RepoPath, ...]   # every changed file reachable from here, sorted
@@ -159,6 +160,7 @@ class Affected:
     type_checking_only: bool        # every followed path uses an edge whose only reason is type-checking (ADR-0006)
 ```
 - **Which path `why` shows.** Among the shortest paths, the one with the strongest basis, then the lexicographically smallest sequence. This is a refinement of SPEC §5 F3's tie-break. `basis` reports the strongest evidence for the node. It combines paths and upgrades none (ADR-0006). When a longer path is stronger, `strongest_why` shows it. `package_init_only` and `type_checking_only` nodes are listed but not scored (ADR-0009).
+- **Derived from `why_edges`** (C6.2). `why_basis` is the weakest edge on `why`; `basis` is never weaker, and `strongest_why` is set exactly when it is stronger. `limiting_edge` is the first edge on `why` at `why_basis`, when that is below confirmed ("type-checking import at users.py:4"). `why_notes` are the sorted reasons on `why`, plus `package-init` when a step is a package-init edge. Between one importer and one imported file the step is the strongest followed edge, an `import` edge before a `package-init` edge of the same basis.
 - **Who is excluded.** Changed files are never `Affected`. Test files are reported as `TestImpact`, not `Affected` (A3).
 - **Order.** By `(hops, path)` (SPEC §5 F3).
 

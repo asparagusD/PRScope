@@ -5,11 +5,12 @@ from __future__ import annotations
 import pytest
 
 from prscope.analysis.blast_radius import dependents, direct, transitive
-from prscope.model.basis import Basis
+from prscope.model.basis import Basis, Reason
 from prscope.model.changes import Role
 from prscope.model.graph import DepGraph, Edge, NodeInfo
 from prscope.model.impact import Affected
 from prscope.model.paths import RepoPath
+from prscope.model.policy import BlastPolicy
 from prscope.model.resolution import EdgeKind
 
 
@@ -139,6 +140,9 @@ def test_package_init_edges_are_followed_too() -> None:
     )
     found = dependents(DepGraph.of(nodes, [edge]), [_p("pkg/__init__.py")])
     assert _rows(found) == [("app.py", 1, ("app.py", "pkg/__init__.py"), ("pkg/__init__.py",))]
+    # A parent-package edge (Via.PARENT_PACKAGE) says the path runs through a package __init__.
+    assert found[0].why_notes == ("package-init",)
+    assert found[0].basis is Basis.CONFIRMED and found[0].limiting_edge is None
 
 
 def test_result_is_independent_of_origin_order_and_duplicates() -> None:
@@ -156,23 +160,147 @@ def test_long_chain_does_not_recurse() -> None:
     assert found[-1].hops == n - 1 and len(found[-1].why) == n
 
 
+def _edge(
+    src: str,
+    dst: str,
+    basis: Basis = Basis.CONFIRMED,
+    reasons: tuple[Reason, ...] = (),
+    line: int = 1,
+    kind: EdgeKind = EdgeKind.IMPORT,
+) -> Edge:
+    return Edge(_p(src), _p(dst), kind, basis, reasons, (line,))
+
+
+def _typed(*edges: Edge) -> DepGraph:
+    names = sorted({e.src.value for e in edges} | {e.dst.value for e in edges})
+    return DepGraph.of((NodeInfo(_p(n), (), Role.SOURCE, False, "parsed") for n in names), edges)
+
+
+TYPE_ONLY_SHORTCUT = (
+    _edge("users.py", "auth.py", Basis.CONDITIONAL, (Reason.TYPE_CHECKING,), line=4),
+    _edge("users.py", "session.py"),
+    _edge("session.py", "auth.py"),
+)
+
+
+def test_type_only_shortcut_is_conditional_with_a_longer_confirmed_path() -> None:
+    found = {a.path.value: a for a in dependents(_typed(*TYPE_ONLY_SHORTCUT), [_p("auth.py")])}
+    users = found["users.py"]
+    assert users.hops == 1
+    assert [p.value for p in users.why] == ["users.py", "auth.py"]
+    assert users.why_basis is Basis.CONDITIONAL
+    assert users.limiting_edge == TYPE_ONLY_SHORTCUT[0]  # "type-checking import at users.py:4"
+    assert users.why_notes == ("type-checking",)
+    # ADR-0006: the node's basis is its best path's; the stronger path is shown beside why.
+    assert users.basis is Basis.CONFIRMED
+    assert users.strongest_why is not None
+    assert [p.value for p in users.strongest_why] == ["users.py", "session.py", "auth.py"]
+    assert found["session.py"].basis is Basis.CONFIRMED
+    assert found["session.py"].strongest_why is None
+
+
+def test_only_conditional_reach_is_conditional_and_names_its_edge() -> None:
+    graph = _typed(
+        _edge("app.py", "plugins.py", Basis.CONDITIONAL, (Reason.GUARDED,), line=7),
+        _edge("plugins.py", "core.py"),
+    )
+    found = dependents(graph, [_p("core.py")])
+    app = found[-1]
+    assert (app.path.value, app.hops, app.basis, app.strongest_why) == (
+        "app.py",
+        2,
+        Basis.CONDITIONAL,
+        None,
+    )
+    assert app.limiting_edge is not None
+    assert (app.limiting_edge.src.value, app.limiting_edge.lines) == ("app.py", (7,))
+
+
+def test_among_equal_lengths_the_stronger_path_wins_before_the_smaller_one() -> None:
+    graph = _typed(
+        _edge("top.py", "a_mid.py", Basis.CONDITIONAL, (Reason.LOCAL,)),
+        _edge("top.py", "b_mid.py"),
+        _edge("a_mid.py", "base.py"),
+        _edge("b_mid.py", "base.py"),
+    )
+    top = dependents(graph, [_p("base.py")])[-1]
+    assert [p.value for p in top.why] == ["top.py", "b_mid.py", "base.py"]
+    assert top.why_basis is Basis.CONFIRMED and top.strongest_why is None
+
+
+def test_the_strongest_continuation_is_not_always_the_predecessors_own_why() -> None:
+    # v -cond-> u; u reaches base by a confirmed path via z and a conditional one via a.
+    # Every path through u is conditional, so v's why takes u's smaller route, via a.
+    graph = _typed(
+        _edge("v.py", "u.py", Basis.CONDITIONAL, (Reason.LOCAL,)),
+        _edge("u.py", "z.py"),
+        _edge("u.py", "a.py", Basis.CONDITIONAL, (Reason.GUARDED,)),
+        _edge("z.py", "base.py"),
+        _edge("a.py", "base.py"),
+    )
+    found = {a.path.value: a for a in dependents(graph, [_p("base.py")])}
+    assert [p.value for p in found["u.py"].why] == ["u.py", "z.py", "base.py"]
+    assert [p.value for p in found["v.py"].why] == ["v.py", "u.py", "a.py", "base.py"]
+
+
+def test_narrowing_the_followed_set_to_confirmed_drops_conditional_edges() -> None:
+    graph = _typed(
+        *TYPE_ONLY_SHORTCUT, _edge("cli.py", "auth.py", Basis.CONDITIONAL, (Reason.LOCAL,))
+    )
+    found = dependents(graph, [_p("auth.py")], follow=(Basis.CONFIRMED,))
+    rows = [(a.path.value, a.hops, a.basis, a.strongest_why) for a in found]
+    assert rows == [
+        ("session.py", 1, Basis.CONFIRMED, None),
+        ("users.py", 2, Basis.CONFIRMED, None),
+    ]
+    assert all(e.basis is Basis.CONFIRMED for a in found for e in a.why_edges)
+
+
+def test_with_two_kinds_between_a_pair_the_import_edge_is_on_the_path() -> None:
+    graph = _typed(
+        _edge("app.py", "pkg/__init__.py", kind=EdgeKind.PACKAGE_INIT),
+        _edge("app.py", "pkg/__init__.py"),
+    )
+    (app,) = dependents(graph, [_p("pkg/__init__.py")])
+    assert app.why_edges[0].kind is EdgeKind.IMPORT and app.why_notes == ()
+
+
+@pytest.mark.parametrize(
+    "follow",
+    [(), (Basis.HEURISTIC,), (Basis.CONDITIONAL, Basis.CONFIRMED), (Basis.CONFIRMED,) * 2],
+)
+def test_blast_policy_rejects_bad_followed_sets(follow: tuple[Basis, ...]) -> None:
+    with pytest.raises(ValueError, match="follow_bases"):
+        BlastPolicy(follow_bases=follow)
+
+
+def _good() -> dict[str, object]:
+    return {
+        "path": _p("b.py"),
+        "hops": 1,
+        "why": (_p("b.py"), _p("a.py")),
+        "why_edges": (_edge("b.py", "a.py"),),
+        "basis": Basis.CONFIRMED,
+        "strongest_why": None,
+        "origins": (_p("a.py"),),
+    }
+
+
 @pytest.mark.parametrize(
     ("kwargs", "message"),
     [
         ({"hops": 0}, "hops"),
         ({"why": (_p("b.py"),)}, "why"),
         ({"why": (_p("x.py"), _p("a.py"))}, "why"),
+        ({"why_edges": ()}, "why_edges"),
+        ({"why_edges": (_edge("b.py", "c.py"),)}, "why_edges"),
+        ({"basis": Basis.CONDITIONAL}, "basis"),
+        ({"strongest_why": (_p("b.py"), _p("c.py"), _p("a.py"))}, "strongest_why"),
         ({"origins": ()}, "origins"),
         ({"origins": (_p("z.py"), _p("a.py"))}, "origins"),
         ({"origins": (_p("z.py"),)}, "origins"),
     ],
 )
 def test_affected_rejects_inconsistent_values(kwargs: dict[str, object], message: str) -> None:
-    good: dict[str, object] = {
-        "path": _p("b.py"),
-        "hops": 1,
-        "why": (_p("b.py"), _p("a.py")),
-        "origins": (_p("a.py"),),
-    }
     with pytest.raises(ValueError, match=message):
-        Affected(**{**good, **kwargs})  # type: ignore[arg-type]
+        Affected(**{**_good(), **kwargs})  # type: ignore[arg-type]

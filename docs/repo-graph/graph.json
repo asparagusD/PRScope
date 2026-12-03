@@ -510,16 +510,21 @@
     {
       "id": "src/prscope/analysis/blast_radius.py",
       "layer": "analysis",
-      "purpose": "Blast radius (SPEC F3): multi-source breadth-first search over importers from the changed files, giving each dependent its hops, one lexicographically smallest shortest why-path and every reachable origin; cycles terminate, origins are never listed; direct and transitive views",
+      "purpose": "Blast radius (SPEC F3, ADR-0006): multi-source breadth-first search over followed importer edges from the changed files; each dependent gets hops, the shortest-then-strongest-then-smallest why-path with its edges, the best basis over any path with a longer strongest path when stronger, and every reachable origin; cycles terminate, origins are never listed; direct and transitive views",
       "modules": [
         "__future__",
         "__future__.annotations",
         "collections",
         "collections.abc",
         "collections.deque",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "prscope.model.basis",
         "prscope.model.graph",
         "prscope.model.impact",
-        "prscope.model.paths"
+        "prscope.model.paths",
+        "prscope.model.policy",
+        "prscope.model.resolution"
       ]
     },
     {
@@ -852,13 +857,16 @@
     {
       "id": "src/prscope/model/impact.py",
       "layer": "model",
-      "purpose": "Impact records: Affected (path, hops, why-path back to a changed file, sorted origins) with consistency checks and the (hops, path) sort key",
+      "purpose": "Impact records: Affected (path, hops, why-path and its edges, best basis, strongest path when longer and stronger, sorted origins) with consistency checks, the why-path's weakest basis, limiting edge and notes, and the (hops, path) sort key",
       "modules": [
         "__future__",
         "__future__.annotations",
         "dataclasses",
         "dataclasses.dataclass",
-        "prscope.model.paths"
+        "prscope.model.basis",
+        "prscope.model.graph",
+        "prscope.model.paths",
+        "prscope.model.resolution"
       ]
     },
     {
@@ -897,7 +905,8 @@
         "dataclasses.dataclass",
         "dataclasses.fields",
         "fnmatch",
-        "fnmatch.fnmatchcase"
+        "fnmatch.fnmatchcase",
+        "prscope.model.basis"
       ]
     },
     {
@@ -1406,6 +1415,28 @@
       ]
     },
     {
+      "id": "tests/property/test_traversal.py",
+      "layer": "tests",
+      "purpose": "Property test: on random graphs of 2-8 nodes with both kinds and bases, the blast radius equals a brute force over every simple path (hops, why, why basis, best basis, strongest path, origins) and is unchanged by shuffled adjacency and origin order",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "hypothesis",
+        "hypothesis.given",
+        "hypothesis.strategies",
+        "prscope.analysis.blast_radius",
+        "prscope.analysis.blast_radius.dependents",
+        "prscope.model.basis",
+        "prscope.model.changes",
+        "prscope.model.graph",
+        "prscope.model.impact",
+        "prscope.model.paths",
+        "prscope.model.resolution",
+        "random"
+      ]
+    },
+    {
       "id": "tests/support/__init__.py",
       "layer": "tests",
       "purpose": "Marks tests/support as a package of shared test helpers"
@@ -1645,7 +1676,7 @@
     {
       "id": "tests/unit/analysis/test_blast_radius.py",
       "layer": "tests",
-      "purpose": "Tests the reverse traversal: SPEC F3 example exactly, diamond tie-break, a cycle through the origin, overlapping origins (union, nearest wins, every reachable origin listed), empty results, package-init edges, order independence, a 3,000-long chain, Affected checks",
+      "purpose": "Tests the reverse traversal: SPEC F3 example exactly, diamond tie-break, a cycle through the origin, overlapping origins, empty results, package-init notes, a type-only shortcut beside a longer confirmed path, conditional-only reach and its limiting edge, strongest-before-smallest, per-level predecessors, a confirmed-only followed set, import before package-init, BlastPolicy and Affected checks, a 3,000-long chain",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1658,6 +1689,7 @@
         "prscope.model.graph",
         "prscope.model.impact",
         "prscope.model.paths",
+        "prscope.model.policy",
         "prscope.model.resolution",
         "pytest"
       ]
@@ -2285,6 +2317,11 @@
     },
     {
       "from": "src/prscope/analysis/blast_radius.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/blast_radius.py",
       "to": "src/prscope/model/graph.py",
       "kind": "python"
     },
@@ -2296,6 +2333,16 @@
     {
       "from": "src/prscope/analysis/blast_radius.py",
       "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/blast_radius.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/blast_radius.py",
+      "to": "src/prscope/model/resolution.py",
       "kind": "python"
     },
     {
@@ -2855,7 +2902,22 @@
     },
     {
       "from": "src/prscope/model/impact.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/impact.py",
+      "to": "src/prscope/model/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/impact.py",
       "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/impact.py",
+      "to": "src/prscope/model/resolution.py",
       "kind": "python"
     },
     {
@@ -2876,6 +2938,21 @@
     {
       "from": "src/prscope/model/imports.py",
       "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/policy.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/model/policy.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/model/policy.py",
+      "to": "src/prscope/model/basis.py",
       "kind": "python"
     },
     {
@@ -3814,6 +3891,56 @@
       "kind": "python"
     },
     {
+      "from": "tests/property/test_traversal.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/property/test_traversal.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/property/test_traversal.py",
+      "to": "src/prscope/analysis/blast_radius.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/property/test_traversal.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/property/test_traversal.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/property/test_traversal.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/property/test_traversal.py",
+      "to": "src/prscope/model/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/property/test_traversal.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/property/test_traversal.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/property/test_traversal.py",
+      "to": "src/prscope/model/resolution.py",
+      "kind": "python"
+    },
+    {
       "from": "tests/support/catalogue.py",
       "to": "README.md",
       "kind": "path-ref"
@@ -3991,6 +4118,11 @@
     {
       "from": "tests/unit/analysis/test_blast_radius.py",
       "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_blast_radius.py",
+      "to": "src/prscope/model/policy.py",
       "kind": "python"
     },
     {

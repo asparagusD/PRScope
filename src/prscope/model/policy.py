@@ -11,6 +11,8 @@ from __future__ import annotations
 from dataclasses import dataclass, fields
 from fnmatch import fnmatchcase
 
+from prscope.model.basis import Basis
+
 
 @dataclass(frozen=True, slots=True)
 class IngestPolicy:
@@ -149,3 +151,26 @@ class GraphPolicy:
 
 
 DEFAULT_GRAPH = GraphPolicy()
+
+
+@dataclass(frozen=True, slots=True)
+class BlastPolicy:
+    """What the blast-radius traversal follows (DATA_MODEL §10, ADR-0006)."""
+
+    # Edge bases the reverse traversal follows, strongest first. Heuristic links are never
+    # traversed (honest-impact 4) and no edge is not-analysed, so only confirmed and
+    # conditional may appear. There is no hop cap (`max_hops`: none): a cap would hide real
+    # dependents. Fixed. ADR-0006 (D6).
+    follow_bases: tuple[Basis, ...] = (Basis.CONFIRMED, Basis.CONDITIONAL)
+
+    def __post_init__(self) -> None:
+        bases = self.follow_bases
+        if (
+            not bases
+            or list(bases) != sorted(set(bases), reverse=True)
+            or not set(bases) <= {Basis.CONFIRMED, Basis.CONDITIONAL}
+        ):
+            raise ValueError("follow_bases is a non-empty, strongest-first subset of edge bases")
+
+
+DEFAULT_BLAST = BlastPolicy()

@@ -1,60 +1,108 @@
-"""Blast radius: every module that depends on the changed files (SPEC §5 F3, §9 cycles).
+"""Blast radius: every module that depends on the changed files (SPEC §5 F3, §9, ADR-0006).
 
-A multi-source breadth-first search over the reversed graph (``importers_of``), with every
-origin at distance 0. Each node is visited once, so cycles terminate and the walk is
-O(V + E); it is iterative, so a long chain cannot reach the recursion limit (static-only 4).
+A multi-source breadth-first search over the reversed graph, with every origin at distance 0
+and only edges whose basis the policy follows. Each node is visited once, so cycles
+terminate; the walk is iterative (static-only 4). Every collection is sorted before use, so
+no adjacency, origin or dict order can change a result.
 
 - **hops** is the distance to the nearest origin; a module direct for one origin and
   transitive for another is direct.
-- **why** is one shortest path back to an origin. The frontier is walked in path order, so a
-  node's predecessor is the smallest path one hop closer, which makes ``why`` the
-  lexicographically smallest shortest path (DATA_MODEL §6's last tie-break; C6.2 puts the
-  strongest basis before it).
-- **origins** is every origin reachable from the node, at any distance (DATA_MODEL §6),
-  found as a fixpoint of origin bitmasks over the same reversed edges.
+- **why** is one shortest path. Among shortest paths it is the strongest (by its weakest
+  edge), then the lexicographically smallest. The smallest sequence is not always built
+  from the predecessor's own ``why``: when the edge into the predecessor is conditional,
+  any conditional continuation qualifies, and a smaller one may exist. So each node keeps
+  one predecessor per basis level, the smallest that keeps the path at that level.
+- **basis** is the best over every followed path (ADR-0006): the strongest level at which
+  the node is still reachable using only edges at least that strong. A second walk per
+  stronger level finds it, and its ``why`` at that level is ``strongest_why``.
+- **origins** is every origin reachable from the node, at any distance (DATA_MODEL §6).
 
-Origins are never in the result. Pure: the graph is read, nothing else.
+Between one importer and one imported file, the strongest followed edge is the step, an
+``import`` edge before a ``package-init`` edge of the same basis. Origins are never in the
+result. Pure: the graph is read, nothing else.
 """
 
 from __future__ import annotations
 
 from collections import deque
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
 
-from prscope.model.graph import DepGraph
+from prscope.model.basis import Basis
+from prscope.model.graph import DepGraph, Edge
 from prscope.model.impact import Affected
 from prscope.model.paths import RepoPath
+from prscope.model.policy import DEFAULT_BLAST
+from prscope.model.resolution import EdgeKind
 
 
-def _distances(
-    graph: DepGraph, seeds: list[RepoPath]
-) -> tuple[dict[RepoPath, int], dict[RepoPath, RepoPath]]:
-    """Hops and the chosen predecessor of every node reached from ``seeds``."""
+def _rank(edge: Edge) -> tuple[Basis, bool]:
+    return (edge.basis, edge.kind is EdgeKind.IMPORT)
+
+
+def _steps_into(
+    graph: DepGraph, node: RepoPath, follow: frozenset[Basis]
+) -> list[tuple[RepoPath, Edge]]:
+    """``(importer, its strongest followed edge to node)``, sorted by importer."""
+    best: dict[RepoPath, Edge] = {}
+    for edge in graph.edges_to(node):
+        if edge.basis in follow and (edge.src not in best or _rank(edge) > _rank(best[edge.src])):
+            best[edge.src] = edge
+    return sorted(best.items())
+
+
+@dataclass(frozen=True, slots=True)
+class _Walk:
+    hops: dict[RepoPath, int]
+    level: dict[RepoPath, Basis]  # the strongest basis among the node's shortest paths
+    step: dict[tuple[RepoPath, Basis], Edge]  # (node, level) -> edge to the chosen predecessor
+
+    def path(self, node: RepoPath, level: Basis) -> tuple[tuple[RepoPath, ...], tuple[Edge, ...]]:
+        nodes, edges = [node], []
+        while (nodes[-1], level) in self.step:  # origins have no step
+            edge = self.step[(nodes[-1], level)]
+            edges.append(edge)
+            nodes.append(edge.dst)
+        return tuple(nodes), tuple(edges)
+
+
+def _walk(graph: DepGraph, seeds: list[RepoPath], levels: Sequence[Basis]) -> _Walk:
+    """Layered search over edges whose basis is in ``levels`` (strongest first)."""
+    follow = frozenset(levels)
+    top = max(Basis)  # a path of no edges is as strong as anything
     hops = dict.fromkeys(seeds, 0)
-    pred: dict[RepoPath, RepoPath] = {}
+    level = dict.fromkeys(seeds, top)
+    step: dict[tuple[RepoPath, Basis], Edge] = {}
     frontier = seeds
     distance = 0
     while frontier:
         distance += 1
-        reached: list[RepoPath] = []
-        for closer in frontier:  # sorted, so the first predecessor found is the smallest
-            for importer in graph.importers_of(closer):
+        candidates: dict[RepoPath, list[Edge]] = {}
+        for closer in frontier:
+            for importer, edge in _steps_into(graph, closer, follow):
                 if importer not in hops:
-                    hops[importer] = distance
-                    pred[importer] = closer
-                    reached.append(importer)
-        frontier = sorted(reached)
-    return hops, pred
+                    candidates.setdefault(importer, []).append(edge)
+        for node in sorted(candidates):
+            hops[node] = distance
+            for at in levels:
+                fit = [e for e in candidates[node] if e.basis >= at and level[e.dst] >= at]
+                if fit:
+                    step[(node, at)] = min(fit, key=lambda e: e.dst)
+            level[node] = next(at for at in levels if (node, at) in step)
+        frontier = sorted(candidates)
+    return _Walk(hops, level, step)
 
 
-def _origin_masks(graph: DepGraph, seeds: list[RepoPath]) -> dict[RepoPath, int]:
+def _origin_masks(
+    graph: DepGraph, seeds: list[RepoPath], follow: frozenset[Basis]
+) -> dict[RepoPath, int]:
     """Bit i set when seed i is reachable from the node; a fixpoint, so order is irrelevant."""
     masks = {seed: 1 << i for i, seed in enumerate(seeds)}
     work = deque(seeds)
     while work:
         node = work.popleft()
         mask = masks[node]
-        for importer in graph.importers_of(node):
+        for importer, _ in _steps_into(graph, node, follow):
             old = masks.get(importer, 0)
             if old | mask != old:
                 masks[importer] = old | mask
@@ -62,19 +110,37 @@ def _origin_masks(graph: DepGraph, seeds: list[RepoPath]) -> dict[RepoPath, int]
     return masks
 
 
-def dependents(graph: DepGraph, origins: Iterable[RepoPath]) -> list[Affected]:
-    """Every module that imports an origin directly or through others, by (hops, path)."""
+def dependents(
+    graph: DepGraph,
+    origins: Iterable[RepoPath],
+    follow: Sequence[Basis] = DEFAULT_BLAST.follow_bases,
+) -> list[Affected]:
+    """Every module that imports an origin directly or through others over followed edges,
+    sorted by (hops, path)."""
     seeds = sorted(set(origins))
-    hops, pred = _distances(graph, seeds)
-    masks = _origin_masks(graph, seeds)
+    levels = sorted(set(follow), reverse=True)
+    main = _walk(graph, seeds, levels)
+    stronger = {at: _walk(graph, seeds, [b for b in levels if b >= at]) for at in levels[:-1]}
+    masks = _origin_masks(graph, seeds, frozenset(levels))
     found: list[Affected] = []
-    for node in sorted(pred):
-        why = [node]
-        while why[-1] in pred:
-            why.append(pred[why[-1]])
+    for node in sorted(set(main.hops) - set(seeds)):
+        why, why_edges = main.path(node, main.level[node])
+        best = max([main.level[node], *(at for at, w in stronger.items() if node in w.hops)])
+        strongest_why = None
+        if best > main.level[node]:
+            strongest_why = stronger[best].path(node, best)[0]
         mask = masks[node]
-        reachable = tuple(seed for i, seed in enumerate(seeds) if mask >> i & 1)
-        found.append(Affected(node, hops[node], tuple(why), reachable))
+        found.append(
+            Affected(
+                path=node,
+                hops=main.hops[node],
+                why=why,
+                why_edges=why_edges,
+                basis=best,
+                strongest_why=strongest_why,
+                origins=tuple(seed for i, seed in enumerate(seeds) if mask >> i & 1),
+            )
+        )
     return sorted(found, key=lambda affected: affected.sort_key)
 
 
