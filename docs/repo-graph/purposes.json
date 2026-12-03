@@ -51,6 +51,7 @@
   "docs/SPEC_AMENDMENTS.md": "Proposed amendments A1-A25 to SPEC sections 1-7 and 9-14: what the spec says, the change, why, and the C1.6 decision that settles each",
   "docs/TEST_REPORT.md": "Test evidence: gate verdicts, SPEC section 11 test cases, SPEC section 14 acceptance criteria and everything not verified",
   "docs/architecture/ARCHITECTURE.md": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals",
+  "docs/architecture/DATA_MODEL.md": "Data model and report contract: frozen dataclass sketches per stage, diagnostic and finding codes, basis order, report.json schema with caps and ordering, schema-version policy, the policy table and a worked example",
   "docs/architecture/IMPORT_RESOLUTION.md": "Import-resolution specification for the resolver: source roots and projects, module index, absolute and relative decision tables, classification, context basis, ambiguity, re-exports, unsupported cases and worked examples",
   "docs/design/SKILL_NOTES.md": "How each installed design and motion skill is typed, what it runs, where it came from and which were skipped",
   "docs/repo-graph/REPO_MAP.md": "Generated repository map: directory tree, layer flowchart and file inventory with imports and dependents",

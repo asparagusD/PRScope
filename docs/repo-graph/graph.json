@@ -283,6 +283,11 @@
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
     },
     {
+      "id": "docs/architecture/DATA_MODEL.md",
+      "layer": "docs",
+      "purpose": "Data model and report contract: frozen dataclass sketches per stage, diagnostic and finding codes, basis order, report.json schema with caps and ordering, schema-version policy, the policy table and a worked example"
+    },
+    {
       "id": "docs/architecture/IMPORT_RESOLUTION.md",
       "layer": "docs",
       "purpose": "Import-resolution specification for the resolver: source roots and projects, module index, absolute and relative decision tables, classification, context basis, ambiguity, re-exports, unsupported cases and worked examples"
