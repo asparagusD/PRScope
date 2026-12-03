@@ -493,6 +493,47 @@
       ]
     },
     {
+      "id": "tests/support/__init__.py",
+      "layer": "tests",
+      "purpose": "Marks tests/support as a package of shared test helpers"
+    },
+    {
+      "id": "tests/support/repo_builder.py",
+      "layer": "tests",
+      "purpose": "Hermetic, deterministic builder of bare fixture git repositories from a declarative description, writing objects only (hash-object, mktree, commit-tree); also large_synthetic",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "dataclasses.field",
+        "os",
+        "pathlib",
+        "random",
+        "shutil",
+        "subprocess",
+        "typing"
+      ]
+    },
+    {
+      "id": "tests/support/test_repo_builder.py",
+      "layer": "tests",
+      "purpose": "Tests for the fixture builder: identical ids, sha256, odd paths via ls-tree -z, rename detection, modes, rejected inputs, hermeticity, large_synthetic",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "pathlib",
+        "pytest",
+        "re",
+        "support.repo_builder",
+        "support.repo_builder.build",
+        "support.repo_builder.git",
+        "support.repo_builder.large_synthetic",
+        "tempfile"
+      ]
+    },
+    {
       "id": "tests/test_hypothesis_profiles.py",
       "layer": "tests",
       "purpose": "Tests that the Hypothesis profiles match TEST_STRATEGY and one derandomized profile is loaded",
