@@ -273,6 +273,11 @@
       "purpose": "Test evidence: gate verdicts, SPEC section 11 test cases, SPEC section 14 acceptance criteria and everything not verified"
     },
     {
+      "id": "docs/architecture/ARCHITECTURE.md",
+      "layer": "docs",
+      "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
+    },
+    {
       "id": "docs/design/SKILL_NOTES.md",
       "layer": "docs",
       "purpose": "How each installed design and motion skill is typed, what it runs, where it came from and which were skipped"
