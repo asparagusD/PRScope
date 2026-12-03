@@ -1,6 +1,6 @@
 # ADR-0020 Import records and parse outcomes
 
-Status: accepted · Date: 2026-12-03 · Chunk: C4.1 · Changes DATA_MODEL §4 (`ImportForm`, `ContextTag`, `Parsed | NotParsed`).
+Status: accepted; its `branch` context and tag lists are superseded by ADR-0021 · Date: 2026-12-03 · Chunk: C4.1 · Changes DATA_MODEL §4 (`ImportForm`, `ContextTag`, `Parsed | NotParsed`).
 
 ## Context
 What does one file's parse hand to the resolver? The owner's C4.1 brief defines `ImportForm` (import, from, star, dynamic-literal), `ImportContext` (top-level, type-checking, guarded, function-local), `ImportRecord`, `FileFlags` and one `ParseOutcome { imports, flags, diagnostics }`, plus a mapping from (form, context) to basis "exactly as IMPORT_RESOLUTION.md says". IR §8 also has a `branch` context and keeps every tag that applies; E17 needs the `package=` literal; `dynamic-import` needs a line (IR §11). Outcomes are cached by blob id across snapshots (A6). HC1–HC4 and honest-impact 1, 3 and 5 apply.

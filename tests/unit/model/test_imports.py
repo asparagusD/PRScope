@@ -27,7 +27,6 @@ TAGS = tuple(c for c in ImportContext if c is not ImportContext.TOP_LEVEL)
 TAG_REASON = {
     ImportContext.TYPE_CHECKING: Reason.TYPE_CHECKING,
     ImportContext.GUARDED: Reason.GUARDED,
-    ImportContext.BRANCH: Reason.BRANCH,
     ImportContext.FUNCTION_LOCAL: Reason.LOCAL,
 }
 
@@ -86,7 +85,7 @@ def test_bases_are_ordered_weakest_first() -> None:
     [
         (),
         (ImportContext.TOP_LEVEL, ImportContext.GUARDED),
-        (ImportContext.GUARDED, ImportContext.BRANCH),  # not sorted
+        (ImportContext.TYPE_CHECKING, ImportContext.GUARDED),  # not sorted
         (ImportContext.GUARDED, ImportContext.GUARDED),  # not unique
     ],
 )

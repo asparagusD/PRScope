@@ -10,10 +10,14 @@ import pytest
 from prscope.analysis.imports import extract_imports
 from prscope.analysis.parser import parse_module
 from prscope.model.diagnostics import Code, Diagnostic
-from prscope.model.imports import ImportContext, ImportForm, ImportRecord
+from prscope.model.imports import (
+    FileFlags,
+    ImportForm,
+    ImportRecord,
+    ParseOutcome,
+)
 from prscope.model.policy import DEFAULT_PARSE, ParsePolicy
 
-TOP = (ImportContext.TOP_LEVEL,)
 IM, FR, ST = ImportForm.IMPORT, ImportForm.FROM, ImportForm.STAR
 Row = tuple[ImportForm, str | None, tuple[str, ...], int, int]  # form, module, names, level, line
 
@@ -21,9 +25,9 @@ Row = tuple[ImportForm, str | None, tuple[str, ...], int, int]  # form, module, 
 def _rows(source: str, policy: ParsePolicy = DEFAULT_PARSE) -> list[Row]:
     tree = parse_module(textwrap.dedent(source).lstrip("\n").encode(), None)
     assert isinstance(tree, ast.Module)
-    records = extract_imports(tree, policy)
-    assert not isinstance(records, Diagnostic)
-    assert all(r.context == TOP for r in records)  # C4.4 refines contexts
+    outcome = extract_imports(tree, policy)
+    assert outcome.analysed
+    records = outcome.imports
     assert list(records) == sorted(records, key=ImportRecord.sort_key)
     return [(r.form, r.module, r.names, r.level, r.line) for r in records]
 
@@ -108,7 +112,7 @@ def test_future_imports_are_ignored() -> None:
 
 
 def test_imports_anywhere_in_the_tree_are_found() -> None:
-    # IR E15's positions; C4.4 gives them their contexts.
+    # IR E15's positions; test_context.py checks their contexts.
     assert _rows(
         """
         from typing import TYPE_CHECKING
@@ -148,9 +152,12 @@ def test_imports_anywhere_in_the_tree_are_found() -> None:
     ]
 
 
-def test_duplicates_keep_the_first_line() -> None:
-    # IR E16's statements: one record until C4.4 tells their contexts apart.
-    assert _rows("import b\ndef f():\n    import b\nimport b\n") == [(IM, "b", (), 0, 1)]
+def test_duplicates_in_one_context_keep_the_first_line() -> None:
+    # IR E16 plus a repeat: the two top-level statements merge; the local one stays.
+    assert _rows("import b\ndef f():\n    import b\nimport b\n") == [
+        (IM, "b", (), 0, 1),
+        (IM, "b", (), 0, 3),
+    ]
 
 
 @pytest.mark.parametrize(
@@ -198,17 +205,16 @@ def test_five_thousand_imports_are_all_extracted() -> None:
 def test_more_imports_than_the_cap_is_too_many_imports() -> None:
     tree = parse_module(b"".join(b"import m%d\n" % i for i in range(5_001)), None)
     assert isinstance(tree, ast.Module)
-    assert extract_imports(tree) == Diagnostic.of(
-        Code.TOO_MANY_IMPORTS, detail="max_imports_per_file"
-    )
+    failure = Diagnostic.of(Code.TOO_MANY_IMPORTS, detail="max_imports_per_file")
+    assert extract_imports(tree) == ParseOutcome((), FileFlags(), (failure,), False)
 
 
 def test_the_cap_counts_statements_before_duplicates_merge() -> None:
     tree = parse_module(b"import a\n" * 4, None)
     assert isinstance(tree, ast.Module)
     small = ParsePolicy(max_imports_per_file=3)
-    assert isinstance(extract_imports(tree, small), Diagnostic)
-    assert extract_imports(tree, ParsePolicy(max_imports_per_file=4)) != ()
+    assert not extract_imports(tree, small).analysed
+    assert extract_imports(tree, ParsePolicy(max_imports_per_file=4)).analysed
 
 
 def test_a_ten_thousand_level_expression_is_walked_without_recursion() -> None:
@@ -223,8 +229,7 @@ def test_a_ten_thousand_level_expression_is_walked_without_recursion() -> None:
         ast.Import(names=[ast.alias("deep_after")], lineno=2),
     ]
     tree = ast.Module(body=body, type_ignores=[])
-    records = extract_imports(tree)
-    assert not isinstance(records, Diagnostic)
+    records = extract_imports(tree).imports
     assert [(r.module, r.line) for r in records] == [("deep_after", 2)]
 
 

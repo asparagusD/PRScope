@@ -80,7 +80,7 @@ A diagnostic is a problem with the analysis, not with the PR. `detail` is chosen
 
 ```python
 class ImportForm(StrEnum):    IMPORT="import"; FROM="from"; STAR="star"; DYNAMIC_LITERAL="dynamic-literal"
-class ImportContext(StrEnum): TOP_LEVEL="top-level"; TYPE_CHECKING="type-checking"; GUARDED="guarded"; BRANCH="branch"; FUNCTION_LOCAL="function-local"
+class ImportContext(StrEnum): TOP_LEVEL="top-level"; TYPE_CHECKING="type-checking"; GUARDED="guarded"; FUNCTION_LOCAL="function-local"
 
 @dataclass(frozen=True, slots=True)
 class ImportRecord:
@@ -89,7 +89,7 @@ class ImportRecord:
     names: tuple[str, ...]        # FROM only: imported names in source order; () for IMPORT, STAR, DYNAMIC_LITERAL
     level: int                    # 0 absolute, n leading dots
     line: int
-    context: tuple[ImportContext, ...]  # (TOP_LEVEL,) for module level, class body or `with`; else sorted, unique tags
+    context: tuple[ImportContext, ...]  # one context from the extractor (ADR-0021); the model also accepts sorted, unique tags
     package: str | None = None    # relative DYNAMIC_LITERAL only: the literal `package=` anchor
 
 @dataclass(frozen=True, slots=True)
@@ -113,7 +113,7 @@ class Basis(IntEnum):   # higher is stronger; JSON uses the names below
     CONDITIONAL  = 2    # "conditional"
     CONFIRMED    = 3    # "confirmed"
 class EdgeKind(StrEnum): IMPORT="import"; PACKAGE_INIT="package-init"
-class Reason(StrEnum):   TYPE_CHECKING="type-checking"; GUARDED="guarded"; BRANCH="branch"; LOCAL="local"; AMBIGUOUS="ambiguous"; DYNAMIC_LITERAL="dynamic-literal"; ATTRIBUTE_OR_SUBMODULE="attribute-or-submodule"
+class Reason(StrEnum):   TYPE_CHECKING="type-checking"; GUARDED="guarded"; LOCAL="local"; AMBIGUOUS="ambiguous"; DYNAMIC_LITERAL="dynamic-literal"; ATTRIBUTE_OR_SUBMODULE="attribute-or-submodule"
 
 @dataclass(frozen=True, slots=True)
 class Edge:

@@ -196,6 +196,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **C4.4a over the ~200-line rule:** about 500 hand-written lines (context walker 150, tests 240, fixture 70, ADR-0021 and docs 55). Splitting the context rules from their tests and fixture would leave a commit whose code its tests cannot exercise.
 - **C4.3 over the ~200-line rule:** about 300 hand-written lines (extractor 70, policy 17, tests 205, docs 5). The C4.3 brief fixed it as one commit.
 - **C4.2 over the ~200-line rule:** about 400 hand-written lines (parser 85, tests 230, catalogue 55, docs 10). The C4.2 brief fixed it as one commit.
 - **C4.1 over the ~200-line rule:** about 560 hand-written lines (model 200, tests 250, ADR-0020 and DATA_MODEL 110). The C4.1 brief fixed it as one commit.

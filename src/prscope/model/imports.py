@@ -26,23 +26,22 @@ class ImportForm(StrEnum):
 
 
 class ImportContext(StrEnum):
-    """The enclosing code that decides a record's basis (IMPORT_RESOLUTION §8).
+    """The enclosing code that decides a record's basis (IMPORT_RESOLUTION §8, ADR-0021).
 
-    ``TOP_LEVEL`` covers module level, class bodies and ``with`` blocks, and appears only
-    alone. The others are tags; all that apply are kept.
+    The extractor gives each record one context, the first that applies of type-checking,
+    function-local, guarded and top-level. ``TOP_LEVEL`` covers module level and class
+    bodies there, and appears only alone.
     """
 
     TOP_LEVEL = "top-level"
-    TYPE_CHECKING = "type-checking"  # body of `if TYPE_CHECKING:` / `if x.TYPE_CHECKING:`
-    GUARDED = "guarded"  # any part of try / try*
-    BRANCH = "branch"  # any other if/else, match case, for, while, async for
+    TYPE_CHECKING = "type-checking"  # body of `if TYPE_CHECKING:` with typing's own flag
+    GUARDED = "guarded"  # any part of try; if/elif/else, while, for, with, match bodies
     FUNCTION_LOCAL = "function-local"  # def, async def, lambda (methods included)
 
 
 _TAG_REASON = {
     ImportContext.TYPE_CHECKING: Reason.TYPE_CHECKING,
     ImportContext.GUARDED: Reason.GUARDED,
-    ImportContext.BRANCH: Reason.BRANCH,
     ImportContext.FUNCTION_LOCAL: Reason.LOCAL,
 }
 

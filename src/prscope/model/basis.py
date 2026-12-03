@@ -26,7 +26,6 @@ class Reason(StrEnum):
 
     TYPE_CHECKING = "type-checking"
     GUARDED = "guarded"
-    BRANCH = "branch"
     LOCAL = "local"
     AMBIGUOUS = "ambiguous"
     DYNAMIC_LITERAL = "dynamic-literal"

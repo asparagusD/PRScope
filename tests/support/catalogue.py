@@ -199,6 +199,78 @@ HOSTILE_CONTENT = Fixture(
     },
 )
 
+# TEST_STRATEGY §3: IMPORT_RESOLUTION E15 and E16, a hub imported only under TYPE_CHECKING
+# by 150 modules, and a module with a conditional one-hop and a confirmed two-hop path to
+# `target`. ``contexts`` maps a file to its records as (module, line, context), ADR-0021.
+E15_REPORT = b"""from typing import TYPE_CHECKING
+import fmt
+if TYPE_CHECKING:
+    from models import Order
+try:
+    import fastjson
+except ImportError:
+    fastjson = None
+class Exporter:
+    import columns
+def render():
+    import charts
+if __name__ == "__main__":
+    import cli
+"""
+TYPES_HUB_USERS = {
+    b"src/users/user_%03d.py" % i: b"from typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n"
+    b"    import types_hub\n"
+    for i in range(150)
+}
+CONDITIONAL_IMPORTS = Fixture(
+    "conditional-imports",
+    base={
+        **{
+            b"src/%s.py" % name: b"VALUE = 1\n"
+            for name in (
+                b"fmt",
+                b"models",
+                b"fastjson",
+                b"columns",
+                b"charts",
+                b"cli",
+                b"b",
+                b"types_hub",
+                b"target",
+            )
+        },  # fmt: skip
+        b"src/report.py": E15_REPORT,
+        b"src/a.py": b"import b\ndef f():\n    import b\n",
+        **TYPES_HUB_USERS,
+        b"src/mid.py": b"import target\n",
+        b"src/both_paths.py": b"import mid\n\n\ndef late():\n    import target\n",
+    },
+    head=[
+        Modify(b"src/target.py", b"VALUE = 2\n"),
+        Modify(b"src/types_hub.py", b"VALUE = 2\n"),
+    ],
+    expected={
+        "changed": [("src/target.py", "modified"), ("src/types_hub.py", "modified")],
+        "contexts": {
+            "src/report.py": [
+                ("typing", 1, "top-level"),
+                ("fmt", 2, "top-level"),
+                ("models", 4, "type-checking"),
+                ("fastjson", 6, "guarded"),
+                ("columns", 10, "top-level"),
+                ("charts", 12, "function-local"),
+                ("cli", 14, "guarded"),
+            ],
+            "src/a.py": [("b", 1, "top-level"), ("b", 3, "function-local")],
+            "src/users/user_000.py": [
+                ("typing", 1, "top-level"),
+                ("types_hub", 4, "type-checking"),
+            ],
+            "src/both_paths.py": [("mid", 1, "top-level"), ("target", 5, "function-local")],
+        },
+    },
+)
+
 CATALOGUE: dict[str, Fixture] = {
     f.name: f
     for f in (
@@ -213,5 +285,6 @@ CATALOGUE: dict[str, Fixture] = {
         HOSTILE_PATHS,
         SYNTAX_ERROR,
         HOSTILE_CONTENT,
+        CONDITIONAL_IMPORTS,
     )
 }

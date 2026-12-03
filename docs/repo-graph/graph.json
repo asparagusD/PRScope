@@ -388,6 +388,11 @@
       "purpose": "ADR: import records and one parse outcome per file, completed for IMPORT_RESOLUTION §8 (branch context, tag tuples, package= anchor, dynamic sites), pathless cached diagnostics, explicit analysed flag"
     },
     {
+      "id": "docs/adr/ADR-0021-one-import-context.md",
+      "layer": "docs",
+      "purpose": "ADR: one context per import with precedence type-checking > function-local > guarded > top-level, branch removed, with and finally guarded, TYPE_CHECKING only when it is typing's own flag; supersedes ADR-0020's tag lists"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -488,14 +493,15 @@
     {
       "id": "src/prscope/analysis/imports.py",
       "layer": "analysis",
-      "purpose": "Iterative import extraction with an explicit context stack: one record per import name, from and star forms, relative levels, __future__ ignored, statements capped before duplicates merge to the first line; sorted output",
+      "purpose": "Iterative import extraction with an explicit context stack: one record per import name, from and star forms, relative levels, __future__ ignored, one context per record (ADR-0021) with typing-only TYPE_CHECKING aliases, statements capped before duplicates merge to the first line; returns a ParseOutcome",
       "modules": [
         "__future__",
         "__future__.annotations",
         "ast",
         "prscope.model.diagnostics",
         "prscope.model.imports",
-        "prscope.model.policy"
+        "prscope.model.policy",
+        "typing"
       ]
     },
     {
@@ -910,7 +916,7 @@
     {
       "id": "tests/support/catalogue.py",
       "layer": "tests",
-      "purpose": "Fixture catalogue (pair, fan-in, chain, no-python-change, multi-change, deleted and renamed modules, hostile-paths, syntax-error, hostile-content) with each entry's expected changes, parse results and SPEC blast radius",
+      "purpose": "Fixture catalogue (pair, fan-in, chain, no-python-change, multi-change, deleted and renamed modules, hostile-paths, syntax-error, hostile-content, conditional-imports) with each entry's expected changes, parse results, contexts and SPEC blast radius",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1106,6 +1112,29 @@
         "prscope.model.paths",
         "prscope.model.policy",
         "pytest"
+      ]
+    },
+    {
+      "id": "tests/unit/analysis/test_context.py",
+      "layer": "tests",
+      "purpose": "Tests import contexts: E15, TYPE_CHECKING tests and aliases, rebound flags, elif and else, guarded blocks, function-local precedence, type-checking precedence, class bodies, E16, and the conditional-imports fixture read from git",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "ast",
+        "collections.abc",
+        "prscope.analysis.imports",
+        "prscope.analysis.imports.extract_imports",
+        "prscope.analysis.parser",
+        "prscope.analysis.parser.parse_module",
+        "prscope.git.snapshot",
+        "prscope.model.basis",
+        "prscope.model.ids",
+        "prscope.model.imports",
+        "pytest",
+        "support.catalogue",
+        "support.repo_builder",
+        "textwrap"
       ]
     },
     {
@@ -2151,6 +2180,61 @@
       "from": "tests/unit/analysis/test_classify.py",
       "to": "src/prscope/model/policy.py",
       "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_context.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_context.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_context.py",
+      "to": "src/prscope/analysis/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_context.py",
+      "to": "src/prscope/analysis/parser.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_context.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_context.py",
+      "to": "src/prscope/git/snapshot.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_context.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_context.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_context.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_context.py",
+      "to": "src/prscope/model/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_context.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
     },
     {
       "from": "tests/unit/analysis/test_imports.py",
