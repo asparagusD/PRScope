@@ -5,7 +5,7 @@ Citations: `SPEC §n` is docs/SPEC.md, `HC<n>` is a hard constraint in CLAUDE.md
 
 ## 1. Summary
 
-PRScope is a Python package with no runtime dependencies (HC6, A10), plus two composite GitHub Actions (A13). On a pull request, an unprivileged **analyze** job reads two immutable snapshots of the repository from git objects: the merge-base and the head (A1, ADR-0002, ADR-0003). It parses them with `ast` only (HC1) and builds the internal import graph. It then walks the graph in reverse from the changed files and writes one versioned, validated `report.json` (A8, ADR-0011). The job also writes the report to the job summary (A9) and uploads it as an artifact. A separate **publish** job, triggered by `workflow_run`, has the only write permission. It never sees pull-request code: it validates the artifact, renders the Markdown itself and creates or edits one comment (A2, ADR-0012). A single-file HTML explorer and a static site are built from the same design system and read nothing but `report.json` (A11). No server of ours exists anywhere (HC6).
+PRScope is a Python package with no runtime dependencies (HC6, A10), plus two composite GitHub Actions (A13). On a pull request, an unprivileged **analyze** job reads two immutable snapshots of the repository from git objects: the merge-base and the head (A1, ADR-0002, ADR-0003). It parses the head, and the merge-base versions of the changed files, with `ast` only (HC1, ADR-0007), and builds the internal import graph. It then walks the graph in reverse from the changed files and writes one versioned, validated `report.json` (A8, ADR-0011). The job also writes the report to the job summary (A9) and uploads it as an artifact. A separate **publish** job, triggered by `workflow_run`, has the only write permission. It never sees pull-request code: it validates the artifact, renders the Markdown itself and creates or edits one comment (A2, ADR-0012). A single-file HTML explorer and a static site are built from the same design system and read nothing but `report.json` (A11). No server of ours exists anywhere (HC6).
 
 ```mermaid
 flowchart LR
@@ -68,13 +68,13 @@ Every stage is a pure function, except the two edges (git and GitHub), which SPE
 | Stage | Input | Output | Failure behaviour | Serves |
 |---|---|---|---|---|
 | changes | `Shas(merge_base, head)`, policy | `list[ChangedFile]` sorted by path | unknown status → diagnostic `ignored-status`; bad SHA → usage error, exit 2 | SPEC §5 F1, A1 |
-| snapshots | SHAs, policy limits | two `Snapshot`s: `path → BlobRef(oid, size, mode)` | symlink, submodule, oversize, excluded → diagnostic, entry dropped | SPEC §5 F2 exclusions, §10.6, A18 |
-| parse | `Snapshot` + blob bytes | `Parsed(imports, dynamic_sites)` or `NotParsed(diagnostic)` (DATA_MODEL.md §4) | `SyntaxError`, `ValueError`, `UnicodeDecodeError`, `RecursionError`, `MemoryError` → diagnostic `not-parsed`, file gets status `not-analysed` | SPEC §5 F2, §9 dynamic imports |
-| resolve | parsed files, module index for each snapshot, policy roots | `ResolvedImport(kind, targets, basis)` | unresolved internal, beyond top level, ambiguous → diagnostic plus the edge rules of IMPORT_RESOLUTION.md (C1.2) | SPEC §9, A4, A5 |
-| graph | resolved imports | `ImportGraph` (path-keyed forward and reverse adjacency, each edge with basis and kind) | none (pure); size limits are applied before this stage | SPEC §5 F2, §9 |
+| snapshots | SHAs, policy limits | two `Snapshot`s: `path → BlobRef(oid, size, mode)` | symlink, submodule, excluded → diagnostic, entry dropped; oversize → kept as a `not-analysed` node and never read | SPEC §5 F2 exclusions, §10.6, A18 |
+| parse | `Snapshot` + blob bytes | `Parsed(imports, dynamic_sites)` or `NotParsed(diagnostic)` (DATA_MODEL.md §4) | `SyntaxError`, `ValueError`, `UnicodeDecodeError`, `RecursionError`, `MemoryError` → a parse diagnostic (`syntax-error`, `null-bytes`, `decode-error`, `too-deep`, `out-of-memory`; DATA_MODEL §3), file gets status `not-analysed` | SPEC §5 F2, §9 dynamic imports |
+| resolve | parsed files, module index for each snapshot, policy roots | per-statement edges `(target, kind, basis, reasons, line)`, internal to `analysis` | unresolved internal, beyond top level, ambiguous → diagnostic plus the edge rules of IMPORT_RESOLUTION.md (C1.2) | SPEC §9, A4, A5 |
+| graph | resolved imports | `DepGraph` (path-keyed forward and reverse adjacency, each edge with basis and kind) | none (pure); size limits are applied before this stage | SPEC §5 F2, §9 |
 | blast radius | head graph with ghosts, merge-base index, changed set | `Affected(path, hops, why, basis, …)` (DATA_MODEL.md §6) | none; iterative BFS, so cycles and depth are safe | SPEC §5 F3, §9 cycles, A6 |
-| test impact | affected set, test classification, policy patterns | `TestRelation(test, relation, basis)`, untested list | none | SPEC §5 F4, A3, A12 |
-| risk | counts, policy weights | `RiskScore(factors[], total, level)` | invalid config value was already replaced by the default with a diagnostic | SPEC §5 F5, A15 |
+| test impact | affected set, test classification, policy patterns | `TestImpact(path, relation, basis, subject, via)`, `no_importing_test` and `no_related_test` (ADR-0008) | none | SPEC §5 F4, A3, A12 |
+| risk | counts, policy weights | `Risk(score, level, factors, floors)` | invalid config value was already replaced by the default with a diagnostic | SPEC §5 F5, A15 |
 | report | everything above, diagnostics, versions | `report.json` (canonical JSON, schema v1) | validator failure is a programming error: exit 1 with an error report | SPEC §5 F6, A8 |
 
 > **Tradeoff: diagnostics instead of exceptions.** Gain: one hostile file cannot hide the rest of the impact (SPEC §10.6), and every gap is visible in Limitations (HC3). Pay: every stage carries a diagnostics list, and tests must assert on diagnostics as well as results. Checked: context7 `/python/cpython`: `ast.parse` on bytes keeps PEP 263 cookies, and NUL bytes raise `SyntaxError` ("source code string cannot contain null bytes").
@@ -85,7 +85,7 @@ Every stage is a pure function, except the two edges (git and GitHub), which SPE
 |---|---|---|---|---|
 | Static only (HC1) | Analysed code is bytes for `ast.parse`, never run, imported or installed | A hostile PR cannot run code in the maintainer's CI | git objects, not a checkout (A18); PRScope runs with `python -I` outside any PR files (A19); one subprocess module; AST self-scan in `verify` | G1, G2, G8 |
 | Honest impact (HC3) | Potential impact only; every edge and mapping has a basis, nothing upgrades it; Limitations always printed | Reviewers can trust what is claimed and see what is not known | basis is a required field in model types and the schema; renderers refuse items without one; fixed wording (A15) | G4, G5, G6 |
-| Determinism (HC4) | Same commits, config, PRScope version and Python minor version give byte-identical outputs (A16) | A re-run never flips a comment; goldens are meaningful | sorted collections, canonical JSON, no clock, randomness or absolute paths, inputs read from immutable git objects | G3, G4, G6 |
+| Determinism (HC4) | Same commits, config, PRScope version, Python minor version and git version give byte-identical outputs (A16) | A re-run never flips a comment; goldens are meaningful | sorted collections, canonical JSON, no clock, randomness or absolute paths, inputs read from immutable git objects | G3, G4, G6 |
 | Least privilege (HC5) | Reading PR data needs only `contents: read`; only the job that never runs PR code can write | A compromised analysis cannot write to the repository | two workflows (A2), SHA-pinned actions, token only in an `Authorization` header, validated artifact, four-check PR verification (THREAT_MODEL.md §5.4) | G6, G8 |
 
 ## 5. Layer rules
@@ -93,7 +93,7 @@ Every stage is a pure function, except the two edges (git and GitHub), which SPE
 These are the rules in `tools/repo_graph/rules.json`, which `graph-check` enforces:
 1. `model/` and `analysis/` are pure: no `subprocess`, `socket`, `urllib`, `http`, and no `prscope.git`, `prscope.github`, `prscope.reporting` or `prscope.cli`.
 2. Only `src/prscope/git/runner.py` imports `subprocess`.
-3. Only `src/prscope/github/` imports `urllib` or `http.client`. The C0 follow-up asks whether to narrow this to `urllib.request`; it is decided in C1.6.
+3. Only `src/prscope/github/` imports `urllib` or `http.client`.
 4. `reporting/` imports only `prscope.model`, `prscope.reporting` and the stdlib.
 5. `src/` never imports `tests/`, `tools/` or `web/`.
 6. `web/src/plot/` is independent of `web/src/explorer/` and `web/site/`.
@@ -117,21 +117,21 @@ sequenceDiagram
   A->>S: report as Markdown (always)
   A->>W: artifact prscope-report (report.json) + prscope-explorer
   W->>P: completed (runs from the default branch's workflow file)
-  P->>P: size and name check, unzip, strict schema validation
-  P->>API: GET pull: is head.sha == run head_sha?
+  P->>P: size and name check, stream report.json with a cap, strict schema validation
+  P->>API: workflow path, PR files, four PR checks (THREAT_MODEL §5.4, ADR-0017)
   alt matches
     P->>API: list comments, filter marker + bot author
     P->>API: PATCH oldest match, or POST
   else stale or mismatch
-    P->>P: log reason, post nothing
+    P->>API: trusted notice for this head, or nothing if the PR cannot be identified (ADR-0017)
   end
 ```
 
 - **Fork PR.** The analyze job gets a read-only token and no secrets. Checked, docs.github.com events page: "The `GITHUB_TOKEN` has read-only permissions in pull requests from forked repositories" and "secrets are not passed to the runner when a workflow is triggered from a forked repository". The job summary still works (A9). The publish job runs in the base repository with a write token. Checked: "The workflow started by the `workflow_run` event is able to access secrets and write tokens, even if the previous workflow was not." So forks get a comment, which SPEC §4 step 10 could not give them. The PR number is read from the artifact as an untrusted value and trusted only after the four API checks of THREAT_MODEL.md §5.4. The design does not use `workflow_run.pull_requests`, whose fork behaviour the docs read do not state.
 - **Second push.** `concurrency` cancels the older analyze run. A publish run that still arrives late fails the PR verification and posts nothing, so an older report never overwrites a newer one (A20).
 - **Docs-only PR.** The report says no Python files changed, gives the count of non-Python files, and still has Limitations. The comment is still updated, so it is never stale (SPEC §5 F1).
-- **Analysis fails.** On an internal error the CLI exits 1, but first writes a minimal valid `report.json` with `status: "incomplete"`, the diagnostics and no findings. The analyze action uploads it with `if: always()`. The publish job then replaces the old comment with an "analysis did not complete" report, never leaving outdated impact on display (A21). If no artifact exists at all, publish posts nothing and logs why.
-- **Install timing.** Checked: `workflow_run` "will only trigger a workflow run if the workflow file exists on the default branch". So comments start after the publish workflow is merged. Until then the job summary is the output (README must say so).
+- **Analysis fails.** On an internal error the CLI exits 1, but first writes a minimal valid `report.json` with `status: "incomplete"`, the diagnostics and no findings. The analyze action uploads it with `if: always()`. The publish job then replaces the old comment with an "analysis did not complete" report, never leaving outdated impact on display (A21). If no artifact exists at all (a killed, timed-out or cancelled run), publish replaces the comment with a notice built from trusted fields only: "No analysis is available for head `<sha7>`" (ADR-0017).
+- **Install timing.** Checked: `workflow_run` "will only trigger a workflow run if the workflow file exists on the default branch". So comments start after the publish workflow is merged. Until then the job summary is the output (README must say so). The job summary always ends with a "Where is the comment?" note saying this, so a first PR is never silent (pre-mortem 7).
 
 > **Tradeoff: two workflows (ADR-0012).** Gain: no job ever combines PR data with a write token (HC5), and fork PRs get comments without `pull_request_target`. Pay: users add two workflow files (amends SPEC §14), and comments appear only once the workflow is on the default branch. An artifact handoff with strict validation is needed, and chaining is limited to three levels (checked, events page). Checked: docs.github.com events page (`pull_request`, `workflow_run`); REST artifacts page: list and download need "Actions" read, and the download URL "expires after 1 minute"; the publish job downloads with its own code, not a third-party action.
 
@@ -151,7 +151,7 @@ The git layer reads `merge-base(base, head)` and `head` with `ls-tree -r -l -z -
 
 - **Workspace.** `web/` holds Svelte 5 components (`src/plot`, `src/explorer`) and an Astro site (`site/`) that imports the same components (ADR-0013). It is a build-time workspace and never ships to users as a server.
 - **One-file explorer.** The explorer builds to one self-contained `explorer.html` with all JavaScript, CSS and fonts inlined. vite-plugin-singlefile is spiked on Vite 8 in C9.1, with our own inliner as the fallback (ADR-0013). The page carries a placeholder `<script type="application/json" id="prscope-report"></script>` and a CSP meta tag with `default-src 'none'; font-src data:; img-src data:; connect-src 'none'` and hashed inline script and style. GSAP is never in the explorer; it is used on the site only. The browser itself then refuses any network request (HC6).
-- **Shipping.** The built file is committed as package data, `src/prscope/reporting/assets/explorer.html`, together with a hash of its build inputs. `verify` compares that hash on every OS, and Linux CI rebuilds and compares bytes (ADR-0013). `prscope render --html` reads it through `importlib.resources` on PRScope's own package. This is not analysed content, and the static-only scan allows exactly this call. The renderer inserts the canonical report JSON with `<`, `>`, `&`, U+2028 and U+2029 escaped as `\u` sequences, so no `</script>` can close the tag (A14). The explorer reads the JSON with `textContent` and `JSON.parse`, then validates it against the same schema before rendering anything.
+- **Shipping.** The built file is committed as package data, `src/prscope/reporting/assets/explorer.html`, together with a hash of its build inputs. `verify` compares that hash on every OS, and Linux CI rebuilds and compares bytes (ADR-0013). `cli` reads it through `importlib.resources` on PRScope's own package and passes the bytes to the HTML renderer, so the renderer stays pure (HC7). The static scan forbids `importlib.import_module`, not `importlib.resources`. The renderer inserts the canonical report JSON with `<`, `>`, `&`, U+2028 and U+2029 escaped as `\u` sequences, so no `</script>` can close the tag (A14). The explorer reads the JSON with `textContent` and `JSON.parse`, then validates it against the same schema before rendering anything.
 - **Delivery (ADR-0013).** The explorer is pruned to the affected subgraph under a size cap and uploaded as the `prscope-explorer` artifact, and is available locally through `prscope render`. It is never in the comment. The comment only links to the run page.
 - **Site.** Astro static output deployed to GitHub Pages. Its live demo embeds a real `report.json` produced by PRScope from a fixture or from this repository, labelled as a demo (honest-impact 12).
 - **No server needed.** The explorer is a file opened from disk. The site is static files. The only data is `report.json`, which is already in the artifact.

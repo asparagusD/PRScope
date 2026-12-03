@@ -73,7 +73,7 @@ The builder is test code. It uses argument-list subprocess calls with a scrubbed
 **Fixture definition.** A fixture is a Python module `tests/fixtures/<name>.py` that exports:
 - `BASE` and `HEAD` (or a list of commits for merge shapes): dicts of `path → bytes | Symlink(target) | Gitlink(oid)`;
 - optional `CONFIG` (the merge-base `pyproject.toml` bytes);
-- `EXPECTED`: a dict checked by `test_fixtures.py`.
+- `EXPECTED`: a dict checked by `test_fixtures.py`. A module can hold several named cases; the IMPORT_RESOLUTION example ids (`ir-NN-<slug>`) are case ids inside the modules listed in §3.
 
 Generated fixtures take `(seed, size, shape)`. Every fixture builds in both object formats unless marked `sha1-only`.
 
@@ -90,9 +90,9 @@ Generated fixtures take `(seed, size, shape)`. Every fixture builds in both obje
 | `relative` | E5, E6, E7, E8 (a, b, c), E9 | modify the relative targets | `unit/analysis/test_resolve.py` |
 | `absolute` | E1–E4, aliases, multi-name and parenthesised imports | modify targets | `unit/analysis/test_resolve.py` |
 | `src-layout` | `src/` as a root; variant: `src/__init__.py`, so `src` is a package with relative imports (ADR-0004) | modify a module | `unit/analysis/test_index.py` |
-| `init-packages` | packages, re-exports (E18), merge-by-kind (E21), attribute-or-submodule (E22); a version-bump variant (R7) | modify `core.py`; modify `__version__` | `unit/analysis/test_resolve.py`, `test_blast.py`, `test_risk.py` |
+| `init-packages` | packages, re-exports (E18), merge-by-kind (E21), attribute-or-submodule (E22); a version-bump variant (R7) and active-change variants (R8, R8b, a `_compat.py` edit behind an eager import, ADR-0016) | modify `core.py`; modify `__version__` | `unit/analysis/test_resolve.py`, `test_blast.py`, `test_risk.py` |
 | `namespace-packages` | E10; an open-namespace import | modify `ns/mod.py` | `unit/analysis/test_index.py`, `test_resolve.py` |
-| `external-lookalike` | E11 (`utils/requests.py`, `import requests`); E12 (`logging.py` shadowing the stdlib); a `[project] dependencies` shadow | modify the look-alike | `unit/analysis/test_resolve.py` |
+| `external-lookalike` | E11 (`utils/requests.py`, `import requests`, an informational `possibly-internal`); E12 (`logging.py` shadowing the stdlib); a `[project] dependencies` shadow; E23 and variants (`backend/core` with no roots configured, a strong match; the PR deletes `__init__.py`; a `myapp/logging.py` stem; ADR-0015) | modify the look-alike | `unit/analysis/test_resolve.py` |
 | `missing-module` | E13 | modify `app/main.py` | `unit/analysis/test_resolve.py` |
 | `deleted-module` | `users.py` imports `auth` | delete `auth.py`; variant: type-change `auth.py` to a symlink (ADR-0007) | `unit/analysis/test_blast.py`, `test_findings.py`, `test_risk.py` |
 | `renamed-module` | E20 | rename `auth.py` with one importer updated and one not; a layout migration with changed roots (ADR-0007 caveat) | `unit/git/test_changes.py`, `unit/analysis/test_blast.py` |
@@ -100,7 +100,7 @@ Generated fixtures take `(seed, size, shape)`. Every fixture builds in both obje
 | `syntax-error` | invalid syntax; NUL bytes; Python 3.14-only syntax under a 3.11 run | modify a sibling | `unit/analysis/test_parse.py`, `golden/` (Limitations) |
 | `conditional-imports` | E15, E16; a TYPE_CHECKING-heavy hub (150 importers); a shortest-conditional with a longer-confirmed path | modify the targets | `unit/analysis/test_resolve.py`, `test_blast.py`, `test_risk.py` |
 | `dynamic-imports` | E17 | modify `plugins/csv_export.py` | `unit/analysis/test_parse.py`, `test_resolve.py` |
-| `tests-importing` | direct test imports; a public-API test through `__init__` re-exports; in-function test imports; a name-only match; an ambiguous stem across two packages (ADR-0008) | modify the modules | `unit/analysis/test_tests.py`, `test_risk.py` |
+| `tests-importing` | direct test imports; a public-API test through `__init__` re-exports; in-function test imports; a name-only match; an ambiguous stem across 30 apps (ADR-0008) | modify the modules | `unit/analysis/test_tests.py`, `test_risk.py` |
 | `conftest-scope` | `tests/api/conftest.py` with tests below it | modify the conftest | `unit/analysis/test_tests.py` |
 | `monorepo-two-projects` | E14, with and without projects; an unconfigured variant that triggers `roots-suspect` | modify `utils.py` | `unit/analysis/test_index.py`, `golden/` |
 | `no-python-change` | any repository | modify `README.md` only | `golden/` (no-Python report), `unit/analysis/test_risk.py` (R3) |
@@ -196,8 +196,14 @@ A gate passes only when **every** condition holds on a clean checkout. `python t
     - a second push edits that same comment;
     - a stale publish is refused;
     - a docs-only PR updates the comment;
-    - an incomplete run replaces the comment.
+    - an incomplete run replaces the comment;
+    - a timed-out or cancelled run gets the trusted "no analysis" notice, and a re-run picks its own attempt's artifact;
+    - a fork PR that edits the analyze workflow, adds one with the same name, or edits a protected local action gets only the trusted notice;
+    - a second fork's PR sharing a victim's head SHA cannot cancel the victim's publish;
+    - a PR against a base branch not listed gets nothing;
+    - the observed `workflow_run.path` format is recorded (ADR-0017).
   - Dogfooding on this repository works.
+  - The level distribution and comment length over all dogfood and sandbox PRs are recorded; more than half HIGH on ordinary PRs fires ADR-0009's revisit trigger (pre-mortem 5).
 - **G7 (C12), craft.**
   - design-review passes on every view.
   - Reduced motion snaps all motion.
@@ -212,6 +218,7 @@ A gate passes only when **every** condition holds on a clean checkout. `python t
   - The performance targets in §6 are measured and met, or the miss is recorded with a decision.
   - The accessibility audit is complete.
   - Every SPEC §14 acceptance criterion has evidence in TEST_REPORT.md.
+  - The level distribution is re-recorded on the release candidate.
   - The release checklist is done.
 
 ## 6. Performance targets and measurement
@@ -223,6 +230,7 @@ Targets come from ARCHITECTURE §9. They are measured, never estimated (HC8), an
 | 5,000 modules analysed in < 10 s | `python tools/dev.py bench --shape layered-5k` on `ubuntu-latest` (a workflow-dispatch job) | wall time per stage with `time.perf_counter_ns` (bench harness only; the product never reads a clock); median of 5 runs after 1 warm-up |
 | SPEC §11.16: 2,000 modules in < 20 s, two identical runs | `integration/test_large.py` (marker `slow`, CI only) | the test asserts the time and byte equality |
 | Install plus analysis < 30 s | sandbox runs (C8.6) | step durations from the run's jobs API, median of 5 PRs |
+| Fetch time on a large repository | C8.6 against a large public repository (read only) | full history (`fetch-depth: 0`) against an incremental deepen until the merge-base appears; C8.5 adopts the faster one that always finds the merge-base (pre-mortem 6) |
 | Memory | bench on Linux | peak RSS from `resource.getrusage` (Linux only, so Windows reports "not measured") |
 | Comment ≤ 60,000 UTF-8 bytes | golden worst-case render at every cap | the test asserts the size |
 | Explorer usable < 1 s after load | chrome-devtools trace on `hub-900` and the 2,000-node cap | time to first interaction with 4× CPU throttling; median of 5 |

@@ -13,8 +13,8 @@ Time: planned 1.5 / actual 1.0. Measured from git and file timestamps: the C0 pl
 - [x] C0.7 guardrails + logs
 
 ## C1 system design
-Time: planned 8 / actual —
-Gate: G0 (design complete and reviewed)
+Time: planned 8 / actual 1.6. Measured from git and file timestamps: the C1 plan began about 18:05 +0600; first commit 18:16; G0 recorded about 19:40.
+Gate: G0 (design complete and reviewed): **G0: PASS** (2026-12-03, docs/TEST_REPORT.md)
 - [x] C1.1 architecture + amendments
 - [x] C1.2 import resolution
 - [x] C1.3 data model + policy
@@ -22,7 +22,7 @@ Gate: G0 (design complete and reviewed)
 - [x] C1.5 threat model
 - [x] C1.6 decisions D1–D14 and ADRs
 - [x] C1.7 test strategy
-- [ ] C1.G gate G0
+- [x] C1.G gate G0
 
 ## C2 scaffold
 Time: planned 5 / actual —
@@ -156,22 +156,22 @@ Gate: G8
 - [ ] C13.7 release
 
 ## Decisions
-Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with options, checked facts and a second opinion. The C0 table used different numbers. Its old D5 (repository visibility: public) and D6 (licence: MIT) were settled in C0 by the repository itself, and need no ADR. Its comment identity, `__init__` edges, parser Python and explorer delivery now live in ADR-0012, ADR-0005, ADR-0001 and ADR-0013.
+Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with options, checked facts and a second opinion. The C0 table used different numbers. Its old D6 (licence: MIT) was settled in C0 by the repository itself. Its old D5 (public `prscope`, private `prscope-sandbox`) was settled in C0 for `prscope`; ADR-0012 changed the sandbox to public. Its comment identity, `__init__` edges, parser Python and explorer delivery now live in ADR-0012, ADR-0005, ADR-0001 and ADR-0013.
 
 | ID | Question | Decision | Changed from the starting position? | ADR |
 |---|---|---|---|---|
 | D1 | Runtime dependencies | None; Python ≥ 3.11; actions pin one recorded Python minor | refined: always pinned `setup-python`, git version in the determinism tuple | ADR-0001 |
 | D2 | How code is read | Git objects only; hardened batch protocol; PR attributes isolated | refined | ADR-0002 |
 | D3 | What is compared | merge-base…head, `-M50% -l1000`, `--all` diagnostic, behind-base limitation | refined | ADR-0003 |
-| D4 | Module identity and roots | Path nodes, per-root index, `src/__init__` exception, per-snapshot roots, `roots-suspect` | refined | ADR-0004 |
+| D4 | Module identity and roots | Path nodes, per-root index, `src/__init__` exception, per-snapshot roots, `roots-suspect` | refined | ADR-0004, ADR-0015 |
 | D5 | Edge semantics | IR as written, but merged per kind; `attribute-or-submodule`; package-init edges unscored | **changed** (merge rule) | ADR-0005 |
 | D6 | Basis and traversal | Four classes; best-path node basis; type-checking-only unscored | refined | ADR-0006 |
 | D7 | Deleted and renamed modules | Head graph + ghosts (incl. type changes) + merge-base index and changed-file parses; generic finding | **changed** (no full base graph) | ADR-0007 |
 | D8 | Test mapping | Imports through re-export hops; scoped name matches; two named lists | refined | ADR-0008 |
-| D9 | Risk model | RISK_MODEL with exclusions, merge-base population, lower-bound floor | refined | ADR-0009 |
+| D9 | Risk model | RISK_MODEL with exclusions, merge-base population, lower-bound floor | refined; active `__init__` changes count as reach (G0) | ADR-0009, superseded by ADR-0016 |
 | D10 | Configuration | TOML from the merge-base; size cap; strict types; never fatal | **changed** (unknown keys warn, not fail) | ADR-0010 |
 | D11 | Report contract | One field table; generated schema; UTF-8 byte budget; index edges | refined | ADR-0011 |
-| D12 | Publishing and packaging | Two workflows, two composite actions, pip-less install, public sandbox | refined (sandbox now public) | ADR-0012 |
+| D12 | Publishing and packaging | Two workflows, two composite actions, pip-less install, public sandbox | refined (sandbox now public); workflow-path and PR-files checks, trusted notices (G0) | ADR-0012, ADR-0017 |
 | D13 | Frontend stack | Svelte 5 + Vite + Astro; TS 6; GSAP on the site only; budgets; two-level drift check | refined | ADR-0013 |
 | D14 | Graph layout | Deterministic radial SVG, population-scaled rings, hierarchical aggregation | refined (layered columns as measured fallback) | ADR-0014 |
 
@@ -189,6 +189,15 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **C1 claims made before the check ran:**
+  - 3f4cc9c says "MCP: n/a (json and dataclass options are as documented…)". `dataclass(slots=True)`, `StrEnum` and the `json.dumps` options were checked with context7 only before f4160b9.
+  - d226805 says "graph-check: OK" without having run it in that exact state. It was re-run afterwards at d226805 in a temporary worktree (OK, 547 files), as 3f4cc9c records.
+- **C1 commits over the ~200-line rule:**
+  - a2ddd01: 232 lines (the worked examples kept whole);
+  - 3f4cc9c: 255;
+  - ca92d33: 430 (the C1.6c alignment, a brief-fixed commit);
+  - 01d0619: 248;
+  - the C1.G commit, which carries the G0 review fixes as one gate commit.
 - **Subjects over the 72-character limit.** Six subjects are longer than the CLAUDE.md format allows:
   - 64bc00f (90 characters);
   - 1c36af3 (82);

@@ -4,7 +4,7 @@ Changes to docs/SPEC.md §1–§7 and §9–§14. CLAUDE.md makes SPEC "as amend
 
 ## A1 Compare the merge-base with the head
 - **Spec says:** SPEC §5 F1 diffs `<base_sha>...<head_sha>` (three dots, so effectively from the merge-base). SPEC §4 step 4 and §6 still speak of "the base commit" for configuration and ghost nodes.
-- **Proposed:** compute `merge_base = git merge-base base head` once, and use the pair (merge-base, head) for the diff, the base snapshot, ghost nodes and, subject to D4, configuration. `base.sha` from the event is used only to compute the merge-base.
+- **Proposed:** compute `merge_base = git merge-base base head` once, and use the pair (merge-base, head) for the diff, the base snapshot, ghost nodes and, subject to D10 (ADR-0010), configuration. `base.sha` from the event is used only to compute the merge-base.
 - **Why:** one well-defined "before" state removes the ambiguity. `base.sha` moves as the base branch advances, so diffing against it would show other people's changes as this pull request's.
 - **Status:** accepted (ADR-0003).
 
@@ -41,7 +41,7 @@ Changes to docs/SPEC.md §1–§7 and §9–§14. CLAUDE.md makes SPEC "as amend
 
 ## A7 Configuration from the base, edits flagged
 - **Spec says:** SPEC §6 reads `[tool.prscope]` "at the base commit".
-- **Proposed:** read it from the merge-base (D4 also weighs the base branch tip). If the PR changes `[tool.prscope]`, the report says that the new configuration takes effect only after merge, and lists the changed keys. Values are never applied.
+- **Proposed:** read it from the merge-base (ADR-0010 considered the base branch tip and rejected it). If the PR changes `[tool.prscope]`, the report says that the new configuration takes effect only after merge, and lists the changed keys. Values are never applied.
 - **Why:** a PR cannot lower its own score (SPEC §10.8), and the author is not surprised that the edit did nothing.
 - **Status:** accepted (ADR-0010), with a caveat on findings when roots change in the PR (ADR-0007).
 
@@ -93,7 +93,7 @@ Changes to docs/SPEC.md §1–§7 and §9–§14. CLAUDE.md makes SPEC "as amend
 
 ## A15 The score's wording is "potential change impact"
 - **Spec says:** SPEC §5 F5 calls it a "risk score" and adds a disclaimer.
-- **Proposed:** the score's label everywhere is "potential change impact" (score and level), and the factor table shows the raw value, per-unit weight, cap and points. The words in honest-impact rule 6 are never used. The section heading in SPEC §2 becomes "Potential change impact: MEDIUM (33/100)" (A31).
+- **Proposed:** the score's label everywhere is "potential change impact" (score and level), and the factor table shows the raw value, weight (maximum points), saturation and points. The words in honest-impact rule 6 are never used. The section heading in SPEC §2 becomes "Potential change impact: MEDIUM (33/100)" (A31).
 - **Why:** HC3. "Risk" invites a reading as a likelihood of failure.
 - **Status:** changed (ADR-0009): the SPEC §2 heading becomes "Potential change impact: MEDIUM (33/100)"; every report states the weights are uncalibrated.
 
@@ -118,20 +118,20 @@ Changes to docs/SPEC.md §1–§7 and §9–§14. CLAUDE.md makes SPEC "as amend
 ## A19 PR files are never on PRScope's import path
 - **Spec says:** SPEC §10.1 forbids importing repository code, but the SPEC §7 workflow runs `prscope` with the PR checkout as its working directory.
 - **Proposed:** PRScope runs as `python -I` from a directory with no PR files. The objects are fetched into a separate directory, which is never the working directory.
-- **Why:** a PR adding `prscope/__init__.py` or `sitecustomize.py` at its root must not be importable by the analyzer. This threat is not in SPEC §10. The behaviour of `-I` is to be checked in C1.5 against the Python docs.
+- **Why:** a PR adding `prscope/__init__.py` or `sitecustomize.py` at its root must not be importable by the analyzer. This threat is not in SPEC §10. The behaviour of `-I` was checked in C1.5 (THREAT_MODEL T2). Whether it still processes a venv `.pth` file is not yet checked (ADR-0012).
 - **Status:** accepted (ADR-0012).
 
 ## A20 Stale publishes are refused by head SHA
 - **Spec says:** SPEC §7 relies on `concurrency` to stop an older run overwriting a newer report.
 - **Proposed:** the publish job posts only if the API confirms that the PR's current head SHA equals the triggering run's head SHA, and that the PR's head repository and branch match the run's (THREAT_MODEL.md §5.4).
 - **Why:** with two workflows, `concurrency` on the analyze job no longer orders the publish runs. The check also guards the untrusted PR number (actions-security 4).
-- **Status:** changed (ADR-0012): four API checks (THREAT_MODEL.md §5.4), not the head SHA alone.
+- **Status:** changed (ADR-0012): four API checks (THREAT_MODEL.md §5.4), not the head SHA alone; extended by ADR-0017 (workflow path and PR-files checks).
 
 ## A21 An incomplete analysis still replaces the comment
 - **Spec says:** SPEC §6 exit code 1 on an internal error, with nothing published.
 - **Proposed:** before exiting 1, write a valid `report.json` with `status: "incomplete"`, the diagnostics and no findings. The publish job renders it as "analysis did not complete", with Limitations.
 - **Why:** an earlier report must never stay on display as if it described the current head (HC3).
-- **Status:** accepted (ADR-0011).
+- **Status:** accepted (ADR-0011); extended by ADR-0017: when no artifact arrives at all, a trusted "no analysis for head" notice replaces the comment.
 
 ## A22 Comment identity requires a bot account
 - **Spec says:** SPEC §7 step 2 matches the marker plus the author login.
@@ -191,13 +191,13 @@ Changes to docs/SPEC.md §1–§7 and §9–§14. CLAUDE.md makes SPEC "as amend
 - **Spec says:** SPEC §5 F5 has six factors: direct, transitive, untested, deleted or renamed, lines changed and `__init__` changed. Each scores per unit up to a cap. The SPEC §2 example scores 43, medium.
 - **Proposed:** the six factors of RISK_MODEL.md §3 (direct reach, transitive reach as a share, hub position by fan-in percentile, change breadth, test gap, structural flags), computed with integer arithmetic. The floor is any import that no longer resolves gives at least 30. Line counts carry no points. A PR with no Python source change scores 0 with a statement. SPEC §5 F5's levels, determinism and "show every factor" rules are kept. The SPEC §2 example recomputes to 33, still medium (RISK_MODEL.md §9 R0).
 - **Why:** reach, centrality and resolution breaks describe potential impact better than edit size. Saturation stops one dimension from dominating. Integer steps keep the score byte-identical (HC4).
-- **Status:** changed (ADR-0009): package-init and type-checking-only dependents are not scored, the population comes from the merge-base, and the `analysis-truncated` floor is added; example R7.
+- **Status:** changed (ADR-0009): package-init and type-checking-only dependents are not scored, the population comes from the merge-base, and the `analysis-truncated` floor is added; example R7. ADR-0016 supersedes ADR-0009: active `__init__` changes count in transitive reach (R8).
 
 ## A32 Default source roots
 - **Spec says:** SPEC §6 and §9 use `["src"]` if `src/` exists, else `["."]`, with `.` as the lowest-priority fallback in §9.
 - **Proposed:** `src` is a default root only when it contains `.py` files **and** has no `src/__init__.py`. `.` is always the last root. Roots are validated per snapshot. A `roots-suspect` diagnostic flags layouts that look misconfigured (ADR-0004).
 - **Why:** when `src` is itself a package, treating it as a root breaks every relative import inside it. An unconfigured monorepo must report "roots look wrong" instead of a reassuring 0.
-- **Status:** accepted (ADR-0004).
+- **Status:** accepted (ADR-0004), extended by ADR-0015 (`possibly-internal`).
 
 ## A33 Fixtures are built as git objects in code
 - **Spec says:** SPEC §11 stores fixture repositories as plain directory trees, copied into a temporary directory, then `git init` and two commits.

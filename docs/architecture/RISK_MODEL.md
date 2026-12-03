@@ -1,6 +1,6 @@
 # Potential change impact (risk model)
 
-Status: design, C1.4. This file replaces SPEC §5 F5's factor table (A31). The level thresholds, the determinism rule and the "every factor shown" rule of SPEC §5 F5 are kept. Code calls it "risk" internally (`analysis/risk.py`); every output calls it **potential change impact** (A15). Numbers are policy values (DATA_MODEL.md §10). ADR-0009 decided this model (D9) with the changes applied below.
+Status: design, C1.4. This file replaces SPEC §5 F5's factor table (A31). The level thresholds, the determinism rule and the "every factor shown" rule of SPEC §5 F5 are kept. Code calls it "risk" internally (`analysis/risk.py`); every output calls it **potential change impact** (A15). Numbers are policy values (DATA_MODEL.md §10). ADR-0009 decided this model (D9), and ADR-0016 superseded it for active `__init__` changes, with the changes applied below.
 
 ## 1. What the score is
 
@@ -17,10 +17,10 @@ level     = low (0–29) · medium (30–59) · high (60–100)          SPEC §
 points(f) = weight(f) × num(f) // den(f)     with 0 ≤ num ≤ den, integer floor division
 ```
 - **Integer arithmetic.** Each factor's normalised value in [0, 1] is held as an exact fraction `num/den`, and points are computed from that fraction with integer floor division. The report's `normalised` field is `num × 1000 // den`, for display only. There are no floats and no `math.log` (§6). The weights sum to 100, so `pre_floor ≤ 100`; the clamp is a guard.
-- **When nothing is scored.** A PR that changes no Python **source** module (docs only, tests only, non-`.py` only) scores 0, level low. The report says "No Python source module changed; no impact was scored" in place of the factor table, but the factors are still in `report.json`, all at 0. This amends DATA_MODEL.md §8, under which `risk` is `null` only when the report is `incomplete`.
+- **When nothing is scored.** A PR that changes no Python **source** module (docs only, tests only, non-`.py` only) scores 0, level low. The report says "No Python source module changed; no impact was scored" in place of the factor table, but the factors are still in `report.json`, all at 0.
 
 **Inputs.** These are counted over **source** nodes only (`Role.SOURCE`, A3) and over followed edges (`confirmed` and `conditional`, §5), with two exclusions (ADR-0009):
-- `package_init_only` dependents and package-init edges never count in `direct`, `A` or `fan_in` (A5, ADR-0005);
+- `package_init_only` dependents and package-init edges never count in `direct` or `fan_in`. They count in `A` when the `__init__.py` their package-init edge targets is an **actively** changed file or an affected node that is not itself package-init-only, so it executes changed code. Inert means only constant docstrings or constant assignments to a closed list of dunder names, compared as an ordered sequence; added, deleted or unparsable `__init__` files are active (ADR-0016). The reach reason states how many of `A` count only this way;
 - `type_checking_only` dependents, and edges whose only reason is `type-checking`, are listed but never counted (ADR-0006). Their number is in the factor detail.
 
 The inputs:
@@ -85,8 +85,9 @@ Each flag counts once (present or absent). Flags are raised only by changed **so
 | Flag | Points | Raised when |
 |---|---|---|
 | `import-no-longer-resolves` | 8 | a finding of that code exists (DATA_MODEL.md §6) |
-| `init-changed-with-dependents` | 5 | a changed `__init__.py` has at least one importer of any kind, package-init edges included |
-| `packaging-changed` | 4 | `pyproject.toml`, `setup.py`, `setup.cfg` or `requirements*.txt` changed |
+| `init-changed-with-dependents` | 5 | a changed `__init__.py` with an inert change has at least one importer of any kind, package-init edges included |
+| `init-changed-active` | 8 | the same, but the change is active (ADR-0016); replaces the 5-point flag |
+| `packaging-changed` | 4 | `pyproject.toml`, `setup.py`, `setup.cfg`, `MANIFEST.in` or `requirements*.txt` changed |
 | `parse-failed-in-change` | 5 | a changed source file is `NotParsed` at head |
 | `dynamic-import-in-change` | 3 | a changed source file has a `dynamic-import` diagnostic or a `dynamic-literal` edge |
 
@@ -98,7 +99,7 @@ Each flag counts once (present or absent). Flags are raised only by changed **so
 | Floor id | Condition | Minimum |
 |---|---|---|
 | `import-no-longer-resolves` | at least one `import-no-longer-resolves` finding not caused by roots changed in the PR (ADR-0007) | 30 (medium) |
-| `analysis-truncated` | any limit dropped or skipped nodes (`too-many-files`, `limit-hit`, the parse budget); the score is then a **lower bound** and the report says so | 30 (medium) |
+| `analysis-truncated` | any limit dropped or skipped nodes (`too-many-files`, `limit-hit`, the parse budget), or a strong `possibly-internal` match names a changed module's package (ADR-0015); the score is then a **lower bound** and the report says so | 30 (medium) |
 
 A module that still imports a deleted or renamed module is the clearest potential impact this tool can see, so it must never sit in the low band. A cut analysis cannot claim LOW either. `Floor.applied` is true when the condition holds. Whether the floor raised the score is visible as `score > pre_floor`.
 
@@ -145,7 +146,7 @@ reach_min_denominator = 40      # ≥ 1
 reach_saturation_percent = 25   # 1…100
 breadth_saturation = 16         # ≥ 1
 test_gap_saturation = 3         # ≥ 1
-flag_points = { import_no_longer_resolves = 8, init_changed_with_dependents = 5, packaging_changed = 4, parse_failed_in_change = 5, dynamic_import_in_change = 3 }
+flag_points = { import_no_longer_resolves = 8, init_changed_with_dependents = 5, init_changed_active = 8, packaging_changed = 4, parse_failed_in_change = 5, dynamic_import_in_change = 3 }
 ```
 
 **Validation:**
@@ -154,7 +155,7 @@ flag_points = { import_no_longer_resolves = 8, init_changed_with_dependents = 5,
 - Any other invalid key falls back to its own default with `config-invalid`.
 - Unknown keys are ignored with `config-invalid`.
 
-**Fixed:** the level thresholds (SPEC §5 F5), the floor, the factor list and the followed bases.
+**Fixed:** the level thresholds (SPEC §5 F5), the floors, the factor list and the followed bases.
 
 **Follow-up, not now:** critical-path patterns, such as extra points when `auth/**` changes. They are SPEC §13 "configurable risk policies" and need a design for how path globs interact with P3.
 
@@ -172,6 +173,8 @@ These numbers become golden tests of `analysis/risk.py` with hand-built inputs (
 | R5 | Twenty leaves, no dependents | N 300, 20 changed modules with fan-in 0, 5 with no importing test | 0 (0) | 0 (0) | 0 (0) | 10 (1000) | 15 (1000) | 0 (0) | 25 | **25 low** |
 | R6 | Test-only PR | `tests/test_users.py`, `tests/conftest.py`; \|C\| 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0 low**; the related tests and conftest scope are still listed |
 | R7 | Version bump in a root `__init__.py` | 500 source modules all reach `app/__init__.py` only through package-init edges; `pyproject.toml` also changed; `tests/test_version.py` imports `app` | 0 (0) | 0 (0) | 0 (0) | 2 (200) | 0 (0) | 9 (600) | 11 | **11 low** |
+| R8 | Active `__init__` change | N 420; `mypkg/__init__.py` gains `from . import _compat` and a call; 400 dependents reach it only through package-init edges; no test imports it | 0 (0) | 20 (1000) | 0 (0) | 2 (200) | 5 (333) | 8 (533) | 35 | **35 medium** |
+| R8b | R8 with one test | as R8, plus `tests/test_sub.py` doing `from mypkg.sub import f` (a package-init edge to the changed `__init__`) | 0 (0) | 20 (1000) | 0 (0) | 2 (200) | 0 (0) | 8 (533) | 30 | **30 medium** |
 
 **How each number arises:**
 - **R0:**
@@ -183,7 +186,7 @@ These numbers become golden tests of `analysis/risk.py` with hand-built inputs (
   SPEC §2 gave 43 under the old table; the level, medium, is unchanged (A31).
 - **R1:**
   - breadth gives 2;
-  - test gap: u = 1, because a name match is not import-confirmed, so 15·1 // 3 = 5.
+  - test gap: u = 1, because name matches never count (ADR-0008), so 15·1 // 3 = 5.
 
   Nothing imports the module, so reach and hub are 0.
 - **R2:**
@@ -205,4 +208,5 @@ These numbers become golden tests of `analysis/risk.py` with hand-built inputs (
   - breadth: bitlen(min(20, 16)) = 5, so 10;
   - test gap: min(5, 3) = 3, so 15.
 - **R7:** every dependent is `package_init_only`, so direct, reach and hub count none of them (ADR-0009). Breadth gives 2, and the flags `init-changed-with-dependents` 5 + `packaging-changed` 4 give 9. The total is 11.
+- **R8:** the change is active (ADR-0016), so the 400 package-init-only dependents count in `A`: D = max(420, 40) = 420 and num = min(40,000, 10,500), so transitive reach is 20. Breadth gives 2, the test gap 5 and `init-changed-active` 8. The total is 35. In R8b, the test reaches the changed `__init__` directly, so the gap is 0 and the total is 30. R7, a pure version bump, stays at 11. Honest limit: in a 4,000-module repository the same change reaches 10 %, so reach gives 8 and the total is 23, low.
 - **Cross-check.** The DATA_MODEL.md §11 example, with `auth.py` modified and `notifications.py` deleted while still imported, scores 8 + 8 + 15 + 4 + 0 + 8 = **43 medium**. The floor holds without effect.

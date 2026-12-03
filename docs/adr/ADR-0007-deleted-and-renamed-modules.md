@@ -3,7 +3,7 @@
 Status: accepted · Date: 2026-12-03 · Chunk: C1.6
 
 ## Context
-D7 asks how dependents of modules that no longer exist at head are found, and how a broken import is reported. SPEC §9 uses ghost nodes and admits the head-only gap. A6 proposed building a full merge-base graph.
+D7 asks how dependents of modules that no longer exist at head are found, and how an import that no longer resolves is reported. SPEC §9 uses ghost nodes and admits the head-only gap. A6 proposed building a full merge-base graph.
 
 ## Options and tradeoffs
 - **(a) Full graphs at both commits**, cached by blob id. Gain: everything is comparable. Pay: a second resolution pass and a second graph type in tests. It also does not enlarge the affected set. An unchanged importer of a deleted module still imports it, so the ghost already finds it. An importer that stopped importing must have been edited, so it is a changed file, and changed files are never "affected" (SPEC §5 F3).

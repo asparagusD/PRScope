@@ -1,6 +1,6 @@
 # ADR-0009 Potential change impact model
 
-Status: accepted · Date: 2026-12-03 · Chunk: C1.6
+Status: superseded by ADR-0016 · Date: 2026-12-03 · Chunk: C1.6
 
 ## Context
 D9 asks how the 0–100 score is computed. SPEC §5 F5 asks for determinism, explainability and configurability, and states the weights are uncalibrated. RISK_MODEL.md (A31) proposes six saturating integer factors.

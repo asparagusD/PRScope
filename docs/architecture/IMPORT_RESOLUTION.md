@@ -12,7 +12,7 @@ We model what a static reader can know from two git trees and the configuration 
 - **Default (A32, ADR-0004).** When `source_roots` is absent, the roots are `["src"]` if the tree has at least one `.py` file under `src/` **and no `src/__init__.py`**, otherwise none. When `src` is itself a package, `.` is its root, so relative imports inside it keep working.
 - **Repository root last.** `.` is always appended as the lowest-priority root (SPEC §9).
 - **Validation.** A root must be a relative POSIX path with no `..` and no leading `/`, and must exist as a tree in at least one snapshot. Each snapshot's index uses the roots present in it, so a deleted root still yields ghosts. An invalid root gets a `bad-root` diagnostic and is ignored. Roots are deduplicated, keeping the first occurrence.
-- **Roots that look wrong.** `roots-suspect` (always shown in Limitations) fires when there are at least `roots_suspect_min_modules` (20) source modules and 0 internal edges, or when `.py` files sit under nested `src/` directories that are not roots. It never changes resolution (ADR-0004).
+- **Roots that look wrong.** `roots-suspect` (always shown in Limitations) fires when there are at least `roots_suspect_min_modules` (20) source modules and 0 internal edges, or when `.py` files sit under nested `src/` directories that are not roots. It also fires when strong `possibly-internal` matches number at least 1 and reach `possibly_internal_min_count`, or `possibly_internal_min_percent` of internal edges in integer arithmetic (ADR-0015). It never changes resolution (ADR-0004).
 - **Projects (monorepos).** Projects are optional. Each one names its own roots:
 
   ```toml
@@ -98,7 +98,7 @@ Classification happens in this order, on the first component (the top-level name
    - Checked (context7 `/python/cpython`, sys.rst): "A frozenset of strings containing the names of standard library modules. It is the same on all platforms."
    - "For packages, only the main package is listed", which is why we test only the top-level name.
 3. **Open namespace.** The top-level name is internal **only** as namespace portions (no regular package or module in any root), and the full name is not found. The import is classified **external** with `namespace-open`. Under PEP 420, installed distributions can add portions we cannot see (`google.protobuf` beside a local `google/` folder).
-4. **External.** Everything else: third-party or unknown. No edge.
+4. **External.** Everything else: third-party or unknown. No edge. If the top-level name equals a directory that holds `.py` files in either snapshot (a **strong** match), or a module stem that is not a stdlib name (a **weak** match), record one `possibly-internal` per top-level name, with a count and at most 20 sorted candidates. Strong matches feed `roots-suspect` and the score floor (ADR-0015).
 
 **Never by file name.** Resolution looks up dotted names relative to roots, never file stems. `import requests` cannot resolve to `src/utils/requests.py`, whose name is `utils.requests`.
 
@@ -159,11 +159,11 @@ A dotted name is **ambiguous** for a file when it resolves to different files in
 
 ## 11. Diagnostics introduced here
 
-`bad-root`, `other-project`, `not-importable`, `shadowed-module`, `excluded-target`, `unresolved-internal`, `unresolved-relative`, `namespace-open`, `shadows-stdlib`, `shadows-dependency`, `ambiguous-module`, `dynamic-import`, `roots-suspect`. Each carries the path and line, never source text (static-only 9). DATA_MODEL.md (C1.3) fixes their schema.
+`bad-root`, `other-project`, `not-importable`, `shadowed-module`, `excluded-target`, `unresolved-internal`, `unresolved-relative`, `namespace-open`, `shadows-stdlib`, `shadows-dependency`, `ambiguous-module`, `dynamic-import`, `roots-suspect`, `possibly-internal`. Each carries the path and line, never source text (static-only 9). DATA_MODEL.md (C1.3) fixes their schema.
 
 ## 12. Worked examples
 
-Each example becomes the fixture `tests/fixtures/repos/ir-NN-<slug>/` verbatim (C1.7). Unless stated otherwise, the roots are the default `["src", "."]`, there are no projects, every file is unconditional top-level code, and edges are written `importer → target · kind · basis [reason]`. Edges not listed do not exist.
+Each example becomes a case, verbatim, in a fixture module of TEST_STRATEGY.md §3; `ir-NN-<slug>` is its case id, and the git-object builder (A33) builds it. Unless stated otherwise, the roots are the default `["src", "."]`, there are no projects, every file is unconditional top-level code, and edges are written `importer → target · kind · basis [reason]`. Edges not listed do not exist.
 
 ### E1 Attribute from-import (SPEC §2) · `ir-01-attribute`
 ```text
@@ -191,7 +191,7 @@ src/app/services/payment.py
 src/app/cli.py         from app.services import (payment as pay, DEFAULT_TIMEOUT)
 ```
 - `src/app/cli.py → src/app/services/payment.py` · import · confirmed (`payment` is a submodule)
-- `src/app/cli.py → src/app/services/__init__.py` · import · confirmed (`DEFAULT_TIMEOUT` is an attribute; this merges with the ancestor edge)
+- `src/app/cli.py → src/app/services/__init__.py` · import · confirmed (`DEFAULT_TIMEOUT` is an attribute). The ancestor edge to the same file stays separate: `→ src/app/services/__init__.py` · package-init · confirmed (ADR-0005)
 - `src/app/cli.py → src/app/__init__.py` · package-init · confirmed
 
 ### E4 Star import is not expanded · `ir-04-star`
@@ -410,3 +410,19 @@ src/user.py:
 
 ### E22 Attribute or submodule (ADR-0005) · `ir-22-attr-or-submodule`
 This is E8 variant c, kept as its own fixture.
+
+### E23 Wrong roots look external (ADR-0015) · `ir-23-unconfigured-backend`
+```text
+backend/core/__init__.py
+backend/core/models.py
+backend/billing/__init__.py
+backend/billing/views.py         from core.models import Tenant
+                                 from . import forms
+backend/billing/forms.py
+```
+No roots are configured, so the roots are `["."]`.
+- `from core.models import Tenant`: `core` is not in the index (it only knows `backend.core`) and is not standard library, so it is classified external, with `possibly-internal` naming `backend/core/` (a package-directory match).
+- `from . import forms` resolves normally: `backend/billing/views.py → backend/billing/forms.py` · import · confirmed.
+- If `backend/core/models.py` changes, it lies under the strongly matched `backend/core/`, so the score is a lower bound with the `analysis-truncated` floor (ADR-0016).
+- **Variant b:** the PR also deletes `backend/core/__init__.py`. The match still holds, because it is computed on both snapshots.
+- **Variant c:** `myapp/logging.py` exists and code does `import logging`. There is no `possibly-internal`, because `logging` is a stdlib name and `shadows-stdlib` applies instead.

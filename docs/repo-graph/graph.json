@@ -348,6 +348,21 @@
       "purpose": "ADR D14: deterministic radial SVG layout with population-scaled rings, hierarchical aggregation, weakest-basis aggregates, table view"
     },
     {
+      "id": "docs/adr/ADR-0015-possibly-internal-imports.md",
+      "layer": "docs",
+      "purpose": "ADR extending D4: possibly-internal diagnostic for imports that look internal under wrong roots, roots-suspect thresholds, lower-bound floor"
+    },
+    {
+      "id": "docs/adr/ADR-0016-impact-model-active-init-changes.md",
+      "layer": "docs",
+      "purpose": "ADR D9, supersedes ADR-0009: active __init__ changes count package-init-only dependents in transitive reach; new R8 example"
+    },
+    {
+      "id": "docs/adr/ADR-0017-publish-integrity.md",
+      "layer": "docs",
+      "purpose": "ADR extending D12: workflow-path and PR-files checks, trusted notices for unverifiable or missing analysis, attempt-specific artifacts, SHA-keyed concurrency"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -361,6 +376,11 @@
       "id": "docs/architecture/IMPORT_RESOLUTION.md",
       "layer": "docs",
       "purpose": "Import-resolution specification for the resolver: source roots and projects, module index, absolute and relative decision tables, classification, context basis, ambiguity, re-exports, unsupported cases and worked examples"
+    },
+    {
+      "id": "docs/architecture/PREMORTEM.md",
+      "layer": "docs",
+      "purpose": "Gate G0 pre-mortem: eight likely failure reasons with prevention, detection and the design changes made"
     },
     {
       "id": "docs/architecture/RISK_MODEL.md",

@@ -15,7 +15,7 @@ class RepoPath:
 ```
 `RepoPath.parse` is the only constructor. It accepts a repo-relative POSIX path that:
 - decodes as UTF-8 (git paths are bytes);
-- is non-empty and at most `max_path_length` characters long;
+- is non-empty and at most `max_path_length` code points long;
 - has no leading `/`, no `\`, no NUL or other C0 control character, no empty segment, and no `.` or `..` segment.
 
 Anything else returns `None`, and the caller records `path-rejected` (SPEC §10.6, static-only 10). Paths are compared and sorted by their `str` value (code-point order). A path is never a format string and never touches the filesystem.
@@ -40,8 +40,8 @@ class ChangedFile:
     kind: ChangeKind
     is_python: bool               # path or old_path ends in .py (SPEC §5 F1 filter)
     role: Role
-    lines_added: int              # from --numstat; binary "-" counts as 0
-    lines_removed: int
+    lines_added: int | None       # from --numstat; "-" (binary, or steered by attributes) is None with `numstat-unknown` (ADR-0002)
+    lines_removed: int | None
 ```
 - **Git status mapping.** `A`, `M`, `D` and `R` map as SPEC §5 F1 says. A copy (`C`) is `added`. A type change (`T`) is its own kind, so a file turning into a symlink is visible as such (A30).
 - **Why a `role`.** It lets the explorer and the counts split source from tests without re-running the classifier.
@@ -67,10 +67,10 @@ A diagnostic is a problem with the analysis, not with the PR. `detail` is chosen
 
 | Stage | Codes (severity) |
 |---|---|
-| context, git | `shallow-history` (error: merge-base not found), `ignored-status` (info), `path-rejected` (warning), `symlink-skipped` (info), `submodule-skipped` (info), `too-large` (warning), `too-many-files` (warning), `multiple-merge-bases` (info), `rename-limit-hit` (warning), `partial-clone` (error) |
+| context, git | `shallow-history` (error: merge-base not found), `ignored-status` (info), `path-rejected` (warning), `symlink-skipped` (info), `submodule-skipped` (info), `too-large` (warning), `too-many-files` (warning), `multiple-merge-bases` (info), `numstat-unknown` (info), `rename-limit-hit` (warning), `partial-clone` (error) |
 | config | `config-invalid` (warning, detail = key path), `config-unreadable` (warning), `bad-root` (warning), `roots-suspect` (warning). Config problems are listed first in Limitations and named in the summary line (ADR-0010) |
 | parse | `syntax-error`, `null-bytes`, `decode-error`, `too-deep` (RecursionError or depth cap), `out-of-memory`, `too-many-imports` (all warning, detail = exception type or limit) |
-| resolve (IR §11) | `unresolved-internal`, `unresolved-relative` (detail `beyond-top`, `no-package` or `not-importable`), `ambiguous-module`, `other-project` (warning); `shadows-stdlib`, `shadows-dependency`, `shadowed-module`, `namespace-open`, `not-importable`, `excluded-target`, `dynamic-import` (info) |
+| resolve (IR §11) | `unresolved-internal`, `unresolved-relative` (detail `beyond-top`, `no-package` or `not-importable`), `ambiguous-module`, `other-project` (warning); `shadows-stdlib`, `shadows-dependency`, `shadowed-module`, `namespace-open`, `possibly-internal` (ADR-0015), `not-importable`, `excluded-target`, `dynamic-import` (info) |
 | tests | `name-match-ambiguous` (info, ADR-0008) |
 | pipeline | `limit-hit` (warning, detail = policy name; the score becomes a lower bound, ADR-0009), `internal-error` (error, the report is `incomplete`, A21) |
 
@@ -181,10 +181,10 @@ A finding is a fact about the change, unlike a diagnostic, which is about the an
 | Code | Raised when | Evidence keys |
 |---|---|---|
 | `import-no-longer-resolves` | an import resolved internally at the merge-base and does not resolve internally at head, whatever the cause (ADR-0007). If the PR changed roots, the evidence adds `roots_changed` and the floor does not apply | `module`, `line`, `target`, `roots_changed` |
-| `import-dropped-in-change` (info) | a changed file imported D at the merge-base and no longer does | `module` |
+| `import-dropped-in-change` (info) | a changed file imported D at the merge-base and no longer does | `module`, `roots_changed` |
 | `config-changed-in-pr` | `[tool.prscope]` differs between merge-base and head (A7) | `keys` |
 | `init-changed` | a changed file is an `__init__.py` | `package` |
-| `packaging-changed` | `pyproject.toml`, `setup.py`, `setup.cfg` or `MANIFEST.in` changed (the roots may move) | `file` |
+| `packaging-changed` | `pyproject.toml`, `setup.py`, `setup.cfg`, `MANIFEST.in` or `requirements*.txt` changed (the roots may move) | `file` |
 | `parse-failed-in-change` | a changed Python file is `NotParsed` at head | `diagnostic` |
 
 ## 7. Potential change impact (score)
@@ -219,9 +219,10 @@ class Risk:   score: int; level: Literal["low", "medium", "high"]; factors: tupl
   "status": "complete" | "incomplete",                          (A21)
   "tool": { "name": "prscope", "version": str, "python": "3.13.x", "git": str }, (A16, ADR-0001)
   "pull_request": { "repository": str?, "number": int?,
-                    "base": sha, "head": sha, "merge_base": sha },
+                    "base": sha, "head": sha, "merge_base": sha, "behind_base": int },
   "config": { "source": "merge-base:pyproject.toml" | "defaults",
-              "changed_in_pr": bool, "changed_keys": [str] },
+              "changed_in_pr": bool, "changed_keys": [str],
+              "roots": [str], "projects": [str] },          (pre-mortem 1: shown in the footer)
   "stats": { "python_files": int, "parsed": int, "not_analysed": int,
              "edges": int, "changed_python": int, "changed_other": int,
              "direct": int, "transitive": int, "package_init_only": int,
@@ -229,14 +230,14 @@ class Risk:   score: int; level: Literal["low", "medium", "high"]; factors: tupl
   "changed":   [ChangedFile],     "affected": [Affected],
   "tests":     [TestImpact],      "no_related_test": [path],   (ADR-0008)
   "findings":  [Finding],         "risk": Risk | null,
-  "graph": { "nodes": [NodeInfo], "edges": [[src_index, dst_index, kind, basis, reasons, lines]], "truncated": bool },  (ADR-0011)
+  "graph": { "nodes": [NodeInfo], "edges": [[src_index, dst_index, kind, basis, reasons, lines, line_count]], "truncated": bool },  (ADR-0011)
   "limitations": [ { "code": str, "count": int } ],
   "diagnostics": [Diagnostic]
 }
 ```
-- **No title.** `pull_request.title` is left out because A25 proposes never carrying the title. If D10 rejects A25, `title` becomes an optional string capped at 256 characters and goes through every output's escaper.
+- **No title.** `pull_request.title` is never carried (A25, accepted in ADR-0011).
 - **`risk` is `null`** only when `status` is `incomplete`. A PR with no Python source change carries a zero score, and the renderers print "No Python source module changed; no impact was scored" in place of the factor table (RISK_MODEL.md §2).
-- **`limitations`** always contains `static-only` and `dynamic-not-traced`, plus one entry per diagnostic code present, with its count (SPEC §5 F6 item 9, HC3). The renderers own the sentences, so the report carries no prose.
+- **`limitations`** always contains `static-only`, `dynamic-not-traced`, `python-version` (ADR-0001), `merge-base-only` (ADR-0003; its count is `pull_request.behind_base`) and `unsupported-imports` (IR §10), plus one entry per diagnostic code present, with its count (SPEC §5 F6 item 9, HC3). The renderers own the sentences, so the report carries no prose.
 - **`graph`** is the subgraph around the change, capped by policy (§10). `truncated` says whether the cap cut it.
 
 **Untrusted strings.** Every untrusted string comes from the repository or the event, is length-capped and is escaped by each renderer (A14). The validator rejects a report that breaks any cap.
@@ -270,11 +271,11 @@ Every limit and weight lives in one module, `prscope/model/policy.py`. The analy
 | Name | Default | Controls | Why this value | Owner |
 |---|---|---|---|---|
 | `max_file_bytes` | 1,000,000 (configurable) | larger blobs get `too-large` and are not read | SPEC §5 F2; checked from the `ls-tree -l` size before any read | D9, A24 |
-| `max_files` | 20,000 Python files per snapshot | beyond this, files are dropped by path order with `too-many-files` | 4× the 5,000-module budget, and bounds memory | D9, A24 |
-| `max_total_parse_bytes` | 200,000,000 | stops parsing; the rest is `not-analysed` with `limit-hit` | a hostile PR full of 1 MB files | D9, A24 |
+| `max_files` | 20,000 Python files per snapshot | beyond this, files are dropped in ADR-0007 order (changed, then present at the merge-base, then added; each by path) with `too-many-files` | 4× the 5,000-module budget, and bounds memory | D7, D9, A24 |
+| `max_total_parse_bytes` | 200,000,000 per snapshot, in ADR-0007 order | stops parsing; the rest is `not-analysed` with `limit-hit` | a hostile PR full of 1 MB files | D7, D9, A24 |
 | `max_imports_per_file` | 5,000 | `too-many-imports`; the file is `not-analysed` | real files have under 200 | D9, A24 |
 | `max_ast_depth` | 200 (checked iteratively) | `too-deep` | far above real code; well inside the parser's own nesting limits | D9, A24 |
-| `max_path_length` | 1,024 characters | `path-rejected` | longer than any real path; bounds every table cell | D11 |
+| `max_path_length` | 1,024 code points | `path-rejected` | longer than any real path; bounds every table cell | D11 |
 | `git_timeout_seconds` | 60 per git call | the git runner kills the call; the analysis is `incomplete` | `cat-file --batch` on 5,000 blobs takes seconds | D2 |
 | `rename_similarity` | 50% (fixed) | `-M50%` | git's default, the value SPEC §5 F1 names | D3 |
 | `rename_limit` | 1,000 (fixed) | `-l1000`; a hit gives `rename-limit-hit` | git's documented default, made explicit so user config cannot change results | D3 |
@@ -289,12 +290,15 @@ Every limit and weight lives in one module, `prscope/model/policy.py`. The analy
 | `reach_min_denominator`, `reach_saturation_percent` | 40, 25 (configurable) | transitive reach share | tiny repositories don't saturate; a quarter of the repository is full reach | D9 |
 | `breadth_saturation` | 16 (configurable) | change breadth saturates at 5 log steps | mechanical sweeps don't dominate | D9 |
 | `test_gap_saturation` | 3 (configurable) | test gap saturates | matches SPEC §5 F5's untested cap of 3 × 5 | D9 |
-| `flag_points` | no-longer-resolves 8, init-with-dependents 5, packaging 4, parse-failed 5, dynamic-import 3; total capped at 15 (configurable) | structural flags | RISK_MODEL.md §3.6 | D9 |
+| `flag_points` | `import_no_longer_resolves` 8, `init_changed_with_dependents` 5, `init_changed_active` 8, `packaging_changed` 4, `parse_failed_in_change` 5, `dynamic_import_in_change` 3; total capped at 15 (configurable) | structural flags | RISK_MODEL.md §3.6 | D9 |
 | level thresholds | medium ≥ 30, high ≥ 60 (fixed) | level | SPEC §5 F5: fixed | D9 |
 | floor `import-no-longer-resolves` | at least 30, medium (fixed) | applies when any import no longer resolves, except findings caused by roots changed in the PR | the clearest potential impact we can see; RISK_MODEL.md §4 | D9 |
-| floor `analysis-truncated` | at least 30, medium (fixed) | applies when a limit dropped or skipped nodes; the score is then a lower bound | no confident LOW from a cut analysis | D9 |
+| floor `analysis-truncated` | at least 30, medium (fixed) | applies when a limit dropped or skipped nodes, or a changed file lies under a strongly matched `possibly-internal` directory (ADR-0015); the score is then a lower bound | no confident LOW from a cut analysis | D9 |
 | `comment_byte_budget` | 60,000 UTF-8 bytes | the truncation in SPEC §5 F6 | bytes are never fewer than characters; GitHub's 65,536 is not in its docs and is tested in the C8.6 sandbox | D11 |
-| `max_lines_per_edge` | 20 | lines kept per edge in report.json (plus a count) | bounds report size at the graph caps | D11 |
+| `max_lines_per_edge` | 20 | lines kept per edge in report.json (plus `line_count`) | bounds report size at the graph caps | D11 |
+| `max_report_affected`, `max_report_tests`, `max_report_diagnostics` | 5,000, 5,000, 2,000 | list lengths in report.json; beyond them a `limit-hit` diagnostic, and the score is a lower bound | the worst-case report size is computed from these (ADR-0011) | D11 |
+| `max_conftest_tests` | 200 per changed `conftest.py` | `conftest-scope` relations listed (A12) | a large suite would otherwise drown the test section | D8 |
+| `possibly_internal_min_count`, `possibly_internal_min_percent` | 20, 10 | when strong matches (directories with `.py` files, in either snapshot) raise `roots-suspect`; requires at least 1 match, integer percent (ADR-0015) | a few look-alikes are normal; many mean wrong roots | D4 |
 | `summary_byte_budget` | 1,000,000 bytes | job summary truncation | checked: "each step is restricted to a maximum size of 1MiB" (workflow commands page) | D12 |
 | `max_items_inline` | 10 (configurable) | rows before `<details>` | SPEC §5 F6 | D11 |
 | `max_items_listed` | 500 per list | rows inside `<details>`; then "N more not shown" | keeps worst cases under the byte budget | D11 |
@@ -335,26 +339,26 @@ tests/test_payments.py from payments import charge
 | test impact | `test_auth` imports-changed `auth`; `test_auth` name-match `auth` (heuristic); `test_payments` imports-affected `auth` via `payments`; `test_users` imports-affected `auth` via `users` |
 | untested (ADR-0008) | `no_importing_test`: changed live source modules no test imports: none (`test_auth` imports `auth`) = 0. `no_related_test` (information): changed and affected modules with no related test: `admin`, `main` = 2. The deleted module is not counted |
 | findings | `import-no-longer-resolves` on `src/admin.py` (`line` 2, `module` notifications, `target` src/notifications.py) |
-| score (RISK_MODEL.md) | N = 6 source nodes (5 + ghost). Direct reach 3 → 2/6 steps → 8; transitive reach A = 4, D = 40 → 16/40 → 8; hub position: `auth` has fan-in 3, above all 5 others → 15; change breadth 2 → 2/5 → 4; test gap 0 (`auth` is imported by `test_auth`; the deleted module is not counted) → 0; flags: no-longer-resolves 8 → 8. **Sum 43 → medium**. The floor holds and changes nothing |
+| score (RISK_MODEL.md) | N = 6 (the union of merge-base source nodes and ghosts). Direct reach 3 → 2/6 steps → 8; transitive reach A = 4, D = 40 → 16/40 → 8; hub position: `auth` has fan-in 3, above all 5 others → 15; change breadth 2 → 2/5 → 4; test gap 0 (`auth` is imported by `test_auth`; the deleted module is not counted) → 0; flags: no-longer-resolves 8 → 8. **Sum 43 → medium**. The floor holds and changes nothing |
 
 **`report.json` fragment.** The file itself is compact canonical JSON; it is pretty-printed here.
 ```json
 {
   "schema_version": "1.0", "status": "complete",
-  "pull_request": { "base": "1a2b3c4d…", "head": "5d6e7f80…", "merge_base": "9a8b7c6d…" },
+  "pull_request": { "base": "1a2b3c4d…", "behind_base": 0, "head": "5d6e7f80…", "merge_base": "9a8b7c6d…" },
   "stats": { "python_files": 8, "parsed": 8, "not_analysed": 0, "edges": 8,
              "changed_python": 2, "changed_other": 0, "direct": 3, "transitive": 1,
              "package_init_only": 0, "related_tests": 3, "no_importing_test": 0, "no_related_test": 2 },
   "affected": [
     { "path": "src/admin.py", "hops": 1, "why": ["src/admin.py", "src/auth.py"],
       "basis": "confirmed", "origins": ["src/auth.py", "src/notifications.py"],
-      "package_init_only": false },
+      "package_init_only": false, "type_checking_only": false },
     { "path": "src/payments.py", "hops": 1, "why": ["src/payments.py", "src/auth.py"],
-      "basis": "confirmed", "origins": ["src/auth.py"], "package_init_only": false },
+      "basis": "confirmed", "origins": ["src/auth.py"], "package_init_only": false, "type_checking_only": false },
     { "path": "src/users.py", "hops": 1, "why": ["src/users.py", "src/auth.py"],
-      "basis": "confirmed", "origins": ["src/auth.py"], "package_init_only": false },
+      "basis": "confirmed", "origins": ["src/auth.py"], "package_init_only": false, "type_checking_only": false },
     { "path": "src/main.py", "hops": 2, "why": ["src/main.py", "src/users.py", "src/auth.py"],
-      "basis": "confirmed", "origins": ["src/auth.py"], "package_init_only": false }
+      "basis": "confirmed", "origins": ["src/auth.py"], "package_init_only": false, "type_checking_only": false }
   ],
   "findings": [ { "code": "import-no-longer-resolves", "severity": "notice",
                   "subject": "src/admin.py",
@@ -368,7 +372,7 @@ tests/test_payments.py from payments import charge
               { "id": "test_gap", "raw": 0, "normalised": 0, "saturation": 3, "weight": 15, "points": 0, "reason": "test-gap", "detail": [] },
               { "id": "structural_flags", "raw": 8, "normalised": 533, "saturation": 15, "weight": 15, "points": 8, "reason": "structural-flags", "detail": [["flags", "import-no-longer-resolves"]] } ],
             "floors": [ { "id": "import-no-longer-resolves", "applied": true, "minimum_level": "medium" } ] },
-  "limitations": [ { "code": "dynamic-not-traced", "count": 1 }, { "code": "static-only", "count": 1 } ]
+  "limitations": [ { "code": "dynamic-not-traced", "count": 1 }, { "code": "merge-base-only", "count": 0 }, { "code": "python-version", "count": 1 }, { "code": "static-only", "count": 1 }, { "code": "unsupported-imports", "count": 1 } ]
 }
 ```
 
