@@ -293,6 +293,11 @@
       "purpose": "Import-resolution specification for the resolver: source roots and projects, module index, absolute and relative decision tables, classification, context basis, ambiguity, re-exports, unsupported cases and worked examples"
     },
     {
+      "id": "docs/architecture/RISK_MODEL.md",
+      "layer": "docs",
+      "purpose": "Potential change impact model: the quoted definition, six integer-exact factors with weights and saturation, flags, floor, conditional-edge decision, tradeoffs, property-test properties, configuration rules and worked examples"
+    },
+    {
       "id": "docs/design/SKILL_NOTES.md",
       "layer": "docs",
       "purpose": "How each installed design and motion skill is typed, what it runs, where it came from and which were skipped"

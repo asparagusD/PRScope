@@ -1,0 +1,154 @@
+# Potential change impact (risk model)
+
+Status: design, C1.4. This file replaces SPEC §5 F5's factor table (A31). The level thresholds, the determinism rule and the "every factor shown" rule of SPEC §5 F5 are kept. Code calls it "risk" internally (`analysis/risk.py`); every output calls it **potential change impact** (A15). Numbers are policy values (DATA_MODEL.md §10), and C1.6 (D12) confirms them.
+
+## 1. What the score is
+
+This paragraph is quoted verbatim in every report, in the comment, the job summary and the explorer:
+
+> **Potential change impact** summarises, from 0 to 100, how far this change reaches through the repository's import graph: how many modules import the changed code, how central the changed modules are, how many changed, whether a test imports them, and structural signals such as an import that no longer resolves. It is not the chance that the change contains a defect, it is not a judgement of code quality, and it is not advice to merge or not to merge.
+
+## 2. Formula
+
+```text
+pre_floor = Σ points(f)  for the six factors f                  (0…100)
+score     = clamp(0, 100, max(pre_floor, floor_minimum))         floors: §4
+level     = low (0–29) · medium (30–59) · high (60–100)          SPEC §5 F5, fixed
+points(f) = weight(f) × num(f) // den(f)     with 0 ≤ num ≤ den, integer floor division
+```
+- **Integer arithmetic.** Each factor's normalised value in [0, 1] is held as an exact fraction `num/den`, and points are computed from that fraction with integer floor division. The report's `normalised` field is `num × 1000 // den`, for display only. There are no floats and no `math.log` (§6). The weights sum to 100, so `pre_floor ≤ 100`; the clamp is a guard.
+- **When nothing is scored.** A PR that changes no Python **source** module (docs only, tests only, non-`.py` only) scores 0, level low. The report says "No Python source module changed; no impact was scored" in place of the factor table, but the factors are still in `report.json`, all at 0. This amends DATA_MODEL.md §8, under which `risk` is `null` only when the report is `incomplete`.
+
+**Inputs.** These are counted over **source** nodes only (`Role.SOURCE`, A3), including ghost nodes for deleted and renamed modules, and over followed edges (`confirmed` and `conditional`, §5).
+- `N`: the number of source nodes in the head graph, including ghosts.
+- `C`: the changed source modules. `C_live` is `C` without deletions.
+- `direct`: the affected source modules at 1 hop.
+- `A`: all affected source modules, at any hop.
+- `fan_in(m)`: the number of distinct source modules with a followed edge to `m`.
+
+## 3. The six factors
+
+| # | Factor (id) | Weight | num / den | Saturates at |
+|---|---|---|---|---|
+| 1 | Direct reach (`direct_reach`) | 25 | `bitlen(min(direct, 32))` / `bitlen(32)` = steps / 6 | 32 direct dependents |
+| 2 | Transitive reach (`transitive_reach`) | 20 | `min(100·A, 25·D)` / `25·D`, where `D = max(N, 40)` | A = 25% of `D` |
+| 3 | Hub position (`hub_position`) | 15 | `below` / `max(1, N − 1)`, where `below` = number of other source nodes with `fan_in < max fan_in over C` | above every other module |
+| 4 | Change breadth (`change_breadth`) | 10 | `bitlen(min(|C|, 16))` / `bitlen(16)` = steps / 5 | 16 changed modules |
+| 5 | Test gap (`test_gap`) | 15 | `min(u, 3)` / 3, where `u` = modules in `C_live` with no **import-confirmed** test | 3 untested modules |
+| 6 | Structural flags (`structural_flags`) | 15 | `min(15, Σ flag points)` / 15 | 15 points |
+
+`bitlen(n)` is Python's `int.bit_length()`: 0→0, 1→1, 2–3→2, 4–7→3, 8–15→4, 16–31→5, 32→6.
+
+### 3.1 Direct reach
+- **Formula.** Each doubling of direct dependents adds one step, up to six steps at 32.
+- **Why log steps.** The first few direct dependents are what a reviewer can still check by hand. Going from 40 to 80 dependents changes little for the reviewer, but going from 1 to 2 doubles the work.
+- **Rewards:** changes nobody imports. **Punishes:** changes imported widely.
+- **How it can mislead.** Module-level granularity counts an importer that only uses an untouched function (SPEC §15 weak point 1). A module with 31 dependents and one with 16 score the same.
+- **Reason string:** `"{n} modules import a changed module directly ({k} of them conditionally)."`
+
+### 3.2 Transitive reach
+- **Formula.** The affected share of the repository, saturating when a quarter of it is affected. The denominator is at least 40, so a 6-module repository does not reach full points from 2 affected modules.
+- **Why a share.** Ten affected modules mean little in a 4,000-module repository and a lot in a 20-module one.
+- **Rewards:** isolated changes. **Punishes:** changes at the bottom of deep chains.
+- **How it can mislead.** In a repository with fewer than 40 modules, reach is understated by design. Long chains of thin re-exports inflate the count.
+- **Reason string:** `"{A} of {N} source modules import a changed module directly or through other modules."`
+
+### 3.3 Hub position
+- **Formula.** The percentile of the most-imported changed module, by fan-in among the other source modules. A module with fan-in 0 scores 0.
+- **Why a percentile.** It ranks the changed module against this repository's own structure, so a fan-in of 5 counts for more in a flat repository than in one full of hubs.
+- **Rewards:** changes away from central modules. **Punishes:** edits to shared utilities.
+- **How it can mislead.** In a small repository, any module with one importer can rank above most others (example R0). It counts importers, not how much of the module they use.
+- **Reason string:** `"{module} is imported by {f} modules, more than {p}% of the other source modules."`
+
+### 3.4 Change breadth
+- **Formula.** Log steps over the number of changed source modules, including deleted and renamed ones.
+- **Why.** More changed modules means more independent seeds of impact. Log steps keep large mechanical PRs from dominating.
+- **Rewards:** focused PRs. **Punishes:** sweeping refactors (which is intended).
+- **How it can mislead.** A rename across 30 files counts the same as 30 real changes. Line counts are deliberately ignored (§6).
+- **Reason string:** `"{c} Python source modules changed."`
+
+### 3.5 Test gap
+- **Formula.** The count of live changed source modules that no test file imports directly with a `confirmed` edge, saturating at 3. Name matches and conditional imports do not count, because they are not import-confirmed.
+- **Why a count rather than the share the brief proposed.** A share falls when a tested module is added to the change, which breaks monotonicity (§7 P3). A saturating count cannot fall.
+- **Rewards:** changed modules that a test imports. **Punishes:** untested changes.
+- **How it can mislead.** A test that imports a module may not touch the changed lines (SPEC §5 F4), and a test that loads the module dynamically is not seen. Deleted modules are excluded, since they no longer exist.
+- **Reason string:** `"{u} changed source modules have no test that imports them."`
+
+### 3.6 Structural flags
+
+Each flag counts once (present or absent). Flags are raised only by changed **source** files, plus packaging files, so that adding a test never raises the score (§7 P4).
+
+| Flag | Points | Raised when |
+|---|---|---|
+| `import-no-longer-resolves` | 8 | a finding of that code exists (DATA_MODEL.md §6) |
+| `init-changed-with-dependents` | 5 | a changed `__init__.py` has `fan_in ≥ 1` |
+| `packaging-changed` | 4 | `pyproject.toml`, `setup.py`, `setup.cfg` or `requirements*.txt` changed |
+| `parse-failed-in-change` | 5 | a changed source file is `NotParsed` at head |
+| `dynamic-import-in-change` | 3 | a changed source file has a `dynamic-import` diagnostic or a `dynamic-literal` edge |
+
+- **Why fixed points.** Each flag is a yes/no structural signal that is not captured by graph counts. The cap stops the flags from outweighing reach.
+- **Reason string:** `"Flags: {comma-separated flag names}."`, or `"No structural flags."`
+
+## 4. Floor
+
+| Floor id | Condition | Minimum |
+|---|---|---|
+| `import-no-longer-resolves` | at least one `import-no-longer-resolves` finding | 30 (medium) |
+
+A module that still imports a deleted or renamed module is the clearest potential impact this tool can see, so it must never sit in the low band. `Floor.applied` is true when the condition holds. Whether the floor raised the score is visible as `score > pre_floor`.
+
+## 5. Conditional edges count fully
+
+**Decision.** Conditional edges (`try`, `if`, `TYPE_CHECKING`, function-local, ambiguous, literal dynamic) count fully in reach and fan-in, and the reason string reports how many of the counted dependents are only conditionally reachable.
+
+> **Tradeoff: full weight.** Gain: one integer rule. A dependent hidden under `try:` or inside a function is still a place the reviewer may need to look, and the score measures potential reach, not runtime certainty. Pay: `TYPE_CHECKING`-only importers inflate reach, although a type change can still matter to them. Alternatives: half weight, which brings fractions and is hard to explain in one sentence; or zero, which hides real dependents and leaves the score depending on code style. Checked: no external facts. The decision follows A4 and is confirmed by the second opinion in C1.6 (D11, D12).
+
+## 6. Why this shape
+
+> **Tradeoff: additive and saturating.** Gain: every point belongs to one named factor (P5), a reviewer can recompute the score from the table, and each factor's ceiling is visible. Pay: interactions are ignored; a well-tested hub change gets the same hub points as an untested one. Multiplicative models make one zero factor erase the rest and cannot be shown as a sum. Learned weights need labelled defect data, which we do not have (SPEC §5 F5: "not calibrated"), and would turn the score into a prediction (HC3). Reversible by an ADR, since the weights are policy.
+
+> **Tradeoff: fan-in percentile, not betweenness or PageRank.** Gain: O(V + E), integer-exact, and explainable in one sentence ("imported by 9 modules, more than 90% of the rest"). Pay: it ignores how central the importers themselves are. Betweenness costs O(V·E) on 5,000 nodes, and PageRank needs floating-point iteration to a tolerance, which breaks byte identity across builds and cannot be explained to a reviewer (HC4). Checked: no external facts; the complexity figures are textbook.
+
+> **Tradeoff: integer log steps, not `log2`.** Gain: `bit_length` is exact and the same on every platform. Pay: the steps are coarse (16–31 share a step). Floating-point `math.log2` results are not guaranteed identical across libm implementations, and rounding them at a boundary could flip a point.
+
+**Why lines changed were dropped (SPEC §5 F5 `lines_changed`).** Line counts measure editing effort, not structural reach. They reward splitting a change into many PRs and punish reformatting. They stay in the report as `ChangedFile` data, but carry no points.
+
+## 7. Properties (each becomes a property test, C1.7)
+
+- **P1 Bounded.** `0 ≤ points(f) ≤ weight(f)` for every factor, and `0 ≤ score ≤ 100`.
+- **P2 Deterministic.** The same graph, change set and policy give the same `Risk`, byte for byte, in any input order. Hypothesis permutes node and edge insertion order.
+- **P3 Monotone in change.** The score never decreases when we:
+  - add an importer of a changed module;
+  - add a changed source module that was **not** previously affected;
+  - add a flag.
+
+  **Known exception.** When a module that was already affected becomes changed, it leaves the affected set (SPEC §5 F3), so reach factors can fall. The test asserts that the drop is bounded by `points(direct_reach) + points(transitive_reach)` before the change.
+- **P4 Monotone in tests.** Adding a test file, or a confirmed import from a test to a changed module, never raises the score.
+- **P5 Attributable.** `pre_floor == Σ factor.points`. Every factor appears exactly once, in the fixed order of §3, including those with 0 points. `score == max(pre_floor, applied floor minimums)`, clamped.
+- **P6 Saturation.** Raising any input beyond its saturation point leaves that factor's points unchanged.
+- **P7 No source change gives 0.** If `C` is empty, every factor is 0 and `score == 0`.
+
+## 8. Configuration
+
+**Overridable** in `[tool.prscope.risk]` from the configuration snapshot (A7):
+
+```toml
+[tool.prscope.risk]
+weights = { direct_reach = 25, transitive_reach = 20, hub_position = 15, change_breadth = 10, test_gap = 15, structural_flags = 15 }
+direct_saturation = 32          # ≥ 1
+reach_min_denominator = 40      # ≥ 1
+reach_saturation_percent = 25   # 1…100
+breadth_saturation = 16         # ≥ 1
+test_gap_saturation = 3         # ≥ 1
+flag_points = { import_no_longer_resolves = 8, init_changed_with_dependents = 5, packaging_changed = 4, parse_failed_in_change = 5, dynamic_import_in_change = 3 }
+```
+
+**Validation:**
+- Every value must be an integer ≥ 0, and each saturation ≥ 1.
+- `weights` must name all six factors and **sum to exactly 100**. Otherwise the whole `weights` table is **rejected**, the defaults are used and `config-invalid` (detail `risk.weights`) is recorded. We do not renormalise: renormalising would invent fractional weights the maintainer never wrote, and would silently change the meaning of every factor.
+- Any other invalid key falls back to its own default with `config-invalid`.
+- Unknown keys are ignored with `config-invalid`.
+
+**Fixed:** the level thresholds (SPEC §5 F5), the floor, the factor list and the followed bases.
+
+**Follow-up, not now:** critical-path patterns, such as extra points when `auth/**` changes. They are SPEC §13 "configurable risk policies" and need a design for how path globs interact with P3.

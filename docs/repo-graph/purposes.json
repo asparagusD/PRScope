@@ -53,6 +53,7 @@
   "docs/architecture/ARCHITECTURE.md": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals",
   "docs/architecture/DATA_MODEL.md": "Data model and report contract: frozen dataclass sketches per stage, diagnostic and finding codes, basis order, report.json schema with caps and ordering, schema-version policy, the policy table and a worked example",
   "docs/architecture/IMPORT_RESOLUTION.md": "Import-resolution specification for the resolver: source roots and projects, module index, absolute and relative decision tables, classification, context basis, ambiguity, re-exports, unsupported cases and worked examples",
+  "docs/architecture/RISK_MODEL.md": "Potential change impact model: the quoted definition, six integer-exact factors with weights and saturation, flags, floor, conditional-edge decision, tradeoffs, property-test properties, configuration rules and worked examples",
   "docs/design/SKILL_NOTES.md": "How each installed design and motion skill is typed, what it runs, where it came from and which were skipped",
   "docs/repo-graph/REPO_MAP.md": "Generated repository map: directory tree, layer flowchart and file inventory with imports and dependents",
   "docs/repo-graph/graph.json": "Generated repository graph: nodes with layer and purpose, typed edges and external modules per file",
