@@ -67,7 +67,7 @@ The Language Reference §7.11 gives Python's rule for `from M import n`: "check 
 | `import a.b.c` | `a`, then `a.b`, then `a.b.c` in the index; the longest prefix found is recorded | full name found: `import` edge to its file (`.py`, or `__init__.py` for a package), plus `package-init` edges to `a/__init__.py` and `a/b/__init__.py` where they exist (namespace portions have none). Full name not found: `unresolved-internal`, with the longest prefix named in the diagnostic, and **no edge** (SPEC §11.8) | context |
 | `import a.b.c as x` | same | same; the alias is ignored | context |
 | `import a, b.c` | each name separately | each as above | context |
-| `from a.b import c` | `a.b` must resolve; then `a.b.c` | `a.b.c` in the index: `import` edge to it, plus `package-init` to `a/__init__.py` and `a/b/__init__.py`. If `a/b/__init__.py` also binds `c` at top level, the submodule edge is `conditional` with `attribute-or-submodule`. Otherwise `c` is an attribute: `import` edge to `a.b`'s file, plus `package-init` to `a/__init__.py` | context |
+| `from a.b import c` | `a.b` must resolve; then `a.b.c` | `a.b.c` in the index: `import` edge to it, plus `package-init` to `a/__init__.py` and `a/b/__init__.py`. If `a/b/__init__.py` also binds `c` at module scope (ADR-0023), the submodule edge is `conditional` with `attribute-or-submodule`. Otherwise `c` is an attribute: `import` edge to `a.b`'s file, plus `package-init` to `a/__init__.py` | context |
 | `from a.b import c, d as e` / `from a.b import (c, d)` | each name separately | each as above; parentheses and aliases make no difference | context |
 | `from a.b import *` | `a.b` | `import` edge to `a.b`'s file, plus `package-init` ancestors. `__all__` is not expanded (SPEC §9) | context |
 | `from a.b import c` where `a.b` is a namespace package and `a.b.c` is not in the index | — | a namespace package has no attributes, so `unresolved-internal` unless §7 rule 3 applies | — |
@@ -152,7 +152,9 @@ A dotted name is **ambiguous** for a file when it resolves to different files in
 
 - **Re-exports are module-level.** When `pkg/__init__.py` does `from .core import Engine` and `app.py` does `from pkg import Engine`, the edges are `app.py → pkg/__init__.py` and `pkg/__init__.py → pkg/core.py`. A change to `core.py` makes `pkg/__init__.py` a direct dependent and `app.py` a transitive one, at distance 2, with the path `app → pkg → pkg.core`.
 - **Why names are not followed.** Following `Engine` to `core.py` would need a symbol table across modules: `__all__`, star chains, conditional definitions and PEP 562 module `__getattr__`. That is the "symbol-level analysis" of SPEC §13, and a partial version would make claims stronger than its evidence (HC3).
-- **Submodule over attribute.** For `from a.b import c`, Python checks the attribute first. If `a/b/__init__.py` binds `c` at top level (an assignment, def, class or import target) and `a/b/c.py` also exists, Python may bind the attribute. We keep the edge to `a/b/c.py`, but as `conditional` with `attribute-or-submodule`, and keep the ancestor edge to `a/b/__init__.py`. Both candidates stay dependents, and neither is claimed more strongly than the evidence allows (ADR-0005). Bindings hidden behind star imports or `__getattr__` are not seen, so the edge then stays `confirmed`.
+- **Submodule over attribute.** For `from a.b import c`, Python checks the attribute first. If `a/b/__init__.py` binds `c` at module scope and `a/b/c.py` also exists, Python may bind the attribute.
+  - **What counts as module scope (ADR-0023).** An assignment, def, class, import, walrus, `type` alias or match-capture target, including inside module-level `if`/`try`/`with`/loop/`match` blocks, but not in function or class bodies.
+  - **What does not count.** An unaliased `from . import c`: that binds the submodule itself (Language Reference §5.4.2). An alias, `from . import legacy as c`, does count. We keep the edge to `a/b/c.py`, but as `conditional` with `attribute-or-submodule`, and keep the ancestor edge to `a/b/__init__.py`. Both candidates stay dependents, and neither is claimed more strongly than the evidence allows (ADR-0005). Bindings hidden behind star imports, `__getattr__`, or a walrus inside a module-level def's decorators or defaults are not seen, so the edge then stays `confirmed`.
 
 **Unsupported, stated in every report's Limitations (HC3):**
 - `sys.path` or `sys.modules` manipulation, and conditional `sys.modules` tricks;
@@ -167,6 +169,13 @@ A dotted name is **ambiguous** for a file when it resolves to different files in
 ## 11. Diagnostics introduced here
 
 `bad-root`, `other-project`, `not-importable`, `shadowed-module`, `excluded-target`, `unresolved-internal`, `unresolved-relative`, `namespace-open`, `shadows-stdlib`, `shadows-dependency`, `ambiguous-module`, `dynamic-import`, `roots-suspect`, `possibly-internal`. Each carries the path and line, never source text (static-only 9). DATA_MODEL.md (C1.3) fixes their schema.
+
+**Where the details travel (C5).** A diagnostic's `detail` is a fixed word or a number (DATA_MODEL §3), so the facts this file says a diagnostic "names" or "lists" ride beside it:
+- the longest prefix and the missing names of `unresolved-internal`: `Resolution.prefix`, `Resolution.missing` and the graph's `UnresolvedImport`;
+- every candidate of `ambiguous-module`: `Resolution.candidates`;
+- the strength, match count and at most 20 candidates of `possibly-internal`: `PossiblyInternal`. The diagnostic's path is the first candidate, and its detail is `strong` or `weak`.
+
+`prscope graph --explain` prints them. Their report fields are part of the report contract (C8.1, ADR-0011).
 
 ## 12. Worked examples
 
