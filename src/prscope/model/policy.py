@@ -183,7 +183,17 @@ class RiskPolicy:
         ("dynamic_import_in_change", 3),
     )
 
+    # Flag points at which structural flags saturate. Fixed (RISK_MODEL §3, "min(15, ...)").
+    flag_saturation: int = 15
+    # Level thresholds: medium from this score, high from the next. Fixed (SPEC §5 F5).
+    medium_at: int = 30
+    high_at: int = 60
+    # The minimum score of each applied floor, at the medium level. Fixed (RISK_MODEL §4).
+    floor_minimum: int = 30
+
     def __post_init__(self) -> None:
+        if not 0 < self.medium_at < self.high_at <= 100 or self.floor_minimum > 100:
+            raise ValueError("0 < medium_at < high_at <= 100, and floors are scores")
         if not _non_negative_ints(self.weights, FACTOR_NAMES):
             raise ValueError("weights name the six factors in order, as integers >= 0")
         if sum(v for _, v in self.weights) != 100:
@@ -191,6 +201,8 @@ class RiskPolicy:
         if not _non_negative_ints(self.flag_points, FLAG_NAMES):
             raise ValueError("flag_points name the six flags in order, as integers >= 0")
         for name in (
+            "flag_saturation",
+            "floor_minimum",
             "direct_saturation",
             "reach_min_denominator",
             "reach_saturation_percent",

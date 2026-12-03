@@ -234,13 +234,16 @@ class RiskFactor:
     points: int        # weight * num // den, from the exact fraction
     saturation: int    # the raw value at which the factor reaches full points (shown as its cap)
     reason: str        # fixed template id, e.g. "direct-reach"; renderers own the wording
-    detail: tuple[tuple[str, str], ...]   # sorted inputs for the reason string (N, conditional count, module…)
+    detail: tuple[tuple[str, str], ...]   # sorted inputs for the reason string (N, conditional count, …)
+    subjects: tuple[str, ...]  # the hub module, the untested modules, or the flags present (C7.4); paths are escaped by each renderer
 
 @dataclass(frozen=True, slots=True)
-class Floor:  id: str; applied: bool; minimum_level: str   # ids: import-no-longer-resolves, analysis-truncated (ADR-0009)
+class Floor:  id: str; applied: bool; minimum: int; minimum_level: str   # ids: analysis-truncated, import-no-longer-resolves (ADR-0009); applied only when a source module changed
 
 @dataclass(frozen=True, slots=True)
-class Risk:   score: int; level: Literal["low", "medium", "high"]; factors: tuple[RiskFactor, ...]; floors: tuple[Floor, ...]
+class Risk:   score: int; level: Literal["low", "medium", "high"]; pre_floor: int; factors: tuple[RiskFactor, ...]; floors: tuple[Floor, ...]
+              lower_bound: bool                                    # analysis-truncated applied
+              note: Literal["no-python-source-change"] | None      # RISK_MODEL §2: nothing scored (C7.4)
 ```
 - **Raw values first (C7.3).** `analysis/risk.py` `measure(RiskInputs, DepGraph) -> RawFactors` computes the six raw values before any weight: each `RawFactor(id, raw, inputs, subjects)` carries the integer counts it came from (`direct`, `conditional`, `package_init_only`, `type_checking_only`; `affected`, `population`, `denominator`, `through_package_init`; `below`, `fan_in`, `others`; `changed`, `deleted`, `renamed`; `untested`, `live`; one entry per flag present with its points) and its subjects (the hub module, the untested modules, the flags in RISK_MODEL §3.6 order). `RiskInputs` is the report so far: changes, blast radius, test mapping, findings, the merge-base source population (ghosts included) and the actively changed `__init__` files (ADR-0016). C7.4 turns them into `RiskFactor`s.
 - **Integers only.** There are no floats anywhere in the report, which removes any question of float formatting differences between Python builds (HC4). The class name `Risk` is internal. Every output calls it "potential change impact" (A15).
@@ -332,12 +335,14 @@ Every limit and weight lives in one module, `prscope/model/policy.py`. The analy
 | `breadth_saturation` | 16 (configurable) | change breadth saturates at 5 log steps | mechanical sweeps don't dominate | D9 |
 | `test_gap_saturation` | 3 (configurable) | test gap saturates | matches SPEC §5 F5's untested cap of 3 × 5 | D9 |
 | `flag_points` | `import_no_longer_resolves` 8, `init_changed_with_dependents` 5, `init_changed_active` 8, `packaging_changed` 4, `parse_failed_in_change` 5, `dynamic_import_in_change` 3; total capped at 15 (configurable) | structural flags | RISK_MODEL.md §3.6 | D9 |
-| level thresholds | medium ≥ 30, high ≥ 60 (fixed) | level | SPEC §5 F5: fixed | D9 |
+| level thresholds | medium ≥ 30, high ≥ 60 (fixed; `medium_at`, `high_at`) | level | SPEC §5 F5: fixed | D9 |
+| `flag_saturation` | 15 (fixed) | structural flags reach full points at this many flag points | RISK_MODEL §3: `min(15, Σ)/15` | D9 |
+| `floor_minimum` | 30 (fixed) | the minimum of each applied floor | RISK_MODEL §4 | D9 |
 | floor `import-no-longer-resolves` | at least 30, medium (fixed) | applies when any import no longer resolves, except findings caused by roots changed in the PR | the clearest potential impact we can see; RISK_MODEL.md §4 | D9 |
 | floor `analysis-truncated` | at least 30, medium (fixed) | applies when a limit dropped or skipped nodes, or a changed file lies under a strongly matched `possibly-internal` directory (ADR-0015); the score is then a lower bound | no confident LOW from a cut analysis | D9 |
 | `comment_byte_budget` | 60,000 UTF-8 bytes | the truncation in SPEC §5 F6 | bytes are never fewer than characters; GitHub's 65,536 is not in its docs and is tested in the C8.6 sandbox | D11 |
 | `max_lines_per_edge` | 20 | lines kept per edge in report.json (plus `line_count`) | bounds report size at the graph caps | D11 |
-| `max_report_affected`, `max_report_tests`, `max_report_diagnostics` | 5,000, 5,000, 2,000 | list lengths in report.json; beyond them a `limit-hit` diagnostic, and the score is a lower bound | the worst-case report size is computed from these (ADR-0011) | D11 |
+| `max_report_affected`, `max_report_tests`, `max_report_diagnostics` | 5,000, 5,000, 2,000 | list lengths in report.json; beyond them a `limit-hit` diagnostic. The score is computed before the caps, from every record, so a cap does not make it a lower bound (C7.4) | the worst-case report size is computed from these (ADR-0011) | D11 |
 | `max_conftest_tests` | 200 per changed `conftest.py` | `conftest-scope` relations listed (A12) | a large suite would otherwise drown the test section | D8 |
 | `possibly_internal_min_count`, `possibly_internal_min_percent` | 20, 10 | when strong matches (directories with `.py` files, in either snapshot) raise `roots-suspect`; requires at least 1 match, integer percent (ADR-0015) | a few look-alikes are normal; many mean wrong roots | D4 |
 | `max_possibly_internal_candidates` | 20 (fixed) | candidate paths kept on one `possibly-internal` diagnostic, sorted; the match count gives the total | ADR-0015's cap | D4 |

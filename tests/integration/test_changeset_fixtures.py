@@ -150,3 +150,28 @@ def test_spec_section_2_raw_factors_from_git(repo: Callable[[str], BuiltRepo]) -
 
 def _built(built: BuiltRepo) -> tuple[Path, str, str]:
     return built.path, built.base, built.head
+
+
+@pytest.mark.parametrize(
+    ("name", "total", "level", "applied"),
+    [
+        ("fan-in", 33, "medium", []),  # RISK_MODEL R0
+        ("worked-example", 43, "medium", ["import-no-longer-resolves"]),  # DATA_MODEL §11
+        # 8 + 4 + 15 + 2 + 0 + 8: the floor applies and does not lift it.
+        ("deleted-module", 37, "medium", ["import-no-longer-resolves"]),
+        # Inert: the 2 package-init-only dependents are not counted; 4 + 2 + 9 + 2 + 5 + 5.
+        ("init-packages-version-bump", 27, "low", []),
+    ],
+)
+def test_the_score_from_git(
+    repo: Callable[[str], BuiltRepo], name: str, total: int, level: str, applied: list[str]
+) -> None:
+    risk = blast_at(*_built(repo(name))).risk
+    assert (risk.score, risk.level) == (total, level)
+    assert [f.id.value for f in risk.floors if f.applied] == applied
+    assert risk.pre_floor == sum(f.points for f in risk.factors)
+
+
+def test_no_python_source_change_from_git(repo: Callable[[str], BuiltRepo]) -> None:
+    risk = blast_at(*_built(repo("no-python-change"))).risk
+    assert (risk.score, risk.level, risk.note) == (0, "low", "no-python-source-change")

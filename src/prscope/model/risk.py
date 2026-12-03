@@ -11,8 +11,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import Literal
 
 from prscope.model.changes import ChangedFile
+from prscope.model.diagnostics import Diagnostic
 from prscope.model.impact import BlastRadius, Finding, TestMapping
 from prscope.model.paths import RepoPath
 from prscope.model.policy import FACTOR_NAMES, FLAG_NAMES
@@ -59,14 +61,24 @@ class RawFactor:
             raise ValueError("counts are never negative")
 
 
+class FloorId(StrEnum):
+    """RISK_MODEL §4, in id order (the report's order for floors)."""
+
+    ANALYSIS_TRUNCATED = "analysis-truncated"
+    IMPORT_NO_LONGER_RESOLVES = "import-no-longer-resolves"
+
+
 @dataclass(frozen=True, slots=True)
 class RawFactors:
     factors: tuple[RawFactor, ...]  # exactly one per FactorId, in its order
     source_changed: bool  # RISK_MODEL §2: false means nothing is scored
+    floor_conditions: tuple[FloorId, ...] = ()  # the floors whose condition holds, sorted
 
     def __post_init__(self) -> None:
         if tuple(f.id for f in self.factors) != tuple(FactorId):
             raise ValueError("every factor appears once, in RISK_MODEL §3's order")
+        if list(self.floor_conditions) != sorted(set(self.floor_conditions)):
+            raise ValueError("floor conditions are sorted and unique")
 
     def get(self, factor: FactorId) -> RawFactor:
         return self.factors[list(FactorId).index(factor)]
@@ -87,3 +99,61 @@ class RiskInputs:
     # Changed `__init__.py` files whose change is active (ADR-0016), by head path or, for a
     # deleted one, its merge-base path. Sorted.
     active_inits: tuple[RepoPath, ...]
+    # The analysis's diagnostics, for the analysis-truncated floor (RISK_MODEL §4). Sorted.
+    diagnostics: tuple[Diagnostic, ...] = ()
+    # Directories of strong `possibly-internal` matches (ADR-0015, ADR-0026), sorted; each
+    # name's list is capped at max_possibly_internal_candidates.
+    strong_directories: tuple[str, ...] = ()
+
+
+Level = Literal["low", "medium", "high"]
+
+
+@dataclass(frozen=True, slots=True)
+class RiskFactor:
+    """One factor's row of the score (DATA_MODEL §7): its raw value, the exact fraction
+    shown as ‰, its weight, the points it gives, and where it saturates."""
+
+    id: FactorId
+    raw: int
+    normalised: int  # num * 1000 // den, for display only
+    weight: int  # the factor's maximum points
+    points: int  # weight * num // den: rounded once, down, from the exact fraction
+    saturation: int  # the raw value at which the factor reaches full points
+    reason: str  # fixed template id, e.g. "direct-reach"; renderers own the wording
+    detail: tuple[tuple[str, str], ...]  # the raw value's inputs, sorted by key
+    subjects: tuple[str, ...]  # the hub module, the untested modules, or the flags
+
+    def __post_init__(self) -> None:
+        if not 0 <= self.points <= self.weight or not 0 <= self.normalised <= 1000:
+            raise ValueError("points are within the weight, normalised within 0..1000")
+
+
+@dataclass(frozen=True, slots=True)
+class Floor:
+    id: FloorId
+    applied: bool  # the condition holds and a source module changed
+    minimum: int
+    minimum_level: Level
+
+
+@dataclass(frozen=True, slots=True)
+class Risk:
+    """Potential change impact (RISK_MODEL §2). Never a chance of a defect (A15)."""
+
+    score: int  # 0..100
+    level: Level
+    pre_floor: int  # the sum of the factors' points
+    factors: tuple[RiskFactor, ...]  # all six, in RISK_MODEL §3's order, 0 points included
+    floors: tuple[Floor, ...]  # both, by id
+    lower_bound: bool  # analysis-truncated applied: the score may be higher
+    note: Literal["no-python-source-change"] | None  # RISK_MODEL §2: nothing scored
+
+    def __post_init__(self) -> None:
+        if tuple(f.id for f in self.factors) != tuple(FactorId):
+            raise ValueError("every factor appears once, in RISK_MODEL §3's order")
+        if self.pre_floor != sum(f.points for f in self.factors):
+            raise ValueError("the pre-floor score is exactly the sum of the points (P5)")
+        minimums = [f.minimum for f in self.floors if f.applied]
+        if self.score != min(100, max(0, self.pre_floor, *minimums)):
+            raise ValueError("the score is the pre-floor sum, raised by applied floors, clamped")

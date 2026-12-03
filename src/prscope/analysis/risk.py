@@ -30,6 +30,27 @@ type-checking edges are listed and never counted (ADR-0006).
 - **structural_flags**: the sum of the policy points of the flags present, raised only by
   changed source files and packaging files (P4).
 
+**Part two: the score (C7.4).** Each factor's value in [0, 1] is an exact fraction
+``num/den``, and its points are ``weight * num // den``: rounded once, down, so the six
+points sum exactly to the pre-floor score and every point traces to one factor (P5). There
+is no float and no ``math.log``: log steps are ``int.bit_length``. The applied floors raise
+the score to their minimum, the result is clamped to 0..100, and the policy's fixed
+thresholds give the level. A change set with no Python source module scores 0, low, with
+every factor kept at 0 and no floor applied (P7).
+
+- ``direct_reach``: ``bitlen(min(direct, sat)) / bitlen(sat)``.
+- ``transitive_reach``: ``min(100 * A, pct * D) / (pct * D)``, D = max(N, min_den).
+- ``hub_position``: ``below / max(1, N - 1)``.
+- ``change_breadth``: ``bitlen(min(|C|, sat)) / bitlen(sat)``.
+- ``test_gap``: ``min(u, sat) / sat``.
+- ``structural_flags``: ``min(flag_saturation, points) / flag_saturation``.
+
+Floors (RISK_MODEL §4): ``import-no-longer-resolves`` when such a finding exists that the
+PR's own roots change did not cause; ``analysis-truncated`` when a limit dropped or skipped
+nodes from the analysis (``too-many-files``, or the parse budget's ``limit-hit``) or a
+changed file lies under a strongly matched ``possibly-internal`` directory (ADR-0015,
+ADR-0026). Report-list caps do not count: the score reads the uncapped counts.
+
 Pure: values in, values out.
 """
 
@@ -39,13 +60,25 @@ from collections.abc import Collection
 
 from prscope.analysis.blast_radius import not_type_checking_only
 from prscope.model.basis import Basis, Reason
-from prscope.model.changes import ChangeKind, Role
+from prscope.model.changes import ChangedFile, ChangeKind, Role
+from prscope.model.diagnostics import Code
 from prscope.model.graph import DepGraph, Edge
 from prscope.model.impact import Affected, FindingCode
 from prscope.model.paths import SEPARATOR, RepoPath
 from prscope.model.policy import DEFAULT_BLAST, DEFAULT_RISK, BlastPolicy, RiskPolicy
 from prscope.model.resolution import EdgeKind
-from prscope.model.risk import FactorId, Flag, RawFactor, RawFactors, RiskInputs
+from prscope.model.risk import (
+    FactorId,
+    Flag,
+    Floor,
+    FloorId,
+    Level,
+    RawFactor,
+    RawFactors,
+    Risk,
+    RiskFactor,
+    RiskInputs,
+)
 
 _INIT = "__init__.py"
 _GONE = (ChangeKind.DELETED, ChangeKind.TYPE_CHANGED)
@@ -238,4 +271,110 @@ def measure(
         ),
         _flags(graph, inputs, sources, live, roles, policy),
     )
-    return RawFactors(factors, source_changed=bool(changed))
+    return RawFactors(
+        factors, source_changed=bool(changed), floor_conditions=_floors(inputs, changed)
+    )
+
+
+# Limits that drop or skip nodes from the analysis (RISK_MODEL §4). `limit-hit` details
+# other than the parse budget cap report lists or test listings, not the analysis.
+_TRUNCATING_LIMIT_DETAILS = frozenset({"max_total_parse_bytes"})
+
+
+def _floors(inputs: RiskInputs, changed: list[ChangedFile]) -> tuple[FloorId, ...]:
+    found: set[FloorId] = set()
+    for finding in inputs.findings:
+        caused_by_roots = ("roots_changed", "true") in finding.evidence
+        if finding.code is FindingCode.IMPORT_NO_LONGER_RESOLVES and not caused_by_roots:
+            found.add(FloorId.IMPORT_NO_LONGER_RESOLVES)
+    for note in inputs.diagnostics:
+        if note.code is Code.TOO_MANY_FILES or (
+            note.code is Code.LIMIT_HIT and note.detail in _TRUNCATING_LIMIT_DETAILS
+        ):
+            found.add(FloorId.ANALYSIS_TRUNCATED)
+    paths = [p.value for c in changed for p in (c.path, c.old_path) if p is not None]
+    if any(
+        path.startswith(f"{directory}{SEPARATOR}")
+        for directory in inputs.strong_directories
+        for path in paths
+    ):
+        found.add(FloorId.ANALYSIS_TRUNCATED)
+    return tuple(sorted(found))
+
+
+def _ceil_div(num: int, den: int) -> int:
+    return -(-num // den)
+
+
+def _fraction(raw: RawFactor, policy: RiskPolicy) -> tuple[int, int, int]:
+    """(num, den, saturation) of one factor: its value in [0, 1] as an exact fraction,
+    and the raw value at which it reaches 1 (RISK_MODEL §3)."""
+    inputs = dict(raw.inputs)
+    if raw.id is FactorId.DIRECT_REACH:
+        sat = policy.direct_saturation
+        return min(raw.raw, sat).bit_length(), sat.bit_length(), sat
+    if raw.id is FactorId.TRANSITIVE_REACH:
+        cap = policy.reach_saturation_percent * inputs["denominator"]
+        return min(100 * raw.raw, cap), cap, _ceil_div(cap, 100)
+    if raw.id is FactorId.HUB_POSITION:
+        others = inputs["others"]
+        return min(raw.raw, others), others, others
+    if raw.id is FactorId.CHANGE_BREADTH:
+        sat = policy.breadth_saturation
+        return min(raw.raw, sat).bit_length(), sat.bit_length(), sat
+    if raw.id is FactorId.TEST_GAP:
+        sat = policy.test_gap_saturation
+        return min(raw.raw, sat), sat, sat
+    sat = policy.flag_saturation
+    return min(raw.raw, sat), sat, sat
+
+
+def band(value: int, policy: RiskPolicy = DEFAULT_RISK) -> Level:
+    """SPEC §5 F5's fixed levels: low below medium_at, high from high_at."""
+    if value >= policy.high_at:
+        return "high"
+    return "medium" if value >= policy.medium_at else "low"
+
+
+def score(raw: RawFactors, policy: RiskPolicy = DEFAULT_RISK) -> Risk:
+    """Potential change impact from the raw values (RISK_MODEL §2, §4)."""
+    factors = []
+    for factor in raw.factors:
+        num, den, saturation = _fraction(factor, policy)
+        weight = policy.weight(factor.id.value)
+        scored = raw.source_changed
+        factors.append(
+            RiskFactor(
+                id=factor.id,
+                raw=factor.raw,
+                normalised=num * 1000 // den if scored else 0,
+                weight=weight,
+                points=weight * num // den if scored else 0,
+                saturation=saturation,
+                reason=factor.id.value.replace("_", "-"),
+                detail=tuple((name, str(value)) for name, value in factor.inputs),
+                subjects=factor.subjects,
+            )
+        )
+    floors = tuple(
+        Floor(
+            id=floor,
+            applied=raw.source_changed and floor in raw.floor_conditions,
+            minimum=policy.floor_minimum,
+            minimum_level=band(policy.floor_minimum, policy),
+        )
+        for floor in FloorId
+    )
+    pre_floor = sum(f.points for f in factors)
+    lifted = max([pre_floor, *(f.minimum for f in floors if f.applied)])
+    total = min(100, max(0, lifted))
+    truncated = any(f.applied and f.id is FloorId.ANALYSIS_TRUNCATED for f in floors)
+    return Risk(
+        score=total,
+        level=band(total, policy),
+        pre_floor=pre_floor,
+        factors=tuple(factors),
+        floors=floors,
+        lower_bound=truncated,
+        note=None if raw.source_changed else "no-python-source-change",
+    )

@@ -741,7 +741,7 @@
     {
       "id": "src/prscope/analysis/risk.py",
       "layer": "analysis",
-      "purpose": "Potential change impact, part one: measure() gives the six raw factor values of RISK_MODEL section 3 with their integer inputs and subjects (direct and transitive reach with ADR-0016 package-init counting, hub fan-in percentile, breadth, test gap count, structural flags)",
+      "purpose": "Potential change impact: measure() gives the six raw factor values with their inputs, subjects and floor conditions (RISK_MODEL section 3, ADR-0016 package-init counting); score() turns them into integer points rounded once per factor, applied floors, clamp and fixed bands",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -750,6 +750,7 @@
         "prscope.analysis.blast_radius.not_type_checking_only",
         "prscope.model.basis",
         "prscope.model.changes",
+        "prscope.model.diagnostics",
         "prscope.model.graph",
         "prscope.model.impact",
         "prscope.model.paths",
@@ -1086,9 +1087,11 @@
         "dataclasses.dataclass",
         "enum",
         "prscope.model.changes",
+        "prscope.model.diagnostics",
         "prscope.model.impact",
         "prscope.model.paths",
-        "prscope.model.policy"
+        "prscope.model.policy",
+        "typing"
       ]
     },
     {
@@ -1128,6 +1131,7 @@
         "prscope.analysis.resolver.resolve",
         "prscope.analysis.risk",
         "prscope.analysis.risk.measure",
+        "prscope.analysis.risk.score",
         "prscope.analysis.roots",
         "prscope.analysis.roots.build_layout",
         "prscope.analysis.test_impact",
@@ -1234,6 +1238,16 @@
         "prscope.model.report",
         "prscope.reporting.text",
         "prscope.reporting.text.markdown_code"
+      ]
+    },
+    {
+      "id": "src/prscope/reporting/risk.py",
+      "layer": "reporting",
+      "purpose": "Fixed reason-sentence templates for potential change impact: one per factor at any points, the no-source statement and the floor sentences; no forbidden words",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "prscope.model.risk"
       ]
     },
     {
@@ -2323,6 +2337,22 @@
       ]
     },
     {
+      "id": "tests/unit/analysis/test_score.py",
+      "layer": "tests",
+      "purpose": "Tests the score on hand-built raw values: RISK_MODEL R0-R8b and the DATA_MODEL cross-check to the point, floors recorded, lower bound, no-source zero, normalised and saturation, parts sum to the total, band edges 29/30 and 59/60, custom weights",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "itertools",
+        "prscope.analysis.risk",
+        "prscope.analysis.risk.band",
+        "prscope.analysis.risk.score",
+        "prscope.model.policy",
+        "prscope.model.risk",
+        "pytest"
+      ]
+    },
+    {
       "id": "tests/unit/analysis/test_test_impact.py",
       "layer": "tests",
       "purpose": "Tests import-confirmed test impact on hand-built graphs: the SPEC section 2 example, a helper module in tests/, a type-checking-only import (conditional), best path basis, changed tests never impacted, order and record checks",
@@ -2514,6 +2544,23 @@
       "id": "tests/unit/reporting/__init__.py",
       "layer": "tests",
       "purpose": "Package marker for the reporting unit tests"
+    },
+    {
+      "id": "tests/unit/reporting/test_risk_text.py",
+      "layer": "tests",
+      "purpose": "Tests the reason sentences: R0 wording, conditional and package-init disclosure, singular forms, flag names, the no-source statement, floor sentences, no forbidden words",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "prscope.analysis.risk",
+        "prscope.analysis.risk.score",
+        "prscope.model.risk",
+        "prscope.reporting.risk",
+        "prscope.reporting.risk.floor_sentences",
+        "prscope.reporting.risk.reason_sentence",
+        "prscope.reporting.risk.risk_sentences",
+        "re"
+      ]
     },
     {
       "id": "tests/unit/reporting/test_text.py",
@@ -3313,6 +3360,11 @@
     },
     {
       "from": "src/prscope/analysis/risk.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/risk.py",
       "to": "src/prscope/model/graph.py",
       "kind": "python"
     },
@@ -3843,6 +3895,11 @@
     },
     {
       "from": "src/prscope/model/risk.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/risk.py",
       "to": "src/prscope/model/impact.py",
       "kind": "python"
     },
@@ -4184,6 +4241,21 @@
     {
       "from": "src/prscope/reporting/markdown.py",
       "to": "src/prscope/reporting/text.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/risk.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/risk.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/risk.py",
+      "to": "src/prscope/model/risk.py",
       "kind": "python"
     },
     {
@@ -5977,6 +6049,36 @@
       "kind": "python"
     },
     {
+      "from": "tests/unit/analysis/test_score.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_score.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_score.py",
+      "to": "src/prscope/analysis/risk.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_score.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_score.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_score.py",
+      "to": "src/prscope/model/risk.py",
+      "kind": "python"
+    },
+    {
       "from": "tests/unit/analysis/test_test_impact.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -6324,6 +6426,41 @@
     {
       "from": "tests/unit/model/test_paths.py",
       "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_risk_text.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_risk_text.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_risk_text.py",
+      "to": "src/prscope/analysis/risk.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_risk_text.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_risk_text.py",
+      "to": "src/prscope/model/risk.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_risk_text.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_risk_text.py",
+      "to": "src/prscope/reporting/risk.py",
       "kind": "python"
     },
     {

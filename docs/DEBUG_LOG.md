@@ -15,6 +15,14 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 
 ## Entries
 
+## 2026-12-04 · C7.4 · two fixture scores differed from my expectations
+- Reproduce: `uv run pytest -q tests/integration/test_changeset_fixtures.py` failed `test_the_score_from_git` for deleted-module (37, expected 30) and init-packages-version-bump (27, expected 11).
+- Layer: risk (`prscope explain-risk` arrives in C7.5; the factor rows were printed by a throwaway test).
+- Hypotheses: (1) the expectations were copied from RISK_MODEL's R4 and R7, whose repositories are larger: confirmed, deleted-module has N = 3 (8 + 4 + 15 + 2 + 0 + 8 = 37, the floor applies without effect) and the version-bump fixture has N = 16 with fan-in 0 for 9 of 15 others (4 + 2 + 9 + 2 + 5 + 5 = 27); (2) a scoring defect: refuted, every row follows RISK_MODEL §3 by hand.
+- Root cause: wrong expectations in the test, not the code (honest-impact 11).
+- Fix: the expectations, with their sums in comments; same commit as C7.4.
+- Recognize it next time: compute a fixture's rows by hand before writing its expected total.
+
 ## 2026-12-04 · C7.4 prerequisite · two checks failed while adding roots-suspect
 - Reproduce: (1) `uv run pytest -q` failed `tests/integration/test_self_graph.py`: PRScope found the edge `src/prscope/analysis/graph.py -> src/prscope/model/changes.py` that repo_graph did not. (2) `verify` failed `test_codes_and_severities_match_the_data_model_table` after the DATA_MODEL §3 edit.
 - Layer: tooling and docs, not the product.

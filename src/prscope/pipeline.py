@@ -28,7 +28,7 @@ from prscope.analysis.init_change import is_active
 from prscope.analysis.parse_cache import ParseCache
 from prscope.analysis.report_graph import report_graph
 from prscope.analysis.resolver import resolve
-from prscope.analysis.risk import measure
+from prscope.analysis.risk import measure, score
 from prscope.analysis.roots import Layout, build_layout
 from prscope.analysis.test_impact import related_tests
 from prscope.git.changes import ShallowHistory, behind_base, changed_files
@@ -59,7 +59,7 @@ from prscope.model.report import (
     Tool,
 )
 from prscope.model.resolution import Resolution
-from prscope.model.risk import RawFactors, RiskInputs
+from prscope.model.risk import RawFactors, Risk, RiskInputs
 
 
 @dataclass(frozen=True, slots=True)
@@ -296,6 +296,7 @@ class BlastView:
     test_dependents: tuple[Affected, ...]  # test files, by (hops, path), for C7
     tests: TestMapping  # related tests, conftest scopes and the unmapped lists (C7.1, C7.2)
     factors: RawFactors  # the six raw potential-impact values and their inputs (C7.3)
+    risk: Risk  # potential change impact: points, floors, level (C7.4)
     changed: tuple[ChangedDependency, ...]  # changed files that depend on others, by path
     findings: tuple[Finding, ...]  # by (code, subject, evidence)
     merge_base_parsed: int  # changed Python files read at the merge-base (ADR-0007)
@@ -354,6 +355,31 @@ def _blast(repo: Path, found: ChangesResult) -> tuple[BlastView, HeadParse]:
         radius,
         projects={n.path: head_layout.project_of(n.path) for n in graph.graph.nodes},
     )
+    diagnostics = tuple(sorted(notes, key=Diagnostic.sort_key))
+    factors = measure(
+        RiskInputs(
+            files=changes.files,
+            radius=radius,
+            tests=tests,
+            findings=ordered,
+            population=tuple(sorted(p for p in stage.at_merge_base if role(p) is Role.SOURCE)),
+            active_inits=tuple(
+                key for key, before, after in stage.init_contents if is_active(before, after)
+            ),
+            diagnostics=diagnostics,
+            strong_directories=tuple(
+                sorted(
+                    {
+                        directory
+                        for item in graph.possibly_internal
+                        if item.strength == "strong"
+                        for directory in item.candidates
+                    }
+                )
+            ),
+        ),
+        graph.graph,
+    )
     view = BlastView(
         changes=changes,
         head=graph,
@@ -361,23 +387,12 @@ def _blast(repo: Path, found: ChangesResult) -> tuple[BlastView, HeadParse]:
         affected=radius.affected,
         test_dependents=radius.test_dependents,
         tests=tests,
-        factors=measure(
-            RiskInputs(
-                files=changes.files,
-                radius=radius,
-                tests=tests,
-                findings=ordered,
-                population=tuple(sorted(p for p in stage.at_merge_base if role(p) is Role.SOURCE)),
-                active_inits=tuple(
-                    key for key, before, after in stage.init_contents if is_active(before, after)
-                ),
-            ),
-            graph.graph,
-        ),
+        factors=factors,
+        risk=score(factors),
         changed=radius.changed,
         findings=ordered,
         merge_base_parsed=stage.base_parsed.listed,
-        diagnostics=tuple(sorted(notes, key=Diagnostic.sort_key)),
+        diagnostics=diagnostics,
     )
     return view, stage
 

@@ -1,0 +1,102 @@
+"""Reason sentences for potential change impact (RISK_MODEL §1-§4, A15, honest-impact 6-7):
+fixed templates, one per factor, kept at 0 points; renderers own the words."""
+
+from __future__ import annotations
+
+import re
+
+from prscope.analysis.risk import score
+from prscope.model.risk import FactorId, FloorId, RawFactor, RawFactors
+from prscope.reporting.risk import floor_sentences, reason_sentence, risk_sentences
+
+FORBIDDEN = re.compile(
+    r"will break|broken by|\bbug|probability|likelihood|safe to merge|covered by|\bcovers?\b",
+    re.I,
+)
+
+
+def _raw(**counts: int) -> RawFactors:
+    c = {"direct": 0, "conditional": 0, "affected": 0, "population": 6, "below": 0,
+         "fan_in": 0, "changed": 1, "untested": 0, "pinit": 0, **counts}  # fmt: skip
+    others = max(1, c["population"] - 1)
+    factors = (
+        RawFactor(FactorId.DIRECT_REACH, c["direct"], tuple(sorted({
+            "direct": c["direct"], "conditional": c["conditional"], "package_init_only": 0,
+            "type_checking_only": 0}.items())), ()),
+        RawFactor(FactorId.TRANSITIVE_REACH, c["affected"], tuple(sorted({
+            "affected": c["affected"], "population": c["population"], "denominator": 40,
+            "through_package_init": c["pinit"], "package_init_only": 0,
+            "type_checking_only": 0}.items())), ()),
+        RawFactor(FactorId.HUB_POSITION, c["below"], tuple(sorted({
+            "below": c["below"], "fan_in": c["fan_in"], "others": others,
+            "population": c["population"]}.items())), ("src/auth.py",)),
+        RawFactor(FactorId.CHANGE_BREADTH, c["changed"], (("changed", c["changed"]),
+                  ("deleted", 0), ("renamed", 0)), ()),
+        RawFactor(FactorId.TEST_GAP, c["untested"], (("live", c["changed"]),
+                  ("untested", c["untested"])), ("src/a.py",) * min(1, c["untested"])),
+        RawFactor(FactorId.STRUCTURAL_FLAGS, 0, (), ()),
+    )  # fmt: skip
+    return RawFactors(factors, source_changed=c["changed"] > 0, floor_conditions=())
+
+
+def test_r0_sentences() -> None:
+    risk = score(_raw(direct=3, affected=4, below=5, fan_in=3))
+    assert risk_sentences(risk) == [
+        "3 modules import a changed module directly.",
+        "4 of 6 source modules import a changed module directly or through other modules.",
+        "src/auth.py is imported by 3 modules; 5 of the 5 other source modules are "
+        "imported by fewer.",
+        "1 Python source module changed.",
+        "Every changed source module has a test file that imports it.",
+        "No structural flags.",
+    ]
+
+
+def test_counts_conditional_and_package_init_reach_are_disclosed() -> None:
+    risk = score(
+        _raw(direct=1, conditional=1, affected=12, population=40, pinit=11, untested=1, changed=2)
+    )
+    sentences = risk_sentences(risk)
+    assert sentences[0] == "1 module imports a changed module directly (1 of them conditionally)."
+    assert sentences[1] == (
+        "12 of 40 source modules import a changed module directly or through other modules "
+        "(11 of them only through package initialisation)."
+    )
+    assert sentences[4] == "1 changed source module has no test file that imports it."
+
+
+def test_flags_are_named() -> None:
+    raw = _raw()
+    flags = RawFactor(
+        FactorId.STRUCTURAL_FLAGS,
+        12,
+        (("import_no_longer_resolves", 8), ("packaging_changed", 4)),
+        ("import_no_longer_resolves", "packaging_changed"),
+    )
+    raw = RawFactors((*raw.factors[:5], flags), True, ())
+    factor = score(raw).factors[5]
+    assert reason_sentence(factor) == "Flags: import-no-longer-resolves, packaging-changed."
+
+
+def test_no_python_source_change_is_one_statement() -> None:
+    risk = score(_raw(changed=0))
+    assert risk_sentences(risk) == ["No Python source module changed; no impact was scored."]
+
+
+def test_floor_sentences() -> None:
+    raw = _raw()
+    truncated = RawFactors(raw.factors, True, (FloorId.ANALYSIS_TRUNCATED,))
+    assert floor_sentences(score(truncated)) == [
+        "Analysis truncated; the score is a lower bound, raised to at least 30 (medium)."
+    ]
+    resolved = RawFactors(raw.factors, True, (FloorId.IMPORT_NO_LONGER_RESOLVES,))
+    assert floor_sentences(score(resolved)) == [
+        "An import no longer resolves; the score is raised to at least 30 (medium)."
+    ]
+    assert floor_sentences(score(raw)) == []
+
+
+def test_no_sentence_uses_a_forbidden_word() -> None:
+    risk = score(_raw(direct=40, affected=30, untested=3, below=5, fan_in=9))
+    for sentence in risk_sentences(risk) + floor_sentences(risk):
+        assert not FORBIDDEN.search(sentence), sentence
