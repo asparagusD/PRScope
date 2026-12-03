@@ -486,6 +486,19 @@
       ]
     },
     {
+      "id": "src/prscope/analysis/imports.py",
+      "layer": "analysis",
+      "purpose": "Iterative import extraction with an explicit context stack: one record per import name, from and star forms, relative levels, __future__ ignored, statements capped before duplicates merge to the first line; sorted output",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "ast",
+        "prscope.model.diagnostics",
+        "prscope.model.imports",
+        "prscope.model.policy"
+      ]
+    },
+    {
       "id": "src/prscope/analysis/parser.py",
       "layer": "analysis",
       "purpose": "Guarded parse of untrusted bytes: size cap first, NUL and PEP 263/BOM decoding checks, ast.parse on the bytes with a placeholder filename and warnings suppressed; every failure becomes one diagnostic with line and exception type, never text",
@@ -687,7 +700,7 @@
     {
       "id": "src/prscope/model/policy.py",
       "layer": "model",
-      "purpose": "Policy module, ingest part: file, count, byte and path limits, git timeout and rename settings, each naming its ADR",
+      "purpose": "Policy module, ingest part: file, count, byte and path limits, git timeout and rename settings, each naming its ADR; ParsePolicy with the per-file import cap",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1096,6 +1109,25 @@
       ]
     },
     {
+      "id": "tests/unit/analysis/test_imports.py",
+      "layer": "tests",
+      "purpose": "Tests import extraction: SPEC F2 forms, import lists, parenthesised from-lists, relative dots, __future__, nested positions, IR worked examples, first-line merge, 5,000-import cap and a 10,000-level expression walked without recursion",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "ast",
+        "prscope.analysis.imports",
+        "prscope.analysis.imports.extract_imports",
+        "prscope.analysis.parser",
+        "prscope.analysis.parser.parse_module",
+        "prscope.model.diagnostics",
+        "prscope.model.imports",
+        "prscope.model.policy",
+        "pytest",
+        "textwrap"
+      ]
+    },
+    {
       "id": "tests/unit/analysis/test_parser.py",
       "layer": "tests",
       "purpose": "Tests the guarded parse: syntax-error line without text, NUL bytes, deep nesting in a child process, oversize refused unread, latin-1, BOM, unknown codec, newer syntax, warnings silenced, placeholder filename, catalogue files read from git",
@@ -1492,6 +1524,31 @@
     },
     {
       "from": "src/prscope/analysis/classify.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/imports.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/imports.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/imports.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/imports.py",
+      "to": "src/prscope/model/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/imports.py",
       "to": "src/prscope/model/policy.py",
       "kind": "python"
     },
@@ -2092,6 +2149,46 @@
     },
     {
       "from": "tests/unit/analysis/test_classify.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_imports.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_imports.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_imports.py",
+      "to": "src/prscope/analysis/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_imports.py",
+      "to": "src/prscope/analysis/parser.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_imports.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_imports.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_imports.py",
+      "to": "src/prscope/model/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_imports.py",
       "to": "src/prscope/model/policy.py",
       "kind": "python"
     },

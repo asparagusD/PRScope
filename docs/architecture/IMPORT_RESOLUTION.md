@@ -55,7 +55,7 @@ The index is built per snapshot, from the snapshot's tree entries only (A18):
 6. **Merge (ADR-0005).** Statements yielding the same `(importer, target, kind)` merge into one edge. An `import` edge and a `package-init` edge to the same target stay **separate edges**, so one kind's evidence never strengthens the other's.
    - **basis:** the strongest of that kind's bases, since one unconditional statement is sufficient evidence for that kind;
    - **reasons:** the union of the reasons of the statements at that basis, sorted;
-   - **lines:** every source line, sorted.
+   - **lines:** the line of every distinct record, sorted. Records identical in form, module, names, level and context are one record with the first line (C4.3), so repeating the same statement in the same context adds no line.
 7. **Traversal.** Package-init edges are traversed like any followed edge. An affected node whose every followed path contains a package-init edge is `package_init_only`. It is listed separately and not scored (A5, ADR-0009).
 
 ## 5. Absolute imports
