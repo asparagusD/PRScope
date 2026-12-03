@@ -33,7 +33,7 @@ Time: planned 5 (1.5 in the close brief) / actual 0.6 (about 36 min). Measured f
 - [x] C2.5 CI
 
 ## C3 git layer
-Time: planned 6 / actual —
+Time: planned 6 (1.5 in the close brief) / actual 1.0 (about 1 h 0 min). Measured from git: the branch was created 20:15 +0600 (reflog), as the first step of the C3 plan; first commit 20:27; merge 60edcc6 at 21:14; close finished about 21:15. CI: run 47135540224 green on ubuntu and windows × Python 3.11 and 3.15 at e8ab3c7.
 Gate: G1 (exact and injection-proof): **G1: PASS** (2026-12-03, docs/TEST_REPORT.md; CI run 47134061841 green on ubuntu and windows × Python 3.11 and 3.15)
 - [x] C3.1 model types. Deviation from the C3.1 brief, kept to ADR-0002, DATA_MODEL §1 and THREAT_MODEL T5 after a second opinion: paths decode as strict UTF-8 (not surrogateescape) and a newline or other C0 control character gives `path-rejected`; the policy lives in `model/policy.py`, not `src/prscope/policy.py` (ARCHITECTURE layer table, repo-graph reporting rule).
 - [x] C3.2 git runner (ADR-0018: `--attr-source` on the empty tree, git 2.43.0 or newer; the dubious-ownership retry is not verified locally).
