@@ -12,7 +12,7 @@ from hypothesis import strategies as st
 
 from prscope.analysis.graph import GraphResult, build_graph
 from prscope.analysis.imports import extract_imports
-from prscope.analysis.roots import build_layout
+from prscope.analysis.roots import Project, RootsConfig, build_layout
 from prscope.model.basis import Basis
 from prscope.model.changes import Role
 from prscope.model.diagnostics import Code
@@ -369,3 +369,39 @@ def test_roots_suspect_from_strong_possibly_internal_matches() -> None:
     assert _suspect(_build(repo(3, 31))) == []  # 300 < 310
     assert _suspect(_build(repo(20, 400))) == ["possibly-internal"]  # the count alone
     assert _suspect(_build(repo(0, 5))) == []
+
+
+def test_a_known_namespace_portion_is_not_a_strong_match_adr_0026() -> None:
+    # A28: `src/ns` is a portion of `ns` under root `src`; `plugin` may come from another
+    # portion installed elsewhere, so the roots are not wrong.
+    files = {"src/ns/mod.py": "", "src/main.py": "from ns import plugin\n"}
+    result = _build(files)
+    assert _lookalikes(result) == []
+    assert _suspect(result) == []
+    rooted_at_dot = {"ns/mod.py": "", "app.py": "from ns import plugin\n"}
+    assert _lookalikes(_build(rooted_at_dot)) == []
+
+
+def test_a_same_named_directory_outside_the_roots_stays_strong_adr_0026() -> None:
+    files = {"src/ns/mod.py": "", "lib/ns/extra.py": "", "src/main.py": "from ns import plugin\n"}
+    assert _lookalikes(_build(files)) == [("ns", "strong", 1, ("lib/ns",))]
+
+
+def test_a_pr_adding_init_turns_the_namespace_into_a_package_adr_0026() -> None:
+    # With src/ns/__init__.py, `plugin` is unresolved-internal, not external: no match.
+    files = {
+        "src/ns/__init__.py": "",
+        "src/ns/mod.py": "",
+        "src/main.py": "from ns import plugin\n",
+    }
+    assert _lookalikes(_build(files)) == []
+
+
+def test_another_projects_portion_still_signals_adr_0026() -> None:
+    # Only portions under roots in the importer's own search order are excused.
+    files = {"a/src/ns/mod.py": "", "b/src/use.py": "import ns.thing\n"}
+    paths = [RepoPath(p) for p in files]
+    outcomes = {p: extract_imports(ast.parse(files[p.value])) for p in paths}
+    config = RootsConfig(projects=(Project("a", ("a/src",)), Project("b", ("b/src",))))
+    result = build_graph(paths, outcomes, build_layout(paths, config))
+    assert _lookalikes(result) == [("ns", "strong", 1, ("a/src/ns",))]

@@ -413,6 +413,11 @@
       "purpose": "ADR: the exact name tests.py (Django startapp) joins the default test patterns; *_tests.py and test*.py stay out; amends ADR-0008"
     },
     {
+      "id": "docs/adr/ADR-0026-namespace-portions-are-not-lookalikes.md",
+      "layer": "docs",
+      "purpose": "ADR: a name's own namespace portions under the importers' roots are not strong possibly-internal matches (no roots-suspect or floor from them); supersedes ADR-0015, rest unchanged"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"

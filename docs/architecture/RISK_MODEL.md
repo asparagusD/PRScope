@@ -100,7 +100,7 @@ Each flag counts once (present or absent). Flags are raised only by changed **so
 | Floor id | Condition | Minimum |
 |---|---|---|
 | `import-no-longer-resolves` | at least one `import-no-longer-resolves` finding not caused by roots changed in the PR (ADR-0007) | 30 (medium) |
-| `analysis-truncated` | any limit dropped or skipped nodes (`too-many-files`, `limit-hit`, the parse budget), or a strong `possibly-internal` match names a changed module's package (ADR-0015); the score is then a **lower bound** and the report says so | 30 (medium) |
+| `analysis-truncated` | any limit dropped or skipped nodes (`too-many-files`, `limit-hit`, the parse budget), or a strong `possibly-internal` match names a changed module's package (ADR-0015, strong as ADR-0026 defines it); the score is then a **lower bound** and the report says so | 30 (medium) |
 
 A module that still imports a deleted or renamed module is the clearest potential impact this tool can see, so it must never sit in the low band. A cut analysis cannot claim LOW either. `Floor.applied` is true when the condition holds. Whether the floor raised the score is visible as `score > pre_floor`.
 

@@ -56,12 +56,32 @@ def _names(by_file: dict[RepoPath, set[str]]) -> NamesByFile:
     return tuple((path, tuple(sorted(by_file[path]))) for path in sorted(by_file))
 
 
+def _portions(external: Mapping[RepoPath, set[str]], layout: Layout) -> dict[str, set[str]]:
+    """ADR-0026: for each external top-level name, the directories that are its namespace
+    portions in this snapshot's layout, under a root in the search order of a file that
+    imports it. Resolution saw them, so they say nothing about wrong roots."""
+    found: dict[str, set[str]] = {}
+    for path, names in external.items():
+        order = layout.search_order(path)
+        for top in {name.split(".")[0] for name in names}:
+            for root in order:
+                if layout.index(root).is_namespace(top):
+                    portion = top if root == "." else f"{root}{SEPARATOR}{top}"
+                    found.setdefault(top, set()).add(portion)
+    return found
+
+
 def _lookalikes(
-    names: set[str], python: Iterable[str], policy: GraphPolicy
+    names: set[str],
+    python: Iterable[str],
+    policy: GraphPolicy,
+    portions: Mapping[str, set[str]],
 ) -> tuple[PossiblyInternal, ...]:
-    """IR §7 rule 4, ADR-0015: an external top-level name that equals a directory holding
-    ``.py`` files (strong, namespace directories included) or a module stem (weak) in
-    either snapshot. External names are never stdlib names, so weak matches exclude them."""
+    """IR §7 rule 4, ADR-0015 as superseded by ADR-0026: an external top-level name that
+    equals a directory holding ``.py`` files (strong, namespace directories included,
+    except the name's own namespace portions under the importers' roots) or a module stem
+    (weak) in either snapshot. External names are never stdlib names, so weak matches
+    exclude them."""
     directories: dict[str, set[str]] = {}
     stems: dict[str, set[str]] = {}
     for path in python:
@@ -72,7 +92,7 @@ def _lookalikes(
             stems.setdefault(filename.removesuffix(PY_SUFFIX), set()).add(path)
     found = []
     for name in sorted(names):
-        strong = directories.get(name, set())
+        strong = directories.get(name, set()) - portions.get(name, set())
         matches = sorted(strong or stems.get(name, set()))
         if matches:
             cap = policy.max_possibly_internal_candidates
@@ -190,7 +210,7 @@ def build_graph(
         )
     tops = {name.split(".")[0] for _, names in external.items() for name in names}
     every = {p.value for p in python} | {p.value for p in other_snapshot}
-    lookalikes = _lookalikes(tops, sorted(every), policy)
+    lookalikes = _lookalikes(tops, sorted(every), policy, _portions(external, layout))
     for item in lookalikes:  # one per name; the path names the first candidate
         where = RepoPath(item.candidates[0])
         notes.add(Diagnostic.of(Code.POSSIBLY_INTERNAL, path=where, detail=item.strength))
