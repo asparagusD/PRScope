@@ -3,7 +3,7 @@
 Tick an item in the same commit that completes it (atomic-commit skill). Times are in hours. "Planned" is set at the start of a chunk, and "actual" when it closes. A chunk more than 50% over its plan cuts from the safe-to-cut list in CLAUDE.md, recorded under "Cuts".
 
 ## C0 foundation
-Time: planned 6 / actual — (not tracked for C0)
+Time: planned 1.5 / actual 1.0. Measured from git and file timestamps: the C0 plan began about 17:05 +0600; first commit 17:09; last C0 commit 18:00; close 18:05.
 - [x] C0.1 environment + repo
 - [x] C0.2 design skills
 - [x] C0.3 MCP servers + reviewer
@@ -180,5 +180,24 @@ Starting positions from the C0 brief and the C0 plan. Each is to be decided in C
 
 ## Follow-ups
 - Publish PRScope to PyPI.
-- Run `gh auth refresh -s workflow` before the first push that adds `.github/workflows/` (the gh token lacks the workflow scope).
+- ~~Run `gh auth refresh -s workflow` before the first push that adds `.github/workflows/`~~ Done: `gh auth status` lists the `workflow` scope (C0 close).
 - Decide in C1 whether to narrow the repo-graph `urllib` rule to `urllib.request` (second opinion, C0.4).
+
+## Errata
+History is never rewritten; known faults in pushed commits are recorded here.
+- **Subjects over the 72-character limit.** Six subjects are longer than the CLAUDE.md format allows:
+  - 64bc00f (90 characters);
+  - 1c36af3 (82);
+  - 0e8a869 and 222d27f (75 each);
+  - 047b056 and d3f4e40 (80 each).
+
+  All were the headers dictated for C0. From C1 on, subjects stay at 72 characters or fewer, and a part a/b commit gets a distinct subject.
+- **Older body format.** 64bc00f through 222d27f predate the bulleted body format set in CLAUDE.md at C0.5. They use prose paragraphs under the same headings (Chunk, What, Why, Alternatives, How verified, Notes).
+- **Commits over the ~200-line rule:**
+  - 0e8a869: 1,025 lines, the repo-graph tool in one part;
+  - 779aada: 316 lines, where the C0.5 brief asked for one commit;
+  - d3f4e40: 351 lines of templates.
+
+  Vendored and generated files are excluded from these counts.
+- **Wrong line count.** The cf09761 body says CLAUDE.md is 169 lines; it was 168.
+- **No PROGRESS tick in C0.1–C0.6.** Those commits have none because docs/PROGRESS.md was only created in C0.7 (d3f4e40), which ticked all seven.
