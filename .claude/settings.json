@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "skillOverrides": {
+    "design-taste-frontend": "off",
+    "stageshow": "user-invocable-only"
+  }
+}
