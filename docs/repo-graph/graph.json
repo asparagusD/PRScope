@@ -1,0 +1,376 @@
+{
+  "schema": 1,
+  "generator": "tools/repo_graph/build.py",
+  "nodes": [
+    {
+      "id": ".claude/agents/impeccable-asset-producer.md",
+      "layer": "claude",
+      "purpose": "Vendored Impeccable subagent that turns approved mock crops into clean reusable raster assets"
+    },
+    {
+      "id": ".claude/agents/impeccable-documenter.md",
+      "layer": "claude",
+      "purpose": "Vendored Impeccable subagent that writes DESIGN.md and its sidecar from a finished build"
+    },
+    {
+      "id": ".claude/agents/impeccable-finish-reviewer.md",
+      "layer": "claude",
+      "purpose": "Vendored Impeccable subagent that reviews a finished build against its direction contract (no edit tools)"
+    },
+    {
+      "id": ".claude/agents/impeccable-manual-edit-applier.md",
+      "layer": "claude",
+      "purpose": "Vendored Impeccable subagent that applies live-mode copy edits to source and returns JSON results"
+    },
+    {
+      "id": ".claude/agents/impeccable-motion-reviewer.md",
+      "layer": "claude",
+      "purpose": "Vendored Impeccable subagent that reviews captured motion frames for timing, continuity and reduced motion"
+    },
+    {
+      "id": ".claude/agents/second-opinion.md",
+      "layer": "claude",
+      "purpose": "Project subagent: read-only staff-engineer or design-director reviewer that argues against a proposal and ends with a verdict"
+    },
+    {
+      "id": ".claude/hooks-disabled/impeccable.hooks.json",
+      "layer": "claude",
+      "purpose": "Inert copy of the three hooks Impeccable's installer tried to enable; parked until C9.1 decides"
+    },
+    {
+      "id": ".claude/settings.json",
+      "layer": "claude",
+      "purpose": "Committed Claude Code project settings: skillOverrides that switch off design-taste-frontend and make stageshow user-invocable only"
+    },
+    {
+      "id": ".claude/skills/THIRD_PARTY_NOTICES.md",
+      "layer": "claude",
+      "purpose": "Licences and notices for the vendored skills, and the list of third-party files kept out of git"
+    },
+    {
+      "id": ".claude/skills/animate/**",
+      "layer": "claude",
+      "purpose": "Vendored Emil Kowalski skill (MIT): builds an animation by deciding purpose, tool, properties, curve and interruption",
+      "files": 2
+    },
+    {
+      "id": ".claude/skills/animation-performance/**",
+      "layer": "claude",
+      "purpose": "Vendored Emil Kowalski skill (MIT): keeps web animations within the frame budget and diagnoses jank",
+      "files": 1
+    },
+    {
+      "id": ".claude/skills/animation-vocabulary/**",
+      "layer": "claude",
+      "purpose": "Vendored Emil Kowalski skill (MIT): glossary mapping vague motion descriptions to their exact terms",
+      "files": 1
+    },
+    {
+      "id": ".claude/skills/break-ui/**",
+      "layer": "claude",
+      "purpose": "Vendored Emil Kowalski skill (MIT): stress-tests UI with worst-case data behind a dev-only toggle",
+      "files": 2
+    },
+    {
+      "id": ".claude/skills/design-taste-frontend/**",
+      "layer": "claude",
+      "purpose": "Vendored taste skill 2.5.1 (MIT): marketing-site builder rules, scripts and checker; switched off, assets kept local",
+      "files": 37
+    },
+    {
+      "id": ".claude/skills/emil-design-eng/**",
+      "layer": "claude",
+      "purpose": "Vendored Emil Kowalski skill (MIT): UI polish and animation decision philosophy",
+      "files": 1
+    },
+    {
+      "id": ".claude/skills/find-animation-opportunities/**",
+      "layer": "claude",
+      "purpose": "Vendored Emil Kowalski skill (MIT): read-only search for places that should or should not animate",
+      "files": 1
+    },
+    {
+      "id": ".claude/skills/frontend-design/**",
+      "layer": "claude",
+      "purpose": "Vendored Anthropic skill (Apache-2.0): visual design direction guidance",
+      "files": 2
+    },
+    {
+      "id": ".claude/skills/gsap-core/**",
+      "layer": "claude",
+      "purpose": "Vendored official GSAP skill (MIT): core tween API, eases, stagger and matchMedia",
+      "files": 1
+    },
+    {
+      "id": ".claude/skills/gsap-frameworks/**",
+      "layer": "claude",
+      "purpose": "Vendored official GSAP skill (MIT): GSAP lifecycle and cleanup in Vue, Nuxt and Svelte",
+      "files": 1
+    },
+    {
+      "id": ".claude/skills/gsap-performance/**",
+      "layer": "claude",
+      "purpose": "Vendored official GSAP skill (MIT): transform-first, batching and cleanup performance rules",
+      "files": 1
+    },
+    {
+      "id": ".claude/skills/gsap-plugins/**",
+      "layer": "claude",
+      "purpose": "Vendored official GSAP skill (MIT): plugin registration and Flip, ScrollTo, SplitText, DrawSVG and others",
+      "files": 1
+    },
+    {
+      "id": ".claude/skills/gsap-scrolltrigger/**",
+      "layer": "claude",
+      "purpose": "Vendored official GSAP skill (MIT): ScrollTrigger scrub, pin, batch and cleanup",
+      "files": 1
+    },
+    {
+      "id": ".claude/skills/gsap-timeline/**",
+      "layer": "claude",
+      "purpose": "Vendored official GSAP skill (MIT): timelines, position parameter, labels and nesting",
+      "files": 1
+    },
+    {
+      "id": ".claude/skills/impeccable/**",
+      "layer": "claude",
+      "purpose": "Vendored Impeccable 4.13.1 skill (Apache-2.0): design critique/audit/polish commands, references and the detector launcher",
+      "files": 63
+    },
+    {
+      "id": ".claude/skills/improve-animations/**",
+      "layer": "claude",
+      "purpose": "Vendored Emil Kowalski skill (MIT): read-only motion audit that writes implementation plans",
+      "files": 3
+    },
+    {
+      "id": ".claude/skills/mcp-usage/SKILL.md",
+      "layer": "claude",
+      "purpose": "Project skill: which MCP server to use for which check, safety rules, fallbacks and evidence format"
+    },
+    {
+      "id": ".claude/skills/review-animations/**",
+      "layer": "claude",
+      "purpose": "Vendored Emil Kowalski skill (MIT, invoked by name only): reviews motion code against a high craft bar",
+      "files": 2
+    },
+    {
+      "id": ".claude/skills/stageshow/**",
+      "layer": "claude",
+      "purpose": "Vendored Stageshow 1.1.1 (MIT with exceptions): React kit and Playwright filming scripts for faux product UI demos",
+      "files": 366
+    },
+    {
+      "id": ".claude/skills/svelte-core-bestpractices/**",
+      "layer": "claude",
+      "purpose": "Vendored official Svelte skill (MIT): Svelte 5 runes and component best practices",
+      "files": 10
+    },
+    {
+      "id": ".claude/skills/webapp-testing/**",
+      "layer": "claude",
+      "purpose": "Vendored Anthropic skill (Apache-2.0): Python Playwright helpers for testing local web apps",
+      "files": 6
+    },
+    {
+      "id": ".gitattributes",
+      "layer": "meta",
+      "purpose": "Git attributes: LF line endings for all text, binary handling for images and fonts"
+    },
+    {
+      "id": ".gitignore",
+      "layer": "meta",
+      "purpose": "Git ignore rules: Python and Node build output, env files, editor/OS files, local-only third-party skill files and tool state"
+    },
+    {
+      "id": ".mcp.json",
+      "layer": "meta",
+      "purpose": "Project-scope MCP server registry: seven development servers, GitHub read-only via a headers helper, no credentials"
+    },
+    {
+      "id": "LICENSE",
+      "layer": "meta",
+      "purpose": "MIT licence for PRScope"
+    },
+    {
+      "id": "README.md",
+      "layer": "meta",
+      "purpose": "Project front page: one-sentence description, pre-release warning and links to the spec and licence"
+    },
+    {
+      "id": "docs/MCP.md",
+      "layer": "docs",
+      "purpose": "MCP server table, exact install commands, licence and maintenance checks, safety rules and the GitHub auth decision"
+    },
+    {
+      "id": "docs/SPEC.md",
+      "layer": "docs",
+      "purpose": "PRScope build specification: product behaviour source of truth for sections 1-7 and 9-14"
+    },
+    {
+      "id": "docs/design/SKILL_NOTES.md",
+      "layer": "docs",
+      "purpose": "How each installed design and motion skill is typed, what it runs, where it came from and which were skipped"
+    },
+    {
+      "id": "docs/repo-graph/REPO_MAP.md",
+      "layer": "docs",
+      "purpose": "Generated repository map: directory tree, layer flowchart and file inventory with imports and dependents"
+    },
+    {
+      "id": "docs/repo-graph/graph.json",
+      "layer": "docs",
+      "purpose": "Generated repository graph: nodes with layer and purpose, typed edges and external modules per file"
+    },
+    {
+      "id": "docs/repo-graph/purposes.json",
+      "layer": "docs",
+      "purpose": "Hand-written one-line purpose for every file, with /** keys covering vendored folders"
+    },
+    {
+      "id": "skills-lock.json",
+      "layer": "meta",
+      "purpose": "Lockfile written by the skills CLI: source, commit and content hash of each vendored skill for `npx skills install`"
+    },
+    {
+      "id": "tools/dev.py",
+      "layer": "tools",
+      "purpose": "Standard-library task runner for development tasks (graph, graph-query, graph-check)",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "pathlib",
+        "subprocess",
+        "sys"
+      ]
+    },
+    {
+      "id": "tools/mcp/github-headers.mjs",
+      "layer": "tools",
+      "purpose": "headersHelper for the GitHub MCP server: prints an Authorization header from `gh auth token`, never stored",
+      "modules": [
+        "node:child_process"
+      ]
+    },
+    {
+      "id": "tools/repo_graph/build.py",
+      "layer": "tools",
+      "purpose": "Builds the repo graph from git-listed files: Python, JS/TS, workflow, entry-point, package-data and fixture edges; writes graph.json and REPO_MAP.md",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "argparse",
+        "ast",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "dataclasses.field",
+        "json",
+        "pathlib",
+        "posixpath",
+        "re",
+        "subprocess",
+        "sys",
+        "tomllib"
+      ]
+    },
+    {
+      "id": "tools/repo_graph/check.py",
+      "layer": "tools",
+      "purpose": "Drift and rule check: regenerates the graph in memory and fails on stale outputs, files without a purpose or forbidden edges",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "argparse",
+        "build",
+        "build.build",
+        "build.glob_match",
+        "build.graph_json",
+        "build.read_text",
+        "build.repo_map",
+        "json",
+        "pathlib",
+        "sys"
+      ]
+    },
+    {
+      "id": "tools/repo_graph/query.py",
+      "layer": "tools",
+      "purpose": "Prints one file's purpose, layer, imports, direct and transitive dependents and the workflows that reach it",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "argparse",
+        "build",
+        "build.build",
+        "build.is_workflow",
+        "build.node_layer",
+        "collections",
+        "collections.deque",
+        "pathlib",
+        "sys"
+      ]
+    },
+    {
+      "id": "tools/repo_graph/rules.json",
+      "layer": "tools",
+      "purpose": "Forbidden-edge rules for layers and packages, evaluated by check.py"
+    }
+  ],
+  "edges": [
+    {
+      "from": ".mcp.json",
+      "to": "tools/mcp/github-headers.mjs",
+      "kind": "command"
+    },
+    {
+      "from": "tools/dev.py",
+      "to": "tools/repo_graph/build.py",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tools/dev.py",
+      "to": "tools/repo_graph/check.py",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tools/dev.py",
+      "to": "tools/repo_graph/query.py",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tools/repo_graph/build.py",
+      "to": ".claude/settings.json",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tools/repo_graph/build.py",
+      "to": ".mcp.json",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tools/repo_graph/build.py",
+      "to": "docs/repo-graph/REPO_MAP.md",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tools/repo_graph/build.py",
+      "to": "docs/repo-graph/graph.json",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tools/repo_graph/build.py",
+      "to": "docs/repo-graph/purposes.json",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tools/repo_graph/check.py",
+      "to": "tools/repo_graph/build.py",
+      "kind": "python-sibling"
+    },
+    {
+      "from": "tools/repo_graph/query.py",
+      "to": "tools/repo_graph/build.py",
+      "kind": "python-sibling"
+    }
+  ]
+}
