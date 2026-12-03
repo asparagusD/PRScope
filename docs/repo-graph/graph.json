@@ -423,6 +423,11 @@
       "purpose": "ADR: when the hub's fan-in is above 0, other changed modules count below it (detail also_changed), so adding an importer never lowers the score (RISK_MODEL P3)"
     },
     {
+      "id": "docs/adr/ADR-0028-bounded-path-lists-in-the-report.md",
+      "layer": "docs",
+      "purpose": "ADR: why, strongest_why and origins hold at most 32 entries per report record (head and tail kept, with totals and limiting_edge), and report.json gets a whole-report byte budget"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"

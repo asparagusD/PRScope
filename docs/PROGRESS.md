@@ -86,6 +86,7 @@ Gate: G5 (the score is bounded, monotone, deterministic and explainable): **G5: 
 ## C8 report and action
 Time: planned 10 / actual —
 Gate: G6
+- [ ] C8.0 prerequisites. a: ADR-0028 (bounded path lists in report.json; implemented in C8.1).
 - [ ] C8.1 report.json + validator
 - [ ] C8.2 Markdown
 - [ ] C8.3 summary + render + policy exit
@@ -180,7 +181,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 - **C7 close: the README animation** (safe-to-cut item 1). C7 ran 54% over its close brief (2.7 h against 1.75 h), and every C7 deliverable was already built and gated, so the cut is taken from the first item on the list, which no chunk has started. The README keeps a static image instead.
 
 ## Follow-ups
-- Before C8.1, decide with an ADR how report.json bounds why-path length: every path is kept in full, so a chain of n modules gives about n²/2 path entries (G4 scope note). `max_report_affected` bounds the count only.
+- ~~Before C8.1, decide with an ADR how report.json bounds why-path length: every path is kept in full, so a chain of n modules gives about n²/2 path entries (G4 scope note). `max_report_affected` bounds the count only.~~ Decided in C8.0: ADR-0028 (per-record bound K = 32 plus a whole-report byte budget); C8.1 implements it.
 - ~~Decide the basis of Python 3.15 explicit lazy imports (PEP 810) with an ADR before C7.1 (carried from C6; see the entry below).~~ Done in C7.0: ADR-0024.
 - Add ADR-0007's bulk-added-files fixture (a PR cannot push real importers out of the parse budget with added files) before C7.G.
 - `test_builder_leaves_nothing_outside_its_directory` compares the whole system temp directory, so another application's file can fail it (DEBUG_LOG, C7.G). Narrow it to what git or the builder could write, by an explicit rule, not by loosening.
