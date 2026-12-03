@@ -1,4 +1,8 @@
-"""Shared test configuration: the Hypothesis profiles (docs/architecture/TEST_STRATEGY.md §1).
+"""Shared test configuration (docs/architecture/TEST_STRATEGY.md §1 and §2).
+
+The `repo` fixture builds a catalogue entry once per session: `repo("pair")`.
+
+Hypothesis profiles:
 
 - prscope-dev: fast and derandomized, so `python tools/dev.py verify` is repeatable.
 - prscope-ci: the built-in "ci" profile (derandomized, no deadline, no database) with more
@@ -10,9 +14,13 @@ HYPOTHESIS_PROFILE overrides the choice. No example database is ever written.
 from __future__ import annotations
 
 import os
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 
+import pytest
 from hypothesis import settings
+
+from support.catalogue import CATALOGUE
+from support.repo_builder import BuiltRepo, build
 
 settings.register_profile(
     "prscope-dev",
@@ -32,3 +40,15 @@ def profile_name(environ: Mapping[str, str]) -> str:
 
 
 settings.load_profile(profile_name(os.environ))
+
+
+@pytest.fixture(scope="session")
+def repo(tmp_path_factory: pytest.TempPathFactory) -> Callable[[str], BuiltRepo]:
+    built: dict[str, BuiltRepo] = {}
+
+    def get(name: str) -> BuiltRepo:
+        if name not in built:
+            built[name] = build(CATALOGUE[name], tmp_path_factory.mktemp(name) / "build")
+        return built[name]
+
+    return get

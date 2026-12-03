@@ -482,20 +482,34 @@
     {
       "id": "tests/conftest.py",
       "layer": "tests",
-      "purpose": "Shared pytest configuration: registers and loads the prscope-dev and prscope-ci Hypothesis profiles",
+      "purpose": "Shared pytest configuration: the session repo(name) fixture over the catalogue, and the prscope-dev and prscope-ci Hypothesis profiles",
       "modules": [
         "__future__",
         "__future__.annotations",
         "collections.abc",
         "hypothesis",
         "hypothesis.settings",
-        "os"
+        "os",
+        "pytest",
+        "support.catalogue",
+        "support.repo_builder",
+        "support.repo_builder.build"
       ]
     },
     {
       "id": "tests/support/__init__.py",
       "layer": "tests",
       "purpose": "Marks tests/support as a package of shared test helpers"
+    },
+    {
+      "id": "tests/support/catalogue.py",
+      "layer": "tests",
+      "purpose": "Fixture catalogue (pair, fan-in, chain, no-python-change) with each entry's expected changes and SPEC blast radius",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "support.repo_builder"
+      ]
     },
     {
       "id": "tests/support/repo_builder.py",
@@ -514,6 +528,20 @@
         "shutil",
         "subprocess",
         "typing"
+      ]
+    },
+    {
+      "id": "tests/support/test_catalogue.py",
+      "layer": "tests",
+      "purpose": "Tests that every catalogue entry builds, its expected changes equal git diff -M, chain is the SPEC F3 example, and repo() caches",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "pytest",
+        "support.catalogue",
+        "support.repo_builder",
+        "support.repo_builder.git"
       ]
     },
     {
@@ -707,6 +735,26 @@
       "from": "src/prscope/cli.py",
       "to": "src/prscope/__init__.py",
       "kind": "python"
+    },
+    {
+      "from": "tests/conftest.py",
+      "to": "tests/support/catalogue.py",
+      "kind": "python-sibling"
+    },
+    {
+      "from": "tests/conftest.py",
+      "to": "tests/support/repo_builder.py",
+      "kind": "python-sibling"
+    },
+    {
+      "from": "tests/support/catalogue.py",
+      "to": "README.md",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/support/test_catalogue.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
     },
     {
       "from": "tests/test_hypothesis_profiles.py",

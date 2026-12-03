@@ -28,7 +28,7 @@ Gate: G0 (design complete and reviewed): **G0: PASS** (2026-12-03, docs/TEST_REP
 Time: planned 5 / actual —
 - [x] C2.1 project + package
 - [x] C2.2 verify + static-only scan
-- [ ] C2.3 fixture repository builder
+- [x] C2.3 fixture repository builder
 - [ ] C2.4 CLI walking skeleton
 - [ ] C2.5 CI
 
@@ -188,6 +188,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 - In C8.6, check whether `GET /pulls/{n}` needs Contents read under the publish permissions (ADR-0012).
 - Bring `tools/repo_graph/` under ruff lint and format in its own commit. C2.2 excludes it; at 100 columns it has 23 findings, 21 of them in build.py.
 - In C2.3 or later, add an autouse guard that refuses non-loopback sockets in tests ("no network in any test"). C2.2's brief did not include it.
+- In C6.1, add SPEC §11 case 3's linear `d → c → b → a` as its own catalogue entry. The C2.3 brief gave the name `chain` to the SPEC §5 F3 example, while TEST_STRATEGY §3 uses `chain` for the linear one; rename one of them and update TEST_STRATEGY then.
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
