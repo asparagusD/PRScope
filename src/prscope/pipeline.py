@@ -4,8 +4,9 @@ This is the only module besides cli that may use both git and analysis (ARCHITEC
 The git stages are real (C3.5): both commits are resolved and the changed files come from
 the merge-base. The parse stage is real (C4.5): the head snapshot is parsed in ADR-0007's
 order through a blob-keyed cache. The head graph is real (C5.5): roots from the head tree
-(configuration arrives in C7.5), every record resolved. The blast radius, tests and the
-score are still stubs, so the report is ``incomplete``.
+(configuration arrives in C7.5), every record resolved. ``blast_at`` adds the blast
+radius, with ghosts as seeds (C6.3). The report's blast radius, tests and score are still
+stubs, so the report is ``incomplete``.
 """
 
 from __future__ import annotations
@@ -17,11 +18,12 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from prscope import __version__
+from prscope.analysis.blast_radius import dependents
 from prscope.analysis.classify import role
 from prscope.analysis.graph import GraphResult, build_graph
 from prscope.analysis.parse_cache import ParseCache
 from prscope.analysis.resolver import resolve
-from prscope.analysis.roots import Layout, build_layout
+from prscope.analysis.roots import PY_SUFFIX, Layout, build_layout
 from prscope.git.changes import ShallowHistory, behind_base, changed_files
 from prscope.git.runner import git_version, resolve_commit
 from prscope.git.snapshot import EntryKind, Snapshot
@@ -29,6 +31,7 @@ from prscope.model.basis import Basis
 from prscope.model.changes import ChangedFile, ChangeKind, Changes
 from prscope.model.diagnostics import Code, Diagnostic
 from prscope.model.ids import Sha
+from prscope.model.impact import Affected
 from prscope.model.imports import ImportRecord, ParseOutcome
 from prscope.model.paths import RepoPath
 from prscope.model.policy import DEFAULT_INGEST, IngestPolicy
@@ -150,21 +153,31 @@ def _regular_files(snapshot: Snapshot) -> tuple[RepoPath, ...]:
     return tuple(entry.path for entry in snapshot.entries if entry.kind is EntryKind.FILE)
 
 
-def _parse_head(
-    repo: Path, changes: Changes, head: Sha, cache: ParseCache
-) -> tuple[ParsedSnapshot, tuple[Diagnostic, ...], tuple[RepoPath, ...], frozenset[RepoPath]]:
+@dataclass(frozen=True, slots=True)
+class HeadParse:
+    """Stage 2 for a pull request: the parsed head and what both trees list."""
+
+    parsed: ParsedSnapshot
+    diagnostics: tuple[Diagnostic, ...]  # the head snapshot's
+    head_files: tuple[RepoPath, ...]  # every regular file at head
+    base_files: tuple[RepoPath, ...]  # every regular file at the merge-base
+    at_merge_base: frozenset[RepoPath]  # the merge-base's Python files
+
+
+def _parse_head(repo: Path, changes: Changes, head: Sha, cache: ParseCache) -> HeadParse:
     """List both snapshots; parse the head in ADR-0007's order (changed files, then files
-    present at the merge-base, then added files). Also returns the head's regular files and
-    the merge-base's Python files."""
+    present at the merge-base, then added files). The merge-base is listed, never parsed."""
     changed: set[RepoPath] = {
         c.path for c in changes.files if c.is_python and c.kind is not ChangeKind.DELETED
     }
     with Snapshot.open(repo, changes.merge_base) as base_snapshot:
         at_merge_base = {entry.path for entry in base_snapshot.python_files()}
+        base_files = _regular_files(base_snapshot)
     with Snapshot.open(repo, head) as head_snapshot:
         parsed = parse_snapshot(head_snapshot, cache, changed, at_merge_base)
         files = _regular_files(head_snapshot)
-        return parsed, head_snapshot.diagnostics, files, frozenset(at_merge_base)
+        notes = head_snapshot.diagnostics
+    return HeadParse(parsed, notes, files, base_files, frozenset(at_merge_base))
 
 
 def _ghost_paths(changes: Changes) -> tuple[RepoPath, ...]:
@@ -187,6 +200,48 @@ def _head_graph(
     """Stage 3 (C5): resolve every record of the parsed snapshot into the import graph."""
     python = [path for path, _ in parsed.outcomes] + list(parsed.skipped_paths)
     return build_graph(python, dict(parsed.outcomes), layout, other_snapshot=at_merge_base)
+
+
+def _origins(changes: Changes) -> tuple[RepoPath, ...]:
+    """The blast radius's seeds: changed Python files present at head, and the ghosts of
+    those deleted, renamed away or type-changed (SPEC §5 F3, §9)."""
+    present = {
+        c.path
+        for c in changes.files
+        if c.is_python
+        and c.path.value.endswith(PY_SUFFIX)
+        and c.kind not in (ChangeKind.DELETED, ChangeKind.TYPE_CHANGED)
+    }
+    return tuple(sorted(present | set(_ghost_paths(changes))))
+
+
+@dataclass(frozen=True, slots=True)
+class BlastView:
+    """The blast radius of one pull request, for ``prscope why`` and the report (C6)."""
+
+    changes: Changes
+    head: GraphResult
+    origins: tuple[RepoPath, ...]  # sorted
+    affected: tuple[Affected, ...]  # by (hops, path)
+
+
+def blast_at(repo: Path, base: str, head: str) -> BlastView:
+    """Parse the head, build its graph with ghosts, and find every dependent of the
+    change, including the unchanged importers of removed modules (ADR-0007)."""
+    found = detect_changes(AnalyzeRequest(repo, base, head))
+    if found.changes is None:
+        raise ShallowHistory()
+    changes = found.changes
+    stage = _parse_head(repo, changes, found.head, ParseCache())
+    head_layout = build_layout(stage.head_files, ghosts=_ghost_paths(changes))
+    graph = _head_graph(stage.parsed, head_layout, stage.at_merge_base)
+    origins = _origins(changes)
+    return BlastView(
+        changes=changes,
+        head=graph,
+        origins=origins,
+        affected=tuple(dependents(graph.graph, origins)),
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -316,12 +371,11 @@ def analyze(request: AnalyzeRequest) -> Report:
         files = found.changes.files
         merge_base = found.changes.merge_base.hex
         behind = behind_base(found.base, found.head, cwd=request.repo)
-        parsed, snapshot_notes, head_files, at_merge_base = _parse_head(
-            request.repo, found.changes, found.head, ParseCache()
-        )
-        layout = build_layout(head_files, ghosts=_ghost_paths(found.changes))
-        graph = _head_graph(parsed, layout, at_merge_base)
-        diagnostics += snapshot_notes
+        stage = _parse_head(request.repo, found.changes, found.head, ParseCache())
+        parsed = stage.parsed
+        layout = build_layout(stage.head_files, ghosts=_ghost_paths(found.changes))
+        graph = _head_graph(parsed, layout, stage.at_merge_base)
+        diagnostics += stage.diagnostics
         diagnostics += parsed.diagnostics
         diagnostics += layout.diagnostics
         diagnostics += graph.diagnostics

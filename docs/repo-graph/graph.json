@@ -942,7 +942,7 @@
     {
       "id": "src/prscope/pipeline.py",
       "layer": "pipeline",
-      "purpose": "Wires the stages git -> analysis -> report: resolves commits, lists changed files from the merge-base, parses the head snapshot in ADR-0007 order through a blob-keyed cache with the byte budget, and inspects one file for prscope imports; later stages are stubs",
+      "purpose": "Wires the stages git -> analysis -> report: resolves commits, lists changed files from the merge-base, parses the head snapshot in ADR-0007 order through a blob-keyed cache with the byte budget, builds the head graph with ghosts, finds the blast radius with ghosts as seeds (blast_at), and inspects one file for prscope imports and graph; tests and score are stubs",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -954,6 +954,8 @@
         "pathlib",
         "platform",
         "prscope",
+        "prscope.analysis.blast_radius",
+        "prscope.analysis.blast_radius.dependents",
         "prscope.analysis.classify",
         "prscope.analysis.classify.role",
         "prscope.analysis.graph",
@@ -974,6 +976,7 @@
         "prscope.model.changes",
         "prscope.model.diagnostics",
         "prscope.model.ids",
+        "prscope.model.impact",
         "prscope.model.imports",
         "prscope.model.paths",
         "prscope.model.policy",
@@ -1347,6 +1350,24 @@
       ]
     },
     {
+      "id": "tests/integration/test_removed_modules.py",
+      "layer": "tests",
+      "purpose": "Tests deleted, renamed and type-changed modules through the pipeline: dependents equal the catalogue, stale importers lead back to the ghost, a same-name move is an ordinary dependent, two runs agree",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "prscope.analysis.blast_radius",
+        "prscope.analysis.blast_radius.direct",
+        "prscope.analysis.blast_radius.transitive",
+        "prscope.pipeline",
+        "prscope.pipeline.blast_at",
+        "pytest",
+        "support.catalogue",
+        "support.repo_builder"
+      ]
+    },
+    {
       "id": "tests/integration/test_resolution_fixtures.py",
       "layer": "tests",
       "purpose": "Tests that every record of the absolute, external-lookalike, missing-module and relative fixtures, parsed from git, resolves to exactly the catalogue's rows",
@@ -1444,7 +1465,7 @@
     {
       "id": "tests/support/catalogue.py",
       "layer": "tests",
-      "purpose": "Fixture catalogue (pair, fan-in, chain, no-python-change, multi-change, deleted and renamed modules, hostile-paths, syntax-error, hostile-content, conditional-imports, dynamic-imports, tripwire, deep-limit, src-layout, init-packages, namespace-packages, monorepo-two-projects, absolute, external-lookalike, missing-module, relative, cycle) with expected changes, parse results, contexts, module-index tables, resolution rows, graph edges and components and SPEC blast radius",
+      "purpose": "Fixture catalogue (pair, fan-in, chain, no-python-change, multi-change, deleted and renamed modules (unused, updated, same-name and roots-moved variants), hostile-paths, syntax-error, hostile-content, conditional-imports, dynamic-imports, tripwire, deep-limit, src-layout, init-packages, namespace-packages, monorepo-two-projects, absolute, external-lookalike, missing-module, relative, cycle) with expected changes, parse results, contexts, module-index tables, resolution rows, graph edges and components SPEC blast radius and imports that no longer resolve",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -3017,6 +3038,11 @@
     },
     {
       "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/analysis/blast_radius.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
       "to": "src/prscope/analysis/classify.py",
       "kind": "python"
     },
@@ -3083,6 +3109,11 @@
     {
       "from": "src/prscope/pipeline.py",
       "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/model/impact.py",
       "kind": "python"
     },
     {
@@ -3767,6 +3798,31 @@
     },
     {
       "from": "tests/integration/test_parse_stage.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
+      "from": "tests/integration/test_removed_modules.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_removed_modules.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_removed_modules.py",
+      "to": "src/prscope/analysis/blast_radius.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_removed_modules.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_removed_modules.py",
       "to": "tests/conftest.py",
       "kind": "fixture"
     },

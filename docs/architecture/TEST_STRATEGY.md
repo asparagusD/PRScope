@@ -96,8 +96,8 @@ Generated fixtures take `(seed, size, shape)`. Every fixture builds in both obje
 | `namespace-packages` | E10; an open-namespace import | modify `ns/mod.py` | `unit/analysis/test_index.py`, `test_resolve.py` |
 | `external-lookalike` | E11 (`utils/requests.py`, `import requests`, an informational `possibly-internal`); E12 (`logging.py` shadowing the stdlib); a `[project] dependencies` shadow; E23 and variants (`backend/core` with no roots configured, a strong match; the PR deletes `__init__.py`; a `myapp/logging.py` stem; ADR-0015) | modify the look-alike | `unit/analysis/test_resolve.py` |
 | `missing-module` | E13 | modify `app/main.py` | `unit/analysis/test_resolve.py` |
-| `deleted-module` | `users.py` imports `auth` | delete `auth.py`; variant: type-change `auth.py` to a symlink (ADR-0007) | `unit/analysis/test_blast.py`, `test_findings.py`, `test_risk.py` |
-| `renamed-module` | E20 | rename `auth.py` with one importer updated and one not; a layout migration with changed roots (ADR-0007 caveat) | `unit/git/test_changes.py`, `unit/analysis/test_blast.py` |
+| `deleted-module` | `users.py` imports `auth` | delete `auth.py`; variants: type-change `auth.py` to a symlink (ADR-0007), `deleted-module-unused` (nothing imports it) | `integration/test_removed_modules.py`, `test_risk.py` |
+| `renamed-module` | E20 | rename `auth.py` with one importer updated and one not; variants: `renamed-module-updated` (every importer updated), `renamed-module-same-name` (a move between roots that keeps the dotted name), `roots-moved` (an added `src/__init__.py` moves the roots, ADR-0007 caveat) | `unit/git/test_changes.py`, `integration/test_removed_modules.py` |
 | `multi-change` | `auth.py`, `billing.py` and their importers; `billing` imports `auth` | modify both | `unit/analysis/test_blast.py` |
 | `syntax-error` | invalid syntax; NUL bytes; Python 3.14-only syntax under a 3.11 run | modify a sibling | `unit/analysis/test_parse.py`, `golden/` (Limitations) |
 | `conditional-imports` | E15, E16; a TYPE_CHECKING-heavy hub (150 importers); a shortest-conditional with a longer-confirmed path | modify the targets | `unit/analysis/test_resolve.py`, `test_blast.py`, `test_risk.py` |
@@ -131,8 +131,8 @@ Generated fixtures take `(seed, size, shape)`. Every fixture builds in both obje
 | 6 | Absolute imports and `__init__` edges | `absolute` | `unit/analysis/test_resolve.py` |
 | 7 | External packages | `external-lookalike` | `unit/analysis/test_resolve.py` |
 | 8 | Missing modules | `missing-module` | `unit/analysis/test_resolve.py` |
-| 9 | Deleted modules | `deleted-module` | `unit/analysis/test_blast.py` |
-| 10 | Renamed modules | `renamed-module` | `unit/git/test_changes.py`, `unit/analysis/test_blast.py` |
+| 9 | Deleted modules | `deleted-module` | `integration/test_removed_modules.py` |
+| 10 | Renamed modules | `renamed-module` | `unit/git/test_changes.py`, `integration/test_removed_modules.py` |
 | 11 | Multiple changed files | `multi-change` | `unit/analysis/test_blast.py` |
 | 12 | Syntax errors and NUL bytes | `syntax-error` | `unit/analysis/test_parse.py` |
 | 13 | `__init__.py` packages | `init-packages` | `unit/analysis/test_resolve.py` |

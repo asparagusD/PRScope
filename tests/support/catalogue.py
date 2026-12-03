@@ -8,7 +8,7 @@ Each ``expected`` holds only facts the fixture itself determines (honest-impact 
 
 from __future__ import annotations
 
-from support.repo_builder import AddSymlink, Delete, Fixture, Modify, Rename
+from support.repo_builder import Add, AddSymlink, Delete, Fixture, Modify, Rename
 
 SRC_ROOTS = b'[tool.prscope]\nsource_roots = ["src"]\n'
 
@@ -94,13 +94,41 @@ DELETED_MODULE = Fixture(
     "deleted-module",
     base=E20_BASE,
     head=[Delete(b"src/auth.py")],
-    expected={"changed": [("src/auth.py", "deleted")]},
+    expected={
+        "changed": [("src/auth.py", "deleted")],
+        "direct": ["src/admin.py", "src/users.py"],
+        "transitive": [],
+        "no_longer_resolves": [
+            ("src/admin.py", 1, "auth", "src/auth.py"),
+            ("src/users.py", 1, "auth", "src/auth.py"),
+        ],
+    },
 )
 DELETED_MODULE_SYMLINK = Fixture(
     "deleted-module-symlink",
     base=E20_BASE,
     head=[Delete(b"src/auth.py"), AddSymlink(b"src/auth.py", b"users.py")],
-    expected={"changed": [("src/auth.py", "type-changed")]},
+    expected={
+        "changed": [("src/auth.py", "type-changed")],
+        "direct": ["src/admin.py", "src/users.py"],
+        "transitive": [],
+        "no_longer_resolves": [
+            ("src/admin.py", 1, "auth", "src/auth.py"),
+            ("src/users.py", 1, "auth", "src/auth.py"),
+        ],
+    },
+)
+# ADR-0007: a deleted module that nothing imported has no dependents and no finding.
+DELETED_MODULE_UNUSED = Fixture(
+    "deleted-module-unused",
+    base={**E20_BASE, b"src/users.py": b"TOKEN = 1\n", b"src/admin.py": b"import users\n"},
+    head=[Delete(b"src/auth.py")],
+    expected={
+        "changed": [("src/auth.py", "deleted")],
+        "direct": [],
+        "transitive": [],
+        "no_longer_resolves": [],
+    },
 )
 
 # IMPORT_RESOLUTION E20: auth.py renamed (with an edit), one importer updated, one not.
@@ -118,6 +146,60 @@ RENAMED_MODULE = Fixture(
     expected={
         "changed": [("src/authentication.py", "renamed"), ("src/users.py", "modified")],
         "renamed_from": {"src/authentication.py": "src/auth.py"},
+        # users.py now imports the new path, but it is changed, so never affected.
+        "direct": ["src/admin.py"],
+        "transitive": [],
+        "no_longer_resolves": [("src/admin.py", 1, "auth", "src/auth.py")],
+    },
+)
+
+# ADR-0007: every importer updated in the same pull request, so nothing still names auth.
+RENAMED_MODULE_UPDATED = Fixture(
+    "renamed-module-updated",
+    base=E20_BASE,
+    head=[
+        Rename(b"src/auth.py", b"src/authentication.py"),
+        Modify(b"src/users.py", b"from authentication import verify_token\n"),
+        Modify(b"src/admin.py", b"import authentication\n"),
+    ],
+    expected={
+        "changed": [
+            ("src/admin.py", "modified"),
+            ("src/authentication.py", "renamed"),
+            ("src/users.py", "modified"),
+        ],
+        "direct": [],
+        "transitive": [],
+        "no_longer_resolves": [],
+    },
+)
+
+# A move between roots that keeps the dotted name `auth` (src/auth.py -> auth.py): the
+# unchanged importer resolves to the new path, an ordinary dependent, and nothing is lost.
+RENAMED_MODULE_SAME_NAME = Fixture(
+    "renamed-module-same-name",
+    base={b"src/auth.py": E20_BASE[b"src/auth.py"], b"src/users.py": E20_BASE[b"src/users.py"]},
+    head=[Rename(b"src/auth.py", b"auth.py")],
+    expected={
+        "changed": [("auth.py", "renamed")],
+        "renamed_from": {"auth.py": "src/auth.py"},
+        "direct": ["src/users.py"],
+        "transitive": [],
+        "no_longer_resolves": [],
+    },
+)
+
+# ADR-0007 roots caveat: adding src/__init__.py makes src a package, not a root (A32), so
+# the unchanged `import core` stops resolving although no module was deleted.
+ROOTS_MOVED = Fixture(
+    "roots-moved",
+    base={b"src/core.py": b"VALUE = 1\n", b"src/main.py": b"import core\n"},
+    head=[Add(b"src/__init__.py", b"")],
+    expected={
+        "changed": [("src/__init__.py", "added")],
+        "direct": [],
+        "transitive": [],
+        "no_longer_resolves": [("src/main.py", 1, "core", "src/core.py", "roots_changed")],
     },
 )
 
@@ -988,7 +1070,11 @@ CATALOGUE: dict[str, Fixture] = {
         MULTI_CHANGE,
         DELETED_MODULE,
         DELETED_MODULE_SYMLINK,
+        DELETED_MODULE_UNUSED,
         RENAMED_MODULE,
+        RENAMED_MODULE_UPDATED,
+        RENAMED_MODULE_SAME_NAME,
+        ROOTS_MOVED,
         HOSTILE_PATHS,
         SYNTAX_ERROR,
         HOSTILE_CONTENT,
