@@ -1876,6 +1876,27 @@
       ]
     },
     {
+      "id": "tests/property/test_score.py",
+      "layer": "tests",
+      "purpose": "Gate G5: RISK_MODEL P1 and P3-P7 on the score over random raw factors and random valid policies, under the loaded Hypothesis profile",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "dataclasses.replace",
+        "hypothesis",
+        "hypothesis.given",
+        "hypothesis.strategies",
+        "itertools",
+        "itertools.pairwise",
+        "prscope.analysis.risk",
+        "prscope.analysis.risk.score",
+        "prscope.model.policy",
+        "prscope.model.risk"
+      ]
+    },
+    {
       "id": "tests/property/test_traversal.py",
       "layer": "tests",
       "purpose": "Property test: on random graphs of 2-8 nodes with both kinds and bases, the blast radius equals a brute force over every simple path (hops, why, why basis, best basis, strongest path, origins, package-init-only, type-checking-only) and is unchanged by shuffled adjacency and origin order",
@@ -5335,6 +5356,36 @@
     {
       "from": "tests/property/test_parse.py",
       "to": "src/prscope/model/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/property/test_score.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/property/test_score.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/property/test_score.py",
+      "to": "src/prscope/analysis/risk.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/property/test_score.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/property/test_score.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/property/test_score.py",
+      "to": "src/prscope/model/risk.py",
       "kind": "python"
     },
     {
