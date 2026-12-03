@@ -483,7 +483,7 @@
     {
       "id": "src/prscope/cli.py",
       "layer": "cli",
-      "purpose": "Command-line entry point: argparse with the analyze subcommand and --version, one-line errors, exit codes 0/1/2 (SPEC 6, A17); hands PATH and SYSTEMROOT to the git runner (ADR-0018)",
+      "purpose": "Command-line entry point: analyze and changes subcommands, --version, one-line errors, exit codes 0/1/2 (SPEC 6, A17); hands PATH and SYSTEMROOT to the git runner (ADR-0018)",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -496,7 +496,9 @@
         "prscope.git.runner",
         "prscope.pipeline",
         "prscope.pipeline.analyze",
+        "prscope.pipeline.detect_changes",
         "prscope.reporting",
+        "prscope.reporting.changes",
         "prscope.reporting.markdown",
         "re",
         "sys",
@@ -654,20 +656,22 @@
     {
       "id": "src/prscope/model/report.py",
       "layer": "model",
-      "purpose": "Walking-skeleton report dataclasses (schema 0.1, status, tool, refs, empty lists, not-yet-computed risk, limitations) and deterministic to_json",
+      "purpose": "Skeleton report (schema 0.2): tool with git version, refs with merge-base and behind-base, stats, changed files, diagnostics, not-yet-computed risk, limitations; deterministic to_json",
       "modules": [
         "__future__",
         "__future__.annotations",
         "dataclasses",
         "dataclasses.dataclass",
         "json",
+        "prscope.model.changes",
+        "prscope.model.diagnostics",
         "typing"
       ]
     },
     {
       "id": "src/prscope/pipeline.py",
       "layer": "pipeline",
-      "purpose": "Wires the stages git -> analysis -> report; in the C2.4 skeleton every stage is a typed stub and the report is incomplete",
+      "purpose": "Wires the stages git -> analysis -> report: resolves commits, lists changed files from the merge-base, counts head Python files in ADR-0007 order; later stages are stubs and the report is incomplete",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -676,6 +680,19 @@
         "pathlib",
         "platform",
         "prscope",
+        "prscope.analysis.classify",
+        "prscope.analysis.classify.role",
+        "prscope.git.changes",
+        "prscope.git.changes.behind_base",
+        "prscope.git.changes.changed_files",
+        "prscope.git.runner",
+        "prscope.git.runner.git_version",
+        "prscope.git.runner.resolve_commit",
+        "prscope.git.snapshot",
+        "prscope.model.changes",
+        "prscope.model.diagnostics",
+        "prscope.model.ids",
+        "prscope.model.paths",
         "prscope.model.report"
       ]
     },
@@ -690,13 +707,46 @@
       "purpose": "Layer docstring: pure renderers from a validated report; imports only prscope.model and the stdlib"
     },
     {
-      "id": "src/prscope/reporting/markdown.py",
+      "id": "src/prscope/reporting/changes.py",
       "layer": "reporting",
-      "purpose": "Placeholder Markdown renderer: marker, honesty sentences, both commit ids, not-implemented status and the Limitations section",
+      "purpose": "Output of prscope changes: one escaped, tab-separated line per changed file, diagnostics and a source-change summary, or the same facts as JSON",
       "modules": [
         "__future__",
         "__future__.annotations",
-        "prscope.model.report"
+        "collections.abc",
+        "json",
+        "prscope.model.changes",
+        "prscope.model.diagnostics",
+        "prscope.model.report",
+        "prscope.model.report.changed_file_dict",
+        "prscope.model.report.diagnostic_dict",
+        "prscope.reporting.text",
+        "prscope.reporting.text.terminal"
+      ]
+    },
+    {
+      "id": "src/prscope/reporting/markdown.py",
+      "layer": "reporting",
+      "purpose": "Placeholder Markdown renderer: marker, honesty sentences, commit ids and merge-base, changed Python files in escaped code elements, no-source-change line and Limitations with diagnostic counts",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections",
+        "prscope.model.changes",
+        "prscope.model.diagnostics",
+        "prscope.model.report",
+        "prscope.reporting.text",
+        "prscope.reporting.text.markdown_code"
+      ]
+    },
+    {
+      "id": "src/prscope/reporting/text.py",
+      "layer": "reporting",
+      "purpose": "Escapers for untrusted strings: terminal() makes non-printable characters visible, markdown_code() wraps a path in a <code> element with punctuation as character references",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "string"
       ]
     },
     {
@@ -717,6 +767,36 @@
       ]
     },
     {
+      "id": "tests/golden/multi-change/changes.txt",
+      "layer": "tests",
+      "purpose": "Golden prscope changes output for the multi-change fixture"
+    },
+    {
+      "id": "tests/golden/multi-change/comment.md",
+      "layer": "tests",
+      "purpose": "Golden Markdown comment for the multi-change fixture"
+    },
+    {
+      "id": "tests/golden/multi-change/report.json",
+      "layer": "tests",
+      "purpose": "Golden report.json for the multi-change fixture (versions normalised)"
+    },
+    {
+      "id": "tests/golden/renamed-module/changes.txt",
+      "layer": "tests",
+      "purpose": "Golden prscope changes output for the renamed-module fixture"
+    },
+    {
+      "id": "tests/golden/renamed-module/comment.md",
+      "layer": "tests",
+      "purpose": "Golden Markdown comment for the renamed-module fixture"
+    },
+    {
+      "id": "tests/golden/renamed-module/report.json",
+      "layer": "tests",
+      "purpose": "Golden report.json for the renamed-module fixture (versions normalised)"
+    },
+    {
       "id": "tests/support/__init__.py",
       "layer": "tests",
       "purpose": "Marks tests/support as a package of shared test helpers"
@@ -729,6 +809,22 @@
         "__future__",
         "__future__.annotations",
         "support.repo_builder"
+      ]
+    },
+    {
+      "id": "tests/support/goldens.py",
+      "layer": "tests",
+      "purpose": "Golden producer: builds a catalogue fixture, runs the CLI as python -I -m prscope from an empty directory, normalises version fields",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "json",
+        "pathlib",
+        "subprocess",
+        "support.catalogue",
+        "support.repo_builder",
+        "support.repo_builder.build",
+        "sys"
       ]
     },
     {
@@ -796,6 +892,35 @@
         "subprocess",
         "support.repo_builder",
         "sys"
+      ]
+    },
+    {
+      "id": "tests/test_cli_changes.py",
+      "layer": "tests",
+      "purpose": "Tests prscope changes: docs-only gives no Python source changes and exit 0, JSON output with rejected names, and the no-merge-base incomplete report",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "json",
+        "pathlib",
+        "subprocess",
+        "support.goldens",
+        "support.goldens.cli",
+        "support.repo_builder"
+      ]
+    },
+    {
+      "id": "tests/test_goldens.py",
+      "layer": "tests",
+      "purpose": "Tests that report.json, comment.md and changes output equal the reviewed goldens for each golden case",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "pathlib",
+        "pytest",
+        "support.goldens",
+        "support.goldens.produce"
       ]
     },
     {
@@ -1026,6 +1151,28 @@
       ]
     },
     {
+      "id": "tests/unit/reporting/__init__.py",
+      "layer": "tests",
+      "purpose": "Package marker for the reporting unit tests"
+    },
+    {
+      "id": "tests/unit/reporting/test_text.py",
+      "layer": "tests",
+      "purpose": "Tests the terminal and Markdown escapers on hostile names, with Hypothesis properties",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "html",
+        "hypothesis",
+        "hypothesis.given",
+        "hypothesis.strategies",
+        "prscope.reporting.text",
+        "prscope.reporting.text.markdown_code",
+        "prscope.reporting.text.terminal",
+        "pytest"
+      ]
+    },
+    {
       "id": "tools/check_static_only.py",
       "layer": "tools",
       "purpose": "Static-only scan of src/prscope with ast: forbidden exec/eval/import loaders, shell=True, and subprocess, network or environment use outside their modules",
@@ -1043,7 +1190,7 @@
     {
       "id": "tools/dev.py",
       "layer": "tools",
-      "purpose": "Standard-library task runner: graph, graph-query, graph-check, static-only and verify (ruff, format, mypy, pytest, static-only, graph-check)",
+      "purpose": "Standard-library task runner: graph, graph-query, graph-check, static-only and verify (ruff, format, mypy, pytest, static-only, graph-check); goldens --update through uv run",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1051,6 +1198,22 @@
         "shutil",
         "subprocess",
         "sys"
+      ]
+    },
+    {
+      "id": "tools/goldens.py",
+      "layer": "tools",
+      "purpose": "Rewrites golden files deliberately (dev.py goldens --update <case>) and prints the unified diff",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "argparse",
+        "difflib",
+        "pathlib",
+        "support.goldens",
+        "support.goldens.produce",
+        "sys",
+        "tempfile"
       ]
     },
     {
@@ -1213,6 +1376,11 @@
     },
     {
       "from": "src/prscope/cli.py",
+      "to": "src/prscope/reporting/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
       "to": "src/prscope/reporting/markdown.py",
       "kind": "python"
     },
@@ -1367,6 +1535,26 @@
       "kind": "python"
     },
     {
+      "from": "src/prscope/model/report.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/model/report.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/model/report.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/pipeline.py",
       "to": "src/prscope/__init__.py",
       "kind": "python"
@@ -1378,12 +1566,97 @@
     },
     {
       "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/analysis/classify.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/git/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/git/runner.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/git/snapshot.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
       "to": "src/prscope/model/__init__.py",
       "kind": "python-init"
     },
     {
       "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
       "to": "src/prscope/model/report.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/changes.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/changes.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/changes.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/changes.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/changes.py",
+      "to": "src/prscope/model/report.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/changes.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/changes.py",
+      "to": "src/prscope/reporting/text.py",
       "kind": "python"
     },
     {
@@ -1398,7 +1671,27 @@
     },
     {
       "from": "src/prscope/reporting/markdown.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/markdown.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/markdown.py",
       "to": "src/prscope/model/report.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/markdown.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/markdown.py",
+      "to": "src/prscope/reporting/text.py",
       "kind": "python"
     },
     {
@@ -1429,6 +1722,26 @@
     {
       "from": "tests/test_cli_analyze.py",
       "to": "tests/support/repo_builder.py",
+      "kind": "python-sibling"
+    },
+    {
+      "from": "tests/test_cli_changes.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
+      "from": "tests/test_cli_changes.py",
+      "to": "tests/support/goldens.py",
+      "kind": "python-sibling"
+    },
+    {
+      "from": "tests/test_cli_changes.py",
+      "to": "tests/support/repo_builder.py",
+      "kind": "python-sibling"
+    },
+    {
+      "from": "tests/test_goldens.py",
+      "to": "tests/support/goldens.py",
       "kind": "python-sibling"
     },
     {
@@ -1734,6 +2047,21 @@
     {
       "from": "tests/unit/model/test_paths.py",
       "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_text.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_text.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_text.py",
+      "to": "src/prscope/reporting/text.py",
       "kind": "python"
     },
     {

@@ -17,7 +17,7 @@ Use a snapshot as a context manager so its reader is closed deterministically.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator
+from collections.abc import Collection, Iterator
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
@@ -136,10 +136,11 @@ class Snapshot:
         """Blob requests sent to git so far (one process serves all of them)."""
         return self._reader.requests
 
-    def python_files(self, first: Iterable[RepoPath] = ()) -> Iterator[TreeEntry]:
-        """Regular, non-excluded ``.py`` files: those in ``first`` first, then the rest,
-        each group sorted by path, at most ``max_files`` (ADR-0007 order comes from the
-        caller). Hitting the cap records ``too-many-files`` with the total as detail."""
+    def python_files(self, *priority: Collection[RepoPath]) -> Iterator[TreeEntry]:
+        """Regular, non-excluded ``.py`` files: those in the first ``priority`` group first,
+        then the next group, then the rest, each group sorted by path; at most
+        ``max_files`` (the caller supplies ADR-0007's order). Hitting the cap records
+        ``too-many-files`` with the total as detail."""
         candidates = [
             entry
             for entry in self.entries
@@ -147,9 +148,13 @@ class Snapshot:
             and entry.path.value.endswith(PYTHON_SUFFIX)
             and not self._index.excluded(entry.path.value)
         ]
-        wanted = set(first)
-        ordered = [e for e in candidates if e.path in wanted]
-        ordered += [e for e in candidates if e.path not in wanted]
+        ordered: list[TreeEntry] = []
+        placed: set[RepoPath] = set()
+        for group in (*priority, None):
+            for entry in candidates:
+                if entry.path not in placed and (group is None or entry.path in group):
+                    ordered.append(entry)
+                    placed.add(entry.path)
         cap = self._policy.max_files
         if len(ordered) > cap:
             note = Diagnostic.of(Code.TOO_MANY_FILES, detail=str(len(ordered)))

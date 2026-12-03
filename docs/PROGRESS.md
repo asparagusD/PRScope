@@ -39,7 +39,7 @@ Gate: G1
 - [x] C3.2 git runner (ADR-0018: `--attr-source` on the empty tree, git 2.43.0 or newer; the dubious-ownership retry is not verified locally).
 - [x] C3.3 changes. Decided: `x.py` renamed to `x.txt` stays one `renamed` record (is_python true, role of `x.py`), a deletion for Python by its old side; role comes from the regular-file side, so a `.py` turned symlink keeps its source role with `symlink-skipped` (ADR-0007), while symlink- or submodule-only entries are `other`.
 - [x] C3.4 snapshots (ADR-0019: one long-lived `cat-file --batch` per snapshot, superseding ADR-0002's `subprocess.run(input=)` rule; `python_files(first=…)` takes the ADR-0007 order from C3.5).
-- [ ] C3.5 CLI wiring
+- [x] C3.5 CLI wiring (report schema 0.2; goldens for multi-change and renamed-module via `dev.py goldens --update`).
 - [ ] C3.G gate G1
 
 ## C4 parsing
@@ -191,11 +191,12 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 - In C6.1, add SPEC §11 case 3's linear `d → c → b → a` as its own catalogue entry. The C2.3 brief gave the name `chain` to the SPEC §5 F3 example, while TEST_STRATEGY §3 uses `chain` for the linear one; rename one of them and update TEST_STRATEGY then.
 - Add `python tools/dev.py workflows` and run it in `verify` (actions-security 9, TEST_STRATEGY workflow lint). It covers actionlint, zizmor and the grep gates: no `pull_request_target`, no `${{` in `run:`, no `pip install` under `actions/`, and 40-hex `uses:` pins. actionlint and zizmor become dev dependencies, each with a licence and age check. C2.5 linted ci.yml with one-off `uvx` runs of actionlint 1.7.12 (actionlint-py) and zizmor 1.32.0.
 - Decide in C3.3/C3.4 how a `path-rejected` diagnostic shows the rejected name: `Diagnostic.path` is `RepoPath | None`, so it needs `path=None` plus a capped, escaped rendering, which DATA_MODEL §3's fixed-vocabulary `detail` rule does not allow yet (second opinion, C3.1).
-- Add a crash test in C3.4/C3.5: a tree with a name holding the byte 0xFF and a name holding a newline gives valid UTF-8 JSON and two `path-rejected` diagnostics.
+- ~~Add a crash test in C3.4/C3.5: a tree with a name holding the byte 0xFF and a name holding a newline gives valid UTF-8 JSON and two `path-rejected` diagnostics.~~ Done in C3.5 (`tests/test_cli_changes.py`, hostile-paths through `prscope changes --json`).
 - C3.3 used `diff --raw` instead of the brief's name-status: the same records plus both modes, which the symlink and submodule rule needs. Still to build for G1: the 1,200-file rename fixture and `.gitattributes` fixture in the catalogue (`git-hostile`), and `behind_base` and partial-clone detection (C3.5).
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **C3.5 over the ~200-line rule:** about 700 hand-written lines (pipeline, report, renderers, cli 380; golden tooling 120; tests 200), plus 162 lines of reviewed goldens. The C3.5 brief fixed it as one commit.
 - **C3.4 over the ~200-line rule:** about 640 hand-written lines (reader 170, snapshot 170, tests 250, ADR-0019 and docs 50). The C3.4 brief fixed it as one commit.
 - **C3.3 over the ~200-line rule:** about 720 hand-written lines (changes 230, classify and model 90, catalogue 100, tests 300). The C3.3 brief fixed it as one commit.
 - **C3.2 over the ~200-line rule:** about 600 hand-written lines (runner 290, tests 250, ADR-0018 37, cli and policy 20). The C3.2 brief fixed it as one commit.

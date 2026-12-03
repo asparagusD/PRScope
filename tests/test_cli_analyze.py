@@ -66,11 +66,26 @@ def test_analyze_writes_a_deterministic_report(cwd: Path, pair: BuiltRepo) -> No
     report = json.loads(raw)
     assert raw.decode() == json.dumps(report, sort_keys=True, indent=2, ensure_ascii=False) + "\n"
     assert report["status"] == "incomplete"
-    assert report["pull_request"] == {"base": pair.base, "head": pair.head}
+    assert report["pull_request"] == {
+        "base": pair.base,
+        "head": pair.head,
+        "merge_base": pair.base,
+        "behind_base": 0,
+    }
     assert report["tool"]["name"] == "prscope"
     assert report["tool"]["version"] == prscope.__version__
+    assert report["tool"]["git"].startswith("git version ")
     assert report["risk"] == {"score": 0, "level": None, "reason": "not-yet-computed"}
-    for key in ("changed", "affected", "tests", "findings", "diagnostics"):
+    assert [(c["path"], c["kind"], c["role"]) for c in report["changed"]] == [
+        ("a.py", "modified", "source")
+    ]
+    assert report["stats"] == {
+        "python_files": 2,
+        "changed_python": 1,
+        "changed_other": 0,
+        "python_source_changed": True,
+    }
+    for key in ("affected", "tests", "findings", "diagnostics"):
         assert report[key] == []
     assert "static-only" in report["limitations"]
 
@@ -84,7 +99,8 @@ def test_markdown_placeholder(cwd: Path, pair: BuiltRepo) -> None:
     markdown = (cwd / "comment.md").read_text(encoding="utf-8")
     assert markdown.startswith("<!-- PRSCOPE_REPORT -->\n")
     assert pair.base in markdown and pair.head in markdown
-    assert "analysis stages not implemented yet" in markdown
+    assert "import analysis is not implemented yet" in markdown
+    assert "- <code>a.py</code> modified" in markdown
     assert "## Limitations" in markdown
     assert list(cwd.iterdir()) == [cwd / "comment.md"]
 
@@ -132,3 +148,9 @@ def test_version(cwd: Path) -> None:
     result = _run(cwd, "--version")
     assert result.returncode == 0
     assert result.stdout.strip() == f"prscope {prscope.__version__}"
+
+
+def test_an_unknown_commit_is_a_usage_error(cwd: Path, pair: BuiltRepo) -> None:
+    result = _run(cwd, "analyze", "--repo", str(pair.path), "--base", "0" * 40, "--head", pair.head)
+    assert result.returncode == 2
+    assert result.stderr.strip() == "prscope: error: --base or --head is not a commit in --repo"

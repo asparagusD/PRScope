@@ -111,7 +111,7 @@ def test_python_files_are_regular_and_not_excluded(listing: BuiltRepo) -> None:
 def test_count_cap_keeps_first_paths_first_and_says_so(listing: BuiltRepo) -> None:
     policy = IngestPolicy(max_files=2)
     with Snapshot.open(listing.path, Sha(listing.base), policy) as snapshot:
-        kept = list(snapshot.python_files(first=[RepoPath("src/util.py")]))
+        kept = list(snapshot.python_files({RepoPath("src/util.py")}))
         assert [e.path.value for e in kept] == ["src/util.py", "bin/run.py"]
         assert Diagnostic.of(Code.TOO_MANY_FILES, detail="5") in snapshot.diagnostics
 

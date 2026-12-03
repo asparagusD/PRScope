@@ -84,6 +84,15 @@ def merge_base(base: Sha, head: Sha, *, cwd: Path) -> tuple[Sha, tuple[Diagnosti
     return found[0], extra
 
 
+def behind_base(base: Sha, head: Sha, *, cwd: Path) -> int:
+    """Commits reachable from ``base`` but not from ``head`` (ADR-0003's behind-base count)."""
+    output = run(["rev-list", "--count", "--end-of-options", f"{head.hex}..{base.hex}"], cwd=cwd)
+    text = output.decode("ascii", "replace").strip()
+    if not text.isdigit():
+        raise GitError("unexpected rev-list --count output")
+    return int(text)
+
+
 def parse_raw(data: bytes) -> Iterator[RawRecord]:
     """Records of ``git diff --raw -z``; ``GitError`` if the output breaks the format."""
     fields = data.split(b"\0")

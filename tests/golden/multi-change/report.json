@@ -1,0 +1,58 @@
+{
+  "affected": [],
+  "changed": [
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "src/auth.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "src/billing.py",
+      "role": "source"
+    }
+  ],
+  "diagnostics": [],
+  "findings": [],
+  "limitations": [
+    "dynamic-not-traced",
+    "merge-base-only",
+    "python-version",
+    "static-only",
+    "unsupported-imports"
+  ],
+  "pull_request": {
+    "base": "b1e80f5116b7a9b948996cc65c38794c3177191c",
+    "behind_base": 0,
+    "head": "8d01c1d6257ecb0561406b6bd93f618da8de066d",
+    "merge_base": "b1e80f5116b7a9b948996cc65c38794c3177191c"
+  },
+  "risk": {
+    "level": null,
+    "reason": "not-yet-computed",
+    "score": 0
+  },
+  "schema_version": "0.2",
+  "stats": {
+    "changed_other": 0,
+    "changed_python": 2,
+    "python_files": 4,
+    "python_source_changed": true
+  },
+  "status": "incomplete",
+  "tests": [],
+  "tool": {
+    "git": "<normalised>",
+    "name": "prscope",
+    "python": "<normalised>",
+    "version": "<normalised>"
+  }
+}
