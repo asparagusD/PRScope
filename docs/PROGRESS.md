@@ -201,6 +201,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
 - **C6.1 over the ~200-line rule:** about 350 hand-written lines (traversal 90, model 40, unit tests 180, fixture test 40). The C6.1 brief fixed it as one commit.
+- **a2a88b1 subject:** it starts with a UTF-8 byte order mark, added by PowerShell when the message was piped to `git commit -F -`, and it is 80 characters, over the 72 limit, as the C6.1 brief dictated it. Commit messages are now written through a Bash heredoc.
 - **C5.5 over the ~200-line rule:** about 680 hand-written lines (renderers 200, pipeline 110, cli 45, model and escaper 40, CLI tests 110, self-check 100, other tests and goldens tooling 25, rule and fix 6), plus one reviewed golden. The C5.5 brief fixed it as one commit.
 - **C5.4b over the ~200-line rule:** about 450 hand-written lines (builder 130, tests 280, catalogue 30, fixture test 45), after the brief's a/b split (C5.4a, the model, was about 330 with its tests).
 - **C5.3 over the ~200-line rule:** about 400 hand-written lines (resolver 60, unit tests 190, catalogue rows 130, bindings fix and docs 20). The C5.3 brief fixed it as one commit.
