@@ -26,7 +26,7 @@ Gate: G0 (design complete and reviewed): **G0: PASS** (2026-12-03, docs/TEST_REP
 
 ## C2 scaffold
 Time: planned 5 / actual —
-- [ ] C2.1 project + package
+- [x] C2.1 project + package
 - [ ] C2.2 verify + static-only scan
 - [ ] C2.3 fixture repository builder
 - [ ] C2.4 CLI walking skeleton

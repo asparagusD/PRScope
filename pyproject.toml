@@ -1,0 +1,45 @@
+[project]
+name = "prscope"
+version = "0.1.0.dev0"
+description = "Static, explainable blast-radius analysis of a pull request's Python import graph"
+readme = "README.md"
+authors = [
+    { name = "asparagusD", email = "163432647+asparagusD@users.noreply.github.com" }
+]
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+# Zero runtime dependencies (ADR-0001, CLAUDE.md HC6). Never add one here.
+dependencies = []
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Software Development :: Quality Assurance",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/asparagusD/PRScope"
+
+[project.scripts]
+prscope = "prscope.cli:main"
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.170.15",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.5",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.7,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+# Development dependencies must be at least two weeks old (CLAUDE.md HC8).
+# uv records the resolved cutoff timestamp in uv.lock.
+exclude-newer = "14 days"
