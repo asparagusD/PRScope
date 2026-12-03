@@ -582,6 +582,25 @@
       ]
     },
     {
+      "id": "src/prscope/analysis/resolver.py",
+      "layer": "analysis",
+      "purpose": "Resolves one absolute import record by the IMPORT_RESOLUTION section 5 table in the importer's search order (first root with the top-level name owns it, namespace portions combined level by level) and classifies the rest: stdlib, external, open namespace, other project, unresolved with the longest prefix; shadowing, attribute-or-submodule and ambiguity weaken targets; records the lookup trace",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "prscope.analysis.roots",
+        "prscope.model.basis",
+        "prscope.model.diagnostics",
+        "prscope.model.imports",
+        "prscope.model.paths",
+        "prscope.model.resolution",
+        "sys"
+      ]
+    },
+    {
       "id": "src/prscope/analysis/roots.py",
       "layer": "analysis",
       "purpose": "Source roots, projects and the module index from one snapshot's file paths: A32 default roots with . last, bad-root and missing roots, project by longest root, search order, own name, per-root dotted names with package-over-module and namespace portions, unimportable files, ambiguity per search order",
@@ -812,6 +831,21 @@
         "prscope.model.changes",
         "prscope.model.diagnostics",
         "typing"
+      ]
+    },
+    {
+      "id": "src/prscope/model/resolution.py",
+      "layer": "model",
+      "purpose": "Resolution of one import record: status, targets with how they were reached (Via), their edge kind, basis and reasons, bound diagnostics, longest prefix, missing names, ambiguity candidates and the lookup trace",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "enum",
+        "prscope.model.basis",
+        "prscope.model.diagnostics",
+        "prscope.model.paths"
       ]
     },
     {
@@ -1097,6 +1131,28 @@
       ]
     },
     {
+      "id": "tests/integration/test_resolution_fixtures.py",
+      "layer": "tests",
+      "purpose": "Tests that the absolute records of the absolute, external-lookalike and missing-module fixtures, parsed from git, resolve to exactly the catalogue's rows",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "prscope.analysis.parse_cache",
+        "prscope.analysis.resolver",
+        "prscope.analysis.resolver.resolve",
+        "prscope.analysis.roots",
+        "prscope.analysis.roots.build_layout",
+        "prscope.git.snapshot",
+        "prscope.model.ids",
+        "prscope.model.imports",
+        "prscope.model.paths",
+        "pytest",
+        "support.catalogue",
+        "support.repo_builder"
+      ]
+    },
+    {
       "id": "tests/property/__init__.py",
       "layer": "tests",
       "purpose": "Package marker for the Hypothesis property tests"
@@ -1134,7 +1190,7 @@
     {
       "id": "tests/support/catalogue.py",
       "layer": "tests",
-      "purpose": "Fixture catalogue (pair, fan-in, chain, no-python-change, multi-change, deleted and renamed modules, hostile-paths, syntax-error, hostile-content, conditional-imports, dynamic-imports, tripwire, deep-limit, src-layout, init-packages, namespace-packages, monorepo-two-projects) with expected changes, parse results, contexts, module-index tables and SPEC blast radius",
+      "purpose": "Fixture catalogue (pair, fan-in, chain, no-python-change, multi-change, deleted and renamed modules, hostile-paths, syntax-error, hostile-content, conditional-imports, dynamic-imports, tripwire, deep-limit, src-layout, init-packages, namespace-packages, monorepo-two-projects, absolute, external-lookalike, missing-module) with expected changes, parse results, contexts, module-index tables, resolution rows and SPEC blast radius",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1469,6 +1525,25 @@
         "support.repo_builder",
         "sys",
         "warnings"
+      ]
+    },
+    {
+      "id": "tests/unit/analysis/test_resolver.py",
+      "layer": "tests",
+      "purpose": "Tests absolute resolution one IMPORT_RESOLUTION section 5 row at a time, section 7 classification (stdlib, external look-alikes, shadowing, open namespaces, other projects), section 9 ambiguity, context reasons, self-edges and the lookup trace",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "ast",
+        "prscope.analysis.imports",
+        "prscope.analysis.imports.extract_imports",
+        "prscope.analysis.resolver",
+        "prscope.analysis.resolver.resolve",
+        "prscope.analysis.roots",
+        "prscope.analysis.roots.build_layout",
+        "prscope.model.paths",
+        "prscope.model.resolution",
+        "pytest"
       ]
     },
     {
@@ -2020,6 +2095,51 @@
       "kind": "python"
     },
     {
+      "from": "src/prscope/analysis/resolver.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/resolver.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/resolver.py",
+      "to": "src/prscope/analysis/roots.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/resolver.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/resolver.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/resolver.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/resolver.py",
+      "to": "src/prscope/model/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/resolver.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/resolver.py",
+      "to": "src/prscope/model/resolution.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/analysis/roots.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -2292,6 +2412,31 @@
     {
       "from": "src/prscope/model/report.py",
       "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/resolution.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/model/resolution.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/model/resolution.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/resolution.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/resolution.py",
+      "to": "src/prscope/model/paths.py",
       "kind": "python"
     },
     {
@@ -2755,6 +2900,66 @@
       "kind": "fixture"
     },
     {
+      "from": "tests/integration/test_resolution_fixtures.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_resolution_fixtures.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_resolution_fixtures.py",
+      "to": "src/prscope/analysis/parse_cache.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_resolution_fixtures.py",
+      "to": "src/prscope/analysis/resolver.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_resolution_fixtures.py",
+      "to": "src/prscope/analysis/roots.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_resolution_fixtures.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_resolution_fixtures.py",
+      "to": "src/prscope/git/snapshot.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_resolution_fixtures.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_resolution_fixtures.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_resolution_fixtures.py",
+      "to": "src/prscope/model/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_resolution_fixtures.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_resolution_fixtures.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
       "from": "tests/property/test_parse.py",
       "to": "src/prscope/__init__.py",
       "kind": "python"
@@ -3203,6 +3408,46 @@
       "from": "tests/unit/analysis/test_parser.py",
       "to": "tests/conftest.py",
       "kind": "fixture"
+    },
+    {
+      "from": "tests/unit/analysis/test_resolver.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_resolver.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_resolver.py",
+      "to": "src/prscope/analysis/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_resolver.py",
+      "to": "src/prscope/analysis/resolver.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_resolver.py",
+      "to": "src/prscope/analysis/roots.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_resolver.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_resolver.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_resolver.py",
+      "to": "src/prscope/model/resolution.py",
+      "kind": "python"
     },
     {
       "from": "tests/unit/analysis/test_roots.py",

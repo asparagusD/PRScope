@@ -615,6 +615,211 @@ MONOREPO_TWO_PROJECTS = Fixture(
     },
 )
 
+
+# TEST_STRATEGY §3, IMPORT_RESOLUTION §5 and §7. ``resolutions`` maps an importer to one row
+# per absolute record, in record order: (line, module, status, targets as sorted
+# (path, via, basis, reasons), sorted diagnostic codes, names that did not resolve).
+# ``dependencies`` are the normalised [project] dependency names the resolver is given.
+def _t(path: str, via: str, basis: str = "confirmed", *reasons: str) -> tuple[object, ...]:
+    return (path, via, basis, reasons)
+
+
+ABSOLUTE = Fixture(
+    "absolute",
+    base={
+        b"src/auth.py": b"def verify_token(token):\n    return bool(token)\n",
+        b"src/users.py": b"from auth import verify_token\n",  # E1
+        b"src/a/__init__.py": b"",
+        b"src/a/b/__init__.py": b"",
+        b"src/a/b/c.py": b"VALUE = 1\n",
+        b"src/main.py": b"import a.b.c as abc\n",  # E2
+        b"src/app/__init__.py": b"",
+        b"src/app/services/__init__.py": b"DEFAULT_TIMEOUT = 5\n",
+        b"src/app/services/payment.py": b"def process_payment():\n    return None\n",
+        b"src/app/cli.py": b"from app.services import (payment as pay, DEFAULT_TIMEOUT)\n",  # E3
+        b"src/app/models/__init__.py": b'__all__ = ["User"]\n',
+        b"src/app/models/user.py": b"class User:\n    pass\n",
+        b"src/app/views.py": b"from app.models import *\n",  # E4
+        b"src/multi.py": b"import auth, a.b.c\nfrom a.b import c, VALUE as v\n",
+    },
+    head=[Modify(b"src/auth.py", b"def verify_token(token):\n    return token is not None\n")],
+    expected={
+        "changed": [("src/auth.py", "modified")],
+        "dependencies": [],
+        "resolutions": {
+            "src/users.py": [(1, "auth", "internal", [_t("src/auth.py", "module")], [], [])],
+            "src/main.py": [
+                (
+                    1,
+                    "a.b.c",
+                    "internal",
+                    [
+                        _t("src/a/__init__.py", "parent-package"),
+                        _t("src/a/b/__init__.py", "parent-package"),
+                        _t("src/a/b/c.py", "module"),
+                    ],
+                    [],
+                    [],
+                )
+            ],
+            "src/app/cli.py": [
+                (
+                    1,
+                    "app.services",
+                    "internal",
+                    [
+                        _t("src/app/__init__.py", "parent-package"),
+                        _t("src/app/services/__init__.py", "attribute-of-package"),
+                        _t("src/app/services/__init__.py", "parent-package"),
+                        _t("src/app/services/payment.py", "submodule"),
+                    ],
+                    [],
+                    [],
+                )
+            ],
+            "src/app/views.py": [
+                (
+                    1,
+                    "app.models",
+                    "internal",
+                    [
+                        _t("src/app/__init__.py", "parent-package"),
+                        _t("src/app/models/__init__.py", "package"),
+                    ],
+                    [],
+                    [],
+                )
+            ],
+            "src/multi.py": [
+                (
+                    1,
+                    "a.b.c",
+                    "internal",
+                    [
+                        _t("src/a/__init__.py", "parent-package"),
+                        _t("src/a/b/__init__.py", "parent-package"),
+                        _t("src/a/b/c.py", "module"),
+                    ],
+                    [],
+                    [],
+                ),
+                (1, "auth", "internal", [_t("src/auth.py", "module")], [], []),
+                (
+                    2,
+                    "a.b",
+                    "internal",
+                    [
+                        _t("src/a/__init__.py", "parent-package"),
+                        _t("src/a/b/__init__.py", "attribute-of-package"),
+                        _t("src/a/b/__init__.py", "parent-package"),
+                        _t("src/a/b/c.py", "submodule"),
+                    ],
+                    [],
+                    [],
+                ),
+            ],
+        },
+    },
+)
+
+# IMPORT_RESOLUTION E11, E12 and E23 (variants a and c), a local json.py and a shadowed
+# [project] dependency. E23's relative import is resolved in C5.3.
+EXTERNAL_LOOKALIKE = Fixture(
+    "external-lookalike",
+    base={
+        b"pyproject.toml": b'[project]\nname = "lookalike"\ndependencies = ["attrs>=23"]\n',
+        b"src/utils/__init__.py": b"",
+        b"src/utils/requests.py": b"def get():\n    return None\n",
+        b"src/app.py": b"import os\nimport requests\nimport numpy as np\n"
+        b"from utils import requests as http\n",
+        b"src/logging.py": b"LEVEL = 1\n",
+        b"src/json.py": b"def dumps(value):\n    return str(value)\n",
+        b"src/attrs.py": b"VALUE = 1\n",
+        b"src/shadow_user.py": b"import logging\nimport json\nimport attrs\nimport sys\n"
+        b"import typing\n",
+        b"backend/core/__init__.py": b"",
+        b"backend/core/models.py": b"class Tenant:\n    pass\n",
+        b"backend/billing/__init__.py": b"",
+        b"backend/billing/views.py": b"from core.models import Tenant\nfrom . import forms\n",
+        b"backend/billing/forms.py": b"FIELDS = []\n",
+        b"myapp/logging.py": b"LEVEL = 2\n",
+    },
+    head=[Modify(b"src/utils/requests.py", b"def get():\n    return 1\n")],
+    expected={
+        "changed": [("src/utils/requests.py", "modified")],
+        "dependencies": ["attrs"],
+        "resolutions": {
+            "src/app.py": [
+                (1, "os", "stdlib", [], [], []),
+                (2, "requests", "external", [], [], []),
+                (3, "numpy", "external", [], [], []),
+                (
+                    4,
+                    "utils",
+                    "internal",
+                    [
+                        _t("src/utils/__init__.py", "parent-package"),
+                        _t("src/utils/requests.py", "submodule"),
+                    ],
+                    [],
+                    [],
+                ),
+            ],
+            "src/shadow_user.py": [
+                (
+                    1,
+                    "logging",
+                    "internal",
+                    [_t("src/logging.py", "module")],
+                    ["shadows-stdlib"],
+                    [],
+                ),
+                (2, "json", "internal", [_t("src/json.py", "module")], ["shadows-stdlib"], []),
+                (
+                    3,
+                    "attrs",
+                    "internal",
+                    [_t("src/attrs.py", "module")],
+                    ["shadows-dependency"],
+                    [],
+                ),
+                (4, "sys", "stdlib", [], [], []),
+                (5, "typing", "stdlib", [], [], []),
+            ],
+            "backend/billing/views.py": [(1, "core.models", "external", [], [], [])],
+        },
+    },
+)
+
+# IMPORT_RESOLUTION E13.
+MISSING_MODULE = Fixture(
+    "missing-module",
+    base={
+        b"src/app/__init__.py": b"",
+        b"src/app/b.py": b"VALUE = 1\n",
+        b"src/app/main.py": b"from app.missing import x\nimport app.b.c\n",
+    },
+    head=[Modify(b"src/app/main.py", b"from app.missing import x\nimport app.b.c\nimport app.b\n")],
+    expected={
+        "changed": [("src/app/main.py", "modified")],
+        "dependencies": [],
+        "resolutions": {
+            "src/app/main.py": [
+                (1, "app.missing", "unresolved", [], ["unresolved-internal"], ["app.missing"]),
+                (2, "app.b.c", "unresolved", [], ["unresolved-internal"], ["app.b.c"]),
+                (
+                    3,
+                    "app.b",
+                    "internal",
+                    [_t("src/app/__init__.py", "parent-package"), _t("src/app/b.py", "module")],
+                    [],
+                    [],
+                ),
+            ]
+        },
+    },
+)
+
 CATALOGUE: dict[str, Fixture] = {
     f.name: f
     for f in (
@@ -638,5 +843,8 @@ CATALOGUE: dict[str, Fixture] = {
         INIT_PACKAGES,
         NAMESPACE_PACKAGES,
         MONOREPO_TWO_PROJECTS,
+        ABSOLUTE,
+        EXTERNAL_LOOKALIKE,
+        MISSING_MODULE,
     )
 }

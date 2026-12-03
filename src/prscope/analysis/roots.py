@@ -64,12 +64,17 @@ class ModuleIndex:
     shadowed: tuple[RepoPath, ...]  # modules hidden by a package of the same name
     unimportable: tuple[RepoPath, ...]  # nodes with no dotted name under this root
     _by_name: dict[str, RepoPath] = field(init=False, repr=False, compare=False)
+    _portions: frozenset[str] = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "_by_name", dict(self.modules))
+        object.__setattr__(self, "_portions", frozenset(self.namespaces))
 
     def get(self, name: str) -> RepoPath | None:
         return self._by_name.get(name)
+
+    def is_namespace(self, name: str) -> bool:
+        return name in self._portions
 
 
 @dataclass(frozen=True, slots=True)
@@ -91,6 +96,10 @@ class Layout:
 
     def index(self, root: str) -> ModuleIndex:
         return next(index for index in self.indexes if index.root == root)
+
+    def ambiguity(self, project: str | None, name: str) -> Ambiguity | None:
+        """The ambiguity of ``name`` in that project's search order (None: the shared one)."""
+        return next((a for a in self.ambiguous if (a.project, a.name) == (project, name)), None)
 
     def project_of(self, path: RepoPath) -> str | None:
         best: tuple[int, str] | None = None
