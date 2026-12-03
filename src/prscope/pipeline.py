@@ -152,9 +152,10 @@ def _regular_files(snapshot: Snapshot) -> tuple[RepoPath, ...]:
 
 def _parse_head(
     repo: Path, changes: Changes, head: Sha, cache: ParseCache
-) -> tuple[ParsedSnapshot, tuple[Diagnostic, ...], tuple[RepoPath, ...]]:
+) -> tuple[ParsedSnapshot, tuple[Diagnostic, ...], tuple[RepoPath, ...], frozenset[RepoPath]]:
     """List both snapshots; parse the head in ADR-0007's order (changed files, then files
-    present at the merge-base, then added files)."""
+    present at the merge-base, then added files). Also returns the head's regular files and
+    the merge-base's Python files."""
     changed: set[RepoPath] = {
         c.path for c in changes.files if c.is_python and c.kind is not ChangeKind.DELETED
     }
@@ -162,7 +163,8 @@ def _parse_head(
         at_merge_base = {entry.path for entry in base_snapshot.python_files()}
     with Snapshot.open(repo, head) as head_snapshot:
         parsed = parse_snapshot(head_snapshot, cache, changed, at_merge_base)
-        return parsed, head_snapshot.diagnostics, _regular_files(head_snapshot)
+        files = _regular_files(head_snapshot)
+        return parsed, head_snapshot.diagnostics, files, frozenset(at_merge_base)
 
 
 def _ghost_paths(changes: Changes) -> tuple[RepoPath, ...]:
@@ -179,10 +181,12 @@ def _ghost_paths(changes: Changes) -> tuple[RepoPath, ...]:
     return tuple(sorted(gone))
 
 
-def _head_graph(parsed: ParsedSnapshot, layout: Layout) -> GraphResult:
+def _head_graph(
+    parsed: ParsedSnapshot, layout: Layout, at_merge_base: Collection[RepoPath] = ()
+) -> GraphResult:
     """Stage 3 (C5): resolve every record of the parsed snapshot into the import graph."""
     python = [path for path, _ in parsed.outcomes] + list(parsed.skipped_paths)
-    return build_graph(python, dict(parsed.outcomes), layout)
+    return build_graph(python, dict(parsed.outcomes), layout, other_snapshot=at_merge_base)
 
 
 @dataclass(frozen=True, slots=True)
@@ -312,11 +316,11 @@ def analyze(request: AnalyzeRequest) -> Report:
         files = found.changes.files
         merge_base = found.changes.merge_base.hex
         behind = behind_base(found.base, found.head, cwd=request.repo)
-        parsed, snapshot_notes, head_files = _parse_head(
+        parsed, snapshot_notes, head_files, at_merge_base = _parse_head(
             request.repo, found.changes, found.head, ParseCache()
         )
         layout = build_layout(head_files, ghosts=_ghost_paths(found.changes))
-        graph = _head_graph(parsed, layout)
+        graph = _head_graph(parsed, layout, at_merge_base)
         diagnostics += snapshot_notes
         diagnostics += parsed.diagnostics
         diagnostics += layout.diagnostics

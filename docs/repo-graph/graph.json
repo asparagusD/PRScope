@@ -549,7 +549,8 @@
         "prscope.model.imports",
         "prscope.model.paths",
         "prscope.model.policy",
-        "prscope.model.resolution"
+        "prscope.model.resolution",
+        "typing"
       ]
     },
     {

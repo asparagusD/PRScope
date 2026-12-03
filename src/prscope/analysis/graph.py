@@ -16,16 +16,17 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
+from typing import Literal
 
 from prscope.analysis.classify import role
 from prscope.analysis.resolver import resolve
-from prscope.analysis.roots import INIT, Layout
+from prscope.analysis.roots import INIT, PY_SUFFIX, Layout
 from prscope.model.basis import Basis, Reason
 from prscope.model.diagnostics import Code, Diagnostic
-from prscope.model.graph import DepGraph, Edge, NodeInfo, UnresolvedImport
+from prscope.model.graph import DepGraph, Edge, NodeInfo, PossiblyInternal, UnresolvedImport
 from prscope.model.imports import FileFlags, ParseOutcome
 from prscope.model.paths import SEPARATOR, RepoPath
-from prscope.model.policy import DEFAULT_ROLES, RolePolicy
+from prscope.model.policy import DEFAULT_GRAPH, DEFAULT_ROLES, GraphPolicy, RolePolicy
 from prscope.model.resolution import EdgeKind, Status
 
 _UNRESOLVED_CODES = (Code.UNRESOLVED_INTERNAL, Code.UNRESOLVED_RELATIVE)
@@ -38,11 +39,37 @@ class GraphResult:
     unresolved: tuple[UnresolvedImport, ...]  # by (path, line, module)
     external: NamesByFile  # by path; names sorted
     stdlib: NamesByFile
-    diagnostics: tuple[Diagnostic, ...]  # resolution diagnostics, sorted and unique
+    diagnostics: tuple[Diagnostic, ...]  # resolution and look-alike diagnostics, sorted
+    possibly_internal: tuple[PossiblyInternal, ...] = ()  # by name
 
 
 def _names(by_file: dict[RepoPath, set[str]]) -> NamesByFile:
     return tuple((path, tuple(sorted(by_file[path]))) for path in sorted(by_file))
+
+
+def _lookalikes(
+    names: set[str], python: Iterable[str], policy: GraphPolicy
+) -> tuple[PossiblyInternal, ...]:
+    """IR §7 rule 4, ADR-0015: an external top-level name that equals a directory holding
+    ``.py`` files (strong, namespace directories included) or a module stem (weak) in
+    either snapshot. External names are never stdlib names, so weak matches exclude them."""
+    directories: dict[str, set[str]] = {}
+    stems: dict[str, set[str]] = {}
+    for path in python:
+        *dirs, filename = path.split(SEPARATOR)
+        for depth, name in enumerate(dirs, start=1):
+            directories.setdefault(name, set()).add(SEPARATOR.join(dirs[:depth]))
+        if filename != INIT:
+            stems.setdefault(filename.removesuffix(PY_SUFFIX), set()).add(path)
+    found = []
+    for name in sorted(names):
+        strong = directories.get(name, set())
+        matches = sorted(strong or stems.get(name, set()))
+        if matches:
+            cap = policy.max_possibly_internal_candidates
+            strength: Literal["strong", "weak"] = "strong" if strong else "weak"
+            found.append(PossiblyInternal(name, strength, len(matches), tuple(matches[:cap])))
+    return tuple(found)
 
 
 def build_graph(
@@ -51,10 +78,13 @@ def build_graph(
     layout: Layout,
     roles: RolePolicy = DEFAULT_ROLES,
     dependencies: frozenset[str] = frozenset(),
+    other_snapshot: Iterable[RepoPath] = (),
+    policy: GraphPolicy = DEFAULT_GRAPH,
 ) -> GraphResult:
     """The graph of the snapshot's Python ``files`` (after the ``max_files`` cap). A file
     with no analysed outcome is a ``not-analysed`` node with no outgoing edges; a target
-    outside ``files`` still becomes a node, so no dependency is lost."""
+    outside ``files`` still becomes a node, so no dependency is lost. ``other_snapshot``
+    holds the other snapshot's Python files, for ``possibly-internal`` (ADR-0015)."""
     python = sorted(set(files))
     bindings = {path: outcome.flags.bindings for path, outcome in outcomes.items()}
     evidence: dict[
@@ -110,10 +140,17 @@ def build_graph(
                 flags=outcome.flags if outcome is not None and parsed else FileFlags(),
             )
         )
+    tops = {name.split(".")[0] for _, names in external.items() for name in names}
+    every = {p.value for p in python} | {p.value for p in other_snapshot}
+    lookalikes = _lookalikes(tops, sorted(every), policy)
+    for item in lookalikes:  # one per name; the path names the first candidate
+        where = RepoPath(item.candidates[0])
+        notes.add(Diagnostic.of(Code.POSSIBLY_INTERNAL, path=where, detail=item.strength))
     return GraphResult(
         graph=DepGraph.of(nodes, edges),
         unresolved=tuple(sorted(unresolved, key=lambda u: (u.path, u.line, u.module))),
         external=_names(external),
         stdlib=_names(stdlib),
         diagnostics=tuple(sorted(notes, key=Diagnostic.sort_key)),
+        possibly_internal=lookalikes,
     )

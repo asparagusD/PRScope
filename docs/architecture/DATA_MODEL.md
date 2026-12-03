@@ -310,6 +310,7 @@ Every limit and weight lives in one module, `prscope/model/policy.py`. The analy
 | `max_report_affected`, `max_report_tests`, `max_report_diagnostics` | 5,000, 5,000, 2,000 | list lengths in report.json; beyond them a `limit-hit` diagnostic, and the score is a lower bound | the worst-case report size is computed from these (ADR-0011) | D11 |
 | `max_conftest_tests` | 200 per changed `conftest.py` | `conftest-scope` relations listed (A12) | a large suite would otherwise drown the test section | D8 |
 | `possibly_internal_min_count`, `possibly_internal_min_percent` | 20, 10 | when strong matches (directories with `.py` files, in either snapshot) raise `roots-suspect`; requires at least 1 match, integer percent (ADR-0015) | a few look-alikes are normal; many mean wrong roots | D4 |
+| `max_possibly_internal_candidates` | 20 (fixed) | candidate paths kept on one `possibly-internal` diagnostic, sorted; the match count gives the total | ADR-0015's cap | D4 |
 | `summary_byte_budget` | 1,000,000 bytes | job summary truncation | checked: "each step is restricted to a maximum size of 1MiB" (workflow commands page) | D12 |
 | `max_items_inline` | 10 (configurable) | rows before `<details>` | SPEC §5 F6 | D11 |
 | `max_items_listed` | 500 per list | rows inside `<details>`; then "N more not shown" | keeps worst cases under the byte budget | D11 |

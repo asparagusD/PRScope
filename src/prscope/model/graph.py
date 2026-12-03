@@ -67,6 +67,17 @@ class UnresolvedImport:
     code: Code  # unresolved-internal or unresolved-relative
 
 
+@dataclass(frozen=True, slots=True)
+class PossiblyInternal:
+    """An external top-level name that looks like this repository's code (IR §7 rule 4,
+    ADR-0015). Information only: resolution never changes."""
+
+    name: str
+    strength: Literal["strong", "weak"]  # a directory with .py files, or only a module stem
+    count: int  # matching candidates, before the cap
+    candidates: tuple[str, ...]  # repository paths of directories or files, sorted, capped
+
+
 Adjacency = tuple[tuple[RepoPath, tuple[Edge, ...]], ...]
 
 

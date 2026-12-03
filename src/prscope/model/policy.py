@@ -131,3 +131,21 @@ class IndexPolicy:
 
 
 DEFAULT_INDEX = IndexPolicy()
+
+
+@dataclass(frozen=True, slots=True)
+class GraphPolicy:
+    """Limits of the graph stage (DATA_MODEL §10)."""
+
+    # Candidate paths kept on one `possibly-internal` diagnostic, sorted; the match count
+    # says how many there were. Fixed. ADR-0015.
+    max_possibly_internal_candidates: int = 20
+
+    def __post_init__(self) -> None:
+        for field in fields(self):
+            value = getattr(self, field.name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{field.name} must be a positive integer")
+
+
+DEFAULT_GRAPH = GraphPolicy()

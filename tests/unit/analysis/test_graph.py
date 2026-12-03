@@ -243,6 +243,66 @@ def test_a_ghost_target_is_a_ghost_node_e20() -> None:
     assert _rows(graph) == {("src/admin.py", "src/auth.py", "import", "confirmed", (), (1,))}
 
 
+E23 = {
+    "backend/core/__init__.py": "",
+    "backend/core/models.py": "class Tenant:\n    pass\n",
+    "backend/billing/__init__.py": "",
+    "backend/billing/views.py": "from core.models import Tenant\nfrom . import forms\n",
+    "backend/billing/forms.py": "",
+}
+
+
+def _lookalikes(result: GraphResult) -> list[tuple[str, str, int, tuple[str, ...]]]:
+    return [(p.name, p.strength, p.count, p.candidates) for p in result.possibly_internal]
+
+
+def test_ir7_rule4_a_package_directory_match_is_strong_possibly_internal_e23() -> None:
+    result = _build(E23)
+    assert _lookalikes(result) == [("core", "strong", 1, ("backend/core",))]
+    assert Code.POSSIBLY_INTERNAL in {d.code for d in result.diagnostics}
+    assert (
+        "backend/billing/views.py",
+        "backend/billing/forms.py",
+        "import",
+        "confirmed",
+        (),
+        (2,),
+    ) in _rows(result.graph)
+    assert not any(dst.startswith("backend/core") for _, dst, *_ in _rows(result.graph))  # no edge
+
+
+def test_ir7_rule4_the_match_holds_when_the_pr_deleted_the_directory_e23b() -> None:
+    files = {k: v for k, v in E23.items() if not k.startswith("backend/core/")}
+    paths = [RepoPath(p) for p in files]
+    outcomes = {p: extract_imports(ast.parse(files[p.value])) for p in paths}
+    result = build_graph(
+        paths, outcomes, build_layout(paths), other_snapshot=[RepoPath("backend/core/__init__.py")]
+    )
+    assert _lookalikes(result) == [("core", "strong", 1, ("backend/core",))]
+
+
+def test_ir7_rule4_a_module_stem_match_is_weak_e11() -> None:
+    files = {
+        "src/utils/__init__.py": "",
+        "src/utils/requests.py": "",
+        "src/app.py": "import requests\n",
+    }
+    assert _lookalikes(_build(files)) == [("requests", "weak", 1, ("src/utils/requests.py",))]
+
+
+def test_ir7_rule4_standard_library_names_never_match_e23c() -> None:
+    files = {"myapp/logging.py": "", "app.py": "import logging\nimport numpy\n"}
+    assert _lookalikes(_build(files)) == []
+
+
+def test_ir7_rule4_candidates_are_capped_at_twenty_and_sorted() -> None:
+    files = {f"pkg{i:02d}/helpers/x.py": "" for i in range(25)}
+    files["app.py"] = "import helpers\nfrom helpers import y\n"
+    [(name, strength, count, candidates)] = _lookalikes(_build(files))
+    assert (name, strength, count, len(candidates)) == ("helpers", "strong", 25, 20)
+    assert list(candidates) == sorted(candidates) and candidates[0] == "pkg00/helpers"
+
+
 def test_edges_carry_only_confirmed_or_conditional() -> None:
     graph = _build(CYCLES).graph
     assert {e.basis for _, edges in graph.forward for e in edges} <= {
