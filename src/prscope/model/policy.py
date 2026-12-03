@@ -185,3 +185,29 @@ class BlastPolicy:
 
 
 DEFAULT_BLAST = BlastPolicy()
+
+
+@dataclass(frozen=True, slots=True)
+class ReportPolicy:
+    """Caps on what report.json carries (DATA_MODEL §10, ADR-0011)."""
+
+    # Affected records kept in report.json, nearest first; beyond it a `limit-hit`
+    # diagnostic (detail `max_report_affected`). ADR-0011 (D11).
+    max_report_affected: int = 5_000
+    # Nodes of the report's graph, the subgraph induced on the changed files and the
+    # affected modules: changed files first, then affected modules by (hops, path);
+    # `truncated` is set when the cap cuts it. ADR-0011 (D11).
+    report_graph_node_cap: int = 2_000
+    # Edges of the report's graph, those between the nearest kept nodes first. ADR-0011.
+    report_graph_edge_cap: int = 10_000
+    # Source lines kept per edge in report.json; `line_count` keeps the total. ADR-0011.
+    max_lines_per_edge: int = 20
+
+    def __post_init__(self) -> None:
+        for field in fields(self):
+            value = getattr(self, field.name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{field.name} must be a positive integer")
+
+
+DEFAULT_REPORT = ReportPolicy()

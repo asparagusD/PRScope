@@ -672,6 +672,21 @@
       ]
     },
     {
+      "id": "src/prscope/analysis/report_graph.py",
+      "layer": "analysis",
+      "purpose": "The report's graph: the subgraph induced on the changed and affected files, changed files then affected by (hops, path) up to the node cap, edges between the nearest nodes up to the edge cap, lines capped per edge with the full count, a truncated flag",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "prscope.model.graph",
+        "prscope.model.impact",
+        "prscope.model.paths",
+        "prscope.model.policy",
+        "prscope.model.report"
+      ]
+    },
+    {
       "id": "src/prscope/analysis/resolver.py",
       "layer": "analysis",
       "purpose": "Resolves one import record by the IMPORT_RESOLUTION section 5 table in the importer's search order (first root with the top-level name owns it, namespace portions combined level by level); rewrites relative records from the importer's own package (anchor, climb, beyond-top, no-package, not-importable) and searches its own root first; classifies the rest: stdlib, external, open namespace, other project, unresolved with the longest prefix; shadowing, attribute-or-submodule and ambiguity weaken targets; records the lookup trace; falls back to ghost names when the head has none",
@@ -712,7 +727,7 @@
     {
       "id": "src/prscope/cli.py",
       "layer": "cli",
-      "purpose": "Command-line entry point: analyze, changes, imports and graph subcommands, --version, one-line errors, exit codes 0/1/2 (SPEC 6, A17); hands PATH and SYSTEMROOT to the git runner (ADR-0018)",
+      "purpose": "Command-line entry point: analyze, changes, imports, graph and why subcommands, --version, one-line errors, exit codes 0/1/2 (SPEC 6, A17); hands PATH and SYSTEMROOT to the git runner (ADR-0018)",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -731,11 +746,13 @@
         "prscope.pipeline.explain_file",
         "prscope.pipeline.graph_at",
         "prscope.pipeline.inspect_file",
+        "prscope.pipeline.why_at",
         "prscope.reporting",
         "prscope.reporting.changes",
         "prscope.reporting.graph",
         "prscope.reporting.imports",
         "prscope.reporting.markdown",
+        "prscope.reporting.why",
         "re",
         "sys",
         "traceback",
@@ -897,7 +914,7 @@
     {
       "id": "src/prscope/model/impact.py",
       "layer": "model",
-      "purpose": "Impact records: Affected (path, hops, why-path and its edges, best basis, strongest path, origins, package-init-only and type-checking-only) with its derived basis, limiting edge and notes; Finding with fixed codes and evidence vocabulary; ChangedDependency; BlastRadius (origins, source affected, test dependents, changed dependencies)",
+      "purpose": "Impact records: Affected (path, hops, why-path and its edges, best basis, strongest path, origins, package-init-only and type-checking-only) with its derived basis, limiting edge and notes; Finding with fixed codes and evidence vocabulary; ChangedDependency; BlastRadius (origins, source affected, test dependents, changed dependencies); WhyAnswer for prscope why",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -905,6 +922,7 @@
         "dataclasses.dataclass",
         "enum",
         "prscope.model.basis",
+        "prscope.model.changes",
         "prscope.model.graph",
         "prscope.model.paths",
         "prscope.model.resolution",
@@ -939,7 +957,7 @@
     {
       "id": "src/prscope/model/policy.py",
       "layer": "model",
-      "purpose": "Policy module, ingest part: file, count, byte and path limits, git timeout and rename settings, each naming its ADR; ParsePolicy with the per-file import cap",
+      "purpose": "Policy module: ingest limits, git settings, parse, role, index and graph values, the blast-radius followed bases and packaging names, and the report caps (affected records, graph nodes and edges, lines per edge), each naming its ADR",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -954,15 +972,19 @@
     {
       "id": "src/prscope/model/report.py",
       "layer": "model",
-      "purpose": "Skeleton report (schema 0.3): tool with git version, refs with merge-base and behind-base, stats with parsed, not_analysed and diagnostics by code, changed files, diagnostics, not-yet-computed risk, limitations; deterministic to_json",
+      "purpose": "Skeleton report (schema 0.5): tool, refs, stats (parse, graph and blast-radius counts), changed files, affected records, changed dependencies, findings, the capped report graph with index edges, diagnostics, not-yet-computed risk, limitations; deterministic to_json",
       "modules": [
         "__future__",
         "__future__.annotations",
         "dataclasses",
         "dataclasses.dataclass",
         "json",
+        "prscope.model.basis",
         "prscope.model.changes",
         "prscope.model.diagnostics",
+        "prscope.model.graph",
+        "prscope.model.impact",
+        "prscope.model.resolution",
         "typing"
       ]
     },
@@ -984,7 +1006,7 @@
     {
       "id": "src/prscope/pipeline.py",
       "layer": "pipeline",
-      "purpose": "Wires the stages git -> analysis -> report: resolves commits, lists changed files from the merge-base, parses the head snapshot in ADR-0007 order and the merge-base's changed Python files through a blob-keyed cache with the byte budget, builds the head graph with ghosts, finds the blast radius, imports that no longer resolve and structural findings (blast_at), and inspects one file for prscope imports and graph; tests and score are stubs",
+      "purpose": "Wires the stages git -> analysis -> report: resolves commits, lists changed files from the merge-base, parses the head snapshot in ADR-0007 order and the merge-base's changed Python files through a blob-keyed cache with the byte budget, builds the head graph with ghosts, finds the blast radius, imports that no longer resolve and structural findings (blast_at), why_at for prscope why, and the report with its capped graph, and inspects one file for prscope imports and graph; tests and score are stubs",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -996,6 +1018,8 @@
         "pathlib",
         "platform",
         "prscope",
+        "prscope.analysis.blast_radius",
+        "prscope.analysis.blast_radius.reachable",
         "prscope.analysis.changeset",
         "prscope.analysis.changeset.blast_radius",
         "prscope.analysis.changeset.ghost_paths",
@@ -1008,6 +1032,8 @@
         "prscope.analysis.graph",
         "prscope.analysis.graph.build_graph",
         "prscope.analysis.parse_cache",
+        "prscope.analysis.report_graph",
+        "prscope.analysis.report_graph.report_graph",
         "prscope.analysis.resolver",
         "prscope.analysis.resolver.resolve",
         "prscope.analysis.roots",
@@ -1102,13 +1128,14 @@
     {
       "id": "src/prscope/reporting/markdown.py",
       "layer": "reporting",
-      "purpose": "Placeholder Markdown renderer: marker, honesty sentences, commit ids and merge-base, changed Python files in escaped code elements, no-source-change line and Limitations with diagnostic counts",
+      "purpose": "Placeholder Markdown renderer: marker, honesty sentences, commit ids and merge-base, changed Python files, findings with evidence, directly and transitively affected modules with basis, the not-analysed sentence, no-source-change line and Limitations with diagnostic counts; every path and name in escaped code elements",
       "modules": [
         "__future__",
         "__future__.annotations",
         "collections",
         "prscope.model.changes",
         "prscope.model.diagnostics",
+        "prscope.model.impact",
         "prscope.model.report",
         "prscope.reporting.text",
         "prscope.reporting.text.markdown_code"
@@ -1122,6 +1149,21 @@
         "__future__",
         "__future__.annotations",
         "string"
+      ]
+    },
+    {
+      "id": "src/prscope/reporting/why.py",
+      "layer": "reporting",
+      "purpose": "Output of prscope why: one file's import chain to the change, one import per line with file, line, kind and basis, the stronger longer path and only-flags, or why the file is not listed (changed, no path, edges not followed, not analysed); paths escaped",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "prscope.model.changes",
+        "prscope.model.graph",
+        "prscope.model.impact",
+        "prscope.model.paths",
+        "prscope.reporting.text",
+        "prscope.reporting.text.terminal"
       ]
     },
     {
@@ -1144,9 +1186,29 @@
       ]
     },
     {
+      "id": "tests/golden/chain/changes.txt",
+      "layer": "tests",
+      "purpose": "Golden prscope changes output for the chain fixture"
+    },
+    {
+      "id": "tests/golden/chain/comment.md",
+      "layer": "tests",
+      "purpose": "Golden Markdown comment for the chain fixture"
+    },
+    {
       "id": "tests/golden/chain/graph.mmd",
       "layer": "tests",
       "purpose": "Golden prscope graph --format mermaid output for the head of the chain fixture"
+    },
+    {
+      "id": "tests/golden/chain/report.json",
+      "layer": "tests",
+      "purpose": "Golden report.json for the chain fixture (versions normalised)"
+    },
+    {
+      "id": "tests/golden/chain/why.txt",
+      "layer": "tests",
+      "purpose": "Golden prscope why output for src/main.py in the chain fixture"
     },
     {
       "id": "tests/golden/conditional-imports/imports.json",
@@ -1157,6 +1219,41 @@
       "id": "tests/golden/conditional-imports/imports.txt",
       "layer": "tests",
       "purpose": "Golden prscope imports text output for src/report.py (IMPORT_RESOLUTION E15) in the conditional-imports fixture"
+    },
+    {
+      "id": "tests/golden/cycle/changes.txt",
+      "layer": "tests",
+      "purpose": "Golden prscope changes output for the cycle fixture"
+    },
+    {
+      "id": "tests/golden/cycle/comment.md",
+      "layer": "tests",
+      "purpose": "Golden Markdown comment for the cycle fixture"
+    },
+    {
+      "id": "tests/golden/cycle/report.json",
+      "layer": "tests",
+      "purpose": "Golden report.json for the cycle fixture (versions normalised)"
+    },
+    {
+      "id": "tests/golden/deleted-module/changes.txt",
+      "layer": "tests",
+      "purpose": "Golden prscope changes output for the deleted-module fixture"
+    },
+    {
+      "id": "tests/golden/deleted-module/comment.md",
+      "layer": "tests",
+      "purpose": "Golden Markdown comment for the deleted-module fixture"
+    },
+    {
+      "id": "tests/golden/deleted-module/report.json",
+      "layer": "tests",
+      "purpose": "Golden report.json for the deleted-module fixture (versions normalised)"
+    },
+    {
+      "id": "tests/golden/deleted-module/why.txt",
+      "layer": "tests",
+      "purpose": "Golden prscope why output for src/admin.py in the deleted-module fixture"
     },
     {
       "id": "tests/golden/multi-change/changes.txt",
@@ -1473,6 +1570,21 @@
       ]
     },
     {
+      "id": "tests/integration/test_worked_example.py",
+      "layer": "tests",
+      "purpose": "Tests that DATA_MODEL 11's worked example equals the real report and stages up to the blast radius: changes, stats, affected records, the finding, graph edges with the ghost, test dependents and the merge-base parse count",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "json",
+        "prscope.pipeline",
+        "prscope.pipeline.analyze",
+        "prscope.pipeline.blast_at",
+        "support.repo_builder"
+      ]
+    },
+    {
       "id": "tests/property/__init__.py",
       "layer": "tests",
       "purpose": "Package marker for the Hypothesis property tests"
@@ -1532,7 +1644,7 @@
     {
       "id": "tests/support/catalogue.py",
       "layer": "tests",
-      "purpose": "Fixture catalogue (pair, fan-in, chain, no-python-change, multi-change, deleted and renamed modules (unused, updated, same-name and roots-moved variants), dropped-import, hostile-paths, syntax-error, hostile-content, conditional-imports, dynamic-imports, tripwire, deep-limit, src-layout, init-packages (and an __init__ change), syntax-error-hub, namespace-packages, monorepo-two-projects, absolute, external-lookalike, missing-module, relative, cycle) with expected changes, parse results, contexts, module-index tables, resolution rows, graph edges and components SPEC blast radius and imports that no longer resolve",
+      "purpose": "Fixture catalogue (pair, fan-in, worked-example, chain, no-python-change, multi-change, deleted and renamed modules (unused, updated, same-name and roots-moved variants), dropped-import, hostile-paths, syntax-error, hostile-content, conditional-imports, dynamic-imports, tripwire, deep-limit, src-layout, init-packages (and an __init__ change), syntax-error-hub, namespace-packages, monorepo-two-projects, absolute, external-lookalike, missing-module, relative, cycle) with expected changes, parse results, contexts, module-index tables, resolution rows, graph edges and components SPEC blast radius and imports that no longer resolve",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1542,7 +1654,7 @@
     {
       "id": "tests/support/goldens.py",
       "layer": "tests",
-      "purpose": "Golden producer: builds a catalogue fixture, runs the CLI as python -I -m prscope from an empty directory (analyze and changes, or imports for one file), normalises version fields",
+      "purpose": "Golden producer: builds a catalogue fixture, runs the CLI as python -I -m prscope from an empty directory (analyze and changes, plus graph or why for some cases, or imports for one file), normalises version fields",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1670,9 +1782,23 @@
       ]
     },
     {
+      "id": "tests/test_cli_why.py",
+      "layer": "tests",
+      "purpose": "Tests prscope why: a transitive dependent's chain, an unaffected file, a changed file noted with what it depends on, a stale importer leading to the deleted path, a test dependent, and a non-Python path as a usage error",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "pathlib",
+        "support.goldens",
+        "support.goldens.cli",
+        "support.repo_builder"
+      ]
+    },
+    {
       "id": "tests/test_goldens.py",
       "layer": "tests",
-      "purpose": "Tests that report.json, comment.md and changes output equal the reviewed goldens for each golden case",
+      "purpose": "Tests that report.json, comment.md, changes, graph and why outputs equal the reviewed goldens for each golden case",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1951,6 +2077,26 @@
         "support.repo_builder",
         "sys",
         "warnings"
+      ]
+    },
+    {
+      "id": "tests/unit/analysis/test_report_graph.py",
+      "layer": "tests",
+      "purpose": "Tests the report graph: induced on changed and affected files, node and edge caps keeping the nearest hops, lines capped with the count, conditional edges kept with reasons, ReportPolicy checks",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "prscope.analysis.blast_radius",
+        "prscope.analysis.blast_radius.dependents",
+        "prscope.analysis.report_graph",
+        "prscope.analysis.report_graph.report_graph",
+        "prscope.model.basis",
+        "prscope.model.changes",
+        "prscope.model.graph",
+        "prscope.model.paths",
+        "prscope.model.policy",
+        "prscope.model.resolution",
+        "pytest"
       ]
     },
     {
@@ -2769,6 +2915,41 @@
       "kind": "python"
     },
     {
+      "from": "src/prscope/analysis/report_graph.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/report_graph.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/report_graph.py",
+      "to": "src/prscope/model/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/report_graph.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/report_graph.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/report_graph.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/report_graph.py",
+      "to": "src/prscope/model/report.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/analysis/resolver.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -2904,6 +3085,11 @@
       "kind": "python"
     },
     {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/reporting/why.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/git/changes.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -3110,6 +3296,11 @@
     },
     {
       "from": "src/prscope/model/impact.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/impact.py",
       "to": "src/prscope/model/graph.py",
       "kind": "python"
     },
@@ -3175,12 +3366,32 @@
     },
     {
       "from": "src/prscope/model/report.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report.py",
       "to": "src/prscope/model/changes.py",
       "kind": "python"
     },
     {
       "from": "src/prscope/model/report.py",
       "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report.py",
+      "to": "src/prscope/model/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report.py",
+      "to": "src/prscope/model/resolution.py",
       "kind": "python"
     },
     {
@@ -3225,6 +3436,11 @@
     },
     {
       "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/analysis/blast_radius.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
       "to": "src/prscope/analysis/changeset.py",
       "kind": "python"
     },
@@ -3246,6 +3462,11 @@
     {
       "from": "src/prscope/pipeline.py",
       "to": "src/prscope/analysis/parse_cache.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/analysis/report_graph.py",
       "kind": "python"
     },
     {
@@ -3490,6 +3711,11 @@
     },
     {
       "from": "src/prscope/reporting/markdown.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/markdown.py",
       "to": "src/prscope/model/report.py",
       "kind": "python"
     },
@@ -3500,6 +3726,46 @@
     },
     {
       "from": "src/prscope/reporting/markdown.py",
+      "to": "src/prscope/reporting/text.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/why.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/why.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/why.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/why.py",
+      "to": "src/prscope/model/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/why.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/why.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/why.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/why.py",
       "to": "src/prscope/reporting/text.py",
       "kind": "python"
     },
@@ -4134,6 +4400,21 @@
       "kind": "python"
     },
     {
+      "from": "tests/integration/test_worked_example.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_worked_example.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_worked_example.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
       "from": "tests/property/test_parse.py",
       "to": "src/prscope/__init__.py",
       "kind": "python"
@@ -4300,6 +4581,26 @@
     },
     {
       "from": "tests/test_cli_imports.py",
+      "to": "tests/support/repo_builder.py",
+      "kind": "python-sibling"
+    },
+    {
+      "from": "tests/test_cli_why.py",
+      "to": "README.md",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/test_cli_why.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
+      "from": "tests/test_cli_why.py",
+      "to": "tests/support/goldens.py",
+      "kind": "python-sibling"
+    },
+    {
+      "from": "tests/test_cli_why.py",
       "to": "tests/support/repo_builder.py",
       "kind": "python-sibling"
     },
@@ -4852,6 +5153,61 @@
       "from": "tests/unit/analysis/test_parser.py",
       "to": "tests/conftest.py",
       "kind": "fixture"
+    },
+    {
+      "from": "tests/unit/analysis/test_report_graph.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_report_graph.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_report_graph.py",
+      "to": "src/prscope/analysis/blast_radius.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_report_graph.py",
+      "to": "src/prscope/analysis/report_graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_report_graph.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_report_graph.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_report_graph.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_report_graph.py",
+      "to": "src/prscope/model/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_report_graph.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_report_graph.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_report_graph.py",
+      "to": "src/prscope/model/resolution.py",
+      "kind": "python"
     },
     {
       "from": "tests/unit/analysis/test_resolver.py",

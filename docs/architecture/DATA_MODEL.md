@@ -239,7 +239,8 @@ class Risk:   score: int; level: Literal["low", "medium", "high"]; factors: tupl
              "edges": int, "changed_python": int, "changed_other": int,
              "direct": int, "transitive": int, "package_init_only": int,
              "related_tests": int, "no_importing_test": int, "no_related_test": int },
-  "changed":   [ChangedFile],     "affected": [Affected],
+  "changed":   [ChangedFile],     "affected": [Affected],     (with why_basis; why_edges stay in graph)
+  "changed_dependencies": [ { "path", "depends_on": [path] } ],   (C6.4)
   "tests":     [TestImpact],      "no_related_test": [path],   (ADR-0008)
   "findings":  [Finding],         "risk": Risk | null,
   "graph": { "nodes": [NodeInfo], "edges": [[src_index, dst_index, kind, basis, reasons, lines, line_count]], "truncated": bool },  (ADR-0011)
@@ -338,14 +339,14 @@ tests/test_auth.py     from auth import verify_token
 tests/test_users.py    from users import get_user
 tests/test_payments.py from payments import charge
 ```
-**Pull request:** it modifies `src/auth.py` (+80 / −40) and deletes `src/notifications.py` (25 lines). The SHAs are illustrative: merge-base `9a8b7c6d…` (`9a8b7c6`), head `5d6e7f80…` (`5d6e7f8`), event base `1a2b3c4d…`.
+**Pull request:** it modifies `src/auth.py` (+80 / −40) and deletes `src/notifications.py` (25 lines). The SHAs and line counts are illustrative; the `worked-example` fixture checks every other value up to the blast radius (`tests/integration/test_worked_example.py`, C6.5): merge-base `9a8b7c6d…` (`9a8b7c6`), head `5d6e7f80…` (`5d6e7f8`), event base `1a2b3c4d…`.
 
 | Stage | Value |
 |---|---|
 | context | `Sha` ×3 validated; `merge_base = 9a8b7c6…`; config from `merge-base:pyproject.toml`, roots `["src", "."]`, `changed_in_pr = false` |
 | changes | `ChangedFile(src/auth.py, None, modified, py, source, 80, 40)`, `ChangedFile(src/notifications.py, None, deleted, py, source, 0, 25)` |
 | snapshots | head: 8 `.py` blobs + `pyproject.toml`; merge-base: the same plus `src/notifications.py`. No symlinks, nothing oversize |
-| parse | head: 8 × `Parsed`. Merge-base: only the 2 blobs that differ are parsed (cache by blob id); the other 7 are reused. `admin.py` gives `ImportRecord(import, "auth", (), 0, 1, ())` and `ImportRecord(import, "notifications", (), 0, 2, ())` |
+| parse | head: 8 × `Parsed`. Merge-base: only the 2 changed files are parsed (ADR-0007), through the same blob-keyed cache; nothing else is read there. `admin.py` gives `ImportRecord(import, "auth", (), 0, 1, ())` and `ImportRecord(import, "notifications", (), 0, 2, ())` |
 | index | head names under `src`: `admin auth main payments users`; under `.`: `src.*`, `tests.*`. Ghost: `notifications → src/notifications.py` (from the merge-base) |
 | resolve | `admin:2 notifications`: not in the head index, but a ghost, so internal. `smtplib`: standard library (base file only). Everything else as in SPEC §2 |
 | graph (head + ghost) | `admin→auth`, `admin→notifications(ghost)`, `main→users`, `payments→auth`, `users→auth`, `tests/test_auth→auth`, `tests/test_payments→payments`, `tests/test_users→users`. All `import`, `confirmed`. 8 edges |
@@ -367,14 +368,18 @@ tests/test_payments.py from payments import charge
              "package_init_only": 0, "related_tests": 3, "no_importing_test": 0, "no_related_test": 2 },
   "affected": [
     { "path": "src/admin.py", "hops": 1, "why": ["src/admin.py", "src/auth.py"],
-      "basis": "confirmed", "origins": ["src/auth.py", "src/notifications.py"],
+      "basis": "confirmed", "why_basis": "confirmed", "strongest_why": null,
+      "origins": ["src/auth.py", "src/notifications.py"],
       "package_init_only": false, "type_checking_only": false },
     { "path": "src/payments.py", "hops": 1, "why": ["src/payments.py", "src/auth.py"],
-      "basis": "confirmed", "origins": ["src/auth.py"], "package_init_only": false, "type_checking_only": false },
+      "basis": "confirmed", "why_basis": "confirmed", "strongest_why": null,
+      "origins": ["src/auth.py"], "package_init_only": false, "type_checking_only": false },
     { "path": "src/users.py", "hops": 1, "why": ["src/users.py", "src/auth.py"],
-      "basis": "confirmed", "origins": ["src/auth.py"], "package_init_only": false, "type_checking_only": false },
+      "basis": "confirmed", "why_basis": "confirmed", "strongest_why": null,
+      "origins": ["src/auth.py"], "package_init_only": false, "type_checking_only": false },
     { "path": "src/main.py", "hops": 2, "why": ["src/main.py", "src/users.py", "src/auth.py"],
-      "basis": "confirmed", "origins": ["src/auth.py"], "package_init_only": false, "type_checking_only": false }
+      "basis": "confirmed", "why_basis": "confirmed", "strongest_why": null,
+      "origins": ["src/auth.py"], "package_init_only": false, "type_checking_only": false }
   ],
   "findings": [ { "code": "import-no-longer-resolves", "severity": "notice",
                   "subject": "src/admin.py",

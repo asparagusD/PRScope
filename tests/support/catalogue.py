@@ -61,6 +61,23 @@ FAN_IN = Fixture(
     },
 )
 
+# DATA_MODEL §11: the SPEC §2 repository with admin.py also importing notifications, which
+# the pull request deletes while auth.py is modified. Line counts and SHAs are this
+# fixture's own; DATA_MODEL calls its numbers illustrative.
+WORKED_EXAMPLE = Fixture(
+    "worked-example",
+    base={
+        **FAN_IN.base,
+        b"src/admin.py": b"import auth\nimport notifications\n",
+    },
+    head=[Modify(b"src/auth.py", AUTH_CHANGED), Delete(b"src/notifications.py")],
+    expected={
+        "changed": [("src/auth.py", "modified"), ("src/notifications.py", "deleted")],
+        "direct": ["src/admin.py", "src/payments.py", "src/users.py"],
+        "transitive": ["src/main.py"],
+    },
+)
+
 NO_PYTHON_CHANGE = Fixture(
     "no-python-change",
     base={b"README.md": b"# Example\n", b"app.py": b"import util\n", b"util.py": b""},
@@ -1130,6 +1147,7 @@ CATALOGUE: dict[str, Fixture] = {
         FAN_IN,
         CHAIN,
         NO_PYTHON_CHANGE,
+        WORKED_EXAMPLE,
         MULTI_CHANGE,
         DELETED_MODULE,
         DELETED_MODULE_SYMLINK,

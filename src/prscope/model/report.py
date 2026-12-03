@@ -1,10 +1,12 @@
-"""The report, reduced to what the pipeline computes so far (C3.5, C4.5).
+"""The report, reduced to what the pipeline computes so far (C3.5, C4.5, C5.5, C6.5).
 
 The full contract (DATA_MODEL.md §8, ADR-0011) replaces this in C8.1: its field table,
-validator and schema 1.0. Until then the report carries the git stages only: the commits,
-the merge-base, the changed files with kind and role, the stats so far and the
-diagnostics. ``status`` stays ``incomplete``, the finding lists are empty, and the score is
-0 with the reason ``not-yet-computed`` and no level.
+validator and schema 1.0. Until then the report carries the commits, the merge-base, the
+changed files, the stats so far, the blast radius (affected source modules with hops,
+why-path, basis and origins; changed files that depend on others), the findings, the
+graph induced on the changed and affected files, and the diagnostics. ``status`` stays
+``incomplete``: test impact is empty and the score is 0 with the reason
+``not-yet-computed`` and no level.
 """
 
 from __future__ import annotations
@@ -13,15 +15,21 @@ import json
 from dataclasses import dataclass
 from typing import Literal
 
+from prscope.model.basis import Basis, Reason
 from prscope.model.changes import ChangedFile
 from prscope.model.diagnostics import Diagnostic
+from prscope.model.graph import NodeInfo
+from prscope.model.impact import Affected, ChangedDependency, Finding
+from prscope.model.resolution import EdgeKind
 
 # Not "1.0": this skeleton does not meet the 1.0 contract, so it must not claim it.
 # 0.2 adds the merge-base, changed files, stats and diagnostics (C3.5).
 # 0.3 adds parsed, not_analysed and diagnostics_by_code to the stats (C4.5), named as in
 # DATA_MODEL §8.
 # 0.4 adds the head graph's modules, edges_by_basis, unresolved_imports and cycles (C5.5).
-SKELETON_SCHEMA_VERSION = "0.4"
+# 0.5 adds affected records, changed_dependencies, findings, the report graph, and the
+# stats edges, direct, transitive and package_init_only (C6.5).
+SKELETON_SCHEMA_VERSION = "0.5"
 
 # Always printed (honest-impact 8, DATA_MODEL §8); the renderers own the sentences.
 PERMANENT_LIMITATIONS = (
@@ -65,6 +73,37 @@ class Stats:
     edges_by_basis: tuple[tuple[str, int], ...] = (("conditional", 0), ("confirmed", 0))
     unresolved_imports: int = 0
     cycles: int = 0
+    # The blast radius (C6.5): every head-graph edge, and the affected source modules at
+    # one hop, at two or more, and those reached only through package-init edges.
+    edges: int = 0
+    direct: int = 0
+    transitive: int = 0
+    package_init_only: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class ReportEdge:
+    """One edge of the report's graph; endpoints are indexes into its nodes (ADR-0011)."""
+
+    src: int
+    dst: int
+    kind: EdgeKind
+    basis: Basis
+    reasons: tuple[Reason, ...]
+    lines: tuple[int, ...]  # the first max_lines_per_edge source lines
+    line_count: int  # every line, before the cap
+
+
+@dataclass(frozen=True, slots=True)
+class ReportGraph:
+    """The subgraph induced on the changed and affected files, capped (DATA_MODEL §8)."""
+
+    nodes: tuple[NodeInfo, ...]  # by path
+    edges: tuple[ReportEdge, ...]  # by (src path, dst path, kind)
+    truncated: bool  # a cap left out nodes or edges
+
+
+EMPTY_GRAPH = ReportGraph((), (), False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -99,6 +138,60 @@ def diagnostic_dict(diagnostic: Diagnostic) -> dict[str, object]:
     }
 
 
+def affected_dict(affected: Affected) -> dict[str, object]:
+    return {
+        "path": affected.path.value,
+        "hops": affected.hops,
+        "why": [p.value for p in affected.why],
+        "basis": affected.basis.label,
+        "why_basis": affected.why_basis.label,
+        "strongest_why": (
+            None if affected.strongest_why is None else [p.value for p in affected.strongest_why]
+        ),
+        "origins": [p.value for p in affected.origins],
+        "package_init_only": affected.package_init_only,
+        "type_checking_only": affected.type_checking_only,
+    }
+
+
+def finding_dict(finding: Finding) -> dict[str, object]:
+    return {
+        "code": finding.code.value,
+        "severity": finding.severity,
+        "subject": finding.subject.value,
+        "evidence": [[key, value] for key, value in finding.evidence],
+    }
+
+
+def graph_dict(graph: ReportGraph) -> dict[str, object]:
+    return {
+        "nodes": [
+            {
+                "path": node.path.value,
+                "modules": list(node.modules),
+                "role": node.role.value,
+                "is_init": node.is_init,
+                "status": node.status,
+                "dynamic_sites": list(node.flags.dynamic_sites),
+            }
+            for node in graph.nodes
+        ],
+        "edges": [
+            [
+                e.src,
+                e.dst,
+                e.kind.value,
+                e.basis.label,
+                [r.value for r in e.reasons],
+                list(e.lines),
+                e.line_count,
+            ]
+            for e in graph.edges
+        ],
+        "truncated": graph.truncated,
+    }
+
+
 @dataclass(frozen=True, slots=True)
 class Report:
     schema_version: str
@@ -107,12 +200,14 @@ class Report:
     pull_request: PullRequestRefs
     stats: Stats
     changed: tuple[ChangedFile, ...]
-    affected: tuple[str, ...]
+    affected: tuple[Affected, ...]  # source modules, by (hops, path)
     tests: tuple[str, ...]
-    findings: tuple[str, ...]
+    findings: tuple[Finding, ...]  # by (code, subject, evidence)
     diagnostics: tuple[Diagnostic, ...]
     risk: Risk
     limitations: tuple[str, ...]
+    changed_dependencies: tuple[ChangedDependency, ...] = ()  # by path
+    graph: ReportGraph = EMPTY_GRAPH
 
     def to_dict(self) -> dict[str, object]:
         refs, stats = self.pull_request, self.stats
@@ -143,11 +238,20 @@ class Report:
                 "edges_by_basis": dict(stats.edges_by_basis),
                 "unresolved_imports": stats.unresolved_imports,
                 "cycles": stats.cycles,
+                "edges": stats.edges,
+                "direct": stats.direct,
+                "transitive": stats.transitive,
+                "package_init_only": stats.package_init_only,
             },
             "changed": [changed_file_dict(c) for c in sorted(self.changed, key=lambda c: c.path)],
-            "affected": sorted(self.affected),
+            "affected": [affected_dict(a) for a in sorted(self.affected, key=lambda a: a.sort_key)],
+            "changed_dependencies": [
+                {"path": d.path.value, "depends_on": [p.value for p in d.depends_on]}
+                for d in sorted(self.changed_dependencies, key=lambda d: d.path)
+            ],
+            "graph": graph_dict(self.graph),
             "tests": sorted(self.tests),
-            "findings": sorted(self.findings),
+            "findings": [finding_dict(f) for f in sorted(self.findings, key=lambda f: f.sort_key)],
             "diagnostics": [
                 diagnostic_dict(d) for d in sorted(self.diagnostics, key=Diagnostic.sort_key)
             ],

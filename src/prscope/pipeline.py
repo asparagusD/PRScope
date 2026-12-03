@@ -4,7 +4,8 @@ This is the only module besides cli that may use both git and analysis (ARCHITEC
 The git stages are real (C3.5): both commits are resolved and the changed files come from
 the merge-base. The parse stage is real (C4.5): the head snapshot is parsed in ADR-0007's
 order through a blob-keyed cache. The head graph is real (C5.5): roots from the head tree
-(configuration arrives in C7.5), every record resolved. ``blast_at`` adds the blast
+(configuration arrives in C7.5), every record resolved. The blast radius, its findings and
+the report's graph are real (C6.5). ``blast_at`` adds the blast
 radius, with ghosts as seeds, and the imports that no longer resolve (C6.3). The report's
 blast radius, tests and score are still stubs, so the report is ``incomplete``.
 """
@@ -18,11 +19,13 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from prscope import __version__
+from prscope.analysis.blast_radius import reachable
 from prscope.analysis.changeset import blast_radius, ghost_paths, structural_findings
 from prscope.analysis.classify import role
 from prscope.analysis.findings import dropped_in_change, no_longer_resolves
 from prscope.analysis.graph import GraphResult, build_graph
 from prscope.analysis.parse_cache import ParseCache
+from prscope.analysis.report_graph import report_graph
 from prscope.analysis.resolver import resolve
 from prscope.analysis.roots import Layout, build_layout
 from prscope.git.changes import ShallowHistory, behind_base, changed_files
@@ -32,11 +35,18 @@ from prscope.model.basis import Basis
 from prscope.model.changes import ChangedFile, ChangeKind, Changes
 from prscope.model.diagnostics import Code, Diagnostic
 from prscope.model.ids import Sha
-from prscope.model.impact import Affected, ChangedDependency, Finding
+from prscope.model.impact import Affected, ChangedDependency, Finding, WhyAnswer
 from prscope.model.imports import ImportRecord, ParseOutcome
 from prscope.model.paths import RepoPath
-from prscope.model.policy import DEFAULT_INGEST, IngestPolicy
+from prscope.model.policy import (
+    DEFAULT_BLAST,
+    DEFAULT_INGEST,
+    DEFAULT_REPORT,
+    IngestPolicy,
+    ReportPolicy,
+)
 from prscope.model.report import (
+    EMPTY_GRAPH,
     NOT_YET_COMPUTED,
     PERMANENT_LIMITATIONS,
     SKELETON_SCHEMA_VERSION,
@@ -245,6 +255,8 @@ class BlastView:
     test_dependents: tuple[Affected, ...]  # test files, by (hops, path), for C7
     changed: tuple[ChangedDependency, ...]  # changed files that depend on others, by path
     findings: tuple[Finding, ...]  # by (code, subject, evidence)
+    merge_base_parsed: int  # changed Python files read at the merge-base (ADR-0007)
+    diagnostics: tuple[Diagnostic, ...]  # snapshot, parse, roots and resolution; sorted
 
 
 def blast_at(repo: Path, base: str, head: str) -> BlastView:
@@ -252,6 +264,11 @@ def blast_at(repo: Path, base: str, head: str) -> BlastView:
     every dependent of the change, every import that no longer resolves (ADR-0007) and the
     structural findings (C6.4)."""
     found = detect_changes(AnalyzeRequest(repo, base, head))
+    return _blast(repo, found)[0]
+
+
+def _blast(repo: Path, found: ChangesResult) -> tuple[BlastView, HeadParse]:
+    """Stages 2-4 for a pull request whose changes were found (C6)."""
     if found.changes is None:
         raise ShallowHistory()
     changes = found.changes
@@ -285,7 +302,9 @@ def blast_at(repo: Path, base: str, head: str) -> BlastView:
     findings += structural_findings(
         changes.files, graph.graph, radius, _parse_failures(stage, radius.origins)
     )
-    return BlastView(
+    notes = {*stage.diagnostics, *stage.parsed.diagnostics, *head_layout.diagnostics}
+    notes |= set(graph.diagnostics)
+    view = BlastView(
         changes=changes,
         head=graph,
         origins=radius.origins,
@@ -293,7 +312,35 @@ def blast_at(repo: Path, base: str, head: str) -> BlastView:
         test_dependents=radius.test_dependents,
         changed=radius.changed,
         findings=tuple(sorted(findings, key=lambda finding: finding.sort_key)),
+        merge_base_parsed=stage.base_parsed.listed,
+        diagnostics=tuple(sorted(notes, key=Diagnostic.sort_key)),
     )
+    return view, stage
+
+
+def why_at(repo: Path, base: str, head: str, path: RepoPath) -> WhyAnswer:
+    """Why ``path`` is, or is not, in the blast radius (``prscope why``, C6.5)."""
+    view, stage = _blast(repo, detect_changes(AnalyzeRequest(repo, base, head)))
+    graph = view.head.graph
+    nodes = {node.path: node for node in graph.nodes}
+    changed = view.changes.files
+    if path in view.origins:
+        depends = next((d.depends_on for d in view.changed if d.path == path), ())
+        return WhyAnswer(path, "changed", None, changed, depends, None, None)
+    if path not in nodes or nodes[path].status == "ghost":
+        raise NotAPythonFile(path.value)
+    for verdict, found in (("affected", view.affected), ("test", view.test_dependents)):
+        hit = next((a for a in found if a.path == path), None)
+        if hit is not None:
+            return WhyAnswer(path, verdict, hit, changed, (), None, None)  # type: ignore[arg-type]
+    if nodes[path].status != "parsed":
+        code = _parse_failures(stage, [path]).get(path, Code.LIMIT_HIT.value)
+        return WhyAnswer(path, "not-reached", None, changed, (), "not-analysed", code)
+    every = (Basis.CONFIRMED, Basis.CONDITIONAL)
+    if path in reachable(graph, view.origins, every):
+        unfollowed = ",".join(b.label for b in every if b not in DEFAULT_BLAST.follow_bases)
+        return WhyAnswer(path, "not-reached", None, changed, (), "not-followed", unfollowed)
+    return WhyAnswer(path, "not-reached", None, changed, (), "no-path", None)
 
 
 @dataclass(frozen=True, slots=True)
@@ -387,52 +434,62 @@ def inspect_file(repo: Path, at: str, path: RepoPath) -> FileImports:
     return FileImports(path, commit, result)
 
 
-def _blast_radius(graph: GraphResult | None, changed: tuple[ChangedFile, ...]) -> tuple[str, ...]:
-    return ()  # C6
-
-
-def _test_impact(graph: GraphResult | None, affected: tuple[str, ...]) -> tuple[str, ...]:
+def _test_impact(view: BlastView | None) -> tuple[str, ...]:
     return ()  # C7
 
 
-def _with_graph_stats(stats: Stats, result: GraphResult | None) -> Stats:
-    """Stats gain the head graph's modules, edges by basis, unresolved imports and cycles."""
-    if result is None:
+def _capped(
+    affected: tuple[Affected, ...], policy: ReportPolicy
+) -> tuple[tuple[Affected, ...], list[Diagnostic]]:
+    """The nearest ``max_report_affected`` records, and a ``limit-hit`` when that cuts."""
+    if len(affected) <= policy.max_report_affected:
+        return affected, []
+    note = Diagnostic.of(Code.LIMIT_HIT, detail="max_report_affected")
+    return affected[: policy.max_report_affected], [note]
+
+
+def _with_graph_stats(stats: Stats, view: BlastView | None) -> Stats:
+    """Stats gain the head graph's modules, edges, unresolved imports and cycles, and the
+    blast radius's counts (every affected module, before the report's cap)."""
+    if view is None:
         return stats
-    graph = result.graph
+    graph = view.head.graph
     by_basis = Counter(e.basis.label for _, edges in graph.forward for e in edges)
     labels = sorted((Basis.CONDITIONAL.label, Basis.CONFIRMED.label))
     return replace(
         stats,
         modules=sum(1 for node in graph.nodes if node.modules and node.status != "ghost"),
         edges_by_basis=tuple((label, by_basis[label]) for label in labels),
-        unresolved_imports=len(result.unresolved),
+        unresolved_imports=len(view.head.unresolved),
         cycles=len(graph.components()),
+        edges=sum(by_basis.values()),
+        direct=sum(1 for a in view.affected if a.hops == 1),
+        transitive=sum(1 for a in view.affected if a.hops >= 2),
+        package_init_only=sum(1 for a in view.affected if a.package_init_only),
     )
 
 
-def analyze(request: AnalyzeRequest) -> Report:
+def analyze(request: AnalyzeRequest, policy: ReportPolicy = DEFAULT_REPORT) -> Report:
     found = detect_changes(request)
     diagnostics = list(found.diagnostics)
     files: tuple[ChangedFile, ...] = ()
     merge_base: str | None = None
     behind: int | None = None
     parsed = EMPTY_PARSE
-    graph: GraphResult | None = None
+    view: BlastView | None = None
+    affected: tuple[Affected, ...] = ()
+    graph = EMPTY_GRAPH
     if found.changes is not None:
         files = found.changes.files
         merge_base = found.changes.merge_base.hex
         behind = behind_base(found.base, found.head, cwd=request.repo)
-        stage = _parse_head(request.repo, found.changes, found.head, ParseCache())
+        view, stage = _blast(request.repo, found)
         parsed = stage.parsed
-        layout = build_layout(stage.head_files, ghosts=ghost_paths(found.changes.files))
-        graph = _head_graph(parsed, layout, stage.at_merge_base)
-        diagnostics += stage.diagnostics
-        diagnostics += parsed.diagnostics
-        diagnostics += layout.diagnostics
-        diagnostics += graph.diagnostics
-    affected = _blast_radius(graph, files)
-    tests = _test_impact(graph, affected)
+        diagnostics += view.diagnostics
+        affected, cut = _capped(view.affected, policy)
+        diagnostics += cut
+        graph = report_graph(view.head.graph, view.origins, view.affected, policy)
+    tests = _test_impact(view)
     changed_python = sum(1 for c in files if c.is_python)
     by_code = Counter(d.code.value for d in diagnostics)
     return Report(
@@ -458,13 +515,15 @@ def analyze(request: AnalyzeRequest) -> Report:
                 python_source_changed=found.changes is not None
                 and found.changes.has_python_source_changes,
             ),
-            graph,
+            view,
         ),
         changed=files,
         affected=affected,
         tests=tests,
-        findings=(),
+        findings=() if view is None else view.findings,
         diagnostics=tuple(sorted(diagnostics, key=Diagnostic.sort_key)),
         risk=NOT_YET_COMPUTED,
         limitations=PERMANENT_LIMITATIONS,
+        changed_dependencies=() if view is None else view.changed,
+        graph=graph,
     )

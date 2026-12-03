@@ -91,8 +91,15 @@ def test_analyze_writes_a_deterministic_report(cwd: Path, pair: BuiltRepo) -> No
         "edges_by_basis": {"conditional": 0, "confirmed": 1},
         "unresolved_imports": 0,
         "cycles": 0,
+        "edges": 1,
+        "direct": 1,
+        "transitive": 0,
+        "package_init_only": 0,
     }
-    for key in ("affected", "tests", "findings", "diagnostics"):
+    assert [(a["path"], a["hops"], a["why"]) for a in report["affected"]] == [
+        ("b.py", 1, ["b.py", "a.py"])
+    ]
+    for key in ("tests", "findings", "diagnostics", "changed_dependencies"):
         assert report[key] == []
     assert "static-only" in report["limitations"]
 
@@ -106,8 +113,9 @@ def test_markdown_placeholder(cwd: Path, pair: BuiltRepo) -> None:
     markdown = (cwd / "comment.md").read_text(encoding="utf-8")
     assert markdown.startswith("<!-- PRSCOPE_REPORT -->\n")
     assert pair.base in markdown and pair.head in markdown
-    assert "import analysis is not implemented yet" in markdown
+    assert "Related tests and the potential change impact score are not computed yet" in markdown
     assert "- <code>a.py</code> modified" in markdown
+    assert "### Directly affected (1)\n\n- <code>b.py</code> · confirmed\n" in markdown
     assert "## Limitations" in markdown
     assert list(cwd.iterdir()) == [cwd / "comment.md"]
 

@@ -1,0 +1,4 @@
+src/main.py is potentially affected: 2 imports from a changed file, basis confirmed.
+  src/main.py:1 imports src/users.py (import, confirmed)
+  src/users.py:1 imports src/auth.py (import, confirmed)
+src/auth.py is changed (modified).

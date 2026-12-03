@@ -15,6 +15,7 @@ from enum import StrEnum
 from typing import Literal
 
 from prscope.model.basis import Basis
+from prscope.model.changes import ChangedFile
 from prscope.model.graph import Edge
 from prscope.model.paths import RepoPath
 from prscope.model.resolution import EdgeKind
@@ -178,3 +179,23 @@ class BlastRadius:
     affected: tuple[Affected, ...]  # source modules only, never a changed file; (hops, path)
     test_dependents: tuple[Affected, ...]  # test and test-support files, for C7; same order
     changed: tuple[ChangedDependency, ...]  # by path
+
+
+@dataclass(frozen=True, slots=True)
+class WhyAnswer:
+    """Why one file is, or is not, in the blast radius (``prscope why``, C6.5)."""
+
+    path: RepoPath
+    verdict: Literal["affected", "test", "changed", "not-reached"]
+    affected: Affected | None  # for "affected" and "test"
+    changed: tuple[ChangedFile, ...]  # the change set, to name each origin's kind
+    depends_on: tuple[RepoPath, ...]  # "changed": the other changed files it reaches
+    # "not-reached": no import path, a path only over edges not followed, or no imports known
+    reason: Literal["no-path", "not-followed", "not-analysed"] | None
+    detail: str | None  # the bases not followed, or the diagnostic code; fixed vocabulary
+
+    def __post_init__(self) -> None:
+        if (self.affected is not None) != (self.verdict in ("affected", "test")):
+            raise ValueError("affected is given exactly for an affected or test verdict")
+        if (self.reason is not None) != (self.verdict == "not-reached"):
+            raise ValueError("reason is given exactly for a not-reached verdict")
