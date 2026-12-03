@@ -268,6 +268,11 @@
       "purpose": "PRScope build specification: product behaviour source of truth for sections 1-7 and 9-14"
     },
     {
+      "id": "docs/SPEC_AMENDMENTS.md",
+      "layer": "docs",
+      "purpose": "Proposed amendments A1-A25 to SPEC sections 1-7 and 9-14: what the spec says, the change, why, and the C1.6 decision that settles each"
+    },
+    {
       "id": "docs/TEST_REPORT.md",
       "layer": "docs",
       "purpose": "Test evidence: gate verdicts, SPEC section 11 test cases, SPEC section 14 acceptance criteria and everything not verified"

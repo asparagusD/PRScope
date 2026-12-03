@@ -15,7 +15,7 @@ Time: planned 1.5 / actual 1.0. Measured from git and file timestamps: the C0 pl
 ## C1 system design
 Time: planned 8 / actual —
 Gate: G0 (design complete and reviewed)
-- [ ] C1.1 architecture + amendments
+- [x] C1.1 architecture + amendments
 - [ ] C1.2 import resolution
 - [ ] C1.3 data model + policy
 - [ ] C1.4 risk model

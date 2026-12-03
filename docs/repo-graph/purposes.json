@@ -48,6 +48,7 @@
   "docs/MCP.md": "MCP server table, exact install commands, licence and maintenance checks, safety rules and the GitHub auth decision",
   "docs/PROGRESS.md": "Chunk checklist with planned and actual hours and gates, decisions D1-D14 with starting positions, cuts and follow-ups",
   "docs/SPEC.md": "PRScope build specification: product behaviour source of truth for sections 1-7 and 9-14",
+  "docs/SPEC_AMENDMENTS.md": "Proposed amendments A1-A25 to SPEC sections 1-7 and 9-14: what the spec says, the change, why, and the C1.6 decision that settles each",
   "docs/TEST_REPORT.md": "Test evidence: gate verdicts, SPEC section 11 test cases, SPEC section 14 acceptance criteria and everything not verified",
   "docs/architecture/ARCHITECTURE.md": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals",
   "docs/design/SKILL_NOTES.md": "How each installed design and motion skill is typed, what it runs, where it came from and which were skipped",
