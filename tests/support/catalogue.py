@@ -100,6 +100,140 @@ MULTI_CHANGE = Fixture(
     expected={"changed": [("src/auth.py", "modified"), ("src/billing.py", "modified")]},
 )
 
+# SPEC §11 case 15 and ADR-0008: tests that import changed modules directly, through a
+# package's public API (an `__init__` re-export), inside a test function, only under
+# TYPE_CHECKING, and through a helper module in tests/; a test file with no import (a name
+# match for C7.2); and a changed test file, which is listed as changed, never as impacted.
+TESTS_IMPORTING = Fixture(
+    "tests-importing",
+    base={
+        b"src/shop/__init__.py": b"from .cart import Cart\n",
+        b"src/shop/cart.py": b"class Cart:\n    total = 0\n",
+        b"src/shop/pricing.py": b"def price(n):\n    return n\n",
+        b"src/shop/tax.py": b"RATE = 5\n",
+        b"tests/__init__.py": b"",
+        b"tests/helpers.py": b"from shop.tax import RATE\n",
+        b"tests/test_cart.py": b"from shop.cart import Cart\n",
+        b"tests/test_public.py": b"from shop import Cart\n",
+        b"tests/test_local.py": b"def test_price():\n    from shop.pricing import price\n",
+        b"tests/test_typing.py": b"from typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n"
+        b"    from shop.tax import RATE\n",
+        b"tests/test_helpers_user.py": b"from tests.helpers import RATE\n",
+        b"tests/test_tax.py": b"def test_nothing():\n    pass\n",
+    },
+    head=[
+        Modify(b"src/shop/cart.py", b"class Cart:\n    total = 1\n"),
+        Modify(b"src/shop/pricing.py", b"def price(n):\n    return n + 1\n"),
+        Modify(b"src/shop/tax.py", b"RATE = 6\n"),
+        Modify(b"tests/test_cart.py", b"from shop.cart import Cart\n\nCART = Cart\n"),
+    ],
+    expected={
+        "changed": [
+            ("src/shop/cart.py", "modified"),
+            ("src/shop/pricing.py", "modified"),
+            ("src/shop/tax.py", "modified"),
+            ("tests/test_cart.py", "modified"),
+        ],
+        # (test, relation, subject, via, basis, hops), in report order (DATA_MODEL §6).
+        "test_impact": [
+            ("tests/helpers.py", "imports-changed", "src/shop/tax.py", None, "confirmed", 1),
+            (
+                "tests/test_helpers_user.py",
+                "imports-affected",
+                "src/shop/tax.py",
+                "tests/helpers.py",
+                "confirmed",
+                2,
+            ),
+            (
+                "tests/test_local.py",
+                "imports-changed",
+                "src/shop/pricing.py",
+                None,
+                "conditional",
+                1,
+            ),
+            (
+                "tests/test_public.py",
+                "imports-affected",
+                "src/shop/cart.py",
+                "src/shop/__init__.py",
+                "confirmed",
+                2,
+            ),
+            ("tests/test_tax.py", "name-match", "src/shop/tax.py", None, "heuristic", None),
+            ("tests/test_typing.py", "imports-changed", "src/shop/tax.py", None, "conditional", 1),
+        ],
+        # Every live changed module has a test importing it (ADR-0008 counting).
+        "no_importing_test": [],
+    },
+)
+
+# A12 and pytest's directory scope: a changed tests/api/conftest.py reaches the test files
+# in its subtree; a nested conftest.py is support, and tests/apix/ and tests/ are outside.
+CONFTEST_SCOPE = Fixture(
+    "conftest-scope",
+    base={
+        b"src/app.py": b"VALUE = 1\n",
+        b"tests/api/conftest.py": b"import pytest\n",
+        b"tests/api/test_users.py": b"def test_users():\n    pass\n",
+        b"tests/api/v2/conftest.py": b"import pytest\n",
+        b"tests/api/v2/test_orders.py": b"def test_orders():\n    pass\n",
+        b"tests/apix/test_z.py": b"def test_z():\n    pass\n",
+        b"tests/test_other.py": b"import app\n",
+    },
+    head=[Modify(b"tests/api/conftest.py", b"import pytest\n\nFIXTURE = 1\n")],
+    expected={
+        "changed": [("tests/api/conftest.py", "modified")],
+        "conftest": [
+            (
+                "tests/api/conftest.py",
+                "tests/api",
+                2,
+                ["tests/api/test_users.py", "tests/api/v2/test_orders.py"],
+            ),
+        ],
+    },
+)
+
+CONFIG_BASE_TOML = (
+    b'[project]\nname = "demo"\n\n[tool.prscope]\nsource_roots = ["src"]\n\n'
+    b"[tool.prscope.risk]\nweights = { direct_reach = 40, transitive_reach = 10, "
+    b"hub_position = 10, change_breadth = 10, test_gap = 15, structural_flags = 15 }\n"
+)
+CONFIG_HEAD_TOML = (
+    b'[project]\nname = "demo"\n\n[tool.prscope]\nsource_roots = ["src"]\n'
+    b'exclude = ["src/b.py"]\n\n'
+    b"[tool.prscope.risk]\nweights = { direct_reach = 0, transitive_reach = 0, "
+    b"hub_position = 0, change_breadth = 0, test_gap = 0, structural_flags = 0 }\n"
+)
+
+# ADR-0010 and A7: the configuration comes from the merge-base. The PR zeroes the weights
+# and excludes an importer; neither applies, and config-changed-in-pr says so.
+CONFIG_CHANGED = Fixture(
+    "config-changed",
+    base={
+        b"pyproject.toml": CONFIG_BASE_TOML,
+        b"src/core.py": b"VALUE = 1\n",
+        b"src/a.py": b"import core\n",
+        b"src/b.py": b"import core\n",
+        b"tests/test_core.py": b"import core\n",
+    },
+    head=[
+        Modify(b"pyproject.toml", CONFIG_HEAD_TOML),
+        Modify(b"src/core.py", b"VALUE = 2\n"),
+    ],
+    expected={
+        "changed": [("pyproject.toml", "modified"), ("src/core.py", "modified")],
+        "direct": ["src/a.py", "src/b.py"],
+        "changed_keys": ["exclude", "risk.weights"],
+        # Base weights 40/10/10/10/15/15: 13 + 2 + 10 + 2 + 0 + 4 (packaging-changed) = 31;
+        # the default weights would give 8 + 4 + 15 + 2 + 0 + 4 = 33.
+        "points": [13, 2, 10, 2, 0, 4],
+        "score": 31,
+    },
+)
+
 E20_BASE: dict[bytes, bytes] = {
     b"src/auth.py": b"def verify_token(token):\n    return bool(token)\n",
     b"src/users.py": b"from auth import verify_token\n",
@@ -625,6 +759,43 @@ INIT_PACKAGES_INIT_CHANGE = Fixture(
         "transitive": [],
         "package_init_only": ["src/app/api/users.py", "src/app/cli.py"],
         "init_changed": {"dependents": "3", "package": "app", "package_init_only": "2"},
+        # Active (a new def and call, ADR-0016): the package-init-only dependents count in
+        # transitive reach, never in direct reach.
+        "raw": {
+            "direct_reach": 1,
+            "transitive_reach": 3,
+            "change_breadth": 1,
+            "test_gap": 1,
+            "structural_flags": 8,
+        },
+        "flags": ["init_changed_active"],
+    },
+)
+
+# RISK_MODEL R7 in small: only `__version__` changes in a package `__init__` (inert,
+# ADR-0016), so its package-init-only dependents are listed but not counted.
+INIT_PACKAGES_VERSION_BUMP = Fixture(
+    "init-packages-version-bump",
+    base={
+        **INIT_PACKAGES_INIT_CHANGE.base,
+        b"src/app/__init__.py": b'__version__ = "1.0"\n\n\ndef load():\n    return {}\n',
+    },
+    head=[
+        Modify(
+            b"src/app/__init__.py",
+            b'__version__ = "1.1"\n\n\ndef load():\n    return {}\n',
+        )
+    ],
+    expected={
+        "changed": [("src/app/__init__.py", "modified")],
+        "raw": {
+            "direct_reach": 1,
+            "transitive_reach": 1,
+            "change_breadth": 1,
+            "test_gap": 1,
+            "structural_flags": 5,
+        },
+        "flags": ["init_changed_with_dependents"],
     },
 )
 
@@ -1149,6 +1320,9 @@ CATALOGUE: dict[str, Fixture] = {
         NO_PYTHON_CHANGE,
         WORKED_EXAMPLE,
         MULTI_CHANGE,
+        TESTS_IMPORTING,
+        CONFTEST_SCOPE,
+        CONFIG_CHANGED,
         DELETED_MODULE,
         DELETED_MODULE_SYMLINK,
         DELETED_MODULE_UNUSED,
@@ -1168,6 +1342,7 @@ CATALOGUE: dict[str, Fixture] = {
         SRC_LAYOUT_PACKAGE,
         INIT_PACKAGES,
         INIT_PACKAGES_INIT_CHANGE,
+        INIT_PACKAGES_VERSION_BUMP,
         SYNTAX_ERROR_HUB,
         NAMESPACE_PACKAGES,
         MONOREPO_TWO_PROJECTS,

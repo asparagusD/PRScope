@@ -37,12 +37,16 @@ class ImportContext(StrEnum):
     TYPE_CHECKING = "type-checking"  # body of `if TYPE_CHECKING:` with typing's own flag
     GUARDED = "guarded"  # any part of try; if/elif/else, while, for, with, match bodies
     FUNCTION_LOCAL = "function-local"  # def, async def, lambda (methods included)
+    # `lazy import` / `lazy from` (PEP 810, Python 3.15) where the context would otherwise be
+    # top-level; any other context keeps its own tag. Source syntax only (ADR-0024).
+    LAZY = "lazy"
 
 
 _TAG_REASON = {
     ImportContext.TYPE_CHECKING: Reason.TYPE_CHECKING,
     ImportContext.GUARDED: Reason.GUARDED,
     ImportContext.FUNCTION_LOCAL: Reason.LOCAL,
+    ImportContext.LAZY: Reason.LAZY,
 }
 
 # DATA_MODEL §3, parse row, plus a parser defect (internal-error from analysis.parser for

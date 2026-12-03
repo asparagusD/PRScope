@@ -19,8 +19,9 @@ from prscope.model.basis import Basis, Reason
 from prscope.model.changes import ChangedFile
 from prscope.model.diagnostics import Diagnostic
 from prscope.model.graph import NodeInfo
-from prscope.model.impact import Affected, ChangedDependency, Finding
+from prscope.model.impact import Affected, ChangedDependency, Finding, TestImpact, TestMapping
 from prscope.model.resolution import EdgeKind
+from prscope.model.risk import Risk
 
 # Not "1.0": this skeleton does not meet the 1.0 contract, so it must not claim it.
 # 0.2 adds the merge-base, changed files, stats and diagnostics (C3.5).
@@ -29,7 +30,16 @@ from prscope.model.resolution import EdgeKind
 # 0.4 adds the head graph's modules, edges_by_basis, unresolved_imports and cycles (C5.5).
 # 0.5 adds affected records, changed_dependencies, findings, the report graph, and the
 # stats edges, direct, transitive and package_init_only (C6.5).
-SKELETON_SCHEMA_VERSION = "0.5"
+# 0.6 adds the test mapping (tests as relation records, no_importing_test, no_related_test,
+# ambiguous_name_matches, conftest_scopes), the stats related_tests, no_importing_test and
+# no_related_test, the full potential change impact record, and the edge reason `lazy`
+# (ADR-0024) (C7.1-C7.4).
+# 0.7 adds the `config` section: where the configuration came from, whether the PR changes
+# it and which keys, and the roots and projects resolved against (C7.5, A7, ADR-0010).
+SKELETON_SCHEMA_VERSION = "0.7"
+
+# At most this many changed configuration keys are listed (DATA_MODEL §8).
+MAX_CHANGED_KEYS = 64
 
 # Always printed (honest-impact 8, DATA_MODEL §8); the renderers own the sentences.
 PERMANENT_LIMITATIONS = (
@@ -79,6 +89,26 @@ class Stats:
     direct: int = 0
     transitive: int = 0
     package_init_only: int = 0
+    # The test mapping (C7.1, C7.2; ADR-0008): test files with any relation, live changed
+    # source modules no test imports (the test-gap input), and changed or affected source
+    # modules with no related test at all.
+    related_tests: int = 0
+    no_importing_test: int = 0
+    no_related_test: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class ReportConfig:
+    """Which configuration was applied (DATA_MODEL §8, A7, pre-mortem 1)."""
+
+    source: str  # "merge-base:pyproject.toml", "defaults" or "cli"; never a path
+    changed_in_pr: bool  # the PR edits `[tool.prscope]`; the merge-base's still applies
+    changed_keys: tuple[str, ...]  # sorted, capped at MAX_CHANGED_KEYS, each at 128
+    roots: tuple[str, ...]  # the shared roots resolved against at head, "." last
+    projects: tuple[str, ...]  # configured project names present at head
+
+
+DEFAULT_REPORT_CONFIG = ReportConfig("defaults", False, (), (".",), ())
 
 
 @dataclass(frozen=True, slots=True)
@@ -106,14 +136,77 @@ class ReportGraph:
 EMPTY_GRAPH = ReportGraph((), (), False)
 
 
-@dataclass(frozen=True, slots=True)
-class Risk:
-    score: int
-    level: Literal["low", "medium", "high"] | None
-    reason: Literal["not-yet-computed"] | None
+def test_impact_dict(impact: TestImpact) -> dict[str, object]:
+    return {
+        "path": impact.path.value,
+        "relation": impact.relation.value,
+        "basis": impact.basis.label,
+        "subject": impact.subject.value,
+        "via": impact.via.value if impact.via is not None else None,
+        "hops": impact.hops,
+        "why": [p.value for p in impact.why],
+    }
 
 
-NOT_YET_COMPUTED = Risk(score=0, level=None, reason="not-yet-computed")
+def tests_dicts(mapping: TestMapping) -> dict[str, object]:
+    """The test mapping's lists, each in its DATA_MODEL §6 order."""
+    return {
+        "tests": [test_impact_dict(t) for t in sorted(mapping.relations, key=lambda t: t.sort_key)],
+        "no_importing_test": [
+            {"path": u.path.value, "name_matches": [p.value for p in u.name_matches]}
+            for u in sorted(mapping.no_importing_test, key=lambda u: u.path)
+        ],
+        "no_related_test": sorted(p.value for p in mapping.no_related_test),
+        "ambiguous_name_matches": [
+            {"subject": a.subject.value, "candidates": [p.value for p in a.candidates]}
+            for a in sorted(mapping.ambiguous, key=lambda a: a.subject)
+        ],
+        "conftest_scopes": [
+            {
+                "conftest": s.conftest.value,
+                "directory": s.directory,
+                "tests": [p.value for p in s.tests],
+                "count": s.count,
+            }
+            for s in sorted(mapping.conftest, key=lambda s: s.conftest)
+        ],
+    }
+
+
+def risk_dict(risk: Risk | None) -> dict[str, object] | None:
+    """Potential change impact (DATA_MODEL §7); factors in RISK_MODEL §3's fixed order."""
+    if risk is None:
+        return None
+    return {
+        "score": risk.score,
+        "level": risk.level,
+        "pre_floor": risk.pre_floor,
+        "lower_bound": risk.lower_bound,
+        "note": risk.note,
+        "factors": [
+            {
+                "id": f.id.value,
+                "raw": f.raw,
+                "normalised": f.normalised,
+                "weight": f.weight,
+                "points": f.points,
+                "saturation": f.saturation,
+                "reason": f.reason,
+                "detail": dict(f.detail),
+                "subjects": list(f.subjects),
+            }
+            for f in risk.factors
+        ],
+        "floors": [
+            {
+                "id": f.id.value,
+                "applied": f.applied,
+                "minimum": f.minimum,
+                "minimum_level": f.minimum_level,
+            }
+            for f in sorted(risk.floors, key=lambda f: f.id)
+        ],
+    }
 
 
 def changed_file_dict(changed: ChangedFile) -> dict[str, object]:
@@ -201,13 +294,14 @@ class Report:
     stats: Stats
     changed: tuple[ChangedFile, ...]
     affected: tuple[Affected, ...]  # source modules, by (hops, path)
-    tests: tuple[str, ...]
+    tests: TestMapping
     findings: tuple[Finding, ...]  # by (code, subject, evidence)
     diagnostics: tuple[Diagnostic, ...]
-    risk: Risk
+    risk: Risk | None  # None only when nothing could be compared (no merge-base)
     limitations: tuple[str, ...]
     changed_dependencies: tuple[ChangedDependency, ...] = ()  # by path
     graph: ReportGraph = EMPTY_GRAPH
+    config: ReportConfig = DEFAULT_REPORT_CONFIG
 
     def to_dict(self) -> dict[str, object]:
         refs, stats = self.pull_request, self.stats
@@ -242,6 +336,16 @@ class Report:
                 "direct": stats.direct,
                 "transitive": stats.transitive,
                 "package_init_only": stats.package_init_only,
+                "related_tests": stats.related_tests,
+                "no_importing_test": stats.no_importing_test,
+                "no_related_test": stats.no_related_test,
+            },
+            "config": {
+                "source": self.config.source,
+                "changed_in_pr": self.config.changed_in_pr,
+                "changed_keys": sorted(self.config.changed_keys)[:MAX_CHANGED_KEYS],
+                "roots": list(self.config.roots),
+                "projects": sorted(self.config.projects),
             },
             "changed": [changed_file_dict(c) for c in sorted(self.changed, key=lambda c: c.path)],
             "affected": [affected_dict(a) for a in sorted(self.affected, key=lambda a: a.sort_key)],
@@ -250,16 +354,12 @@ class Report:
                 for d in sorted(self.changed_dependencies, key=lambda d: d.path)
             ],
             "graph": graph_dict(self.graph),
-            "tests": sorted(self.tests),
+            **tests_dicts(self.tests),
             "findings": [finding_dict(f) for f in sorted(self.findings, key=lambda f: f.sort_key)],
             "diagnostics": [
                 diagnostic_dict(d) for d in sorted(self.diagnostics, key=Diagnostic.sort_key)
             ],
-            "risk": {
-                "score": self.risk.score,
-                "level": self.risk.level,
-                "reason": self.risk.reason,
-            },
+            "risk": risk_dict(self.risk),
             "limitations": sorted(self.limitations),
         }
 

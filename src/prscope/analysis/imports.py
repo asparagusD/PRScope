@@ -22,6 +22,11 @@ its enclosing context. Tests, the first iterable of a comprehension, ``with`` it
 subjects, decorators and defaults run where their statement is, so they keep the enclosing
 context. Constants are never evaluated: ``if True:`` is guarded.
 
+**Lazy imports (ADR-0024).** A statement written ``lazy import`` or ``lazy from`` (PEP 810,
+``is_lazy`` in the 3.15 syntax tree) whose context would be ``top-level`` gets ``lazy``
+instead; in any other context it keeps that context. Only the source syntax is read:
+``__lazy_modules__`` and the interpreter's lazy-import modes are not modelled.
+
 Records and sites are counted before duplicates merge, so ``max_imports_per_file`` bounds
 the work. Records that agree on everything but the line are one record with the first line.
 """
@@ -141,6 +146,17 @@ def _children(node: ast.AST, state: _State, aliases: Aliases) -> list[tuple[ast.
     return out
 
 
+def _statement_context(
+    node: ast.Import | ast.ImportFrom, state: _State
+) -> tuple[ImportContext, ...]:
+    """The state's context, or ``lazy`` for a top-level statement written lazy. ``is_lazy``
+    exists from Python 3.15 only, so older parsers read it as false."""
+    context = state.context()
+    if context == (ImportContext.TOP_LEVEL,) and getattr(node, "is_lazy", False):
+        return (ImportContext.LAZY,)
+    return context
+
+
 def _from_records(node: ast.ImportFrom, context: tuple[ImportContext, ...]) -> list[ImportRecord]:
     level = node.level or 0
     if node.module == FUTURE and level == 0:
@@ -162,7 +178,7 @@ def _is_effectively_empty(tree: ast.Module) -> bool:
     )
 
 
-def _deeper_than(tree: ast.Module, limit: int) -> bool:
+def deeper_than(tree: ast.Module, limit: int) -> bool:
     """Whether any node lies deeper than ``limit`` (the module is depth 0); iterative."""
     stack: list[tuple[ast.AST, int]] = [(tree, 0)]
     while stack:
@@ -177,7 +193,7 @@ def extract_imports(tree: ast.Module, policy: ParsePolicy = DEFAULT_PARSE) -> Pa
     """The file's parse outcome: sorted, merged records and dynamic sites, or a failure.
 
     Depth is checked first, so a file over both limits is always ``too-deep``."""
-    if _deeper_than(tree, policy.max_ast_depth):
+    if deeper_than(tree, policy.max_ast_depth):
         failure = Diagnostic.of(Code.TOO_DEEP, detail="max_ast_depth")
         return ParseOutcome((), FileFlags(), (failure,), analysed=False)
     aliases = collect_aliases(tree)
@@ -187,13 +203,13 @@ def extract_imports(tree: ast.Module, policy: ParsePolicy = DEFAULT_PARSE) -> Pa
     while stack:
         node, state = stack.pop()
         if isinstance(node, ast.Import):
-            context = state.context()
+            context = _statement_context(node, state)
             found.extend(
                 ImportRecord(ImportForm.IMPORT, alias.name, (), 0, node.lineno, context)
                 for alias in node.names
             )
         elif isinstance(node, ast.ImportFrom):
-            found.extend(_from_records(node, state.context()))
+            found.extend(_from_records(node, _statement_context(node, state)))
         elif isinstance(node, ast.Call):
             call = read_call(node, aliases)
             if isinstance(call, Literal):

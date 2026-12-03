@@ -28,6 +28,7 @@ TAG_REASON = {
     ImportContext.TYPE_CHECKING: Reason.TYPE_CHECKING,
     ImportContext.GUARDED: Reason.GUARDED,
     ImportContext.FUNCTION_LOCAL: Reason.LOCAL,
+    ImportContext.LAZY: Reason.LAZY,
 }
 
 

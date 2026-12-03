@@ -16,6 +16,7 @@ from typing import Literal
 
 from prscope.model.basis import Basis
 from prscope.model.changes import ChangedFile
+from prscope.model.diagnostics import Diagnostic
 from prscope.model.graph import Edge
 from prscope.model.paths import RepoPath
 from prscope.model.resolution import EdgeKind
@@ -95,6 +96,123 @@ class Affected:
     def sort_key(self) -> tuple[int, RepoPath]:
         """SPEC §5 F3: by distance, then path."""
         return (self.hops, self.path)
+
+
+class Relation(StrEnum):
+    """How a test file is related to the change (SPEC §5 F4, A12, ADR-0008). "Related" never
+    means that the test exercises the changed code."""
+
+    IMPORTS_CHANGED = "imports-changed"  # depends on a changed module in one import
+    IMPORTS_AFFECTED = "imports-affected"  # depends on it through other modules
+    NAME_MATCH = "name-match"  # heuristic: file name only (C7.2)
+    # A changed conftest.py is one collapsed `ConftestScope` entry, not a relation per test.
+
+
+# Strongest first: the two import relations come from the graph, the rest are heuristics.
+RELATION_RANK = {relation: rank for rank, relation in enumerate(Relation)}
+_IMPORT_RELATIONS = (Relation.IMPORTS_CHANGED, Relation.IMPORTS_AFFECTED)
+
+
+@dataclass(frozen=True, slots=True)
+class TestImpact:
+    """One relation between a test file and the change (DATA_MODEL §6).
+
+    For the import relations, ``hops``, ``why`` and ``basis`` are the test file's own
+    blast-radius record: ``why`` is a shortest path from the test to ``subject``, a changed
+    file, and ``via`` is the next node on it when there are two hops or more (SPEC §5 F4
+    "depends on X via Y"). The heuristic relations carry basis ``heuristic``, no path and
+    no hops, and are never traversed (honest-impact 4).
+    """
+
+    __test__ = False  # not a pytest test class
+
+    path: RepoPath  # the test file
+    relation: Relation
+    basis: Basis
+    subject: RepoPath  # the changed module, or for heuristics the matched module or conftest
+    via: RepoPath | None
+    hops: int | None
+    why: tuple[RepoPath, ...]
+
+    def __post_init__(self) -> None:
+        if self.relation in _IMPORT_RELATIONS:
+            if self.basis not in (Basis.CONFIRMED, Basis.CONDITIONAL):
+                raise ValueError("an import relation's basis is a followed graph basis")
+            if self.hops is None or len(self.why) != self.hops + 1:
+                raise ValueError("an import relation has hops and a why of hops + 1 nodes")
+            if self.why[0] != self.path or self.why[-1] != self.subject:
+                raise ValueError("why runs from the test file to the subject")
+            closest = Relation.IMPORTS_CHANGED if self.hops == 1 else Relation.IMPORTS_AFFECTED
+            if self.relation is not closest:
+                raise ValueError("imports-changed is exactly one hop, imports-affected more")
+            if self.via != (self.why[1] if self.hops >= 2 else None):
+                raise ValueError("via is the next node on why, given from two hops")
+        elif (self.basis, self.via, self.hops, self.why) != (Basis.HEURISTIC, None, None, ()):
+            raise ValueError("a heuristic relation has basis heuristic and no path")
+
+    @property
+    def sort_key(self) -> tuple[RepoPath, int, RepoPath]:
+        """DATA_MODEL §6: by test path, then relation (strongest first), then subject."""
+        return (self.path, RELATION_RANK[self.relation], self.subject)
+
+
+def _sorted_unique(paths: tuple[RepoPath, ...]) -> bool:
+    return list(paths) == sorted(set(paths))
+
+
+@dataclass(frozen=True, slots=True)
+class AmbiguousNameMatch:
+    """Test files whose names match a changed module, none of which can be told apart:
+    several candidates, or one for a stem other modules of the project share (ADR-0008).
+    Listed as one entry; no relation is claimed for any of them."""
+
+    subject: RepoPath
+    candidates: tuple[RepoPath, ...]  # sorted
+
+    def __post_init__(self) -> None:
+        if not self.candidates or not _sorted_unique(self.candidates):
+            raise ValueError("candidates are non-empty, sorted and unique")
+
+
+@dataclass(frozen=True, slots=True)
+class ConftestScope:
+    """A changed conftest.py and the test files in its directory subtree, the scope pytest
+    gives its fixtures and hooks (A12). Heuristic: fixture use is not read."""
+
+    conftest: RepoPath
+    directory: str  # the conftest's directory, "" at the repository root
+    tests: tuple[RepoPath, ...]  # sorted, the first max_conftest_tests
+    count: int  # every test file in the subtree, before the cap
+
+    def __post_init__(self) -> None:
+        if not _sorted_unique(self.tests) or self.count < len(self.tests):
+            raise ValueError("tests are sorted and unique, and count is never smaller")
+
+
+@dataclass(frozen=True, slots=True)
+class Unmapped:
+    """A live changed source module no test file imports (ADR-0008 `no_importing_test`), with
+    the test files whose names match it shown beside it. A name match never maps it."""
+
+    path: RepoPath
+    name_matches: tuple[RepoPath, ...]  # sorted; unambiguous or ambiguous candidates
+
+
+@dataclass(frozen=True, slots=True)
+class TestMapping:
+    """Which tests are related to the change, and which changed modules have none (C7.2)."""
+
+    __test__ = False  # not a pytest test class
+
+    relations: tuple[TestImpact, ...]  # import relations and unambiguous name matches
+    ambiguous: tuple[AmbiguousNameMatch, ...]  # by subject
+    conftest: tuple[ConftestScope, ...]  # by conftest path
+    no_importing_test: tuple[Unmapped, ...]  # by path: the test-gap input
+    no_related_test: tuple[RepoPath, ...]  # changed and affected, no relation of any kind
+    diagnostics: tuple[Diagnostic, ...]  # name-match-ambiguous, limit-hit; sorted
+
+
+EMPTY_TEST_MAPPING = TestMapping((), (), (), (), (), ())
 
 
 class FindingCode(StrEnum):

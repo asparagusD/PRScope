@@ -24,6 +24,8 @@ CASES = (
     "chain",
     "cycle",
     "deleted-module",
+    "fan-in",
+    "worked-example",
 )
 # Cases that hold `prscope imports` output for one file instead of a full analysis.
 IMPORTS_CASES = {"conditional-imports": "src/report.py"}
@@ -31,6 +33,9 @@ IMPORTS_CASES = {"conditional-imports": "src/report.py"}
 GRAPH_CASES = frozenset({"chain"})
 # Cases that also hold `prscope why <file>` output, for one file (C6.5).
 WHY_CASES = {"chain": "src/main.py", "deleted-module": "src/admin.py"}
+# Cases that also hold `prscope explain-risk` output (C7.5): RISK_MODEL R0 (fan-in), the
+# DATA_MODEL §11 cross-check (worked-example), a chain, and an applied floor.
+EXPLAIN_CASES = frozenset({"chain", "deleted-module", "fan-in", "worked-example"})
 VERSION_FIELDS = ("version", "python", "git")
 NORMALISED = "<normalised>"
 TIMEOUT_SECONDS = 120
@@ -86,6 +91,8 @@ def produce(case: str, workdir: Path) -> dict[str, bytes]:
         extra["graph.mmd"] = ["graph", *head, "--format", "mermaid"]
     if case in WHY_CASES:
         extra["why.txt"] = ["why", WHY_CASES[case], *refs]
+    if case in EXPLAIN_CASES:
+        extra["explain-risk.txt"] = ["explain-risk", *refs]
     for name, args in extra.items():
         result = cli(cwd, *args)
         if result.returncode != 0:

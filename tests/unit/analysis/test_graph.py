@@ -12,7 +12,7 @@ from hypothesis import strategies as st
 
 from prscope.analysis.graph import GraphResult, build_graph
 from prscope.analysis.imports import extract_imports
-from prscope.analysis.roots import build_layout
+from prscope.analysis.roots import Project, RootsConfig, build_layout
 from prscope.model.basis import Basis
 from prscope.model.changes import Role
 from prscope.model.diagnostics import Code
@@ -332,3 +332,76 @@ def test_graph_is_independent_of_input_order(order: list[str]) -> None:
     outcomes = {RepoPath(p): extract_imports(ast.parse(MIXED[p])) for p in reversed(order)}
     shuffled = build_graph(paths, outcomes, build_layout(reversed(paths)))
     assert shuffled == _build(MIXED)
+
+
+def _suspect(result: GraphResult) -> list[str]:
+    return sorted(d.detail for d in result.diagnostics if d.code is Code.ROOTS_SUSPECT)
+
+
+def test_roots_suspect_when_many_source_modules_have_no_internal_edge() -> None:
+    # IR §2, ADR-0004: at least roots_suspect_min_modules (20) and 0 internal edges.
+    loose = {f"pkg/m{n:02}.py": "import os\n" for n in range(20)}
+    assert _suspect(_build(loose)) == ["no-internal-edges"]
+    assert _suspect(_build(dict(list(loose.items())[:19]))) == []
+    assert _suspect(_build({**loose, "pkg/m00.py": "import pkg.m01\n"})) == []
+    tests_only = {f"tests/test_{n:02}.py": "import os\n" for n in range(25)}
+    assert _suspect(_build(tests_only)) == []  # test files are not source modules
+
+
+def test_roots_suspect_when_python_files_sit_under_a_nested_src_that_is_no_root() -> None:
+    nested = {"services/api/src/app/main.py": "import os\n", "README.md": ""}
+    assert _suspect(_build(nested)) == ["nested-src"]
+    assert _suspect(_build({"src/app/main.py": "import os\n"})) == []  # a default root
+    package = {"src/__init__.py": "", "src/app.py": "from . import util\n", "src/util.py": ""}
+    assert _suspect(_build(package)) == []  # a top-level src package is not nested
+
+
+def test_roots_suspect_from_strong_possibly_internal_matches() -> None:
+    # ADR-0015: strong matches >= 1 and (>= 20, or 100 * matches >= 10 * internal edges).
+    # A match is one file importing a strongly matched top-level name.
+    def repo(importers: int, edges: int) -> dict[str, str]:
+        files = {"backend/core/models.py": "X = 1\n", "lib/b.py": ""}
+        files |= {f"app/v{n:02}.py": "from core.models import X\n" for n in range(importers)}
+        files |= {f"lib/e{n:02}.py": "import lib.b\n" for n in range(edges)}
+        return files
+
+    assert _suspect(_build(repo(3, 30))) == ["possibly-internal"]  # 300 >= 300
+    assert _suspect(_build(repo(3, 31))) == []  # 300 < 310
+    assert _suspect(_build(repo(20, 400))) == ["possibly-internal"]  # the count alone
+    assert _suspect(_build(repo(0, 5))) == []
+
+
+def test_a_known_namespace_portion_is_not_a_strong_match_adr_0026() -> None:
+    # A28: `src/ns` is a portion of `ns` under root `src`; `plugin` may come from another
+    # portion installed elsewhere, so the roots are not wrong.
+    files = {"src/ns/mod.py": "", "src/main.py": "from ns import plugin\n"}
+    result = _build(files)
+    assert _lookalikes(result) == []
+    assert _suspect(result) == []
+    rooted_at_dot = {"ns/mod.py": "", "app.py": "from ns import plugin\n"}
+    assert _lookalikes(_build(rooted_at_dot)) == []
+
+
+def test_a_same_named_directory_outside_the_roots_stays_strong_adr_0026() -> None:
+    files = {"src/ns/mod.py": "", "lib/ns/extra.py": "", "src/main.py": "from ns import plugin\n"}
+    assert _lookalikes(_build(files)) == [("ns", "strong", 1, ("lib/ns",))]
+
+
+def test_a_pr_adding_init_turns_the_namespace_into_a_package_adr_0026() -> None:
+    # With src/ns/__init__.py, `plugin` is unresolved-internal, not external: no match.
+    files = {
+        "src/ns/__init__.py": "",
+        "src/ns/mod.py": "",
+        "src/main.py": "from ns import plugin\n",
+    }
+    assert _lookalikes(_build(files)) == []
+
+
+def test_another_projects_portion_still_signals_adr_0026() -> None:
+    # Only portions under roots in the importer's own search order are excused.
+    files = {"a/src/ns/mod.py": "", "b/src/use.py": "import ns.thing\n"}
+    paths = [RepoPath(p) for p in files]
+    outcomes = {p: extract_imports(ast.parse(files[p.value])) for p in paths}
+    config = RootsConfig(projects=(Project("a", ("a/src",)), Project("b", ("b/src",))))
+    result = build_graph(paths, outcomes, build_layout(paths, config))
+    assert _lookalikes(result) == [("ns", "strong", 1, ("a/src/ns",))]

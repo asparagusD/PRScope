@@ -26,6 +26,7 @@ class Reason(StrEnum):
 
     TYPE_CHECKING = "type-checking"
     GUARDED = "guarded"
+    LAZY = "lazy"  # written `lazy import` at top level (PEP 810): loaded on first use, if at all
     LOCAL = "local"
     AMBIGUOUS = "ambiguous"
     DYNAMIC_LITERAL = "dynamic-literal"

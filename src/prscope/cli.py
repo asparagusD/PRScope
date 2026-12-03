@@ -30,9 +30,11 @@ from prscope.pipeline import (
     explain_file,
     graph_at,
     inspect_file,
+    risk_at,
     why_at,
 )
 from prscope.reporting import changes as changes_output
+from prscope.reporting import explain_risk as explain_output
 from prscope.reporting import graph as graph_output
 from prscope.reporting import imports as imports_output
 from prscope.reporting import markdown
@@ -68,6 +70,11 @@ def _parser() -> _Parser:
     run.add_argument("--head", type=_object_id, required=True, help="head commit id")
     run.add_argument("--json", type=Path, help="write report.json here (default: stdout)")
     run.add_argument("--markdown", type=Path, help="write the Markdown comment here")
+    run.add_argument(
+        "--config",
+        type=Path,
+        help="local use: read [tool.prscope] from this file instead of the merge-base",
+    )
     run.add_argument("--debug", action="store_true", help="print a traceback on failure")
     listing = commands.add_parser("changes", help="list the changed files (for debugging)")
     listing.add_argument("--repo", type=Path, default=Path("."), help="the repository")
@@ -97,11 +104,39 @@ def _parser() -> _Parser:
     why.add_argument("--base", type=_object_id, required=True, help="base commit id")
     why.add_argument("--head", type=_object_id, required=True, help="head commit id")
     why.add_argument("--debug", action="store_true", help="print a traceback on failure")
+    explain = commands.add_parser("explain-risk", help="show how the impact score was computed")
+    explain.add_argument("--repo", type=Path, default=Path("."), help="the repository")
+    explain.add_argument("--base", type=_object_id, required=True, help="base commit id")
+    explain.add_argument("--head", type=_object_id, required=True, help="head commit id")
+    explain.add_argument("--config", type=Path, help="local use: [tool.prscope] from this file")
+    explain.add_argument("--debug", action="store_true", help="print a traceback on failure")
     return parser
 
 
+def _explain_risk(args: argparse.Namespace) -> int:
+    try:
+        config = _config_file(args.config)
+    except OSError:
+        sys.stderr.write("prscope: error: the --config file cannot be read\n")
+        return EXIT_USAGE
+    request = AnalyzeRequest(repo=args.repo, base=args.base, head=args.head, config=config)
+    view = risk_at(request)
+    refs = (args.base, args.head, view.changes.merge_base.hex)
+    text = explain_output.render_text(
+        view.risk, view.config.source, view.roots, refs, view.config.risk
+    )
+    sys.stdout.buffer.write(text.encode("utf-8"))
+    sys.stdout.flush()
+    return EXIT_OK
+
+
 def _analyze(args: argparse.Namespace) -> int:
-    report = analyze(AnalyzeRequest(repo=args.repo, base=args.base, head=args.head))
+    try:
+        config = _config_file(args.config)
+    except OSError:
+        sys.stderr.write("prscope: error: the --config file cannot be read\n")
+        return EXIT_USAGE
+    report = analyze(AnalyzeRequest(repo=args.repo, base=args.base, head=args.head, config=config))
     payload = report.to_json().encode("utf-8")
     if args.json is not None:
         args.json.write_bytes(payload)
@@ -111,6 +146,15 @@ def _analyze(args: argparse.Namespace) -> int:
         sys.stdout.buffer.write(payload)
         sys.stdout.flush()
     return EXIT_OK
+
+
+def _config_file(path: Path | None) -> bytes | None:
+    """At most max_config_bytes + 1 bytes of a local configuration file, so a larger one is
+    reported as `config-unreadable` without being read whole (ADR-0010)."""
+    if path is None:
+        return None
+    with path.open("rb") as handle:
+        return handle.read(DEFAULT_INGEST.max_config_bytes + 1)
 
 
 def _changes(args: argparse.Namespace) -> int:
@@ -203,6 +247,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "imports": _imports,
             "graph": _graph,
             "why": _why,
+            "explain-risk": _explain_risk,
         }
         return command[args.command](args)
     except (runner.CommitNotFound, runner.InvalidRevision):

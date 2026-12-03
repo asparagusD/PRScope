@@ -12,7 +12,7 @@ import pytest
 
 from prscope.git import runner
 from prscope.git.runner import BatchReader, GitError, GitTimeout
-from prscope.git.snapshot import EntryKind, Snapshot
+from prscope.git.snapshot import EntryKind, Snapshot, read_root_file
 from prscope.model.diagnostics import Code, Diagnostic
 from prscope.model.ids import Sha
 from prscope.model.paths import RepoPath
@@ -222,3 +222,36 @@ def test_a_timeout_mid_read_is_typed_and_ends_the_reader(
             reader.read(app.blob, max_size=100)
         with pytest.raises(GitError):
             reader.read(app.blob, max_size=100)
+
+
+ROOT_FILES = Fixture(
+    name="root-files",
+    base={
+        b"pyproject.toml": b"[tool.prscope]\nexclude = []\n",
+        b"sub/setup.cfg": b"[x]\n",
+        b"setup.cfg": Symlink(b"sub/setup.cfg"),
+        b"tox.ini/inner.py": b"",
+    },
+    head=[Modify(b"pyproject.toml", b"[tool.prscope]\nexclude = ['x']\n")],
+)
+
+
+@pytest.fixture(scope="module")
+def root_files(tmp_path_factory: pytest.TempPathFactory) -> BuiltRepo:
+    return build(ROOT_FILES, tmp_path_factory.mktemp("root") / "repo")
+
+
+def test_read_root_file_reads_one_top_level_regular_file(root_files: BuiltRepo) -> None:
+    repo, base, head = root_files.path, Sha(root_files.base), Sha(root_files.head)
+    assert read_root_file(repo, base, "pyproject.toml") == b"[tool.prscope]\nexclude = []\n"
+    assert read_root_file(repo, head, "pyproject.toml") == b"[tool.prscope]\nexclude = ['x']\n"
+    assert read_root_file(repo, base, "README.md") is None  # absent
+    assert read_root_file(repo, base, "inner.py") is None  # only the top level is read
+    assert read_root_file(repo, base, "tox.ini") is None  # a directory is not a file
+    assert read_root_file(repo, base, "setup.cfg") is None  # a symlink is never read
+
+
+def test_read_root_file_refuses_an_oversized_blob(root_files: BuiltRepo) -> None:
+    small = IngestPolicy(max_file_bytes=4)
+    found = read_root_file(root_files.path, Sha(root_files.base), "pyproject.toml", small)
+    assert isinstance(found, Diagnostic) and found.code is Code.TOO_LARGE

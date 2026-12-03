@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import sys
 import textwrap
 from collections.abc import Callable
 
@@ -217,3 +218,60 @@ def test_conditional_imports_fixture_read_from_git(repo: Callable[[str], BuiltRe
                 (r.module or "", r.line, r.context[0].value) for r in extract_imports(tree).imports
             ]
     assert found == expected
+
+
+LAZY = ImportContext.LAZY
+
+
+def _marked_lazy(source: str, lazy_lines: set[int]) -> dict[str, ImportContext]:
+    """As ``_contexts``, with ``is_lazy`` set by hand on the statements at ``lazy_lines``:
+    the 3.15 parser sets it from ``lazy import``; older parsers have no such field."""
+    tree = parse_module(textwrap.dedent(source).lstrip("\n").encode(), None)
+    assert isinstance(tree, ast.Module)
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            vars(node)["is_lazy"] = node.lineno in lazy_lines  # no such field before 3.15
+    outcome = extract_imports(tree)
+    return {r.module or "": r.context[0] for r in outcome.imports}
+
+
+def test_a_top_level_lazy_import_is_conditional_lazy() -> None:
+    # ADR-0024: loaded on first use of the name, if at all, so never confirmed.
+    found = _marked_lazy("import a\nfrom b import c\nimport d\n", {1, 2})
+    assert found == {"a": LAZY, "b": LAZY, "d": TOP}
+    tree = parse_module(b"import a\n", None)
+    assert isinstance(tree, ast.Module)
+    vars(tree.body[0])["is_lazy"] = True
+    (record,) = extract_imports(tree).imports
+    assert (record.basis, record.reasons) == (Basis.CONDITIONAL, (Reason.LAZY,))
+
+
+@pytest.mark.parametrize(
+    ("block", "expected"),
+    [
+        ("from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    import a\n", TC),
+        ("with ctx:\n    import a\n", GUARDED),
+    ],
+)
+def test_lazy_never_replaces_another_context(block: str, expected: ImportContext) -> None:
+    # A type-checking edge stays unscored (ADR-0006); `lazy` is only ever a top-level tag.
+    line = block.count("\n")
+    assert _marked_lazy(block, {line})["a"] is expected
+
+
+def test_without_the_field_nothing_is_lazy() -> None:
+    tree = parse_module(b"import a\nfrom b import c\n", None)
+    assert isinstance(tree, ast.Module)
+    assert all(r.context == (TOP,) for r in extract_imports(tree).imports)
+
+
+@pytest.mark.skipif(sys.version_info < (3, 15), reason="`lazy import` is 3.15 syntax")
+def test_real_lazy_syntax_on_3_15() -> None:
+    found = _contexts("lazy import a\nlazy from b import c\nimport d\n")
+    assert found == {"a": LAZY, "b": LAZY, "d": TOP}
+
+
+@pytest.mark.skipif(sys.version_info >= (3, 15), reason="3.15 accepts `lazy import`")
+def test_lazy_syntax_is_not_analysed_before_3_15() -> None:
+    # The file is not analysed (syntax-error) under the python-version limitation (A16).
+    assert not isinstance(parse_module(b"lazy import a\n", None), ast.Module)

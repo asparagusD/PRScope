@@ -106,7 +106,7 @@ Generated fixtures take `(seed, size, shape)`. Every fixture builds in both obje
 | `conftest-scope` | `tests/api/conftest.py` with tests below it | modify the conftest | `unit/analysis/test_tests.py` |
 | `monorepo-two-projects` | E14, with and without projects; an unconfigured variant that triggers `roots-suspect` | modify `utils.py` | `unit/analysis/test_index.py`, `golden/` |
 | `no-python-change` | any repository | modify `README.md` only | `golden/` (no-Python report), `unit/analysis/test_risk.py` (R3) |
-| `config-changed` | `[tool.prscope]` at the merge-base | the PR edits weights and `exclude`; variants: an unknown key, `true` and `25.0` values, TOML 1.1 syntax, 300 KiB of nested arrays (ADR-0010) | `unit/model/test_config.py`, `golden/` |
+| `config-changed` | `[tool.prscope]` at the merge-base | the PR edits weights and `exclude`; variants: an unknown key, `true` and `25.0` values, TOML 1.1 syntax, 300 KiB of nested arrays (ADR-0010) | `unit/test_config.py`, `integration/test_config_fixtures.py`, `golden/` |
 | `hostile-content` | 100,000 nested parentheses; NUL bytes; a 1,000,001-byte file; latin-1 bytes with a `# -*- coding: latin-1 -*-` cookie; a UTF-8 BOM; 5,001 imports in one file | modify a sibling | `unit/analysis/test_parse.py`, `property/test_parse.py` (seed cases) |
 | `hostile-paths` | names with spaces, `é`, CJK, emoji, a leading `-`, quotes, backticks, `@user`, `<!-- PRSCOPE_REPORT -->`, `a</script>b`, a newline, invalid UTF-8 bytes, ``we`ird|<b>@user.py`` (SPEC §11) | modify each | `unit/git/test_snapshots.py`, `unit/reporting/test_escape.py`, `golden/`, browser smoke (`</script>`) |
 | `symlink-and-submodule` | a symlink to `../../etc/passwd`; a symlinked `.py`; a gitlink entry | add them | `unit/git/test_snapshots.py` |

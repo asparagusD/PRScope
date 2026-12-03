@@ -13,6 +13,7 @@ We model what a static reader can know from two git trees and the configuration 
 - **Repository root last.** `.` is always appended as the lowest-priority root (SPEC §9).
 - **Validation.** A root must be a relative POSIX path with no `..` and no leading `/`, and must exist as a tree in at least one snapshot. Each snapshot's index uses the roots present in it, so a deleted root still yields ghosts. An invalid root gets a `bad-root` diagnostic and is ignored. Roots are deduplicated, keeping the first occurrence.
 - **Roots that look wrong.** `roots-suspect` (always shown in Limitations) fires when there are at least `roots_suspect_min_modules` (20) source modules and 0 internal edges, or when `.py` files sit under nested `src/` directories that are not roots. It also fires when strong `possibly-internal` matches number at least 1 and reach `possibly_internal_min_count`, or `possibly_internal_min_percent` of internal edges in integer arithmetic (ADR-0015). It never changes resolution (ADR-0004).
+  - **As built (C7.4 prerequisite).** One warning per reason, with `detail` `no-internal-edges`, `nested-src` or `possibly-internal` and no path. "Internal edges" are the head graph's `import` edges (package-init edges excluded); "source modules" are its non-ghost source nodes. A **match** is one file importing a strongly matched top-level name, so 80 importers of `core` are 80 matches. A nested `src` is a directory named `src` below the top level, holding Python files, that is not a root.
 - **Projects (monorepos).** Projects are optional. Each one names its own roots:
 
   ```toml
@@ -99,7 +100,7 @@ Classification happens in this order, on the first component (the top-level name
    - "For packages, only the main package is listed", which is why we test only the top-level name.
    - **Namespace portions lose to the standard library** (C5.2). When the top-level name is internal only as namespace portions and is a stdlib name, the import is standard library with `namespace-open`, and no edge, even if the full name exists locally. PEP 420 creates a namespace package only when no path entry has a module or regular package by that name, and the standard library's package is one.
 3. **Open namespace.** The top-level name is internal **only** as namespace portions (no regular package or module in any root), and the full name is not found. The import is classified **external** with `namespace-open`. Under PEP 420, installed distributions can add portions we cannot see (`google.protobuf` beside a local `google/` folder).
-4. **External.** Everything else: third-party or unknown. No edge. If the top-level name equals a directory that holds `.py` files in either snapshot (a **strong** match), or a module stem that is not a stdlib name (a **weak** match), record one `possibly-internal` per top-level name, with a count and at most 20 sorted candidates. Strong matches feed `roots-suspect` and the score floor (ADR-0015).
+4. **External.** Everything else: third-party or unknown. No edge. If the top-level name equals a directory that holds `.py` files in either snapshot, other than its own namespace portions under the roots of the importing file's search order (a **strong** match, ADR-0026), or a module stem that is not a stdlib name (a **weak** match), record one `possibly-internal` per top-level name, with a count and at most 20 sorted candidates. Strong matches feed `roots-suspect` and the score floor (ADR-0015).
 
 **Never by file name.** Resolution looks up dotted names relative to roots, never file stems. `import requests` cannot resolve to `src/utils/requests.py`, whose name is `utils.requests`.
 
@@ -114,6 +115,7 @@ An import's basis (A4, honest-impact 1) comes from the chain of AST nodes that e
 | `type-checking` | the body of an `If` whose test is typing's flag: a bare `TYPE_CHECKING`, a name bound by `from typing|typing_extensions import TYPE_CHECKING [as X]`, or `<m>.TYPE_CHECKING` where `m` is `typing`, `typing_extensions` or an alias of either. A name the file binds in any other way (assignment, another module's import, def, `global`) does not count. Wins over everything: that code never runs | `conditional` | `type-checking` |
 | `function-local` | anywhere in a `FunctionDef`, `AsyncFunctionDef` or `Lambda` body, nested or not (methods included); also annotations, which may be deferred, and generator-expression bodies, which are lazy | `conditional` | `local` |
 | `guarded` | any part of `Try`/`TryStar`; the bodies of every other `If` and of all `else`/`elif` branches (including `if __name__ == "__main__"`, version checks and `if not TYPE_CHECKING`); `While`, `For`, `AsyncFor` bodies and their `else`; `With`/`AsyncWith` bodies; `Match` cases; for calls inside expressions, `IfExp` branches, `BoolOp` operands after the first, and list, set and dict comprehension bodies after the first iterable | `conditional` | `guarded` |
+| `lazy` | a statement written `lazy import` or `lazy from` (PEP 810, Python 3.15) whose context would otherwise be `top-level`; in any other context the statement keeps that context. It means "written lazy: loaded on first use of the name, if at all" (ADR-0024) | `conditional` | `lazy` |
 | `top-level` | module level, and class bodies, which take their enclosing context | `confirmed` | — |
 
 Tests, iterables, `with` items, match subjects, decorators and defaults are evaluated where their statement is, so they keep the enclosing context. Edge-level reasons added by the resolver:
@@ -162,6 +164,7 @@ A dotted name is **ambiguous** for a file when it resolves to different files in
 - `pkgutil.extend_path` and `pkg_resources.declare_namespace` namespace declarations. These packages have an `__init__.py`, so they are treated as regular packages;
 - `importlib` or `__import__` with computed names, `getattr(importlib, …)`, `exec`/`eval` of import strings;
 - plugin entry points;
+- lazy imports made lazy outside the source syntax: `__lazy_modules__`, `-X lazy_imports`, `PYTHON_LAZY_IMPORTS`, `sys.set_lazy_imports()` and its filter. Those edges stay `confirmed` (ADR-0024);
 - framework string references (`"app.models.User"` in settings, `INSTALLED_APPS`, Celery task names);
 - stub-only packages (`.pyi`) and compiled extension modules: only `.py` files are indexed;
 - files that stopped importing a module in this PR are changed files, never "affected". The merge-base parse of changed files reports them as the info finding `import-dropped-in-change` (ADR-0007).

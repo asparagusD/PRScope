@@ -68,7 +68,7 @@ A diagnostic is a problem with the analysis, not with the PR. `detail` is chosen
 | Stage | Codes (severity) |
 |---|---|
 | context, git | `shallow-history` (error: merge-base not found), `ignored-status` (info), `path-rejected` (warning), `symlink-skipped` (info), `submodule-skipped` (info), `too-large` (warning), `too-many-files` (warning), `multiple-merge-bases` (info), `numstat-unknown` (info), `rename-limit-hit` (warning), `partial-clone` (error) |
-| config | `config-invalid` (warning, detail = key path), `config-unreadable` (warning), `bad-root` (warning), `roots-suspect` (warning). Config problems are listed first in Limitations and named in the summary line (ADR-0010) |
+| config | `config-invalid` (warning, detail = key path), `config-unreadable` (warning), `bad-root` (warning), `roots-suspect` (warning) (detail `no-internal-edges`, `nested-src` or `possibly-internal`; one per reason, no path). Config problems are listed first in Limitations and named in the summary line (ADR-0010) |
 | parse | `syntax-error` (detail `SyntaxError`, `IndentationError` or `TabError`; line kept, text never), `null-bytes` (checked before parsing, so 3.11 and 3.12+ agree), `decode-error` (`UnicodeDecodeError`, `LookupError` for an unknown declared codec, or `SyntaxError` for a BOM that contradicts the declaration), `too-deep` (the parser's `RecursionError`, `MemoryError` or `OverflowError`, or `max_ast_depth`; for files deeper than CPython's ceiling the detail names that Python's exception, A16), `out-of-memory` (reserved; the parser's `MemoryError` is `too-deep`, C4.2), `too-many-imports` (all warning, detail = exception type or limit). A parser exception outside these is `internal-error` for that file only |
 | resolve (IR §11) | `unresolved-internal`, `unresolved-relative` (detail `beyond-top`, `no-package` or `not-importable`), `ambiguous-module`, `other-project` (warning); `shadows-stdlib`, `shadows-dependency`, `shadowed-module`, `namespace-open`, `possibly-internal` (ADR-0015), `not-importable`, `excluded-target`, `dynamic-import` (info) |
 | tests | `name-match-ambiguous` (info, ADR-0008) |
@@ -80,7 +80,7 @@ A diagnostic is a problem with the analysis, not with the PR. `detail` is chosen
 
 ```python
 class ImportForm(StrEnum):    IMPORT="import"; FROM="from"; STAR="star"; DYNAMIC_LITERAL="dynamic-literal"
-class ImportContext(StrEnum): TOP_LEVEL="top-level"; TYPE_CHECKING="type-checking"; GUARDED="guarded"; FUNCTION_LOCAL="function-local"
+class ImportContext(StrEnum): TOP_LEVEL="top-level"; TYPE_CHECKING="type-checking"; GUARDED="guarded"; FUNCTION_LOCAL="function-local"; LAZY="lazy"   # LAZY: ADR-0024
 
 @dataclass(frozen=True, slots=True)
 class ImportRecord:
@@ -114,7 +114,7 @@ class Basis(IntEnum):   # higher is stronger; JSON uses the names below
     CONDITIONAL  = 2    # "conditional"
     CONFIRMED    = 3    # "confirmed"
 class EdgeKind(StrEnum): IMPORT="import"; PACKAGE_INIT="package-init"
-class Reason(StrEnum):   TYPE_CHECKING="type-checking"; GUARDED="guarded"; LOCAL="local"; AMBIGUOUS="ambiguous"; DYNAMIC_LITERAL="dynamic-literal"; ATTRIBUTE_OR_SUBMODULE="attribute-or-submodule"
+class Reason(StrEnum):   TYPE_CHECKING="type-checking"; GUARDED="guarded"; LOCAL="local"; LAZY="lazy"; AMBIGUOUS="ambiguous"; DYNAMIC_LITERAL="dynamic-literal"; ATTRIBUTE_OR_SUBMODULE="attribute-or-submodule"
 
 @dataclass(frozen=True, slots=True)
 class Edge:
@@ -166,17 +166,41 @@ class Affected:
 - **Order.** By `(hops, path)` (SPEC §5 F3).
 
 ```python
-class Relation(StrEnum): IMPORTS_CHANGED="imports-changed"; IMPORTS_AFFECTED="imports-affected"; NAME_MATCH="name-match"; CONFTEST_SCOPE="conftest-scope"
+class Relation(StrEnum): IMPORTS_CHANGED="imports-changed"; IMPORTS_AFFECTED="imports-affected"; NAME_MATCH="name-match"   # a changed conftest.py is a ConftestScope entry (C7.2)
 
 @dataclass(frozen=True, slots=True)
 class TestImpact:
     path: RepoPath                  # the test file
     relation: Relation
     basis: Basis                    # graph basis for imports-*; HEURISTIC for name-match and conftest-scope
-    subject: RepoPath               # the changed or affected module, or the changed conftest.py
+    subject: RepoPath               # imports-*: the changed module at the end of `why`; heuristics: the matched module, or the changed conftest.py
     via: RepoPath | None            # imports-affected: the next node on `why` (SPEC §5 F4 "via Y")
+    hops: int | None                # imports-*: the test's blast-radius hops; None for heuristics (C7.1)
+    why: tuple[RepoPath, ...]       # imports-*: the test's shortest path to `subject`; () for heuristics (C7.1)
 ```
-- **One entry per `(path, relation, subject)`.** A test that imports a changed module and also matches it by name has two entries. Renderers group them into one row.
+- **Import relations come from the traversal (C7.1).** Each test or test-support file in `BlastRadius.test_dependents` gives one record: `imports-changed` at 1 hop, `imports-affected` beyond, with that record's `why`, hops and best path basis. A test reached only through a type-checking import is `conditional`. `subject` is the changed file its `why` ends at; the other changed files it reaches are in its blast-radius `origins`.
+- **One entry per `(path, relation, subject)`.** A test that already depends on a changed module by import is never also listed as its name match: it appears once, with its import relation (C7.2).
+- **Name match (C7.2, ADR-0008).** For each live changed source module `foo.py` other than an `__init__.py`: unchanged test files named `test_foo.py` or `foo_test.py` in the same project. Those whose directory, with test directory names such as `tests` removed, equals the module's package path are preferred. One mirrored candidate, or else one candidate for a stem no other source module of the project has, gives `name-match` (basis `heuristic`). Otherwise the candidates are one `AmbiguousNameMatch(subject, candidates)` entry and a `name-match-ambiguous` diagnostic, and no relation is claimed.
+
+```python
+@dataclass(frozen=True, slots=True)
+class ConftestScope:                # A12: one entry per changed conftest.py
+    conftest: RepoPath
+    directory: str                  # "" at the repository root; pytest scopes the conftest to this subtree
+    tests: tuple[RepoPath, ...]     # unchanged test files below it, sorted, the first max_conftest_tests
+    count: int                      # all of them; a cut gives limit-hit (detail max_conftest_tests)
+
+@dataclass(frozen=True, slots=True)
+class Unmapped:                     # one row of no_importing_test (ADR-0008), the test-gap input
+    path: RepoPath                  # a live changed source module no test reaches through only __init__ hops
+    name_matches: tuple[RepoPath, ...]   # shown beside it; a name match never maps it
+
+@dataclass(frozen=True, slots=True)
+class TestMapping:
+    relations: tuple[TestImpact, ...]; ambiguous: tuple[AmbiguousNameMatch, ...]; conftest: tuple[ConftestScope, ...]
+    no_importing_test: tuple[Unmapped, ...]; no_related_test: tuple[RepoPath, ...]; diagnostics: tuple[Diagnostic, ...]
+```
+- **`no_related_test`** (informational): changed and affected source modules that no test file reaches through followed edges and no unambiguous name match names. For SPEC §2 it is exactly `admin.py` and `main.py`.
 - **Order.** By `(path, relation, subject)`.
 
 ```python
@@ -210,14 +234,19 @@ class RiskFactor:
     points: int        # weight * num // den, from the exact fraction
     saturation: int    # the raw value at which the factor reaches full points (shown as its cap)
     reason: str        # fixed template id, e.g. "direct-reach"; renderers own the wording
-    detail: tuple[tuple[str, str], ...]   # sorted inputs for the reason string (N, conditional count, module…)
+    detail: tuple[tuple[str, str], ...]   # sorted inputs for the reason string (N, conditional count, …)
+    subjects: tuple[str, ...]  # the hub module, the untested modules, or the flags present (C7.4); paths are escaped by each renderer
+    num: int; den: int         # the exact fraction (C7.5); points == weight * num // den and normalised == num * 1000 // den are checked; shown by `prscope explain-risk`, not written to report.json
 
 @dataclass(frozen=True, slots=True)
-class Floor:  id: str; applied: bool; minimum_level: str   # ids: import-no-longer-resolves, analysis-truncated (ADR-0009)
+class Floor:  id: str; applied: bool; minimum: int; minimum_level: str   # ids: analysis-truncated, import-no-longer-resolves (ADR-0009); applied only when a source module changed
 
 @dataclass(frozen=True, slots=True)
-class Risk:   score: int; level: Literal["low", "medium", "high"]; factors: tuple[RiskFactor, ...]; floors: tuple[Floor, ...]
+class Risk:   score: int; level: Literal["low", "medium", "high"]; pre_floor: int; factors: tuple[RiskFactor, ...]; floors: tuple[Floor, ...]
+              lower_bound: bool                                    # analysis-truncated applied
+              note: Literal["no-python-source-change"] | None      # RISK_MODEL §2: nothing scored (C7.4)
 ```
+- **Raw values first (C7.3).** `analysis/risk.py` `measure(RiskInputs, DepGraph) -> RawFactors` computes the six raw values before any weight: each `RawFactor(id, raw, inputs, subjects)` carries the integer counts it came from (`direct`, `conditional`, `package_init_only`, `type_checking_only`; `affected`, `population`, `denominator`, `through_package_init`; `below`, `fan_in`, `others`; `changed`, `deleted`, `renamed`; `untested`, `live`; one entry per flag present with its points) and its subjects (the hub module, the untested modules, the flags in RISK_MODEL §3.6 order). `RiskInputs` is the report so far: changes, blast radius, test mapping, findings, the merge-base source population (ghosts included) and the actively changed `__init__` files (ADR-0016). C7.4 turns them into `RiskFactor`s.
 - **Integers only.** There are no floats anywhere in the report, which removes any question of float formatting differences between Python builds (HC4). The class name `Risk` is internal. Every output calls it "potential change impact" (A15).
 - **The arithmetic** (saturation, floors) is in RISK_MODEL.md (C1.4), and the values are in §10.
 - **Order.** `factors` follow the policy's factor order, which is fixed (SPEC §5 F5 table order). `floors` are ordered by `id`.
@@ -231,7 +260,7 @@ class Risk:   score: int; level: Literal["low", "medium", "high"]; factors: tupl
   "tool": { "name": "prscope", "version": str, "python": "3.13.x", "git": str }, (A16, ADR-0001)
   "pull_request": { "repository": str?, "number": int?,
                     "base": sha, "head": sha, "merge_base": sha, "behind_base": int },
-  "config": { "source": "merge-base:pyproject.toml" | "defaults",
+  "config": { "source": "merge-base:pyproject.toml" | "defaults" | "cli",   (cli: local `--config FILE`, never its path)
               "changed_in_pr": bool, "changed_keys": [str],
               "roots": [str], "projects": [str] },          (pre-mortem 1: shown in the footer)
   "stats": { "python_files": int, "parsed": int, "not_analysed": int,
@@ -242,12 +271,17 @@ class Risk:   score: int; level: Literal["low", "medium", "high"]; factors: tupl
   "changed":   [ChangedFile],     "affected": [Affected],     (with why_basis; why_edges stay in graph)
   "changed_dependencies": [ { "path", "depends_on": [path] } ],   (C6.4)
   "tests":     [TestImpact],      "no_related_test": [path],   (ADR-0008)
+  "no_importing_test": [ { "path", "name_matches": [path] } ],    (C7.2: the test-gap input)
+  "ambiguous_name_matches": [ { "subject", "candidates": [path] } ],
+  "conftest_scopes": [ { "conftest", "directory", "tests": [path], "count" } ],   (A12)
   "findings":  [Finding],         "risk": Risk | null,
   "graph": { "nodes": [NodeInfo], "edges": [[src_index, dst_index, kind, basis, reasons, lines, line_count]], "truncated": bool },  (ADR-0011)
   "limitations": [ { "code": str, "count": int } ],
   "diagnostics": [Diagnostic]
 }
 ```
+- **As built (skeleton 0.6, C7).** `tests` holds `TestImpact` records (`path`, `relation`, `basis`, `subject`, `via`, `hops`, `why`); `risk` holds `score`, `level`, `pre_floor`, `lower_bound`, `note`, the six `factors` in RISK_MODEL §3 order (`id`, `raw`, `normalised`, `weight`, `points`, `saturation`, `reason`, `detail` as an object of strings, `subjects`) and both `floors` by id (`id`, `applied`, `minimum`, `minimum_level`). Edge reasons may include `lazy` (ADR-0024). `risk` is null only when base and head share no history.
+- **Configuration as built (0.7, C7.5).** `config.roots` are the head layout's shared roots, `.` last; `changed_keys` are the `[tool.prscope]` keys whose values differ between the merge-base and head (`risk.*` one level deep), or `tool.prscope` when one side cannot be read; `config-changed-in-pr` carries their count as `keys`. Configurable keys: `source_roots`, `projects`, `test_patterns`, `exclude`, `max_file_bytes`, `max_conftest_tests` and `[tool.prscope.risk]` (`weights`, the four saturation values, `flag_points`). Anything else, including the fixed followed bases and level thresholds, is `config-invalid`.
 - **No title.** `pull_request.title` is never carried (A25, accepted in ADR-0011).
 - **`risk` is `null`** only when `status` is `incomplete`. A PR with no Python source change carries a zero score, and the renderers print "No Python source module changed; no impact was scored" in place of the factor table (RISK_MODEL.md §2).
 - **`limitations`** always contains `static-only`, `dynamic-not-traced`, `python-version` (ADR-0001), `merge-base-only` (ADR-0003; its count is `pull_request.behind_base`) and `unsupported-imports` (IR §10), plus one entry per diagnostic code present, with its count (SPEC §5 F6 item 9, HC3). The renderers own the sentences, so the report carries no prose.
@@ -297,7 +331,7 @@ Every limit and weight lives in one module, `prscope/model/policy.py`. The analy
 | `rename_limit` | 1,000 (fixed) | `-l1000`; a hit gives `rename-limit-hit` | git's documented default, made explicit so user config cannot change results | D3 |
 | `roots_suspect_min_modules` | 20 | when `roots-suspect` can fire | below this, 0 internal edges is plausible | D4 |
 | `max_config_bytes` | 262,144 | larger `pyproject.toml` gives `config-unreadable` | tomllib docs recommend limiting untrusted input | D10 |
-| `test_patterns` | `test_*.py`, `*_test.py`, `tests/**`, `test/**`; `conftest.py` is support (configurable) | `Role.TEST` | SPEC §5 F4 | D8 |
+| `test_patterns` | `test_*.py`, `*_test.py`, `tests.py`, `tests/**`, `test/**`; `conftest.py` is support (configurable) | `Role.TEST` | SPEC §5 F4; `tests.py` is Django's startapp layout (A34) | D8, ADR-0025 |
 | `exclude` | `.git`, `.venv`, `venv`, `env`, `.tox`, `.nox`, `build`, `dist`, `node_modules`, `__pycache__`, `*.egg-info`, plus configured globs | not indexed, not parsed | SPEC §5 F2 | D4 |
 | `follow_bases` | `confirmed`, `conditional` (fixed) | which edges blast radius traverses | heuristic links are never traversed (honest-impact 4); `conditional` is real code | D6 |
 | `max_hops` | none (fixed) | traversal depth | a cap would hide real dependents; the list caps below bound the output | D6 |
@@ -307,12 +341,14 @@ Every limit and weight lives in one module, `prscope/model/policy.py`. The analy
 | `breadth_saturation` | 16 (configurable) | change breadth saturates at 5 log steps | mechanical sweeps don't dominate | D9 |
 | `test_gap_saturation` | 3 (configurable) | test gap saturates | matches SPEC §5 F5's untested cap of 3 × 5 | D9 |
 | `flag_points` | `import_no_longer_resolves` 8, `init_changed_with_dependents` 5, `init_changed_active` 8, `packaging_changed` 4, `parse_failed_in_change` 5, `dynamic_import_in_change` 3; total capped at 15 (configurable) | structural flags | RISK_MODEL.md §3.6 | D9 |
-| level thresholds | medium ≥ 30, high ≥ 60 (fixed) | level | SPEC §5 F5: fixed | D9 |
+| level thresholds | medium ≥ 30, high ≥ 60 (fixed; `medium_at`, `high_at`) | level | SPEC §5 F5: fixed | D9 |
+| `flag_saturation` | 15 (fixed) | structural flags reach full points at this many flag points | RISK_MODEL §3: `min(15, Σ)/15` | D9 |
+| `floor_minimum` | 30 (fixed) | the minimum of each applied floor | RISK_MODEL §4 | D9 |
 | floor `import-no-longer-resolves` | at least 30, medium (fixed) | applies when any import no longer resolves, except findings caused by roots changed in the PR | the clearest potential impact we can see; RISK_MODEL.md §4 | D9 |
 | floor `analysis-truncated` | at least 30, medium (fixed) | applies when a limit dropped or skipped nodes, or a changed file lies under a strongly matched `possibly-internal` directory (ADR-0015); the score is then a lower bound | no confident LOW from a cut analysis | D9 |
 | `comment_byte_budget` | 60,000 UTF-8 bytes | the truncation in SPEC §5 F6 | bytes are never fewer than characters; GitHub's 65,536 is not in its docs and is tested in the C8.6 sandbox | D11 |
 | `max_lines_per_edge` | 20 | lines kept per edge in report.json (plus `line_count`) | bounds report size at the graph caps | D11 |
-| `max_report_affected`, `max_report_tests`, `max_report_diagnostics` | 5,000, 5,000, 2,000 | list lengths in report.json; beyond them a `limit-hit` diagnostic, and the score is a lower bound | the worst-case report size is computed from these (ADR-0011) | D11 |
+| `max_report_affected`, `max_report_tests`, `max_report_diagnostics` | 5,000, 5,000, 2,000 | list lengths in report.json; beyond them a `limit-hit` diagnostic. The score is computed before the caps, from every record, so a cap does not make it a lower bound (C7.4) | the worst-case report size is computed from these (ADR-0011) | D11 |
 | `max_conftest_tests` | 200 per changed `conftest.py` | `conftest-scope` relations listed (A12) | a large suite would otherwise drown the test section | D8 |
 | `possibly_internal_min_count`, `possibly_internal_min_percent` | 20, 10 | when strong matches (directories with `.py` files, in either snapshot) raise `roots-suspect`; requires at least 1 match, integer percent (ADR-0015) | a few look-alikes are normal; many mean wrong roots | D4 |
 | `max_possibly_internal_candidates` | 20 (fixed) | candidate paths kept on one `possibly-internal` diagnostic, sorted; the match count gives the total | ADR-0015's cap | D4 |

@@ -88,6 +88,22 @@ def test_source_and_test_dependents_are_separate_and_changed_files_never_listed(
     ]
 
 
+def test_dependents_beyond_a_test_file_are_still_found() -> None:
+    # ADR-0025: a runtime module named tests.py is classed as a test, but the traversal goes
+    # through it, so the source modules that import it stay affected.
+    runtime_tests = NodeInfo(
+        _p("app/tests.py"), ("app.tests",), Role.TEST, False, "parsed", NO_FLAGS
+    )
+    graph = _graph(
+        _edge("app/tests.py", "app/core.py"),
+        _edge("app/cli.py", "app/tests.py"),
+        nodes=(runtime_tests,),
+    )
+    radius = blast_radius(graph, [_changed("app/core.py")])
+    assert [(a.path.value, a.hops) for a in radius.affected] == [("app/cli.py", 2)]
+    assert [a.path.value for a in radius.test_dependents] == ["app/tests.py"]
+
+
 def test_a_pull_request_touching_only_tests_has_no_affected_source_module() -> None:
     graph = _graph(
         _edge("tests/test_a.py", "src/a.py"), _edge("tests/test_b.py", "tests/test_a.py")

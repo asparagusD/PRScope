@@ -204,3 +204,9 @@ Changes to docs/SPEC.md §1–§7 and §9–§14. CLAUDE.md makes SPEC "as amend
 - **Proposed:** fixtures are Python data built by a test helper that writes blobs, trees and commits directly (`hash-object`, `mktree -z`, `commit-tree`) with fixed identities and dates (TEST_STRATEGY.md §2). Every SPEC §11 case keeps its fixture.
 - **Why:** paths a filesystem refuses (newlines, invalid UTF-8, Windows reserved names), symlinks and gitlinks can then be tested on every OS, and commit ids are identical everywhere, so goldens can contain SHAs.
 - **Status:** accepted (C1.7; small and reversible, so no ADR).
+
+## A34 Django's `tests.py` is a test file by default
+- **Spec says:** SPEC §5 F4 makes a `.py` file a test when its name matches `test_*.py` or `*_test.py`, or a parent directory is `tests` or `test`.
+- **Proposed:** the default file-name patterns also include the exact name `tests.py`, which Django's `startapp` creates in every app. `*_tests.py` and Django's wider `test*.py` stay out of the defaults; all patterns remain configurable.
+- **Why:** HC3. Classed as a source module, a Django `tests.py` inflates reach and fan-in and charges a test gap the project does not have. Checked (context7 `/django/django`): "The default startapp template creates a `tests.py` file in the new application."
+- **Status:** accepted (ADR-0025).

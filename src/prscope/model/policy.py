@@ -41,6 +41,9 @@ class IngestPolicy:
     max_revision_length: int = 256
     # `-M50%`: git's default similarity threshold, named by SPEC §5 F1. Fixed. ADR-0003 (D3).
     rename_similarity: int = 50
+    # Bytes of pyproject.toml read for configuration, checked before tomllib: the tomllib
+    # docs recommend limiting untrusted input. Fixed. ADR-0010 (D10).
+    max_config_bytes: int = 262_144
     # `-l1000`: git's documented default, explicit so user config cannot change results;
     # a hit gives `rename-limit-hit`. Fixed. ADR-0003 (D3).
     rename_limit: int = 1_000
@@ -88,7 +91,8 @@ class RolePolicy:
     file-name glob such as ``test_*.py``. Configurable in C7.5 (ADR-0010).
     """
 
-    test_patterns: tuple[str, ...] = ("test_*.py", "*_test.py", "tests/**", "test/**")
+    # `tests.py` is Django's startapp layout (ADR-0025).
+    test_patterns: tuple[str, ...] = ("test_*.py", "*_test.py", "tests.py", "tests/**", "test/**")
     # Test-support files: role `test`, never a source module (SPEC §5 F4, A3).
     support_names: tuple[str, ...] = ("conftest.py",)
 
@@ -100,6 +104,128 @@ class RolePolicy:
 
 
 DEFAULT_ROLES = RolePolicy()
+
+
+@dataclass(frozen=True, slots=True)
+class RelatedTestPolicy:
+    """Caps on the test mapping (DATA_MODEL §10, A12, ADR-0008)."""
+
+    # Test files listed for one changed conftest.py; the count keeps the total, and a cut
+    # gives `limit-hit` (detail `max_conftest_tests`). Configurable. ADR-0008 (D8).
+    max_conftest_tests: int = 200
+
+    def __post_init__(self) -> None:
+        for field in fields(self):
+            value = getattr(self, field.name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{field.name} must be a positive integer")
+
+
+DEFAULT_RELATED = RelatedTestPolicy()
+
+
+# RISK_MODEL §3, in its fixed order; the policy keys of `weights` and `flag_points`.
+FACTOR_NAMES = (
+    "direct_reach",
+    "transitive_reach",
+    "hub_position",
+    "change_breadth",
+    "test_gap",
+    "structural_flags",
+)
+FLAG_NAMES = (
+    "import_no_longer_resolves",
+    "init_changed_with_dependents",
+    "init_changed_active",
+    "packaging_changed",
+    "parse_failed_in_change",
+    "dynamic_import_in_change",
+)
+
+
+def _non_negative_ints(pairs: tuple[tuple[str, int], ...], names: tuple[str, ...]) -> bool:
+    return [n for n, _ in pairs] == list(names) and all(
+        type(v) is int and v >= 0
+        for _, v in pairs  # bool and float are not ints
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class RiskPolicy:
+    """Potential change impact: weights, saturation points and flag points (RISK_MODEL §3,
+    §8; DATA_MODEL §10). Every value is configurable from `[tool.prscope.risk]` (C7.5);
+    the level thresholds, floors, factor list and followed bases are fixed. ADR-0009,
+    ADR-0016 (D9)."""
+
+    # Maximum points per factor, in FACTOR_NAMES order; they sum to exactly 100.
+    weights: tuple[tuple[str, int], ...] = (
+        ("direct_reach", 25),
+        ("transitive_reach", 20),
+        ("hub_position", 15),
+        ("change_breadth", 10),
+        ("test_gap", 15),
+        ("structural_flags", 15),
+    )
+    # Direct reach saturates at 6 log steps: a reviewer cannot check more by hand.
+    direct_saturation: int = 32
+    # Transitive reach: the share's denominator is at least this many source modules...
+    reach_min_denominator: int = 40
+    # ...and the share is full at this percent of it.
+    reach_saturation_percent: int = 25
+    # Change breadth saturates at 5 log steps: mechanical sweeps do not dominate.
+    breadth_saturation: int = 16
+    # Untested changed modules at full points (SPEC §5 F5's untested cap of 3 x 5).
+    test_gap_saturation: int = 3
+    # Points per structural flag present, in FLAG_NAMES order (RISK_MODEL §3.6).
+    flag_points: tuple[tuple[str, int], ...] = (
+        ("import_no_longer_resolves", 8),
+        ("init_changed_with_dependents", 5),
+        ("init_changed_active", 8),
+        ("packaging_changed", 4),
+        ("parse_failed_in_change", 5),
+        ("dynamic_import_in_change", 3),
+    )
+
+    # Flag points at which structural flags saturate. Fixed (RISK_MODEL §3, "min(15, ...)").
+    flag_saturation: int = 15
+    # Level thresholds: medium from this score, high from the next. Fixed (SPEC §5 F5).
+    medium_at: int = 30
+    high_at: int = 60
+    # The minimum score of each applied floor, at the medium level. Fixed (RISK_MODEL §4).
+    floor_minimum: int = 30
+
+    def __post_init__(self) -> None:
+        if not 0 < self.medium_at < self.high_at <= 100 or self.floor_minimum > 100:
+            raise ValueError("0 < medium_at < high_at <= 100, and floors are scores")
+        if not _non_negative_ints(self.weights, FACTOR_NAMES):
+            raise ValueError("weights name the six factors in order, as integers >= 0")
+        if sum(v for _, v in self.weights) != 100:
+            raise ValueError("weights sum to exactly 100")
+        if not _non_negative_ints(self.flag_points, FLAG_NAMES):
+            raise ValueError("flag_points name the six flags in order, as integers >= 0")
+        for name in (
+            "flag_saturation",
+            "floor_minimum",
+            "direct_saturation",
+            "reach_min_denominator",
+            "reach_saturation_percent",
+            "breadth_saturation",
+            "test_gap_saturation",
+        ):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{name} must be a positive integer")
+        if self.reach_saturation_percent > 100:
+            raise ValueError("reach_saturation_percent is at most 100")
+
+    def weight(self, factor: str) -> int:
+        return dict(self.weights)[factor]
+
+    def points_for(self, flag: str) -> int:
+        return dict(self.flag_points)[flag]
+
+
+DEFAULT_RISK = RiskPolicy()
 
 
 @dataclass(frozen=True, slots=True)
@@ -142,12 +268,22 @@ class GraphPolicy:
     # Candidate paths kept on one `possibly-internal` diagnostic, sorted; the match count
     # says how many there were. Fixed. ADR-0015.
     max_possibly_internal_candidates: int = 20
+    # `roots-suspect` when at least this many source modules have 0 internal import edges:
+    # below it, no internal import is plausible. Fixed. ADR-0004 (D4).
+    roots_suspect_min_modules: int = 20
+    # `roots-suspect` from strong `possibly-internal` matches (files importing a strongly
+    # matched top-level name): at least 1, and at least this many... Fixed. ADR-0015 (D4).
+    possibly_internal_min_count: int = 20
+    # ...or at least this percent of the internal import edges, in integer arithmetic.
+    possibly_internal_min_percent: int = 10
 
     def __post_init__(self) -> None:
         for field in fields(self):
             value = getattr(self, field.name)
             if isinstance(value, bool) or not isinstance(value, int) or value < 1:
                 raise ValueError(f"{field.name} must be a positive integer")
+        if self.possibly_internal_min_percent > 100:
+            raise ValueError("possibly_internal_min_percent is at most 100")
 
 
 DEFAULT_GRAPH = GraphPolicy()

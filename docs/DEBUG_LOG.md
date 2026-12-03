@@ -15,6 +15,46 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 
 ## Entries
 
+## 2026-12-04 · C7.4 · two fixture scores differed from my expectations
+- Reproduce: `uv run pytest -q tests/integration/test_changeset_fixtures.py` failed `test_the_score_from_git` for deleted-module (37, expected 30) and init-packages-version-bump (27, expected 11).
+- Layer: risk (`prscope explain-risk` arrives in C7.5; the factor rows were printed by a throwaway test).
+- Hypotheses: (1) the expectations were copied from RISK_MODEL's R4 and R7, whose repositories are larger: confirmed, deleted-module has N = 3 (8 + 4 + 15 + 2 + 0 + 8 = 37, the floor applies without effect) and the version-bump fixture has N = 16 with fan-in 0 for 9 of 15 others (4 + 2 + 9 + 2 + 5 + 5 = 27); (2) a scoring defect: refuted, every row follows RISK_MODEL §3 by hand.
+- Root cause: wrong expectations in the test, not the code (honest-impact 11).
+- Fix: the expectations, with their sums in comments; same commit as C7.4.
+- Recognize it next time: compute a fixture's rows by hand before writing its expected total.
+
+## 2026-12-04 · C7.4 prerequisite · two checks failed while adding roots-suspect
+- Reproduce: (1) `uv run pytest -q` failed `tests/integration/test_self_graph.py`: PRScope found the edge `src/prscope/analysis/graph.py -> src/prscope/model/changes.py` that repo_graph did not. (2) `verify` failed `test_codes_and_severities_match_the_data_model_table` after the DATA_MODEL §3 edit.
+- Layer: tooling and docs, not the product.
+- Hypotheses: (1a) the committed repo graph was stale after graph.py gained `from prscope.model.changes import Role`: confirmed, the self-check compares with docs/repo-graph; regenerating fixed it. (1b) a resolution difference: refuted by the same rerun. (2a) the test reads every backticked hyphenated word in the §3 table as a code, except inside `(detail …)`: confirmed, the new row began `(warning; detail …`, so `no-internal-edges` looked like an undocumented code.
+- Root cause: (1) running the suite before `python tools/dev.py graph`; (2) a table row written outside the table's own `(detail …)` convention.
+- Fix: graph regenerated; the row now reads `(warning) (detail …)`. Same commit as roots-suspect.
+- Recognize it next time: run `python tools/dev.py graph` before the full suite after any import change; detail vocabularies in DATA_MODEL §3 go in `(detail …)`.
+
+## 2026-12-04 · C7.3 · a deep but allowed `__init__` counted as active
+- Reproduce: `uv run pytest -q tests/unit/analysis/test_init_change.py` failed `test_deep_but_allowed_code_is_compared_without_recursion`: `is_active` returned True for two files that differ only in `__version__`.
+- Layer: parser (the test's input), before the comparison.
+- Hypotheses: (1) the 900-deep bracket nesting never parsed: confirmed, CPython's tokenizer refuses more than 200 nested brackets, so both sides were `syntax-error` and therefore active, as specified; (2) `deeper_than` counted `ctx` children past the limit: refuted, 900 levels plus `Load` nodes stay under 1,000; (3) the fingerprint differed: not reached.
+- Root cause: the test built depth with brackets, which the tokenizer caps; the code was right.
+- Fix: the depth tests use a 900-term and a 2,000-term `+` chain (nested `BinOp`), which parse; same commit as C7.3.
+- Recognize it next time: depth tests need operator chains, not brackets.
+
+## 2026-12-04 · C7.1 · the new fixture failed to import: unterminated byte string
+- Reproduce: `uv run pytest -q tests/unit/analysis/test_test_impact.py tests/integration/test_changeset_fixtures.py` gave `SyntaxError: unterminated string literal` at tests/support/catalogue.py:110.
+- Layer: fixture (test code), before any product layer.
+- Hypotheses: (1) the heredoc that inserted the `tests-importing` block turned each escaped `\n` into a real newline: confirmed, the file held raw newlines inside `b"..."`; a repair run through the same heredoc did nothing for the same reason. (2) A ruff format rewrite: refuted, ruff refused to parse the file.
+- Root cause: the Bash tool unescapes backslash sequences in heredoc bodies, the same tooling fault as the C1.2b and C4 entries.
+- Fix: a repair script written with the Write tool and run as `python -I <script> <file>` restored the escapes; the tests then failed only on the missing module, as a test-first run should. Same commit as C7.1. A second, smaller failure on the way: a `pytest.raises` regex expected "hops" where the message says "one hop" (the test, not the code, was wrong).
+- Recognize it next time: any generated Python holding `\n`; write such scripts with the Write tool.
+
+## 2026-12-04 · C7.0 · 32 model tests failed with KeyError: ImportContext.LAZY
+- Reproduce: `uv run python tools/dev.py verify` after adding `ImportContext.LAZY` (ADR-0024): 32 failed in `tests/unit/model/test_imports.py::test_basis_and_reasons_for_every_form_and_context`, `KeyError: <ImportContext.LAZY: 'lazy'>` at line 60.
+- Layer: model (the test's own table), before any fixture or git layer.
+- Hypotheses: (1) the test keeps its own tag-to-reason table, which lacked the new tag: confirmed, `TAG_REASON` in the test had three entries while `TAGS` is computed from the enum; (2) `reasons_of` mapped the tag wrongly: refuted, `model/imports.py` `_TAG_REASON` has `LAZY`.
+- Root cause: a test oracle written by hand did not list the new context tag.
+- Fix: the test's table gains `ImportContext.LAZY: Reason.LAZY`; every combination now passes (verify: 1036 passed). Same commit as ADR-0024.
+- Recognize it next time: a new enum member and a KeyError in a test that enumerates the enum against a hand-written table.
+
 ## 2026-12-04 · C5.G · gate G3: worked examples E20 and E23 had no passing test
 - Reproduce: mapping IMPORT_RESOLUTION §12 to tests (grep for `_eNN` test names): E1, E12, E15, E19, E22 were tested without their row's name or only in part; E20 (ghosts) and E23 (`possibly-internal`) had no implementation. In `renamed-module`, `src/admin.py`'s `import auth` was classified external instead of reaching the ghost `src/auth.py`.
 - Layer: resolver (ghost names, IR §3) and graph (`possibly-internal`, IR §7 rule 4).
@@ -46,6 +86,22 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 - Root cause: the activation condition was global (src/prscope exists), not per rule. The two web rules are written ahead of C9.
 - Fix: a rule is checked for deadness once the literal top-level directory of one of its `from` globs has files (a wildcard top, as in `**`, is always live). No rule in rules.json changed. Commit: `fix(repograph): check a rule for deadness only once its layer exists`.
 - Recognize it next time: "rule matches no file" for a directory that does not exist yet.
+
+## 2026-12-04 · C7.G · the builder's hermeticity test saw a new file in the system temp directory
+- Reproduce: `CI=1 python tools/dev.py verify` at 5c87436: `test_builder_leaves_nothing_outside_its_directory` failed with one new entry, `{GUID} - OProcSessId.dat`, in the user's temp directory (`1 failed, 1312 passed`).
+- Layer: fixture repository (test tooling).
+- Hypotheses: (1) another process wrote to the shared temp directory during the test's window: confirmed by the name, a Microsoft Office session file, which neither git nor the builder writes; (2) the builder or git leaks a temporary file: refuted, the test passed 3 of 3 reruns, and the builder points TMP/TEMP inside its build directory.
+- Root cause: the test compares the whole system temp directory before and after, so any concurrent process on the machine can add an entry.
+- Fix: none to the product or the test (weakening it is not allowed); verify re-run. Follow-up in PROGRESS: compare only names a git or builder process could create.
+- Recognize it next time: a stray temp file whose name belongs to another application.
+
+## 2026-12-04 · C7.G · adding an importer of a changed module lowered the score from 35 to 30
+- Reproduce: `CI=1 uv run pytest tests/integration/test_gate_g5.py -x` shrank to `app/m0.py`, `app/m1.py`, `app/m2.py` (m2 imports m0), the PR changing m0 and m1: 35; with `from app import m1` added to m2 the score was 30. Expected: never lower (RISK_MODEL §7 P3).
+- Layer: tests and risk (`explain-risk`): hub position 15 → 10, below 3 → 2 of 3; every other factor equal or higher.
+- Hypotheses: (1) another changed module rising to the hub's fan-in leaves `below`, because ties are not below: confirmed, `test_an_importer_of_a_second_changed_module_never_lowers_the_hub` failed. (2) Package-init edges counted in fan-in: refuted, `_fan_in` keeps `import` edges only.
+- Root cause: §3.3's tie rule compared the hub with the rest of its own change.
+- Fix: ADR-0027, other changed modules count below the hub when its fan-in is above 0 (`also_changed` in the detail and the sentence). Goldens gained only `also_changed` = 0; no score moved. Commit: see `fix(risk): count other changed modules below the hub`.
+- Recognize it next time: a factor that ranks the change against a population containing the change itself.
 
 ## 2026-12-04 · C6.G · the traversal took 8.0 s on a 5,000-node single cycle
 - Reproduce: `uv run --locked python tools/bench_blast.py --modules 5000 --repeat 3` printed `single_cycle_5000_dependents=8.023s`; the 5,000-module synthetic took 0.155 s for the same stage.

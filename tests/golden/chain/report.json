@@ -66,6 +66,7 @@
       "why_basis": "confirmed"
     }
   ],
+  "ambiguous_name_matches": [],
   "changed": [
     {
       "is_python": true,
@@ -78,6 +79,17 @@
     }
   ],
   "changed_dependencies": [],
+  "config": {
+    "changed_in_pr": false,
+    "changed_keys": [],
+    "projects": [],
+    "roots": [
+      "src",
+      "."
+    ],
+    "source": "merge-base:pyproject.toml"
+  },
+  "conftest_scopes": [],
   "diagnostics": [],
   "findings": [],
   "graph": {
@@ -193,6 +205,19 @@
     "static-only",
     "unsupported-imports"
   ],
+  "no_importing_test": [
+    {
+      "name_matches": [],
+      "path": "src/auth.py"
+    }
+  ],
+  "no_related_test": [
+    "src/admin.py",
+    "src/auth.py",
+    "src/main.py",
+    "src/payments.py",
+    "src/users.py"
+  ],
   "pull_request": {
     "base": "0e0e023288308d129e7d588355312387e30ef5be",
     "behind_base": 0,
@@ -200,11 +225,124 @@
     "merge_base": "0e0e023288308d129e7d588355312387e30ef5be"
   },
   "risk": {
-    "level": null,
-    "reason": "not-yet-computed",
-    "score": 0
+    "factors": [
+      {
+        "detail": {
+          "conditional": "0",
+          "direct": "3",
+          "package_init_only": "0",
+          "type_checking_only": "0"
+        },
+        "id": "direct_reach",
+        "normalised": 333,
+        "points": 8,
+        "raw": 3,
+        "reason": "direct-reach",
+        "saturation": 32,
+        "subjects": [],
+        "weight": 25
+      },
+      {
+        "detail": {
+          "affected": "4",
+          "denominator": "40",
+          "package_init_only": "0",
+          "population": "5",
+          "through_package_init": "0",
+          "type_checking_only": "0"
+        },
+        "id": "transitive_reach",
+        "normalised": 400,
+        "points": 8,
+        "raw": 4,
+        "reason": "transitive-reach",
+        "saturation": 10,
+        "subjects": [],
+        "weight": 20
+      },
+      {
+        "detail": {
+          "also_changed": "0",
+          "below": "4",
+          "fan_in": "3",
+          "others": "4",
+          "population": "5"
+        },
+        "id": "hub_position",
+        "normalised": 1000,
+        "points": 15,
+        "raw": 4,
+        "reason": "hub-position",
+        "saturation": 4,
+        "subjects": [
+          "src/auth.py"
+        ],
+        "weight": 15
+      },
+      {
+        "detail": {
+          "changed": "1",
+          "deleted": "0",
+          "renamed": "0"
+        },
+        "id": "change_breadth",
+        "normalised": 200,
+        "points": 2,
+        "raw": 1,
+        "reason": "change-breadth",
+        "saturation": 16,
+        "subjects": [],
+        "weight": 10
+      },
+      {
+        "detail": {
+          "live": "1",
+          "untested": "1"
+        },
+        "id": "test_gap",
+        "normalised": 333,
+        "points": 5,
+        "raw": 1,
+        "reason": "test-gap",
+        "saturation": 3,
+        "subjects": [
+          "src/auth.py"
+        ],
+        "weight": 15
+      },
+      {
+        "detail": {},
+        "id": "structural_flags",
+        "normalised": 0,
+        "points": 0,
+        "raw": 0,
+        "reason": "structural-flags",
+        "saturation": 15,
+        "subjects": [],
+        "weight": 15
+      }
+    ],
+    "floors": [
+      {
+        "applied": false,
+        "id": "analysis-truncated",
+        "minimum": 30,
+        "minimum_level": "medium"
+      },
+      {
+        "applied": false,
+        "id": "import-no-longer-resolves",
+        "minimum": 30,
+        "minimum_level": "medium"
+      }
+    ],
+    "level": "medium",
+    "lower_bound": false,
+    "note": null,
+    "pre_floor": 38,
+    "score": 38
   },
-  "schema_version": "0.5",
+  "schema_version": "0.7",
   "stats": {
     "changed_other": 0,
     "changed_python": 1,
@@ -217,11 +355,14 @@
       "confirmed": 4
     },
     "modules": 5,
+    "no_importing_test": 1,
+    "no_related_test": 5,
     "not_analysed": 0,
     "package_init_only": 0,
     "parsed": 5,
     "python_files": 5,
     "python_source_changed": true,
+    "related_tests": 0,
     "transitive": 1,
     "unresolved_imports": 0
   },

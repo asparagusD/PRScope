@@ -11,7 +11,7 @@ Status values: `pass`, `fail`, `not run`, `not verified`. Evidence is a command 
 | G2 | C4.G | **pass** | see "G2 evidence" below; CI run 47159142841 |
 | G3 | C5.G | **pass** | see "G3 evidence" below; CI run 47179820062 |
 | G4 | C6.G | **pass** | see "G4 evidence" below; CI run 47199073546 |
-| G5 | C7.G | not run | |
+| G5 | C7.G | **pass** | see "G5 evidence" below; CI runs with the C7 pull request |
 | G6 | C8.G | not run | |
 | G7 | C12.G | not run | |
 | G8 | C13.G | not run | |
@@ -251,6 +251,32 @@ Scope notes:
 
 Verdict: **G4: PASS.**
 
+## G5 evidence (2026-12-04)
+
+The gate checks are in `tests/property/test_score.py` (4d1aa12) and `tests/integration/test_gate_g5.py` (5c87436); the fix the gate needed is ee55b83 (ADR-0027). Local runs on Windows, Python 3.11.9, git 2.54.0.
+
+1. **Bounded, attributable, monotone (P1, P3–P7) over random raw factors and random valid policies.** Six weights summing to 100, every saturation and flag point varied; population up to 5,000, up to 40 changed modules, any flags and floor conditions. Under `CI=1` (`prscope-ci`) each property reports `500 passing, 0 failing` (14–22 invalid):
+   - `0 ≤ points ≤ weight`, `pre_floor = Σ points`, `score = clamp(max(pre_floor, applied floors))`, `0 ≤ score ≤ 100`;
+   - more direct dependents, affected modules, hub rank, changed modules or untested modules, or one more flag, never lowers the score;
+   - one more tested module never raises it; beyond saturation a factor stays at its weight; no source change gives 0 with no floor applied.
+   - Mutations, each reverted: inverting the test-gap fraction failed P3, P4 and P6; inverting the hub fraction failed P3.
+2. **End-to-end monotonicity.** `test_adding_an_importer_of_a_changed_module_never_lowers_the_score`: generated repositories of 3–9 modules with random imports, 1–3 changed modules and optional tests, analysed through git and `pipeline.analyze`; `40 passing, 0 failing, and 2 invalid`.
+   - **First run: FAIL.** `app/m0`, `m1`, `m2` (m2 imports m0), the PR changing m0 and m1, scored 35; adding `m2 → m1` gave 30. Hub position counted a tie with another changed module as "not below" (DEBUG_LOG 2026-12-04). Fixed by ADR-0027 in ee55b83 (other changed modules count below a hub with fan-in above 0, disclosed as `also_changed`), with a second opinion; no RISK_MODEL §9 or golden score moved. Re-run: pass.
+3. **Determinism.** `test_every_fixture_gives_byte_identical_reports_across_runs_and_hash_seeds`: all 37 catalogue fixtures analysed in a subprocess with `PYTHONHASHSEED=0` twice and `PYTHONHASHSEED=2718281828` once (run with `-P`, since `-I` ignores the variable): 37 byte-identical `report.json` files each time. The goldens and `test_analyze_writes_a_deterministic_report` also hold.
+4. **RISK_MODEL §9 examples to the point.** `test_worked_examples_to_the_point` (score from raw values: R0, R1, R2, R4, R5, R7, R8, R8b and DATA_MODEL §11's 43), the nine `measure` tests in `tests/unit/analysis/test_risk.py` (R0–R8b from hand-built graphs, R3/R6 at 0) and the `explain-risk` goldens (fan-in R0 33, worked-example 43): every factor's points, the pre-floor sum, floors and level match.
+5. **Wording.** `test_no_string_in_src_uses_forbidden_wording` scans every non-docstring string constant in `src/prscope` for "will break", "broken by", "bug(s)", "probab", "safe to merge", "covered by": none. The same scan over each fixture's `report.json`, Markdown comment and `explain-risk` ladder (37 fixtures): none. Every line showing a score `(n/100)` says "Potential change impact". A planted "looks safe to merge" constant made the scan fail (reverted).
+6. **A pull request cannot change its own analysis.** `tests/integration/test_config_fixtures.py` on `config-changed`: the PR sets `direct_reach` to 0 and excludes a file, yet the merge-base weights (direct 40) and roots apply, the score matches the catalogue, and the report records `config-changed-in-pr` with keys `exclude`, `risk.weights`.
+7. **SPEC F4.** `test_every_test_entry_shows_its_relation_and_basis` (37 fixtures): every `report.json` test entry has a relation and a basis; every Markdown test line ends with its basis (`confirmed`, `conditional`, or `(heuristic)` for name matches and conftest scope); the section carries "Related means connected by imports or naming. It does not mean these tests exercise the changed code." No output says a test covers behaviour (item 5).
+8. **Checks.** `CI=1 python tools/dev.py verify` at 5c87436: `1313 passed, 2 skipped in 226.21s`, `verify OK: 6 steps`. The first run had `1 failed, 1312 passed`: another application's file in the system temp directory tripped the builder's hermeticity test (DEBUG_LOG; it passed 3 of 3 reruns). `graph-check OK: 742 files, 839 edges, 0 without purpose, 0 stale outputs, 0 forbidden edges (9 rules)`.
+
+Scope notes:
+- CI runs on pull requests and `main` only; this branch has no pull request yet, so the CI matrix (ubuntu and windows × Python 3.11 and 3.15) runs at the C7 close and its run id is added then.
+- No catalogue fixture has an ambiguous name match, so its Markdown line ("cannot be told apart, so none is counted") is checked by unit tests only, not by item 7.
+- The end-to-end property runs 40 examples in every profile (each builds two repositories); the score properties run 500.
+- Still open from G4 and recorded in PROGRESS follow-ups: ADR-0007's bulk-added-files fixture and `tests/integration/test_large.py`.
+
+Verdict: **G5: PASS.**
+
 ## SPEC §11 test cases
 
 | # | Case | Test file | Status |
@@ -269,9 +295,9 @@ Verdict: **G4: PASS.**
 | 12 | Files with syntax errors | `tests/unit/analysis/test_parser.py`, `tests/integration/test_parse_stage.py` | pass at parse level (G2): a syntax error and NUL bytes are not analysed with their diagnostic, every other file's outcome is intact, and the report completes; the report section wording comes in C8.2 |
 | 13 | Packages containing `__init__.py` | `tests/integration/test_gate_g3.py` (E2, E3, E18, E19, E21, E22), `init-packages` fixture | pass at graph level (G3) |
 | 14 | Namespace packages | `tests/integration/test_gate_g3.py` (E10), `namespace-packages` fixture | pass at graph level (G3): no file, no init edge, open namespace external |
-| 15 | Test files importing modified modules | | not run |
+| 15 | Test files importing modified modules | `tests/integration/test_changeset_fixtures.py` (`tests-importing`, `conftest-scope`), `tests/unit/analysis/test_test_impact.py`, `tests/unit/analysis/test_related_tests.py`, `tests/integration/test_gate_g5.py` (F4) | pass (G5): import relations with hops and basis, name matches labelled heuristic, conftest scope |
 | 16 | Large dependency graphs | docs/BENCHMARKS.md, "Blast radius" | pass by measurement (G4): 2,000 modules in 1.905 s and 1.874 s, byte-identical; `test_large.py` still to write |
-| — | Risk algorithm in isolation | | not run |
+| — | Risk algorithm in isolation | `tests/unit/analysis/test_score.py`, `tests/unit/analysis/test_risk.py`, `tests/property/test_score.py` | pass (G5): RISK_MODEL §9 R0–R8b and DATA_MODEL §11 to the point; P1, P3–P7 under `prscope-ci` |
 | — | Report with no affected modules | | not run |
 
 ## SPEC §14 acceptance criteria
@@ -285,7 +311,7 @@ Verdict: **G4: PASS.**
 | 5 | Builds the graph | | not run |
 | 6 | Finds direct and transitive dependents | | not run |
 | 7 | Finds related tests by documented heuristics | | not run |
-| 8 | Deterministic, explainable score | | not run |
+| 8 | Deterministic, explainable score | G5 evidence items 1–4, `prscope explain-risk` goldens | pass locally (G5); CI with the C7 pull request |
 | 9 | Readable Markdown report | | not run |
 | 10 | Publishes or updates one comment | | not run |
 | 11 | Handles deleted files and basic resolution edge cases | | not run |
@@ -304,7 +330,7 @@ Verdict: **G4: PASS.**
 | Whether a run's artifact list mixes attempts | not documented | C8.6, a re-run case |
 | Whether Vite builds are byte-reproducible across operating systems | not tested | C10.8, a two-OS build comparison |
 | Whether GSAP's licence permits redistribution | the licence text is silent | not needed while GSAP stays in the site only (ADR-0013) |
-| Django's default `tests.py` layout | not read | Django docs before C7.1 (ADR-0008) |
+| Django's default `tests.py` layout | checked in C7.0 (context7 `/django/django`: startapp creates `tests.py`; discovery pattern `test*.py`) | done: ADR-0025 |
 | Whether `actions/checkout` needs `fetch-depth: 0` for the merge-base | asserted by SPEC §4 only | C8.6 fetch measurement (pre-mortem 6) |
 | The runner's `safe.directory` retry after "dubious ownership" | cannot be reproduced on the development machine | a container job, or a repository owned by another user (ADR-0018) |
 | Whether killing Git for Windows' `cmd\git.exe` launcher leaves the real git running | the development machine resolves `mingw64\bin\git.exe` first | a run with only `cmd` on PATH (ADR-0019) |
