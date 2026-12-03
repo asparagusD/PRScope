@@ -328,6 +328,26 @@
       "purpose": "ADR D10: TOML from the merge-base, size-capped, strict types, problems are prominent warnings never fatal"
     },
     {
+      "id": "docs/adr/ADR-0011-report-contract.md",
+      "layer": "docs",
+      "purpose": "ADR D11: one field table drives the validator and a generated JSON Schema, mutation corpus, code-point caps, UTF-8 comment budget, index edges"
+    },
+    {
+      "id": "docs/adr/ADR-0012-publishing-and-packaging.md",
+      "layer": "docs",
+      "purpose": "ADR D12: two workflows and two composite actions, pip-less install, decompression cap, comment identity, public sandbox, simple-mode gating"
+    },
+    {
+      "id": "docs/adr/ADR-0013-frontend-stack-and-embedding.md",
+      "layer": "docs",
+      "purpose": "ADR D13: Svelte 5 + Vite + Astro, TS 6, GSAP on the site only, CSP, size budgets, two-level drift check, explorer delivery"
+    },
+    {
+      "id": "docs/adr/ADR-0014-graph-layout.md",
+      "layer": "docs",
+      "purpose": "ADR D14: deterministic radial SVG layout with population-scaled rings, hierarchical aggregation, weakest-basis aggregates, table view"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"

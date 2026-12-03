@@ -9,9 +9,10 @@ We model what a static reader can know from two git trees and the configuration 
 ## 2. Source roots and projects
 
 - **Configured roots win.** `[tool.prscope] source_roots` from the configuration snapshot (A7) is an ordered list. Earlier means higher priority, as on `sys.path`.
-- **Default.** When `source_roots` is absent, the roots are `["src"]` if the tree has at least one `.py` file under `src/`, otherwise none. This matches SPEC §6.
+- **Default (A32, ADR-0004).** When `source_roots` is absent, the roots are `["src"]` if the tree has at least one `.py` file under `src/` **and no `src/__init__.py`**, otherwise none. When `src` is itself a package, `.` is its root, so relative imports inside it keep working.
 - **Repository root last.** `.` is always appended as the lowest-priority root (SPEC §9).
-- **Validation.** A root must be a relative POSIX path with no `..` and no leading `/`, and must exist as a tree at the head. An invalid root gets a `bad-root` diagnostic and is ignored. Roots are deduplicated, keeping the first occurrence.
+- **Validation.** A root must be a relative POSIX path with no `..` and no leading `/`, and must exist as a tree in at least one snapshot. Each snapshot's index uses the roots present in it, so a deleted root still yields ghosts. An invalid root gets a `bad-root` diagnostic and is ignored. Roots are deduplicated, keeping the first occurrence.
+- **Roots that look wrong.** `roots-suspect` (always shown in Limitations) fires when there are at least `roots_suspect_min_modules` (20) source modules and 0 internal edges, or when `.py` files sit under nested `src/` directories that are not roots. It never changes resolution (ADR-0004).
 - **Projects (monorepos).** Projects are optional. Each one names its own roots:
 
   ```toml
@@ -40,7 +41,7 @@ The index is built per snapshot, from the snapshot's tree entries only (A18):
 - **Across roots, the first root that has the top-level name wins.** It must have it as a regular package or a module; namespace portions are combined only when no root does. PEP 420: "If the scan completes without returning a module or package, and at least one directory was recorded, then a namespace package is created." Submodules of a regular package come only from that package's directory. Submodules of a namespace package come from all of its portions, in root order.
 - **Not in the index.** Excluded files (SPEC §5 F2 exclusions and `exclude` globs) are left out, and an import that would reach one is recorded as `excluded-target` with no edge. Symlinks and submodules were dropped at the snapshot stage; an import that would reach one gives `unresolved-internal` with the note "target is a symlink or submodule, not followed".
 - **Still in the index.** Oversize and unparseable files stay in. They are valid targets, and their own imports are unknown (basis `not-analysed`, §8).
-- **Ghost names (A6, SPEC §9).** For every Python file deleted or renamed by the PR, the base snapshot's names are kept as ghost entries. They are used only when the head index has no entry for that name.
+- **Ghost names (A6, SPEC §9).** For every Python file deleted, renamed or type-changed by the PR (ADR-0007), the merge-base names are kept as ghost entries. They are used only when the head index has no entry for that name.
 
 ## 4. One import statement, step by step
 
@@ -51,10 +52,11 @@ The index is built per snapshot, from the snapshot's tree entries only (A18):
 5. **Emit edges** `importer → target` with a `kind` and a basis:
    - `kind` is `import` for the statement's target, or `package-init` for an ancestor `__init__.py` (A5).
    - Self-edges are dropped.
-6. **Merge.** Several statements yielding the same `(importer, target)` merge into one edge:
-   - **kind:** `import` if any of them is `import`;
-   - **basis:** the strongest of their bases, because one unconditional statement is sufficient evidence (this combines evidence and upgrades nothing);
+6. **Merge (ADR-0005).** Statements yielding the same `(importer, target, kind)` merge into one edge. An `import` edge and a `package-init` edge to the same target stay **separate edges**, so one kind's evidence never strengthens the other's.
+   - **basis:** the strongest of that kind's bases, since one unconditional statement is sufficient evidence for that kind;
+   - **reasons:** the union of the reasons of the statements at that basis, sorted;
    - **lines:** every source line, sorted.
+7. **Traversal.** Package-init edges are traversed like any followed edge. An affected node whose every followed path contains a package-init edge is `package_init_only`. It is listed separately and not scored (A5, ADR-0009).
 
 ## 5. Absolute imports
 
@@ -65,7 +67,7 @@ The Language Reference §7.11 gives Python's rule for `from M import n`: "check 
 | `import a.b.c` | `a`, then `a.b`, then `a.b.c` in the index; the longest prefix found is recorded | full name found: `import` edge to its file (`.py`, or `__init__.py` for a package), plus `package-init` edges to `a/__init__.py` and `a/b/__init__.py` where they exist (namespace portions have none). Full name not found: `unresolved-internal`, with the longest prefix named in the diagnostic, and **no edge** (SPEC §11.8) | context |
 | `import a.b.c as x` | same | same; the alias is ignored | context |
 | `import a, b.c` | each name separately | each as above | context |
-| `from a.b import c` | `a.b` must resolve; then `a.b.c` | `a.b.c` in the index: `import` edge to it, plus `package-init` to `a/__init__.py` and `a/b/__init__.py`. Otherwise `c` is an attribute: `import` edge to `a.b`'s file, plus `package-init` to `a/__init__.py` | context |
+| `from a.b import c` | `a.b` must resolve; then `a.b.c` | `a.b.c` in the index: `import` edge to it, plus `package-init` to `a/__init__.py` and `a/b/__init__.py`. If `a/b/__init__.py` also binds `c` at top level, the submodule edge is `conditional` with `attribute-or-submodule`. Otherwise `c` is an attribute: `import` edge to `a.b`'s file, plus `package-init` to `a/__init__.py` | context |
 | `from a.b import c, d as e` / `from a.b import (c, d)` | each name separately | each as above; parentheses and aliases make no difference | context |
 | `from a.b import *` | `a.b` | `import` edge to `a.b`'s file, plus `package-init` ancestors. `__all__` is not expanded (SPEC §9) | context |
 | `from a.b import c` where `a.b` is a namespace package and `a.b.c` is not in the index | — | a namespace package has no attributes, so `unresolved-internal` unless §7 rule 3 applies | — |
@@ -115,6 +117,7 @@ An import's basis (A4, honest-impact 1) comes from the chain of AST nodes that e
 | `FunctionDef`, `AsyncFunctionDef`, `Lambda` (methods included) | `conditional` | `local` |
 | the target name is ambiguous (§9) | `conditional` | `ambiguous` |
 | literal dynamic import (below) | `conditional` | `dynamic-literal` |
+| `from a.b import c` where both a submodule `c` and a top-level binding of `c` in `a/b/__init__.py` exist (submodule edge only) | `conditional` | `attribute-or-submodule` |
 
 - **Multiple reasons.** When several apply, all tags are kept, sorted, and the basis is `conditional`.
 - **No folding.** `if True:` is still `branch`. Constants are never evaluated (honest-impact 5: take the weaker claim).
@@ -142,7 +145,7 @@ A dotted name is **ambiguous** for a file when it resolves to different files in
 
 - **Re-exports are module-level.** When `pkg/__init__.py` does `from .core import Engine` and `app.py` does `from pkg import Engine`, the edges are `app.py → pkg/__init__.py` and `pkg/__init__.py → pkg/core.py`. A change to `core.py` makes `pkg/__init__.py` a direct dependent and `app.py` a transitive one, at distance 2, with the path `app → pkg → pkg.core`.
 - **Why names are not followed.** Following `Engine` to `core.py` would need a symbol table across modules: `__all__`, star chains, conditional definitions and PEP 562 module `__getattr__`. That is the "symbol-level analysis" of SPEC §13, and a partial version would make claims stronger than its evidence (HC3).
-- **Submodule over attribute.** For `from a.b import c`, Python checks the attribute first. If `a/b/__init__.py` defines `c` and `a/b/c.py` also exists, Python may bind the attribute. We emit an edge to `a/b/c.py` *and* (as an ancestor) to `a/b/__init__.py`, so both candidates stay dependents and no dependent is lost.
+- **Submodule over attribute.** For `from a.b import c`, Python checks the attribute first. If `a/b/__init__.py` binds `c` at top level (an assignment, def, class or import target) and `a/b/c.py` also exists, Python may bind the attribute. We keep the edge to `a/b/c.py`, but as `conditional` with `attribute-or-submodule`, and keep the ancestor edge to `a/b/__init__.py`. Both candidates stay dependents, and neither is claimed more strongly than the evidence allows (ADR-0005). Bindings hidden behind star imports or `__getattr__` are not seen, so the edge then stays `confirmed`.
 
 **Unsupported, stated in every report's Limitations (HC3):**
 - `sys.path` or `sys.modules` manipulation, and conditional `sys.modules` tricks;
@@ -152,11 +155,11 @@ A dotted name is **ambiguous** for a file when it resolves to different files in
 - plugin entry points;
 - framework string references (`"app.models.User"` in settings, `INSTALLED_APPS`, Celery task names);
 - stub-only packages (`.pyi`) and compiled extension modules: only `.py` files are indexed;
-- files that stopped importing a module in this PR. They are reported only through the base graph for deleted or renamed targets (A6).
+- files that stopped importing a module in this PR are changed files, never "affected". The merge-base parse of changed files reports them as the info finding `import-dropped-in-change` (ADR-0007).
 
 ## 11. Diagnostics introduced here
 
-`bad-root`, `other-project`, `not-importable`, `shadowed-module`, `excluded-target`, `unresolved-internal`, `unresolved-relative`, `namespace-open`, `shadows-stdlib`, `shadows-dependency`, `ambiguous-module`, `dynamic-import`. Each carries the path and line, never source text (static-only 9). DATA_MODEL.md (C1.3) fixes their schema.
+`bad-root`, `other-project`, `not-importable`, `shadowed-module`, `excluded-target`, `unresolved-internal`, `unresolved-relative`, `namespace-open`, `shadows-stdlib`, `shadows-dependency`, `ambiguous-module`, `dynamic-import`, `roots-suspect`. Each carries the path and line, never source text (static-only 9). DATA_MODEL.md (C1.3) fixes their schema.
 
 ## 12. Worked examples
 
@@ -244,6 +247,7 @@ src/app/api/users.py   from .. import config
 ```
 - **Variant a:** `src/app/api/users.py → src/app/config.py` · import · confirmed, plus `→ src/app/__init__.py` · package-init · confirmed.
 - **Variant b:** `src/app/api/users.py → src/app/__init__.py` · import · confirmed.
+- **Variant c** (both `config.py` and `config = load()` in `__init__.py`): `→ src/app/config.py` · import · conditional [attribute-or-submodule], plus `→ src/app/__init__.py` · package-init · confirmed.
 
 ### E9 Relative imports with nowhere to go (SPEC §11.5) · `ir-09-relative-invalid`
 ```text
@@ -388,3 +392,21 @@ head: auth.py renamed to src/authentication.py;
 - `src/users.py → src/authentication.py` · import · confirmed
 - `src/admin.py → src/auth.py (ghost)` · import · confirmed, with the finding "import of `auth` no longer resolves" (it resolved at the merge-base)
 - **Deletion variant** (auth.py deleted, users.py unchanged): `src/users.py → src/auth.py (ghost)` · import · confirmed, with the same finding.
+
+### E21 Kinds merge separately (ADR-0005) · `ir-21-merge-kinds`
+```text
+src/a/__init__.py
+src/a/b/__init__.py
+src/a/b/c.py
+src/user.py:
+    from typing import TYPE_CHECKING
+    import a.b.c                     (line 2)
+    if TYPE_CHECKING:
+        from a import Thing          (line 4)
+```
+- `src/user.py → src/a/__init__.py` · package-init · confirmed, line [2]
+- `src/user.py → src/a/__init__.py` · import · conditional [type-checking], line [4]. This is a separate edge, never merged into "import · confirmed".
+- `src/user.py → src/a/b/c.py` · import · confirmed, and `→ src/a/b/__init__.py` · package-init · confirmed.
+
+### E22 Attribute or submodule (ADR-0005) · `ir-22-attr-or-submodule`
+This is E8 variant c, kept as its own fixture.

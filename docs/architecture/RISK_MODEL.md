@@ -1,12 +1,12 @@
 # Potential change impact (risk model)
 
-Status: design, C1.4. This file replaces SPEC §5 F5's factor table (A31). The level thresholds, the determinism rule and the "every factor shown" rule of SPEC §5 F5 are kept. Code calls it "risk" internally (`analysis/risk.py`); every output calls it **potential change impact** (A15). Numbers are policy values (DATA_MODEL.md §10), and C1.6 (D12) confirms them.
+Status: design, C1.4. This file replaces SPEC §5 F5's factor table (A31). The level thresholds, the determinism rule and the "every factor shown" rule of SPEC §5 F5 are kept. Code calls it "risk" internally (`analysis/risk.py`); every output calls it **potential change impact** (A15). Numbers are policy values (DATA_MODEL.md §10). ADR-0009 decided this model (D9) with the changes applied below.
 
 ## 1. What the score is
 
 This paragraph is quoted verbatim in every report, in the comment, the job summary and the explorer:
 
-> **Potential change impact** summarises, from 0 to 100, how far this change reaches through the repository's import graph: how many modules import the changed code, how central the changed modules are, how many changed, whether a test imports them, and structural signals such as an import that no longer resolves. It is not the chance that the change contains a defect, it is not a judgement of code quality, and it is not advice to merge or not to merge.
+> **Potential change impact** summarises, from 0 to 100, how far this change reaches through the repository's import graph: how many modules import the changed code, how central the changed modules are, how many changed, whether a test imports them, and structural signals such as an import that no longer resolves. It is not the chance that the change contains a defect, it is not a judgement of code quality, and it is not advice to merge or not to merge. Its weights are uncalibrated: no defect data was used to choose them.
 
 ## 2. Formula
 
@@ -19,12 +19,16 @@ points(f) = weight(f) × num(f) // den(f)     with 0 ≤ num ≤ den, integer fl
 - **Integer arithmetic.** Each factor's normalised value in [0, 1] is held as an exact fraction `num/den`, and points are computed from that fraction with integer floor division. The report's `normalised` field is `num × 1000 // den`, for display only. There are no floats and no `math.log` (§6). The weights sum to 100, so `pre_floor ≤ 100`; the clamp is a guard.
 - **When nothing is scored.** A PR that changes no Python **source** module (docs only, tests only, non-`.py` only) scores 0, level low. The report says "No Python source module changed; no impact was scored" in place of the factor table, but the factors are still in `report.json`, all at 0. This amends DATA_MODEL.md §8, under which `risk` is `null` only when the report is `incomplete`.
 
-**Inputs.** These are counted over **source** nodes only (`Role.SOURCE`, A3), including ghost nodes for deleted and renamed modules, and over followed edges (`confirmed` and `conditional`, §5).
-- `N`: the number of source nodes in the head graph, including ghosts.
+**Inputs.** These are counted over **source** nodes only (`Role.SOURCE`, A3) and over followed edges (`confirmed` and `conditional`, §5), with two exclusions (ADR-0009):
+- `package_init_only` dependents and package-init edges never count in `direct`, `A` or `fan_in` (A5, ADR-0005);
+- `type_checking_only` dependents, and edges whose only reason is `type-checking`, are listed but never counted (ADR-0006). Their number is in the factor detail.
+
+The inputs:
+- `N`: the number of source nodes that exist **at the merge-base**, plus ghosts. Files added by the PR cannot dilute reach.
 - `C`: the changed source modules. `C_live` is `C` without deletions.
 - `direct`: the affected source modules at 1 hop.
 - `A`: all affected source modules, at any hop.
-- `fan_in(m)`: the number of distinct source modules with a followed edge to `m`.
+- `fan_in(m)`: the number of distinct source modules with a counted `import` edge to `m`, measured at head. The hub population is the merge-base source nodes, as for `N`.
 
 ## 3. The six factors
 
@@ -34,7 +38,7 @@ points(f) = weight(f) × num(f) // den(f)     with 0 ≤ num ≤ den, integer fl
 | 2 | Transitive reach (`transitive_reach`) | 20 | `min(100·A, 25·D)` / `25·D`, where `D = max(N, 40)` | A = 25% of `D` |
 | 3 | Hub position (`hub_position`) | 15 | `below` / `max(1, N − 1)`, where `below` = number of other source nodes with `fan_in < max fan_in over C` | above every other module |
 | 4 | Change breadth (`change_breadth`) | 10 | `bitlen(min(|C|, 16))` / `bitlen(16)` = steps / 5 | 16 changed modules |
-| 5 | Test gap (`test_gap`) | 15 | `min(u, 3)` / 3, where `u` = modules in `C_live` with no **import-confirmed** test | 3 untested modules |
+| 5 | Test gap (`test_gap`) | 15 | `min(u, 3)` / 3, where `u` = modules in `C_live` that no test imports (ADR-0008) | 3 untested modules |
 | 6 | Structural flags (`structural_flags`) | 15 | `min(15, Σ flag points)` / 15 | 15 points |
 
 `bitlen(n)` is Python's `int.bit_length()`: 0→0, 1→1, 2–3→2, 4–7→3, 8–15→4, 16–31→5, 32→6.
@@ -68,7 +72,7 @@ points(f) = weight(f) × num(f) // den(f)     with 0 ≤ num ≤ den, integer fl
 - **Reason string:** `"{c} Python source modules changed."`
 
 ### 3.5 Test gap
-- **Formula.** The count of live changed source modules that no test file imports directly with a `confirmed` edge, saturating at 3. Name matches and conditional imports do not count, because they are not import-confirmed.
+- **Formula.** The count of live changed source modules (`no_importing_test`) that no test file reaches through followed edges whose intermediate nodes are only `__init__.py` re-export hops, saturating at 3 (ADR-0008). Edges with reason `local` or `guarded` count, as they do for reach. Name matches and `type-checking` edges do not count.
 - **Why a count rather than the share the brief proposed.** A share falls when a tested module is added to the change, which breaks monotonicity (§7 P3). A saturating count cannot fall.
 - **Rewards:** changed modules that a test imports. **Punishes:** untested changes.
 - **How it can mislead.** A test that imports a module may not touch the changed lines (SPEC §5 F4), and a test that loads the module dynamically is not seen. Deleted modules are excluded, since they no longer exist.
@@ -81,7 +85,7 @@ Each flag counts once (present or absent). Flags are raised only by changed **so
 | Flag | Points | Raised when |
 |---|---|---|
 | `import-no-longer-resolves` | 8 | a finding of that code exists (DATA_MODEL.md §6) |
-| `init-changed-with-dependents` | 5 | a changed `__init__.py` has `fan_in ≥ 1` |
+| `init-changed-with-dependents` | 5 | a changed `__init__.py` has at least one importer of any kind, package-init edges included |
 | `packaging-changed` | 4 | `pyproject.toml`, `setup.py`, `setup.cfg` or `requirements*.txt` changed |
 | `parse-failed-in-change` | 5 | a changed source file is `NotParsed` at head |
 | `dynamic-import-in-change` | 3 | a changed source file has a `dynamic-import` diagnostic or a `dynamic-literal` edge |
@@ -93,15 +97,16 @@ Each flag counts once (present or absent). Flags are raised only by changed **so
 
 | Floor id | Condition | Minimum |
 |---|---|---|
-| `import-no-longer-resolves` | at least one `import-no-longer-resolves` finding | 30 (medium) |
+| `import-no-longer-resolves` | at least one `import-no-longer-resolves` finding not caused by roots changed in the PR (ADR-0007) | 30 (medium) |
+| `analysis-truncated` | any limit dropped or skipped nodes (`too-many-files`, `limit-hit`, the parse budget); the score is then a **lower bound** and the report says so | 30 (medium) |
 
-A module that still imports a deleted or renamed module is the clearest potential impact this tool can see, so it must never sit in the low band. `Floor.applied` is true when the condition holds. Whether the floor raised the score is visible as `score > pre_floor`.
+A module that still imports a deleted or renamed module is the clearest potential impact this tool can see, so it must never sit in the low band. A cut analysis cannot claim LOW either. `Floor.applied` is true when the condition holds. Whether the floor raised the score is visible as `score > pre_floor`.
 
 ## 5. Conditional edges count fully
 
-**Decision.** Conditional edges (`try`, `if`, `TYPE_CHECKING`, function-local, ambiguous, literal dynamic) count fully in reach and fan-in, and the reason string reports how many of the counted dependents are only conditionally reachable.
+**Decision.** Conditional edges (`try`, `if`, function-local, ambiguous, literal dynamic, attribute-or-submodule) count fully in reach and fan-in. Edges whose only reason is `type-checking` are listed but not counted (ADR-0006, ADR-0009), and the reason string reports how many of the counted dependents are only conditionally reachable.
 
-> **Tradeoff: full weight.** Gain: one integer rule. A dependent hidden under `try:` or inside a function is still a place the reviewer may need to look, and the score measures potential reach, not runtime certainty. Pay: `TYPE_CHECKING`-only importers inflate reach, although a type change can still matter to them. Alternatives: half weight, which brings fractions and is hard to explain in one sentence; or zero, which hides real dependents and leaves the score depending on code style. Checked: no external facts. The decision follows A4 and is confirmed by the second opinion in C1.6 (D11, D12).
+> **Tradeoff: full weight.** Gain: one integer rule. A dependent hidden under `try:` or inside a function is still a place the reviewer may need to look, and the score measures potential reach, not runtime certainty. Pay: a lazy import in a rarely used function counts like a top-level one. `TYPE_CHECKING`-only importers were the bigger inflation risk, so they are excluded. Alternatives: half weight, which brings fractions and is hard to explain in one sentence; or zero, which hides real dependents and leaves the score depending on code style. Checked: no external facts. Decided in ADR-0006 and ADR-0009 after a second opinion.
 
 ## 6. Why this shape
 
@@ -166,6 +171,7 @@ These numbers become golden tests of `analysis/risk.py` with hand-built inputs (
 | R4 | Deleted module still imported | N 60 (incl. ghost), `legacy/csv.py` deleted, `reports.py` still imports it, 40 of 59 others have fan-in 0 | 4 (166) | 1 (66) | 10 (677) | 2 (200) | 0 (0) | 8 (533) | 25 | **30 medium** (floor) |
 | R5 | Twenty leaves, no dependents | N 300, 20 changed modules with fan-in 0, 5 with no importing test | 0 (0) | 0 (0) | 0 (0) | 10 (1000) | 15 (1000) | 0 (0) | 25 | **25 low** |
 | R6 | Test-only PR | `tests/test_users.py`, `tests/conftest.py`; \|C\| 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0 low**; the related tests and conftest scope are still listed |
+| R7 | Version bump in a root `__init__.py` | 500 source modules all reach `app/__init__.py` only through package-init edges; `pyproject.toml` also changed; `tests/test_version.py` imports `app` | 0 (0) | 0 (0) | 0 (0) | 2 (200) | 0 (0) | 9 (600) | 11 | **11 low** |
 
 **How each number arises:**
 - **R0:**
@@ -198,4 +204,5 @@ These numbers become golden tests of `analysis/risk.py` with hand-built inputs (
 - **R5:**
   - breadth: bitlen(min(20, 16)) = 5, so 10;
   - test gap: min(5, 3) = 3, so 15.
+- **R7:** every dependent is `package_init_only`, so direct, reach and hub count none of them (ADR-0009). Breadth gives 2, and the flags `init-changed-with-dependents` 5 + `packaging-changed` 4 give 9. The total is 11.
 - **Cross-check.** The DATA_MODEL.md §11 example, with `auth.py` modified and `notifications.py` deleted while still imported, scores 8 + 8 + 15 + 4 + 0 + 8 = **43 medium**. The floor holds without effect.

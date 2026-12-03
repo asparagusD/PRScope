@@ -63,15 +63,16 @@ class Diagnostic:
     line: int | None
     detail: str               # fixed vocabulary per code, never analysed text
 ```
-A diagnostic is a problem with the analysis, not with the PR. `detail` is chosen from a fixed per-code vocabulary or is a number. It never contains source text or exception messages, because a `SyntaxError` message can quote the source (static-only 9). Order: `(path or "", line or 0, code, detail)`.
+A diagnostic is a problem with the analysis, not with the PR. `detail` is chosen from a fixed per-code vocabulary or is a number. The one exception is `config-invalid`, whose detail is the TOML key path: untrusted, capped at 128 code points and escaped by every renderer (ADR-0010). It never contains source text or exception messages, because a `SyntaxError` message can quote the source (static-only 9). Order: `(path or "", line or 0, code, detail)`.
 
 | Stage | Codes (severity) |
 |---|---|
-| context, git | `shallow-history` (error: merge-base not found), `ignored-status` (info), `path-rejected` (warning), `symlink-skipped` (info), `submodule-skipped` (info), `too-large` (warning), `too-many-files` (warning) |
-| config | `config-invalid` (warning, detail = key), `config-unreadable` (warning), `bad-root` (warning) |
+| context, git | `shallow-history` (error: merge-base not found), `ignored-status` (info), `path-rejected` (warning), `symlink-skipped` (info), `submodule-skipped` (info), `too-large` (warning), `too-many-files` (warning), `multiple-merge-bases` (info), `rename-limit-hit` (warning), `partial-clone` (error) |
+| config | `config-invalid` (warning, detail = key path), `config-unreadable` (warning), `bad-root` (warning), `roots-suspect` (warning). Config problems are listed first in Limitations and named in the summary line (ADR-0010) |
 | parse | `syntax-error`, `null-bytes`, `decode-error`, `too-deep` (RecursionError or depth cap), `out-of-memory`, `too-many-imports` (all warning, detail = exception type or limit) |
 | resolve (IR §11) | `unresolved-internal`, `unresolved-relative` (detail `beyond-top`, `no-package` or `not-importable`), `ambiguous-module`, `other-project` (warning); `shadows-stdlib`, `shadows-dependency`, `shadowed-module`, `namespace-open`, `not-importable`, `excluded-target`, `dynamic-import` (info) |
-| pipeline | `limit-hit` (warning, detail = policy name), `internal-error` (error, the report is `incomplete`, A21) |
+| tests | `name-match-ambiguous` (info, ADR-0008) |
+| pipeline | `limit-hit` (warning, detail = policy name; the score becomes a lower bound, ADR-0009), `internal-error` (error, the report is `incomplete`, A21) |
 
 ## 4. Parsing
 
@@ -107,7 +108,7 @@ class Basis(IntEnum):   # higher is stronger; JSON uses the names below
     CONDITIONAL  = 2    # "conditional"
     CONFIRMED    = 3    # "confirmed"
 class EdgeKind(StrEnum): IMPORT="import"; PACKAGE_INIT="package-init"
-class Reason(StrEnum):   TYPE_CHECKING="type-checking"; GUARDED="guarded"; BRANCH="branch"; LOCAL="local"; AMBIGUOUS="ambiguous"; DYNAMIC_LITERAL="dynamic-literal"
+class Reason(StrEnum):   TYPE_CHECKING="type-checking"; GUARDED="guarded"; BRANCH="branch"; LOCAL="local"; AMBIGUOUS="ambiguous"; DYNAMIC_LITERAL="dynamic-literal"; ATTRIBUTE_OR_SUBMODULE="attribute-or-submodule"
 
 @dataclass(frozen=True, slots=True)
 class Edge:
@@ -144,11 +145,13 @@ class Affected:
     path: RepoPath
     hops: int                       # ≥ 1; minimum over all followed paths
     why: tuple[RepoPath, ...]       # path[0] == self … path[-1] == a changed file
-    basis: Basis                    # weakest edge on `why`
+    basis: Basis                    # best path basis: max over followed paths of each path's weakest edge (ADR-0006)
+    strongest_why: tuple[RepoPath, ...] | None   # set only when the strongest path is not `why`
     origins: tuple[RepoPath, ...]   # every changed file reachable from here, sorted
-    package_init_only: bool         # every followed path uses a package-init edge (A5)
+    package_init_only: bool         # every followed path uses a package-init edge (A5, ADR-0005)
+    type_checking_only: bool        # every followed path uses an edge whose only reason is type-checking (ADR-0006)
 ```
-- **Which path `why` shows.** Among the shortest paths, the one with the strongest basis, then the lexicographically smallest sequence. This is a refinement of SPEC §5 F3's tie-break. Taking the shortest path rather than the strongest one makes the weaker claim when a longer path would be confirmed (honest-impact 5).
+- **Which path `why` shows.** Among the shortest paths, the one with the strongest basis, then the lexicographically smallest sequence. This is a refinement of SPEC §5 F3's tie-break. `basis` reports the strongest evidence for the node. It combines paths and upgrades none (ADR-0006). When a longer path is stronger, `strongest_why` shows it. `package_init_only` and `type_checking_only` nodes are listed but not scored (ADR-0009).
 - **Who is excluded.** Changed files are never `Affected`. Test files are reported as `TestImpact`, not `Affected` (A3).
 - **Order.** By `(hops, path)` (SPEC §5 F3).
 
@@ -177,7 +180,8 @@ A finding is a fact about the change, unlike a diagnostic, which is about the an
 
 | Code | Raised when | Evidence keys |
 |---|---|---|
-| `import-no-longer-resolves` | a head import resolved at the merge-base but now reaches only a ghost (A6) | `module`, `line`, `target` |
+| `import-no-longer-resolves` | an import resolved internally at the merge-base and does not resolve internally at head, whatever the cause (ADR-0007). If the PR changed roots, the evidence adds `roots_changed` and the floor does not apply | `module`, `line`, `target`, `roots_changed` |
+| `import-dropped-in-change` (info) | a changed file imported D at the merge-base and no longer does | `module` |
 | `config-changed-in-pr` | `[tool.prscope]` differs between merge-base and head (A7) | `keys` |
 | `init-changed` | a changed file is an `__init__.py` | `package` |
 | `packaging-changed` | `pyproject.toml`, `setup.py`, `setup.cfg` or `MANIFEST.in` changed (the roots may move) | `file` |
@@ -189,15 +193,16 @@ A finding is a fact about the change, unlike a diagnostic, which is about the an
 @dataclass(frozen=True, slots=True)
 class RiskFactor:
     id: str            # policy factor id, e.g. "direct_reach" (RISK_MODEL.md §3)
-    raw: int           # the factor's main count (direct, A, max fan-in, |C|, u, flag points)
+    raw: int           # the factor's main count (direct, A, below, |C|, u, flag points); hub's fan-in is in `detail`
     normalised: int    # display only: num * 1000 // den (RISK_MODEL.md §2)
     weight: int        # the factor's maximum points; the six weights sum to 100
     points: int        # weight * num // den, from the exact fraction
+    saturation: int    # the raw value at which the factor reaches full points (shown as its cap)
     reason: str        # fixed template id, e.g. "direct-reach"; renderers own the wording
     detail: tuple[tuple[str, str], ...]   # sorted inputs for the reason string (N, conditional count, module…)
 
 @dataclass(frozen=True, slots=True)
-class Floor:  id: str; applied: bool; minimum_level: str
+class Floor:  id: str; applied: bool; minimum_level: str   # ids: import-no-longer-resolves, analysis-truncated (ADR-0009)
 
 @dataclass(frozen=True, slots=True)
 class Risk:   score: int; level: Literal["low", "medium", "high"]; factors: tuple[RiskFactor, ...]; floors: tuple[Floor, ...]
@@ -212,7 +217,7 @@ class Risk:   score: int; level: Literal["low", "medium", "high"]; factors: tupl
 {
   "schema_version": "1.0",
   "status": "complete" | "incomplete",                          (A21)
-  "tool": { "name": "prscope", "version": str, "python": "3.13" }, (A16)
+  "tool": { "name": "prscope", "version": str, "python": "3.13.x", "git": str }, (A16, ADR-0001)
   "pull_request": { "repository": str?, "number": int?,
                     "base": sha, "head": sha, "merge_base": sha },
   "config": { "source": "merge-base:pyproject.toml" | "defaults",
@@ -220,11 +225,11 @@ class Risk:   score: int; level: Literal["low", "medium", "high"]; factors: tupl
   "stats": { "python_files": int, "parsed": int, "not_analysed": int,
              "edges": int, "changed_python": int, "changed_other": int,
              "direct": int, "transitive": int, "package_init_only": int,
-             "related_tests": int, "untested": int },
+             "related_tests": int, "no_importing_test": int, "no_related_test": int },
   "changed":   [ChangedFile],     "affected": [Affected],
-  "tests":     [TestImpact],      "untested": [path],
+  "tests":     [TestImpact],      "no_related_test": [path],   (ADR-0008)
   "findings":  [Finding],         "risk": Risk | null,
-  "graph": { "nodes": [NodeInfo], "edges": [Edge], "truncated": bool },
+  "graph": { "nodes": [NodeInfo], "edges": [[src_index, dst_index, kind, basis, reasons, lines]], "truncated": bool },  (ADR-0011)
   "limitations": [ { "code": str, "count": int } ],
   "diagnostics": [Diagnostic]
 }
@@ -238,13 +243,13 @@ class Risk:   score: int; level: Literal["low", "medium", "high"]; factors: tupl
 
 | Field | Source | Cap |
 |---|---|---|
-| any `path`, `why[]`, `subject`, `via`, `untested[]` | repository tree | `max_path_length` (1,024) |
+| any `path`, `why[]`, `strongest_why[]`, `subject`, `via`, `no_related_test[]` | repository tree | `max_path_length` (1,024 code points) |
 | `NodeInfo.modules[]`, evidence `module` | derived from paths | 1,024 |
 | `pull_request.repository` | `GITHUB_REPOSITORY` | 140, must match `^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$` |
 | `config.changed_keys[]` | configuration TOML keys | 128 each, at most 64 |
 | evidence values other than `module` and `target` | fixed vocabularies or integers | 64 |
 
-Everything else is an enum, an integer, a SHA or a version string that PRScope generated. **Every list's order** is given in §2–§7, with these additions: `untested` by path, `graph.nodes` by path, `graph.edges` by `(src, dst)`, `limitations` by `code`, and `changed_keys` sorted. The canonical JSON writer uses `sort_keys=True`, `ensure_ascii=False`, `separators=(",", ":")`, `allow_nan=False`, LF and a final newline (HC4). These options were checked with context7 `/python/cpython`, `json.dumps`.
+All caps count Unicode code points (ADR-0011). Everything else is an enum, an integer, a SHA or a version string that PRScope generated. **Every list's order** is given in §2–§7, with these additions: `no_related_test` by path, `graph.nodes` by path, `graph.edges` by `(src, dst, kind)`, endpoints by index into `graph.nodes`, `lines` capped at `max_lines_per_edge`, `limitations` by `code`, and `changed_keys` sorted. The canonical JSON writer uses `sort_keys=True`, `ensure_ascii=False`, `separators=(",", ":")`, `allow_nan=False`, LF and a final newline (HC4). These options were checked with context7 `/python/cpython`, `json.dumps`.
 
 ## 9. Schema versions
 
@@ -264,34 +269,39 @@ Every limit and weight lives in one module, `prscope/model/policy.py`. The analy
 
 | Name | Default | Controls | Why this value | Owner |
 |---|---|---|---|---|
-| `max_file_bytes` | 1,000,000 (configurable) | larger blobs get `too-large` and are not read | SPEC §5 F2; checked from the `ls-tree -l` size before any read | D10, A24 |
-| `max_files` | 20,000 Python files per snapshot | beyond this, files are dropped by path order with `too-many-files` | 4× the 5,000-module budget, and bounds memory | D10, A24 |
-| `max_total_parse_bytes` | 200,000,000 | stops parsing; the rest is `not-analysed` with `limit-hit` | a hostile PR full of 1 MB files | D10, A24 |
-| `max_imports_per_file` | 5,000 | `too-many-imports`; the file is `not-analysed` | real files have under 200 | D10, A24 |
-| `max_ast_depth` | 200 (checked iteratively) | `too-deep` | far above real code; well inside the parser's own nesting limits | D10, A24 |
-| `max_path_length` | 1,024 characters | `path-rejected` | longer than any real path; bounds every table cell | D10 |
+| `max_file_bytes` | 1,000,000 (configurable) | larger blobs get `too-large` and are not read | SPEC §5 F2; checked from the `ls-tree -l` size before any read | D9, A24 |
+| `max_files` | 20,000 Python files per snapshot | beyond this, files are dropped by path order with `too-many-files` | 4× the 5,000-module budget, and bounds memory | D9, A24 |
+| `max_total_parse_bytes` | 200,000,000 | stops parsing; the rest is `not-analysed` with `limit-hit` | a hostile PR full of 1 MB files | D9, A24 |
+| `max_imports_per_file` | 5,000 | `too-many-imports`; the file is `not-analysed` | real files have under 200 | D9, A24 |
+| `max_ast_depth` | 200 (checked iteratively) | `too-deep` | far above real code; well inside the parser's own nesting limits | D9, A24 |
+| `max_path_length` | 1,024 characters | `path-rejected` | longer than any real path; bounds every table cell | D11 |
 | `git_timeout_seconds` | 60 per git call | the git runner kills the call; the analysis is `incomplete` | `cat-file --batch` on 5,000 blobs takes seconds | D2 |
-| `rename_similarity` | 50% (fixed) | `-M50%` | git's default, the value SPEC §5 F1 names | D2 |
-| `test_patterns` | `test_*.py`, `*_test.py`, `tests/**`, `test/**`; `conftest.py` is support (configurable) | `Role.TEST` | SPEC §5 F4 | D11 |
-| `exclude` | `.git`, `.venv`, `venv`, `env`, `.tox`, `.nox`, `build`, `dist`, `node_modules`, `__pycache__`, `*.egg-info`, plus configured globs | not indexed, not parsed | SPEC §5 F2 | D11 |
-| `follow_bases` | `confirmed`, `conditional` (fixed) | which edges blast radius traverses | heuristic links are never traversed (honest-impact 4); `conditional` is real code | D11 |
-| `max_hops` | none (fixed) | traversal depth | a cap would hide real dependents; the list caps below bound the output | D11 |
-| weights | direct_reach 25, transitive_reach 20, hub_position 15, change_breadth 10, test_gap 15, structural_flags 15 (configurable, must sum to 100) | points per factor | RISK_MODEL.md §3, §6 | D12 |
-| `direct_saturation` | 32 (configurable) | direct reach saturates at 6 log steps | a reviewer cannot check more by hand | D12 |
-| `reach_min_denominator`, `reach_saturation_percent` | 40, 25 (configurable) | transitive reach share | tiny repositories don't saturate; a quarter of the repository is full reach | D12 |
-| `breadth_saturation` | 16 (configurable) | change breadth saturates at 5 log steps | mechanical sweeps don't dominate | D12 |
-| `test_gap_saturation` | 3 (configurable) | test gap saturates | matches SPEC §5 F5's untested cap of 3 × 5 | D12 |
-| `flag_points` | no-longer-resolves 8, init-with-dependents 5, packaging 4, parse-failed 5, dynamic-import 3; total capped at 15 (configurable) | structural flags | RISK_MODEL.md §3.6 | D12 |
-| level thresholds | medium ≥ 30, high ≥ 60 (fixed) | level | SPEC §5 F5: fixed | D12 |
-| floor `import-no-longer-resolves` | at least 30, medium (fixed) | applies when any import no longer resolves | the clearest potential impact we can see; RISK_MODEL.md §4 | D12 |
-| `comment_char_budget` | 60,000 | the truncation in SPEC §5 F6 | under GitHub's 65,536 (SPEC §5 F6; not checked in GitHub docs, verified against the API in the C8.6 sandbox) | D10 |
-| `summary_byte_budget` | 1,000,000 bytes | job summary truncation | checked: "each step is restricted to a maximum size of 1MiB" (workflow commands page) | D3 |
-| `max_items_inline` | 10 (configurable) | rows before `<details>` | SPEC §5 F6 | D10 |
-| `max_items_listed` | 500 per list | rows inside `<details>`; then "N more not shown" | keeps worst cases under the character budget | D10 |
-| `mermaid_node_cap` | 25 | the optional mini-graph in the comment; omitted above it | readable in a comment column; safe-to-cut item 4 | D14 |
-| `report_graph_node_cap` | 2,000 nodes, 10,000 edges | `graph` in report.json; `truncated` set | bounds the artifact and the explorer | D14 |
-| `explorer_aggregate_above` | 300 nodes | the explorer groups nodes by package above this | readable plot at laptop size; C10 measures it | D14 |
-| `artifact_max_bytes` | 25,000,000 bytes, at most 4 entries | the publish job rejects larger or extra files before unzipping | report plus explorer at the caps above, with margin | D3 |
+| `rename_similarity` | 50% (fixed) | `-M50%` | git's default, the value SPEC §5 F1 names | D3 |
+| `rename_limit` | 1,000 (fixed) | `-l1000`; a hit gives `rename-limit-hit` | git's documented default, made explicit so user config cannot change results | D3 |
+| `roots_suspect_min_modules` | 20 | when `roots-suspect` can fire | below this, 0 internal edges is plausible | D4 |
+| `max_config_bytes` | 262,144 | larger `pyproject.toml` gives `config-unreadable` | tomllib docs recommend limiting untrusted input | D10 |
+| `test_patterns` | `test_*.py`, `*_test.py`, `tests/**`, `test/**`; `conftest.py` is support (configurable) | `Role.TEST` | SPEC §5 F4 | D8 |
+| `exclude` | `.git`, `.venv`, `venv`, `env`, `.tox`, `.nox`, `build`, `dist`, `node_modules`, `__pycache__`, `*.egg-info`, plus configured globs | not indexed, not parsed | SPEC §5 F2 | D4 |
+| `follow_bases` | `confirmed`, `conditional` (fixed) | which edges blast radius traverses | heuristic links are never traversed (honest-impact 4); `conditional` is real code | D6 |
+| `max_hops` | none (fixed) | traversal depth | a cap would hide real dependents; the list caps below bound the output | D6 |
+| weights | direct_reach 25, transitive_reach 20, hub_position 15, change_breadth 10, test_gap 15, structural_flags 15 (configurable, must sum to 100) | points per factor | RISK_MODEL.md §3, §6 | D9 |
+| `direct_saturation` | 32 (configurable) | direct reach saturates at 6 log steps | a reviewer cannot check more by hand | D9 |
+| `reach_min_denominator`, `reach_saturation_percent` | 40, 25 (configurable) | transitive reach share | tiny repositories don't saturate; a quarter of the repository is full reach | D9 |
+| `breadth_saturation` | 16 (configurable) | change breadth saturates at 5 log steps | mechanical sweeps don't dominate | D9 |
+| `test_gap_saturation` | 3 (configurable) | test gap saturates | matches SPEC §5 F5's untested cap of 3 × 5 | D9 |
+| `flag_points` | no-longer-resolves 8, init-with-dependents 5, packaging 4, parse-failed 5, dynamic-import 3; total capped at 15 (configurable) | structural flags | RISK_MODEL.md §3.6 | D9 |
+| level thresholds | medium ≥ 30, high ≥ 60 (fixed) | level | SPEC §5 F5: fixed | D9 |
+| floor `import-no-longer-resolves` | at least 30, medium (fixed) | applies when any import no longer resolves, except findings caused by roots changed in the PR | the clearest potential impact we can see; RISK_MODEL.md §4 | D9 |
+| floor `analysis-truncated` | at least 30, medium (fixed) | applies when a limit dropped or skipped nodes; the score is then a lower bound | no confident LOW from a cut analysis | D9 |
+| `comment_byte_budget` | 60,000 UTF-8 bytes | the truncation in SPEC §5 F6 | bytes are never fewer than characters; GitHub's 65,536 is not in its docs and is tested in the C8.6 sandbox | D11 |
+| `max_lines_per_edge` | 20 | lines kept per edge in report.json (plus a count) | bounds report size at the graph caps | D11 |
+| `summary_byte_budget` | 1,000,000 bytes | job summary truncation | checked: "each step is restricted to a maximum size of 1MiB" (workflow commands page) | D12 |
+| `max_items_inline` | 10 (configurable) | rows before `<details>` | SPEC §5 F6 | D11 |
+| `max_items_listed` | 500 per list | rows inside `<details>`; then "N more not shown" | keeps worst cases under the byte budget | D11 |
+| `mermaid_node_cap` | 25 | the optional mini-graph in the comment; omitted above it | readable in a comment column; safe-to-cut item 4 | D13 |
+| `report_graph_node_cap` | 2,000 nodes, 10,000 edges | `graph` in report.json; `truncated` set | bounds the artifact and the explorer | D11 |
+| `explorer_aggregate_above` | 300 nodes | the explorer aggregates packages hierarchically above this | readable plot at laptop size; C10 measures it | D14 |
+| `artifact_max_bytes` | 25,000,000 bytes compressed, at most 4 entries; `report.json` decompressed ≤ 20,000,000 bytes, streamed | the publish job rejects larger or extra files and never trusts declared sizes | report plus explorer at the caps above, with margin | D12 |
 
 ## 11. Worked example
 
@@ -319,11 +329,11 @@ tests/test_payments.py from payments import charge
 | index | head names under `src`: `admin auth main payments users`; under `.`: `src.*`, `tests.*`. Ghost: `notifications → src/notifications.py` (from the merge-base) |
 | resolve | `admin:2 notifications`: not in the head index, but a ghost, so internal. `smtplib`: standard library (base file only). Everything else as in SPEC §2 |
 | graph (head + ghost) | `admin→auth`, `admin→notifications(ghost)`, `main→users`, `payments→auth`, `users→auth`, `tests/test_auth→auth`, `tests/test_payments→payments`, `tests/test_users→users`. All `import`, `confirmed`. 8 edges |
-| base graph (A6) | importers of `notifications` at the merge-base: `admin`. Nothing to add |
+| merge-base data (ADR-0007) | merge-base versions of the 2 changed files are parsed. `auth.py` dropped no imports, and `notifications.py` is deleted. `admin` still imports `notifications`, which resolved at the merge-base and not at head |
 | blast radius | seeds `auth`, `notifications` (hops 0). Hop 1: `admin` (from both), `payments`, `users`, `tests/test_auth`. Hop 2: `main`, `tests/test_payments`, `tests/test_users` |
 | affected | `admin` (1, why `[admin, auth]`, the tie-break picks `auth` over `notifications`, origins `[auth, notifications]`), `payments` (1), `users` (1), `main` (2, why `[main, users, auth]`). All `confirmed`, none package-init-only |
 | test impact | `test_auth` imports-changed `auth`; `test_auth` name-match `auth` (heuristic); `test_payments` imports-affected `auth` via `payments`; `test_users` imports-affected `auth` via `users` |
-| untested | a module has a related test when a test imports it directly or matches it by name. `admin`, `main`. A deleted module is not counted, because it no longer exists |
+| untested (ADR-0008) | `no_importing_test`: changed live source modules no test imports: none (`test_auth` imports `auth`) = 0. `no_related_test` (information): changed and affected modules with no related test: `admin`, `main` = 2. The deleted module is not counted |
 | findings | `import-no-longer-resolves` on `src/admin.py` (`line` 2, `module` notifications, `target` src/notifications.py) |
 | score (RISK_MODEL.md) | N = 6 source nodes (5 + ghost). Direct reach 3 → 2/6 steps → 8; transitive reach A = 4, D = 40 → 16/40 → 8; hub position: `auth` has fan-in 3, above all 5 others → 15; change breadth 2 → 2/5 → 4; test gap 0 (`auth` is imported by `test_auth`; the deleted module is not counted) → 0; flags: no-longer-resolves 8 → 8. **Sum 43 → medium**. The floor holds and changes nothing |
 
@@ -334,7 +344,7 @@ tests/test_payments.py from payments import charge
   "pull_request": { "base": "1a2b3c4d…", "head": "5d6e7f80…", "merge_base": "9a8b7c6d…" },
   "stats": { "python_files": 8, "parsed": 8, "not_analysed": 0, "edges": 8,
              "changed_python": 2, "changed_other": 0, "direct": 3, "transitive": 1,
-             "package_init_only": 0, "related_tests": 3, "untested": 2 },
+             "package_init_only": 0, "related_tests": 3, "no_importing_test": 0, "no_related_test": 2 },
   "affected": [
     { "path": "src/admin.py", "hops": 1, "why": ["src/admin.py", "src/auth.py"],
       "basis": "confirmed", "origins": ["src/auth.py", "src/notifications.py"],
@@ -351,12 +361,12 @@ tests/test_payments.py from payments import charge
                   "evidence": [["line", "2"], ["module", "notifications"], ["target", "src/notifications.py"]] } ],
   "risk": { "score": 43, "level": "medium",
             "factors": [
-              { "id": "direct_reach", "raw": 3, "normalised": 333, "weight": 25, "points": 8, "reason": "direct-reach", "detail": [["conditional", "0"]] },
-              { "id": "transitive_reach", "raw": 4, "normalised": 400, "weight": 20, "points": 8, "reason": "transitive-reach", "detail": [["denominator", "40"], ["source_modules", "6"]] },
-              { "id": "hub_position", "raw": 3, "normalised": 1000, "weight": 15, "points": 15, "reason": "hub-position", "detail": [["below", "5"], ["module", "src/auth.py"], ["others", "5"]] },
-              { "id": "change_breadth", "raw": 2, "normalised": 400, "weight": 10, "points": 4, "reason": "change-breadth", "detail": [] },
-              { "id": "test_gap", "raw": 0, "normalised": 0, "weight": 15, "points": 0, "reason": "test-gap", "detail": [] },
-              { "id": "structural_flags", "raw": 8, "normalised": 533, "weight": 15, "points": 8, "reason": "structural-flags", "detail": [["flags", "import-no-longer-resolves"]] } ],
+              { "id": "direct_reach", "raw": 3, "normalised": 333, "saturation": 32, "weight": 25, "points": 8, "reason": "direct-reach", "detail": [["conditional", "0"]] },
+              { "id": "transitive_reach", "raw": 4, "normalised": 400, "saturation": 10, "weight": 20, "points": 8, "reason": "transitive-reach", "detail": [["denominator", "40"], ["source_modules", "6"]] },
+              { "id": "hub_position", "raw": 5, "normalised": 1000, "saturation": 5, "weight": 15, "points": 15, "reason": "hub-position", "detail": [["fan_in", "3"], ["module", "src/auth.py"], ["others", "5"]] },
+              { "id": "change_breadth", "raw": 2, "normalised": 400, "saturation": 16, "weight": 10, "points": 4, "reason": "change-breadth", "detail": [] },
+              { "id": "test_gap", "raw": 0, "normalised": 0, "saturation": 3, "weight": 15, "points": 0, "reason": "test-gap", "detail": [] },
+              { "id": "structural_flags", "raw": 8, "normalised": 533, "saturation": 15, "weight": 15, "points": 8, "reason": "structural-flags", "detail": [["flags", "import-no-longer-resolves"]] } ],
             "floors": [ { "id": "import-no-longer-resolves", "applied": true, "minimum_level": "medium" } ] },
   "limitations": [ { "code": "dynamic-not-traced", "count": 1 }, { "code": "static-only", "count": 1 } ]
 }
