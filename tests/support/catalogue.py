@@ -271,6 +271,37 @@ CONDITIONAL_IMPORTS = Fixture(
     },
 )
 
+# TEST_STRATEGY §3: IMPORT_RESOLUTION E17. ``dynamic`` lists the literal records as
+# (module, level, package, line); ``sites`` the lines of computed names (no edge).
+E17_LOADER = b"""import importlib
+from importlib import import_module
+a = importlib.import_module("plugins.csv_export")
+b = import_module(".csv_export", package="plugins")
+name = "csv_export"
+c = importlib.import_module(f"plugins.{name}")
+d = __import__(name)
+"""
+DYNAMIC_IMPORTS = Fixture(
+    "dynamic-imports",
+    base={
+        b"src/plugins/__init__.py": b'"""Plugins loaded by name."""\n# nothing else here\n',
+        b"src/plugins/csv_export.py": b"def export(rows):\n    return list(rows)\n",
+        b"src/loader.py": E17_LOADER,
+    },
+    head=[
+        Modify(
+            b"src/plugins/csv_export.py",
+            b"def export(rows):\n    return [list(row) for row in rows]\n",
+        )
+    ],
+    expected={
+        "changed": [("src/plugins/csv_export.py", "modified")],
+        "dynamic": [("plugins.csv_export", 0, None, 3), ("csv_export", 1, "plugins", 4)],
+        "sites": [6, 7],
+        "effectively_empty": ["src/plugins/__init__.py"],
+    },
+)
+
 CATALOGUE: dict[str, Fixture] = {
     f.name: f
     for f in (
@@ -286,5 +317,6 @@ CATALOGUE: dict[str, Fixture] = {
         SYNTAX_ERROR,
         HOSTILE_CONTENT,
         CONDITIONAL_IMPORTS,
+        DYNAMIC_IMPORTS,
     )
 }

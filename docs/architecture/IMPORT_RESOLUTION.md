@@ -111,8 +111,8 @@ An import's basis (A4, honest-impact 1) comes from the chain of AST nodes that e
 | Context | Where | Basis | Reason |
 |---|---|---|---|
 | `type-checking` | the body of an `If` whose test is typing's flag: a bare `TYPE_CHECKING`, a name bound by `from typing|typing_extensions import TYPE_CHECKING [as X]`, or `<m>.TYPE_CHECKING` where `m` is `typing`, `typing_extensions` or an alias of either. A name the file binds in any other way (assignment, another module's import, def, `global`) does not count. Wins over everything: that code never runs | `conditional` | `type-checking` |
-| `function-local` | anywhere in a `FunctionDef`, `AsyncFunctionDef` or `Lambda` body, nested or not (methods included); also annotations, which may be deferred (C4.4b) | `conditional` | `local` |
-| `guarded` | any part of `Try`/`TryStar`; the bodies of every other `If` and of all `else`/`elif` branches (including `if __name__ == "__main__"`, version checks and `if not TYPE_CHECKING`); `While`, `For`, `AsyncFor` bodies and their `else`; `With`/`AsyncWith` bodies; `Match` cases | `conditional` | `guarded` |
+| `function-local` | anywhere in a `FunctionDef`, `AsyncFunctionDef` or `Lambda` body, nested or not (methods included); also annotations, which may be deferred, and generator-expression bodies, which are lazy | `conditional` | `local` |
+| `guarded` | any part of `Try`/`TryStar`; the bodies of every other `If` and of all `else`/`elif` branches (including `if __name__ == "__main__"`, version checks and `if not TYPE_CHECKING`); `While`, `For`, `AsyncFor` bodies and their `else`; `With`/`AsyncWith` bodies; `Match` cases; for calls inside expressions, `IfExp` branches, `BoolOp` operands after the first, and list, set and dict comprehension bodies after the first iterable | `conditional` | `guarded` |
 | `top-level` | module level, and class bodies, which take their enclosing context | `confirmed` | — |
 
 Tests, iterables, `with` items, match subjects, decorators and defaults are evaluated where their statement is, so they keep the enclosing context. Edge-level reasons added by the resolver:
@@ -130,11 +130,13 @@ Tests, iterables, `with` items, match subjects, decorators and defaults are eval
 **Dynamic imports (SPEC §9, A27).** The parser looks at calls and recognises the importers by name:
 - `importlib.import_module(…)`, including through an alias from the file's own `import importlib as il`;
 - `import_module(…)` after `from importlib import import_module`;
-- `__import__(…)` and `importlib.__import__(…)`.
+- `__import__(…)`, `importlib.__import__(…)` and `builtins.__import__(…)`.
+
+A name counts only if every binding of it in the file is that import (`__import__` also when the file never binds it). A name the file also assigns or imports from elsewhere is not an importer (ADR-0021).
 
 Two cases:
-- **Literal.** The first argument is an `ast.Constant` string. If it is relative, the `package=` argument must also be an `ast.Constant`. The name is resolved as `import <name>` (§5/§6), and the edges get `conditional` + `dynamic-literal`.
-- **Non-literal.** Anything else, such as an f-string, a variable, concatenation or `__name__`: the file and line are recorded as `dynamic-import`, and **no edge is invented**.
+- **Literal.** The name argument is an `ast.Constant` string holding a dotted name. If it is relative, `import_module`'s `package=` argument must also be one, and it becomes the anchor; `__import__` has no anchor, so a relative name or a `level` argument counts as non-literal. The name is resolved as `import <name>` (§5/§6), and the edges get `conditional` + `dynamic-literal`.
+- **Non-literal.** Anything else, such as an f-string, a variable, concatenation, `__name__` or `*args`: the file and line are recorded as `dynamic-import`, and **no edge is invented**.
 
 `getattr(importlib, "import_module")` and other indirections are not recognised (§10).
 

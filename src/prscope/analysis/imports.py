@@ -1,5 +1,5 @@
-"""Import extraction: every import statement in a syntax tree, with its context (SPEC §5 F2,
-IMPORT_RESOLUTION §4 and §8 as amended by ADR-0021).
+"""Import extraction: every import statement and importer call in a syntax tree, with its
+context (SPEC §5 F2, IMPORT_RESOLUTION §4 and §8 as amended by ADR-0021).
 
 The walk is iterative, with an explicit stack that carries each node's enclosing context,
 so no input depth can reach the recursion limit (static-only 4). It visits every node,
@@ -9,17 +9,21 @@ expressions included.
 - ``from m import a, b as c`` gives one FROM record, names in source order, duplicates
   dropped; ``from m import *`` gives one STAR record. Relative forms keep their level, and
   ``from . import x`` has no module (None). ``from __future__ import …`` is ignored.
+- Importer calls (``analysis.dynamic``) give a DYNAMIC_LITERAL record for a literal name,
+  or a dynamic-import site (a line, a diagnostic, no record) for a computed one.
 
 **Context (ADR-0021).** Each record has exactly one context, the first that applies of:
-``type-checking`` (under ``if TYPE_CHECKING:``, never run), ``function-local`` (anywhere in
-a def, async def or lambda), ``guarded`` (any part of a try, the bodies of if/elif/else,
-while, for, with and match), ``top-level``. A class body takes its enclosing context.
-Tests, iterables, ``with`` items, match subjects, decorators, defaults and annotations are
-evaluated where the statement is, so they keep the enclosing context. Constants are never
-evaluated: ``if True:`` is guarded.
+``type-checking`` (under typing's ``if TYPE_CHECKING:``, never run), ``function-local``
+(in a def, async def or lambda body, in an annotation, which may be deferred, or in a
+generator expression, which is lazy), ``guarded`` (any part of a try; the bodies of
+if/elif/else, while, for, with and match; an ``IfExp`` branch; a ``BoolOp`` operand after
+the first; a list, set or dict comprehension body), and ``top-level``. A class body takes
+its enclosing context. Tests, the first iterable of a comprehension, ``with`` items, match
+subjects, decorators and defaults run where their statement is, so they keep the enclosing
+context. Constants are never evaluated: ``if True:`` is guarded.
 
-Statements are counted before duplicates merge, so ``max_imports_per_file`` bounds the
-work. Records that agree on everything but the line are one record with the first line.
+Records and sites are counted before duplicates merge, so ``max_imports_per_file`` bounds
+the work. Records that agree on everything but the line are one record with the first line.
 """
 
 from __future__ import annotations
@@ -27,13 +31,13 @@ from __future__ import annotations
 import ast
 from typing import NamedTuple
 
+from prscope.analysis.aliases import TYPE_CHECKING, Aliases, collect_aliases
+from prscope.analysis.dynamic import Literal, read_call
 from prscope.model.diagnostics import Code, Diagnostic
 from prscope.model.imports import FileFlags, ImportContext, ImportForm, ImportRecord, ParseOutcome
 from prscope.model.policy import DEFAULT_PARSE, ParsePolicy
 
 FUTURE = "__future__"
-TYPING_MODULES = frozenset({"typing", "typing_extensions"})
-TYPE_CHECKING = "TYPE_CHECKING"
 
 
 class _State(NamedTuple):
@@ -50,58 +54,14 @@ class _State(NamedTuple):
             return (ImportContext.GUARDED,)
         return (ImportContext.TOP_LEVEL,)
 
+    def as_guarded(self) -> _State:
+        return self._replace(guarded=True)
 
-class _Aliases(NamedTuple):
-    typing: frozenset[str]  # names bound to typing or typing_extensions
-    type_checking: frozenset[str]  # names bound to TYPE_CHECKING
-
-
-def _other_bindings(node: ast.AST) -> list[str]:
-    """Names a node binds other than by importing (assignment targets, def, class, ...)."""
-    if isinstance(node, ast.Name) and not isinstance(node.ctx, ast.Load):
-        return [node.id]
-    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-        return [node.name]
-    if isinstance(node, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar)) and node.name:
-        return [node.name]
-    if isinstance(node, ast.MatchMapping) and node.rest:
-        return [node.rest]
-    return []
+    def as_local(self) -> _State:
+        return self._replace(local=True)
 
 
-def _collect_aliases(tree: ast.Module) -> _Aliases:
-    """File-wide, any scope: the names a TYPE_CHECKING test may use (ADR-0021).
-
-    A name counts only if every binding of it in the file is an import from typing or
-    typing_extensions (or it is never bound). A file that assigns ``TYPE_CHECKING`` or
-    imports it from elsewhere may run that block, so its block is only guarded.
-    """
-    typing, flags = set(TYPING_MODULES), {TYPE_CHECKING}
-    rebound: set[str] = set()
-    stack: list[ast.AST] = [tree]
-    while stack:
-        node = stack.pop()
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                bound = alias.asname or alias.name.partition(".")[0]
-                is_typing = alias.name in TYPING_MODULES or (
-                    alias.asname is None and bound in TYPING_MODULES
-                )
-                (typing.add if is_typing else rebound.add)(bound)
-        elif isinstance(node, ast.ImportFrom):
-            from_typing = not node.level and node.module in TYPING_MODULES
-            for alias in node.names:
-                bound = alias.asname or alias.name
-                if from_typing and alias.name == TYPE_CHECKING:
-                    flags.add(bound)
-                elif alias.name != "*":
-                    rebound.add(bound)
-        rebound.update(_other_bindings(node))
-        stack.extend(ast.iter_child_nodes(node))
-    return _Aliases(frozenset(typing - rebound), frozenset(flags - rebound))
-
-
-def _is_type_checking(test: ast.expr, aliases: _Aliases) -> bool:
+def _is_type_checking(test: ast.expr, aliases: Aliases) -> bool:
     if isinstance(test, ast.Name):
         return test.id in aliases.type_checking
     return (
@@ -122,34 +82,61 @@ _GUARDED_FIELDS: dict[type[ast.AST], frozenset[str]] = {
     ast.Try: frozenset({"body", "handlers", "orelse", "finalbody"}),
     ast.TryStar: frozenset({"body", "handlers", "orelse", "finalbody"}),
     ast.Match: frozenset({"cases"}),
+    ast.IfExp: frozenset({"body", "orelse"}),
 }
 _LOCAL_FIELDS: dict[type[ast.AST], frozenset[str]] = {
-    ast.FunctionDef: frozenset({"body"}),
-    ast.AsyncFunctionDef: frozenset({"body"}),
+    ast.FunctionDef: frozenset({"body", "returns"}),
+    ast.AsyncFunctionDef: frozenset({"body", "returns"}),
     ast.Lambda: frozenset({"body"}),
+    ast.arg: frozenset({"annotation"}),
+    ast.AnnAssign: frozenset({"annotation"}),
 }
+_COMPREHENSIONS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
 
 
-def _children(node: ast.AST, state: _State, aliases: _Aliases) -> list[tuple[ast.AST, _State]]:
+def _nodes(value: object) -> list[ast.AST]:
+    items = value if isinstance(value, list) else [value]
+    return [item for item in items if isinstance(item, ast.AST)]
+
+
+def _comprehension_children(
+    node: ast.ListComp | ast.SetComp | ast.DictComp | ast.GeneratorExp, state: _State
+) -> list[tuple[ast.AST, _State]]:
+    # The first iterable runs at once; the rest runs per item, or lazily for a generator.
+    inner = state.as_local() if isinstance(node, ast.GeneratorExp) else state.as_guarded()
+    first, *later = node.generators
+    out: list[tuple[ast.AST, _State]] = [(first.iter, state)]
+    out += [(child, inner) for child in [first.target, *first.ifs]]
+    for generator in later:
+        out += [(child, inner) for child in [generator.target, generator.iter, *generator.ifs]]
+    for name, value in ast.iter_fields(node):
+        if name != "generators":
+            out += [(child, inner) for child in _nodes(value)]
+    return out
+
+
+def _children(node: ast.AST, state: _State, aliases: Aliases) -> list[tuple[ast.AST, _State]]:
+    if isinstance(node, _COMPREHENSIONS):
+        return _comprehension_children(node, state)
+    if isinstance(node, ast.BoolOp):
+        first, *rest = node.values
+        operands: list[tuple[ast.AST, _State]] = [(first, state)]
+        return operands + [(value, state.as_guarded()) for value in rest]
     kind = type(node)
     guarded = _GUARDED_FIELDS.get(kind, frozenset())
     local = _LOCAL_FIELDS.get(kind, frozenset())
     out: list[tuple[ast.AST, _State]] = []
     for name, value in ast.iter_fields(node):
         if name in local:
-            child_state = state._replace(local=True)
+            child = state.as_local()
         elif name in guarded:
-            child_state = state._replace(guarded=True)
-        elif kind is ast.If and name == "body":
-            test = node.test  # type: ignore[attr-defined]
-            checking = _is_type_checking(test, aliases)
-            child_state = (
-                state._replace(type_checking=True) if checking else state._replace(guarded=True)
-            )
+            child = state.as_guarded()
+        elif isinstance(node, ast.If) and name == "body":
+            checking = _is_type_checking(node.test, aliases)
+            child = state._replace(type_checking=True) if checking else state.as_guarded()
         else:
-            child_state = state
-        items = value if isinstance(value, list) else [value]
-        out.extend((item, child_state) for item in items if isinstance(item, ast.AST))
+            child = state
+        out.extend((item, child) for item in _nodes(value))
     return out
 
 
@@ -163,10 +150,22 @@ def _from_records(node: ast.ImportFrom, context: tuple[ImportContext, ...]) -> l
     return [ImportRecord(ImportForm.FROM, node.module, names, level, node.lineno, context)]
 
 
+def _is_effectively_empty(tree: ast.Module) -> bool:
+    """Empty, or one docstring (comments are not in the tree)."""
+    body = tree.body
+    return not body or (
+        len(body) == 1
+        and isinstance(body[0], ast.Expr)
+        and isinstance(body[0].value, ast.Constant)
+        and isinstance(body[0].value.value, str)
+    )
+
+
 def extract_imports(tree: ast.Module, policy: ParsePolicy = DEFAULT_PARSE) -> ParseOutcome:
-    """The file's parse outcome: sorted, merged records, or ``too-many-imports``."""
-    aliases = _collect_aliases(tree)
+    """The file's parse outcome: sorted, merged records and dynamic sites, or a failure."""
+    aliases = collect_aliases(tree)
     found: list[ImportRecord] = []
+    sites: list[int] = []
     stack: list[tuple[ast.AST, _State]] = [(tree, _State())]
     while stack:
         node, state = stack.pop()
@@ -178,7 +177,23 @@ def extract_imports(tree: ast.Module, policy: ParsePolicy = DEFAULT_PARSE) -> Pa
             )
         elif isinstance(node, ast.ImportFrom):
             found.extend(_from_records(node, state.context()))
-        if len(found) > policy.max_imports_per_file:
+        elif isinstance(node, ast.Call):
+            call = read_call(node, aliases)
+            if isinstance(call, Literal):
+                found.append(
+                    ImportRecord(
+                        ImportForm.DYNAMIC_LITERAL,
+                        call.module,
+                        (),
+                        call.level,
+                        node.lineno,
+                        state.context(),
+                        call.package,
+                    )
+                )
+            elif call:
+                sites.append(node.lineno)
+        if len(found) + len(sites) > policy.max_imports_per_file:
             failure = Diagnostic.of(Code.TOO_MANY_IMPORTS, detail="max_imports_per_file")
             return ParseOutcome((), FileFlags(), (failure,), analysed=False)
         stack.extend(_children(node, state, aliases))
@@ -189,5 +204,10 @@ def extract_imports(tree: ast.Module, policy: ParsePolicy = DEFAULT_PARSE) -> Pa
         kept = first.get(key)
         if kept is None or record.line < kept.line:
             first[key] = record
-    records = tuple(sorted(first.values(), key=ImportRecord.sort_key))
-    return ParseOutcome(records, FileFlags(), (), analysed=True)
+    lines = tuple(sorted(set(sites)))
+    return ParseOutcome(
+        imports=tuple(sorted(first.values(), key=ImportRecord.sort_key)),
+        flags=FileFlags(dynamic_sites=lines, is_effectively_empty=_is_effectively_empty(tree)),
+        diagnostics=tuple(Diagnostic.of(Code.DYNAMIC_IMPORT, line=line) for line in lines),
+        analysed=True,
+    )

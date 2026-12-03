@@ -48,7 +48,7 @@ Gate: G2
 - [x] C4.1 import records. ADR-0020: the brief's types, completed for IMPORT_RESOLUTION §8 (a ranch context, tag tuples, a package= anchor, dynamic-site lines, an explicit nalysed field); parse diagnostics carry no path so outcomes can be cached by blob; Basis and Reason added in model/basis.py.
 - [x] C4.2 guarded parse. No interpreter crash on 18 deep-nesting shapes at 100,000 levels on 3.11.9, 3.12.13 and 3.14.3 (child-process probe; a CI test repeats ten of them on 3.15). The parser's MemoryError and OverflowError are 	oo-deep as the brief says, and out-of-memory stays reserved. NUL bytes and decoding are checked before st.parse, so the diagnostics are the same on every Python. An unexpected parser exception is a per-file internal-error.
 - [x] C4.3 import extraction. Records merge per (form, module, names, level, context) and keep the first line, as the brief says; IR section 4 now says an edge lists the line of each distinct record. max_imports_per_file is counted on statements before merging. max_ast_depth is deferred: the walk is iterative, so depth cannot overflow it, and a cap of 200 would mark left-deep chains of a few hundred + terms not-analysed. To be decided with an ADR before G2.
-- [ ] C4.4 context and dynamic imports
+- [x] C4.4 context and dynamic imports. ADR-0021: one context per record (type-checking > function-local > guarded > top-level); `branch` removed; `with` and `finally` guarded; TYPE_CHECKING, importlib and `__import__` count only through names the file binds solely by importing them. Dynamic literals are records with a `dynamic-literal` reason; computed names are sites with a `dynamic-import` diagnostic and no record. `is_effectively_empty` is computed for every file. Split into a (contexts) and b (dynamic imports).
 - [ ] C4.5 cache + explain
 - [ ] C4.G gate G2
 
@@ -179,6 +179,8 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 (none yet)
 
 ## Follow-ups
+- Add `bindings` (an `__init__`'s module-level names) to the parse outcome before C5 resolves E8c and E22 (`attribute-or-submodule`). ADR-0020 placed it in C4.4; the C4.4 brief did not include it.
+- Decide `max_ast_depth` with an ADR before G2. The walk is iterative, and a cap of 200 would mark long left-deep `+` chains not-analysed (C4.3).
 - Publish PRScope to PyPI.
 - ~~Run `gh auth refresh -s workflow` before the first push that adds `.github/workflows/`~~ Done: `gh auth status` lists the `workflow` scope (C0 close).
 - ~~Decide in C1 whether to narrow the repo-graph `urllib` rule to `urllib.request`~~ Decided in C1.6: keep the stricter rule (ARCHITECTURE.md §5).
@@ -196,6 +198,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **C4.4b over the ~200-line rule:** about 430 hand-written lines (aliases 85, dynamic 90, walker changes 60, tests 200). Splitting further would separate the dynamic-call reader from its tests.
 - **C4.4a over the ~200-line rule:** about 500 hand-written lines (context walker 150, tests 240, fixture 70, ADR-0021 and docs 55). Splitting the context rules from their tests and fixture would leave a commit whose code its tests cannot exercise.
 - **C4.3 over the ~200-line rule:** about 300 hand-written lines (extractor 70, policy 17, tests 205, docs 5). The C4.3 brief fixed it as one commit.
 - **C4.2 over the ~200-line rule:** about 400 hand-written lines (parser 85, tests 230, catalogue 55, docs 10). The C4.2 brief fixed it as one commit.

@@ -100,7 +100,7 @@ class ParseOutcome:  imports: tuple[ImportRecord, ...]; flags: FileFlags; diagno
 - **What a record holds.** An `ImportRecord` is only what the syntax says (IR §4 step 1). Resolution comes later, so parsing stays independent of roots and configuration and can be cached by blob id across both snapshots (A6). For that reason the outcome holds no path, and its diagnostics have `path=None` until the outcome is bound to a file.
 - **Basis.** `basis_of(form, context)` and `reasons_of(form, context)` give an edge's starting basis and reasons (IR §8). `(TOP_LEVEL,)` with a static form is `confirmed`; each tag adds its reason (`function-local` → `local`), and `DYNAMIC_LITERAL` adds `dynamic-literal`. The resolver may only add `ambiguous` or `attribute-or-submodule`.
 - **Dynamic imports.** Literal calls become `DYNAMIC_LITERAL` records. `FileFlags.dynamic_sites` holds the lines of non-literal calls, and `has_unresolvable_dynamic_import` is true when there is one (IR §8).
-- **Empty `__init__`.** `is_effectively_empty`: the body is empty or a docstring alone (comments are not in the tree). False whenever it is not known.
+- **Empty `__init__`.** `is_effectively_empty`: the body is empty or a docstring alone (comments are not in the tree). It is computed for every file, so the outcome stays independent of the path; readers use it for `__init__.py`. False whenever it is not known.
 - **Failure.** `analysed` is false exactly when the outcome holds one diagnostic from `PARSE_FAILURE_CODES` (§3 parse row). Such an outcome has no imports and default flags.
 - **Order.** `imports` by `(line, module or "", form, names, level, package or "", context)`, which is total. `dynamic_sites` are ascending and unique.
 

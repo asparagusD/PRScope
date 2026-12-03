@@ -477,6 +477,17 @@
       "purpose": "Layer docstring: pure analysis stages; no git, github, reporting, cli, subprocess or network"
     },
     {
+      "id": "src/prscope/analysis/aliases.py",
+      "layer": "analysis",
+      "purpose": "File-wide name bindings: which names stand for typing's TYPE_CHECKING, typing, importlib, builtins, import_module and __import__, only when every binding is that import",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "ast",
+        "typing"
+      ]
+    },
+    {
       "id": "src/prscope/analysis/classify.py",
       "layer": "analysis",
       "purpose": "Pure role classifier: source, test or other from the path and the test patterns only, conftest.py as test support",
@@ -491,13 +502,29 @@
       ]
     },
     {
-      "id": "src/prscope/analysis/imports.py",
+      "id": "src/prscope/analysis/dynamic.py",
       "layer": "analysis",
-      "purpose": "Iterative import extraction with an explicit context stack: one record per import name, from and star forms, relative levels, __future__ ignored, one context per record (ADR-0021) with typing-only TYPE_CHECKING aliases, statements capped before duplicates merge to the first line; returns a ParseOutcome",
+      "purpose": "Reads one importer call: a literal dotted name (with a literal package= anchor for relative import_module) becomes a literal import, anything computed a site, never a guess",
       "modules": [
         "__future__",
         "__future__.annotations",
         "ast",
+        "prscope.analysis.aliases",
+        "typing"
+      ]
+    },
+    {
+      "id": "src/prscope/analysis/imports.py",
+      "layer": "analysis",
+      "purpose": "Iterative import extraction with an explicit context stack: import, from, star and dynamic-literal records, dynamic-import sites, one context per record (ADR-0021), statements capped before duplicates merge to the first line; returns a ParseOutcome",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "ast",
+        "prscope.analysis.aliases",
+        "prscope.analysis.aliases.collect_aliases",
+        "prscope.analysis.dynamic",
+        "prscope.analysis.dynamic.read_call",
         "prscope.model.diagnostics",
         "prscope.model.imports",
         "prscope.model.policy",
@@ -916,7 +943,7 @@
     {
       "id": "tests/support/catalogue.py",
       "layer": "tests",
-      "purpose": "Fixture catalogue (pair, fan-in, chain, no-python-change, multi-change, deleted and renamed modules, hostile-paths, syntax-error, hostile-content, conditional-imports) with each entry's expected changes, parse results, contexts and SPEC blast radius",
+      "purpose": "Fixture catalogue (pair, fan-in, chain, no-python-change, multi-change, deleted and renamed modules, hostile-paths, syntax-error, hostile-content, conditional-imports, dynamic-imports) with expected changes, parse results, contexts and SPEC blast radius",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1129,6 +1156,30 @@
         "prscope.analysis.parser.parse_module",
         "prscope.git.snapshot",
         "prscope.model.basis",
+        "prscope.model.ids",
+        "prscope.model.imports",
+        "pytest",
+        "support.catalogue",
+        "support.repo_builder",
+        "textwrap"
+      ]
+    },
+    {
+      "id": "tests/unit/analysis/test_dynamic.py",
+      "layer": "tests",
+      "purpose": "Tests dynamic imports (E17, importer aliases, computed names as sites, non-importers), contexts of calls inside expressions, effectively empty files and the dynamic-imports fixture",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "ast",
+        "collections.abc",
+        "prscope.analysis.imports",
+        "prscope.analysis.imports.extract_imports",
+        "prscope.analysis.parser",
+        "prscope.analysis.parser.parse_module",
+        "prscope.git.snapshot",
+        "prscope.model.basis",
+        "prscope.model.diagnostics",
         "prscope.model.ids",
         "prscope.model.imports",
         "pytest",
@@ -1557,9 +1608,39 @@
       "kind": "python"
     },
     {
+      "from": "src/prscope/analysis/dynamic.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/dynamic.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/dynamic.py",
+      "to": "src/prscope/analysis/aliases.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/analysis/imports.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/imports.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/imports.py",
+      "to": "src/prscope/analysis/aliases.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/imports.py",
+      "to": "src/prscope/analysis/dynamic.py",
+      "kind": "python"
     },
     {
       "from": "src/prscope/analysis/imports.py",
@@ -2233,6 +2314,66 @@
     },
     {
       "from": "tests/unit/analysis/test_context.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
+      "from": "tests/unit/analysis/test_dynamic.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_dynamic.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_dynamic.py",
+      "to": "src/prscope/analysis/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_dynamic.py",
+      "to": "src/prscope/analysis/parser.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_dynamic.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_dynamic.py",
+      "to": "src/prscope/git/snapshot.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_dynamic.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_dynamic.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_dynamic.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_dynamic.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_dynamic.py",
+      "to": "src/prscope/model/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_dynamic.py",
       "to": "tests/conftest.py",
       "kind": "fixture"
     },
