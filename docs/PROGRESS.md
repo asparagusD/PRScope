@@ -65,7 +65,7 @@ Gate: G3 (the product's engine agrees with tools/repo_graph on every Python edge
 ## C6 blast radius
 Time: planned 6 / actual —
 Gate: G4
-- [ ] C6.1 reverse traversal
+- [x] C6.1 reverse traversal. `analysis/blast_radius.py` (the brief's name) and `model/impact.py`. `Affected.origins` follows DATA_MODEL §6, every changed file reachable from the module at any distance, not the brief's "origins at that distance": the report contract and the G4 oracle define it so, and hops and `why` already name the nearest origin. `Affected` holds no `basis` until C6.2 computes one (honest-impact 2). The `chain` naming follow-up stays open (not in the C6.1 brief).
 - [ ] C6.2 path basis
 - [ ] C6.3 deleted + renamed
 - [ ] C6.4 changed-set semantics
@@ -200,6 +200,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **C6.1 over the ~200-line rule:** about 350 hand-written lines (traversal 90, model 40, unit tests 180, fixture test 40). The C6.1 brief fixed it as one commit.
 - **C5.5 over the ~200-line rule:** about 680 hand-written lines (renderers 200, pipeline 110, cli 45, model and escaper 40, CLI tests 110, self-check 100, other tests and goldens tooling 25, rule and fix 6), plus one reviewed golden. The C5.5 brief fixed it as one commit.
 - **C5.4b over the ~200-line rule:** about 450 hand-written lines (builder 130, tests 280, catalogue 30, fixture test 45), after the brief's a/b split (C5.4a, the model, was about 330 with its tests).
 - **C5.3 over the ~200-line rule:** about 400 hand-written lines (resolver 60, unit tests 190, catalogue rows 130, bindings fix and docs 20). The C5.3 brief fixed it as one commit.
