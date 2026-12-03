@@ -373,6 +373,11 @@
       "purpose": "ADR extending D12: workflow-path and PR-files checks, trusted notices for unverifiable or missing analysis, attempt-specific artifacts, SHA-keyed concurrency"
     },
     {
+      "id": "docs/adr/ADR-0018-git-runner-isolation.md",
+      "layer": "docs",
+      "purpose": "ADR: git runner isolation with --attr-source on the empty tree, environment scrub, pinned diff config, git 2.43 floor, safe.directory only on dubious ownership"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -459,14 +464,17 @@
     {
       "id": "src/prscope/cli.py",
       "layer": "cli",
-      "purpose": "Command-line entry point: argparse with the analyze subcommand and --version, one-line errors, exit codes 0/1/2 (SPEC 6, A17)",
+      "purpose": "Command-line entry point: argparse with the analyze subcommand and --version, one-line errors, exit codes 0/1/2 (SPEC 6, A17); hands PATH and SYSTEMROOT to the git runner (ADR-0018)",
       "modules": [
         "__future__",
         "__future__.annotations",
         "argparse",
         "collections.abc",
+        "os",
         "pathlib",
         "prscope",
+        "prscope.git",
+        "prscope.git.runner",
         "prscope.pipeline",
         "prscope.pipeline.analyze",
         "prscope.reporting",
@@ -481,6 +489,27 @@
       "id": "src/prscope/git/__init__.py",
       "layer": "git",
       "purpose": "Layer docstring: the only layer that runs git, via git/runner.py with argument lists"
+    },
+    {
+      "id": "src/prscope/git/runner.py",
+      "layer": "git",
+      "purpose": "The only git caller: absolute git binary, argument lists, policy timeout, from-scratch environment, --attr-source empty tree, pinned config, safe.directory retry, typed errors, version floor and commit resolution",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "functools",
+        "os",
+        "pathlib",
+        "prscope.model.ids",
+        "prscope.model.policy",
+        "re",
+        "subprocess",
+        "sys",
+        "tempfile"
+      ]
     },
     {
       "id": "src/prscope/github/__init__.py",
@@ -760,6 +789,48 @@
       "purpose": "Package marker for unit tests, so test modules in different layers can share base names"
     },
     {
+      "id": "tests/unit/git/__init__.py",
+      "layer": "tests",
+      "purpose": "Package marker for the git layer unit tests"
+    },
+    {
+      "id": "tests/unit/git/conftest.py",
+      "layer": "tests",
+      "purpose": "Autouse fixture that sets the git runner's host environment (PATH, SYSTEMROOT) for every git-layer test, as cli.py does",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "os",
+        "prscope.git",
+        "prscope.git.runner",
+        "pytest"
+      ]
+    },
+    {
+      "id": "tests/unit/git/test_runner.py",
+      "layer": "tests",
+      "purpose": "Tests the git runner: PR and HOME attributes defeated, option-like revisions refused before git runs, typed missing-commit and timeout errors, scrubbed environment, version floor, git binary lookup",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "os",
+        "pathlib",
+        "prscope.git",
+        "prscope.git.runner",
+        "prscope.git.runner.check_version",
+        "prscope.git.runner.excerpt",
+        "prscope.git.runner.resolve_commit",
+        "prscope.git.runner.run",
+        "prscope.model.ids",
+        "pytest",
+        "subprocess",
+        "support.repo_builder",
+        "support.repo_builder.build",
+        "typing"
+      ]
+    },
+    {
       "id": "tests/unit/model/__init__.py",
       "layer": "tests",
       "purpose": "Package marker for the model unit tests"
@@ -951,6 +1022,16 @@
     },
     {
       "from": "src/prscope/cli.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/git/runner.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
       "to": "src/prscope/pipeline.py",
       "kind": "python"
     },
@@ -962,6 +1043,26 @@
     {
       "from": "src/prscope/cli.py",
       "to": "src/prscope/reporting/markdown.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/git/runner.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/git/runner.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/git/runner.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/git/runner.py",
+      "to": "src/prscope/model/policy.py",
       "kind": "python"
     },
     {
@@ -1088,6 +1189,46 @@
       "from": "tests/tools/test_repo_graph_check.py",
       "to": "src/prscope/model/__init__.py",
       "kind": "path-ref"
+    },
+    {
+      "from": "tests/unit/git/conftest.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/git/conftest.py",
+      "to": "src/prscope/git/runner.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/git/test_runner.py",
+      "to": ".gitattributes",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/unit/git/test_runner.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/git/test_runner.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/git/test_runner.py",
+      "to": "src/prscope/git/runner.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/git/test_runner.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/git/test_runner.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
     },
     {
       "from": "tests/unit/model/test_changes_and_diagnostics.py",

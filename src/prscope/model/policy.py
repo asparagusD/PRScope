@@ -28,6 +28,11 @@ class IngestPolicy:
     # Each git call is killed after this many seconds and the analysis is `incomplete`.
     # ADR-0002 (D2).
     git_timeout_seconds: int = 60
+    # Characters of git's first stderr line kept, as printable ASCII, in a GitError; stderr
+    # is never echoed raw. ADR-0018.
+    git_error_excerpt_chars: int = 200
+    # Longer revision names are refused before git runs. Fixed. ADR-0018.
+    max_revision_length: int = 256
     # `-M50%`: git's default similarity threshold, named by SPEC §5 F1. Fixed. ADR-0003 (D3).
     rename_similarity: int = 50
     # `-l1000`: git's documented default, explicit so user config cannot change results;

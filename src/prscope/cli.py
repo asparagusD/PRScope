@@ -9,6 +9,7 @@ Subcommands arrive one per feature chunk (A17); C2.4 adds ``analyze``.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 import traceback
@@ -17,6 +18,7 @@ from pathlib import Path
 from typing import NoReturn
 
 from prscope import __version__
+from prscope.git import runner
 from prscope.pipeline import AnalyzeRequest, analyze
 from prscope.reporting import markdown
 
@@ -72,6 +74,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if not args.repo.is_dir():
         parser.error("--repo: not a directory")
+    # The only environment read for git: PATH and SYSTEMROOT, nothing else (ADR-0018).
+    runner.set_host(runner.Host.from_environment(os.environ))
     try:
         return _analyze(args)
     except Exception as error:  # every failure becomes one line and exit 1

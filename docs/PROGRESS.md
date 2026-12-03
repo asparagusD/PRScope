@@ -36,7 +36,7 @@ Time: planned 5 (1.5 in the close brief) / actual 0.6 (about 36 min). Measured f
 Time: planned 6 / actual —
 Gate: G1
 - [x] C3.1 model types. Deviation from the C3.1 brief, kept to ADR-0002, DATA_MODEL §1 and THREAT_MODEL T5 after a second opinion: paths decode as strict UTF-8 (not surrogateescape) and a newline or other C0 control character gives `path-rejected`; the policy lives in `model/policy.py`, not `src/prscope/policy.py` (ARCHITECTURE layer table, repo-graph reporting rule).
-- [ ] C3.2 git runner
+- [x] C3.2 git runner (ADR-0018: `--attr-source` on the empty tree, git 2.43.0 or newer; the dubious-ownership retry is not verified locally).
 - [ ] C3.3 changes
 - [ ] C3.4 snapshots
 - [ ] C3.5 CLI wiring
@@ -195,6 +195,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **C3.2 over the ~200-line rule:** about 600 hand-written lines (runner 290, tests 250, ADR-0018 37, cli and policy 20). The C3.2 brief fixed it as one commit.
 - **C3.1 over the ~200-line rule:** about 650 hand-written lines (model 339, tests 307). The C3.1 brief fixed it as one commit.
 - **C2 commits over the ~200-line rule:** the C2.2 commit, about 510 hand-written lines (scanner 172, its tests 130, configuration and verify). The brief fixed it as one commit. C2.3a, about 510 lines (builder 330, tests 180). The builder alone is over the limit, and splitting it further would leave a commit whose code its tests cannot exercise. The C2.4 commit, about 420 lines (cli, pipeline, report, Markdown and the end-to-end tests); the brief fixed it as one commit.
 - **C1 claims made before the check ran:**
