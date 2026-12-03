@@ -378,6 +378,11 @@
       "purpose": "ADR: git runner isolation with --attr-source on the empty tree, environment scrub, pinned diff config, git 2.43 floor, safe.directory only on dubious ownership"
     },
     {
+      "id": "docs/adr/ADR-0019-long-lived-blob-reader.md",
+      "layer": "docs",
+      "purpose": "ADR: one long-lived cat-file --batch reader per snapshot with strict framing, dead-on-fault, per-read and whole-reader timeouts; supersedes ADR-0002's subprocess.run batch rule"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -528,7 +533,7 @@
     {
       "id": "src/prscope/git/runner.py",
       "layer": "git",
-      "purpose": "The only git caller: absolute git binary, argument lists, policy timeout, from-scratch environment, --attr-source empty tree, pinned config, safe.directory retry, typed errors, version floor and commit resolution",
+      "purpose": "The only git caller: absolute git binary, argument lists, policy timeout, from-scratch environment, --attr-source empty tree, pinned config, safe.directory retry, typed errors, version floor, commit resolution and the long-lived cat-file batch reader",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -543,7 +548,32 @@
         "re",
         "subprocess",
         "sys",
-        "tempfile"
+        "tempfile",
+        "threading",
+        "time",
+        "typing",
+        "weakref"
+      ]
+    },
+    {
+      "id": "src/prscope/git/snapshot.py",
+      "layer": "git",
+      "purpose": "Snapshot of one commit from git objects: NUL-parsed ls-tree listing with sizes, symlink and submodule skips, excluded and capped Python file list, size-checked blob reads through one batch reader",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "enum",
+        "pathlib",
+        "prscope.git.runner",
+        "prscope.git.runner.run",
+        "prscope.model.changes",
+        "prscope.model.diagnostics",
+        "prscope.model.ids",
+        "prscope.model.paths",
+        "prscope.model.policy"
       ]
     },
     {
@@ -616,7 +646,9 @@
         "__future__.annotations",
         "dataclasses",
         "dataclasses.dataclass",
-        "dataclasses.fields"
+        "dataclasses.fields",
+        "fnmatch",
+        "fnmatch.fnmatchcase"
       ]
     },
     {
@@ -915,6 +947,32 @@
         "subprocess",
         "support.repo_builder",
         "support.repo_builder.build",
+        "typing"
+      ]
+    },
+    {
+      "id": "tests/unit/git/test_snapshot.py",
+      "layer": "tests",
+      "purpose": "Tests snapshots: exact listing in SHA-1 and SHA-256, skipped symlinks and submodules, exclusions, count cap, size cap without reading, one process for 100 reads, header-shaped blobs, missing objects, dead reader after faults and timeouts",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "pathlib",
+        "prscope.git",
+        "prscope.git.runner",
+        "prscope.git.snapshot",
+        "prscope.model.diagnostics",
+        "prscope.model.ids",
+        "prscope.model.paths",
+        "prscope.model.policy",
+        "pytest",
+        "subprocess",
+        "support.catalogue",
+        "support.repo_builder",
+        "support.repo_builder.build",
+        "support.repo_builder.git",
+        "time",
         "typing"
       ]
     },
@@ -1224,6 +1282,51 @@
       "kind": "python"
     },
     {
+      "from": "src/prscope/git/snapshot.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/git/snapshot.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/git/snapshot.py",
+      "to": "src/prscope/git/runner.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/git/snapshot.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/git/snapshot.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/git/snapshot.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/git/snapshot.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/git/snapshot.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/git/snapshot.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/model/changes.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -1507,6 +1610,61 @@
       "from": "tests/unit/git/test_runner.py",
       "to": "src/prscope/model/ids.py",
       "kind": "python"
+    },
+    {
+      "from": "tests/unit/git/test_snapshot.py",
+      "to": "README.md",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/unit/git/test_snapshot.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/git/test_snapshot.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/git/test_snapshot.py",
+      "to": "src/prscope/git/runner.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/git/test_snapshot.py",
+      "to": "src/prscope/git/snapshot.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/git/test_snapshot.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/git/test_snapshot.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/git/test_snapshot.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/git/test_snapshot.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/git/test_snapshot.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/git/test_snapshot.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
     },
     {
       "from": "tests/unit/model/test_changes_and_diagnostics.py",

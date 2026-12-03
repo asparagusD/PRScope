@@ -124,6 +124,7 @@ def test_ingest_defaults_match_the_policy_table() -> None:
         max_total_parse_bytes=200_000_000,
         max_path_length=1_024,
         git_timeout_seconds=60,
+        git_batch_seconds=600,
         git_error_excerpt_chars=200,
         max_revision_length=256,
         rename_similarity=50,

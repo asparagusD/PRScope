@@ -277,6 +277,7 @@ Every limit and weight lives in one module, `prscope/model/policy.py`. The analy
 | `max_ast_depth` | 200 (checked iteratively) | `too-deep` | far above real code; well inside the parser's own nesting limits | D9, A24 |
 | `max_path_length` | 1,024 code points | `path-rejected` | longer than any real path; bounds every table cell | D11 |
 | `git_timeout_seconds` | 60 per git call | the git runner kills the call; the analysis is `incomplete` | `cat-file --batch` on 5,000 blobs takes seconds | D2 |
+| `git_batch_seconds` | 600 (fixed) | the whole life of one snapshot's `cat-file --batch` reader; each read also gets at most `git_timeout_seconds` | a 5,000-module snapshot reads in seconds; a stalled git cannot hold the job | ADR-0019 |
 | `git_error_excerpt_chars` | 200 (fixed) | characters of git's first stderr line kept, as printable ASCII, in a git error; stderr is never echoed raw | enough to tell errors apart, too short to carry a file | ADR-0018 |
 | `max_revision_length` | 256 (fixed) | longer revision names are refused before git runs | longer than any real ref name or `name~n^{commit}` | ADR-0018 |
 | `rename_similarity` | 50% (fixed) | `-M50%` | git's default, the value SPEC §5 F1 names | D3 |

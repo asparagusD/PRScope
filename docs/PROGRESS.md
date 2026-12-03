@@ -38,7 +38,7 @@ Gate: G1
 - [x] C3.1 model types. Deviation from the C3.1 brief, kept to ADR-0002, DATA_MODEL §1 and THREAT_MODEL T5 after a second opinion: paths decode as strict UTF-8 (not surrogateescape) and a newline or other C0 control character gives `path-rejected`; the policy lives in `model/policy.py`, not `src/prscope/policy.py` (ARCHITECTURE layer table, repo-graph reporting rule).
 - [x] C3.2 git runner (ADR-0018: `--attr-source` on the empty tree, git 2.43.0 or newer; the dubious-ownership retry is not verified locally).
 - [x] C3.3 changes. Decided: `x.py` renamed to `x.txt` stays one `renamed` record (is_python true, role of `x.py`), a deletion for Python by its old side; role comes from the regular-file side, so a `.py` turned symlink keeps its source role with `symlink-skipped` (ADR-0007), while symlink- or submodule-only entries are `other`.
-- [ ] C3.4 snapshots
+- [x] C3.4 snapshots (ADR-0019: one long-lived `cat-file --batch` per snapshot, superseding ADR-0002's `subprocess.run(input=)` rule; `python_files(first=…)` takes the ADR-0007 order from C3.5).
 - [ ] C3.5 CLI wiring
 - [ ] C3.G gate G1
 
@@ -196,6 +196,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **C3.4 over the ~200-line rule:** about 640 hand-written lines (reader 170, snapshot 170, tests 250, ADR-0019 and docs 50). The C3.4 brief fixed it as one commit.
 - **C3.3 over the ~200-line rule:** about 720 hand-written lines (changes 230, classify and model 90, catalogue 100, tests 300). The C3.3 brief fixed it as one commit.
 - **C3.2 over the ~200-line rule:** about 600 hand-written lines (runner 290, tests 250, ADR-0018 37, cli and policy 20). The C3.2 brief fixed it as one commit.
 - **C3.1 over the ~200-line rule:** about 650 hand-written lines (model 339, tests 307). The C3.1 brief fixed it as one commit.

@@ -29,9 +29,13 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
+import time
+import weakref
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import IO
 
 from prscope.model.ids import Sha
 from prscope.model.policy import DEFAULT_INGEST
@@ -228,6 +232,9 @@ def _base_argv(repo: Path, trust: bool) -> list[str]:
     return argv
 
 
+_trusted: set[Path] = set()  # repositories git accepted only with safe.directory
+
+
 def _execute(
     repo: Path, args: Sequence[str], stdin: bytes | None, timeout: float, attr_source: bool
 ) -> subprocess.CompletedProcess[bytes]:
@@ -237,9 +244,11 @@ def _execute(
             argv.append("--attr-source=" + EMPTY_TREE[_object_format(repo)])
         return _spawn([*argv, *args], repo, stdin, timeout)
 
-    result = once(trust=False)
-    if result.returncode != 0 and DUBIOUS_OWNERSHIP in result.stderr:
+    result = once(trust=repo in _trusted)
+    if result.returncode != 0 and DUBIOUS_OWNERSHIP in result.stderr and repo not in _trusted:
         result = once(trust=True)  # this one path, never "*" (ADR-0018)
+        if result.returncode == 0:
+            _trusted.add(repo)
     if result.returncode != 0:
         raise GitError(excerpt(result.stderr), result.returncode)
     return result
@@ -268,11 +277,11 @@ def _check_arguments(args: Sequence[str]) -> None:
 
 
 def command(args: Sequence[str], repo: Path) -> list[str]:
-    """The argv ``run`` executes first for ``args`` in ``repo`` (without safe.directory)."""
+    """The argv ``run`` executes for ``args`` in ``repo``."""
     _check_arguments(args)
     repo = repo.resolve()
     attr_source = "--attr-source=" + EMPTY_TREE[_object_format(repo)]
-    return [*_base_argv(repo, trust=False), attr_source, *args]
+    return [*_base_argv(repo, trust=repo in _trusted), attr_source, *args]
 
 
 def run(
@@ -333,3 +342,160 @@ def resolve_commit(text: str, *, cwd: Path) -> Sha:
     if sha is None:
         raise GitError("rev-parse did not print a full object id")
     return sha
+
+
+@dataclass(frozen=True, slots=True)
+class BlobReply:
+    """One ``cat-file --batch`` reply: ``None`` content means git reported it missing."""
+
+    type: str
+    content: bytes | None
+
+
+class BatchReader:
+    """One long-lived ``git cat-file --batch`` for a repository (ADR-0019).
+
+    - **One request in flight:** a full hexadecimal id and a newline; the reply is read to
+      its end before the next request. git flushes after each object unless ``--buffer``
+      is given, so the reader never waits on unflushed output.
+    - **Strict framing:** the header must end in a newline within ``HEADER_LIMIT`` bytes,
+      echo the requested id, name a known type and give a size no larger than
+      ``max_size``; then exactly that many bytes and one newline follow. Anything else is
+      a ``GitError``.
+    - **Dead after any fault:** a framing error, a broken pipe or a timeout closes git,
+      and every later read raises, so a stream that is out of step is never used again.
+    - **Time:** each read gets the per-call timeout, never more than what is left of
+      ``git_batch_seconds`` for the whole reader. A timer kills git when it passes; a
+      lock and a token stop a late timer from killing a healthy process.
+    - **Lifetime:** stderr goes nowhere, so it cannot fill a pipe. ``close`` (or leaving
+      the ``with`` block, or garbage collection) closes both pipes, waits, and kills.
+    """
+
+    HEADER_LIMIT = 256  # "<64 hex> <type> <decimal size>\n" is far shorter
+    TYPES = frozenset({b"blob", b"tree", b"commit", b"tag"})
+
+    def __init__(self, repo: Path, timeout: float | None = None) -> None:
+        git_version()
+        self._repo = repo.resolve()
+        self._timeout = DEFAULT_INGEST.git_timeout_seconds if timeout is None else timeout
+        self._deadline = time.monotonic() + DEFAULT_INGEST.git_batch_seconds
+        self._process: subprocess.Popen[bytes] | None = None
+        self._finalizer: weakref.finalize[[subprocess.Popen[bytes], float], BatchReader] | None = (
+            None
+        )
+        self._lock = threading.Lock()
+        self._active: object | None = None
+        self._dead = False
+        self.requests = 0
+
+    def __enter__(self) -> BatchReader:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
+
+    def _start(self) -> subprocess.Popen[bytes]:
+        if self._dead:
+            raise GitError("the cat-file reader was closed after an error")
+        if self._process is None:
+            argv = command(["cat-file", "--batch"], self._repo)
+            self._process = subprocess.Popen(
+                argv,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                env=_environment(),
+                cwd=self._repo,
+                shell=False,
+            )
+            self._finalizer = weakref.finalize(self, _end_process, self._process, 0.0)
+        return self._process
+
+    def read(self, oid: Sha, max_size: int) -> BlobReply:
+        """The object ``oid``; a size above ``max_size`` is refused (and ends the reader)."""
+        process = self._start()
+        stdin, stdout = process.stdin, process.stdout
+        if stdin is None or stdout is None:
+            raise GitError("cat-file has no pipes")
+        limit = min(self._timeout, self._deadline - time.monotonic())
+        if limit <= 0:
+            self._fail()
+            raise GitTimeout("the cat-file reader used up its time budget")
+        token, expired = object(), threading.Event()
+
+        def kill() -> None:
+            with self._lock:
+                if self._active is token:
+                    expired.set()
+                    process.kill()
+
+        with self._lock:
+            self._active = token
+        timer = threading.Timer(limit, kill)
+        timer.start()
+        try:
+            self.requests += 1
+            stdin.write(oid.hex.encode("ascii") + b"\n")
+            stdin.flush()
+            reply = self._reply(stdout, oid, max_size)
+            if expired.is_set():  # the reply was already in the pipe, but git is gone
+                raise GitError("cat-file read passed its deadline")
+            return reply
+        except (OSError, ValueError, GitError) as error:
+            self._fail()
+            if expired.is_set():
+                raise GitTimeout(f"git cat-file timed out after {limit:g} s") from error
+            if isinstance(error, GitError):
+                raise
+            raise GitError("git cat-file --batch stopped") from error
+        finally:
+            with self._lock:
+                self._active = None
+            timer.cancel()
+
+    def _reply(self, stdout: IO[bytes], oid: Sha, max_size: int) -> BlobReply:
+        header = stdout.readline(self.HEADER_LIMIT)
+        if not header.endswith(b"\n"):
+            raise GitError("truncated cat-file header")
+        fields = header[:-1].split(b" ")
+        if fields[0] != oid.hex.encode("ascii"):
+            raise GitError("cat-file answered a different object")
+        if fields[1:] == [b"missing"]:
+            return BlobReply(type="missing", content=None)
+        if len(fields) != 3 or fields[1] not in self.TYPES or not fields[2].isdigit():
+            raise GitError("unexpected cat-file header")
+        size = int(fields[2])
+        if size > max_size:
+            raise GitError("cat-file object is larger than allowed")
+        content = stdout.read(size)
+        if len(content) != size or stdout.read(1) != b"\n":
+            raise GitError("truncated cat-file reply")
+        return BlobReply(type=fields[1].decode("ascii"), content=content)
+
+    def _fail(self) -> None:
+        self._dead = True
+        self.close()
+
+    def close(self) -> None:
+        """End git deterministically; safe to call more than once."""
+        process, self._process = self._process, None
+        if self._finalizer is not None:
+            self._finalizer.detach()
+            self._finalizer = None
+        if process is not None:
+            _end_process(process, self._timeout)
+
+
+def _end_process(process: subprocess.Popen[bytes], wait: float) -> None:
+    """Close both pipes first (so git cannot block writing), then wait, then kill."""
+    for pipe in (process.stdin, process.stdout):
+        if pipe is not None:
+            try:
+                pipe.close()
+            except OSError:
+                pass
+    try:
+        process.wait(timeout=wait)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()

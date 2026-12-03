@@ -9,6 +9,7 @@ Values marked "fixed" change only through an ADR; "configurable" values are over
 from __future__ import annotations
 
 from dataclasses import dataclass, fields
+from fnmatch import fnmatchcase
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,6 +29,9 @@ class IngestPolicy:
     # Each git call is killed after this many seconds and the analysis is `incomplete`.
     # ADR-0002 (D2).
     git_timeout_seconds: int = 60
+    # Whole lifetime of one snapshot's cat-file reader; each read also gets at most
+    # git_timeout_seconds. ADR-0019.
+    git_batch_seconds: int = 600
     # Characters of git's first stderr line kept, as printable ASCII, in a GitError; stderr
     # is never echoed raw. ADR-0018.
     git_error_excerpt_chars: int = 200
@@ -71,3 +75,36 @@ class RolePolicy:
 
 
 DEFAULT_ROLES = RolePolicy()
+
+
+@dataclass(frozen=True, slots=True)
+class IndexPolicy:
+    """Files never indexed or parsed (DATA_MODEL §10 `exclude`, SPEC §5 F2, ADR-0004).
+
+    ``exclude_dirs`` are globs matched against each parent directory name;
+    ``exclude`` holds configured globs matched against the whole path (C7.5, ADR-0010).
+    """
+
+    exclude_dirs: tuple[str, ...] = (
+        ".git",
+        ".venv",
+        "venv",
+        "env",
+        ".tox",
+        ".nox",
+        "build",
+        "dist",
+        "node_modules",
+        "__pycache__",
+        "*.egg-info",
+    )
+    exclude: tuple[str, ...] = ()
+
+    def excluded(self, path: str) -> bool:
+        *parents, _ = path.split("/")
+        if any(fnmatchcase(part, glob) for part in parents for glob in self.exclude_dirs):
+            return True
+        return any(fnmatchcase(path, glob) for glob in self.exclude)
+
+
+DEFAULT_INDEX = IndexPolicy()

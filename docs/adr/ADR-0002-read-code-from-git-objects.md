@@ -1,6 +1,6 @@
 # ADR-0002 Read analysed code from git objects only
 
-Status: accepted · Date: 2026-12-03 · Chunk: C1.6
+Status: accepted; its `subprocess.run(input=…)` batch rule is superseded by ADR-0019 · Date: 2026-12-03 · Chunk: C1.6
 
 ## Context
 D2 asks how PRScope obtains file contents at the merge-base and the head. Inputs are hostile (HC2): symlinks, odd bytes in names, size bombs. Outputs must be byte-identical (HC4). A6 needs both snapshots. SPEC §4 parses a head checkout. THREAT_MODEL T5–T7 apply.
