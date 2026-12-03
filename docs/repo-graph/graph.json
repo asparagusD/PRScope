@@ -996,6 +996,41 @@
       ]
     },
     {
+      "id": "tests/integration/test_gate_g2.py",
+      "layer": "tests",
+      "purpose": "Gate G2 checks: tripwire checkout never imported or run (sys.modules and sentinel), no analysed content in any output, records for every IR worked example, the depth limit through the pipeline, zero reparses of a second snapshot",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "ast",
+        "collections.abc",
+        "json",
+        "os",
+        "pathlib",
+        "prscope.analysis.imports",
+        "prscope.analysis.imports.extract_imports",
+        "prscope.analysis.parse_cache",
+        "prscope.analysis.parser",
+        "prscope.analysis.parser.parse_module",
+        "prscope.git.snapshot",
+        "prscope.model.diagnostics",
+        "prscope.model.ids",
+        "prscope.pipeline",
+        "prscope.pipeline.analyze",
+        "prscope.pipeline.parse_snapshot",
+        "pytest",
+        "subprocess",
+        "support.catalogue",
+        "support.goldens",
+        "support.goldens.cli",
+        "support.repo_builder",
+        "support.repo_builder.build",
+        "support.repo_builder.large_synthetic",
+        "sys",
+        "textwrap"
+      ]
+    },
+    {
       "id": "tests/integration/test_parse_stage.py",
       "layer": "tests",
       "purpose": "Tests the parse stage over git snapshots: each distinct blob parsed once across base and head, a syntax error leaves other outcomes intact, refused files skipped, byte budget, only",
@@ -1015,6 +1050,36 @@
       ]
     },
     {
+      "id": "tests/property/__init__.py",
+      "layer": "tests",
+      "purpose": "Package marker for the Hypothesis property tests"
+    },
+    {
+      "id": "tests/property/test_parse.py",
+      "layer": "tests",
+      "purpose": "Parse totality under Hypothesis: arbitrary bytes, mutated valid sources and deep near-Python text never raise out of parse_module, the extractor or the cache",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "ast",
+        "hypothesis",
+        "hypothesis.given",
+        "hypothesis.settings",
+        "hypothesis.strategies",
+        "pathlib",
+        "prscope",
+        "prscope.analysis.imports",
+        "prscope.analysis.imports.extract_imports",
+        "prscope.analysis.parse_cache",
+        "prscope.analysis.parser",
+        "prscope.analysis.parser.parse_module",
+        "prscope.model.diagnostics",
+        "prscope.model.ids",
+        "prscope.model.imports",
+        "support.catalogue"
+      ]
+    },
+    {
       "id": "tests/support/__init__.py",
       "layer": "tests",
       "purpose": "Marks tests/support as a package of shared test helpers"
@@ -1022,7 +1087,7 @@
     {
       "id": "tests/support/catalogue.py",
       "layer": "tests",
-      "purpose": "Fixture catalogue (pair, fan-in, chain, no-python-change, multi-change, deleted and renamed modules, hostile-paths, syntax-error, hostile-content, conditional-imports, dynamic-imports) with expected changes, parse results, contexts and SPEC blast radius",
+      "purpose": "Fixture catalogue (pair, fan-in, chain, no-python-change, multi-change, deleted and renamed modules, hostile-paths, syntax-error, hostile-content, conditional-imports, dynamic-imports, tripwire, deep-limit) with expected changes, parse results, contexts and SPEC blast radius",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1515,6 +1580,33 @@
         "prscope.reporting.text.markdown_code",
         "prscope.reporting.text.terminal",
         "pytest"
+      ]
+    },
+    {
+      "id": "tools/bench_parse.py",
+      "layer": "tools",
+      "purpose": "Benchmark of the parse stage on large_synthetic: best-of-N head parse, tracemalloc heap peak, and files reparsed for a second snapshot of the same commit",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "argparse",
+        "os",
+        "pathlib",
+        "platform",
+        "prscope.analysis.parse_cache",
+        "prscope.git",
+        "prscope.git.runner",
+        "prscope.git.snapshot",
+        "prscope.model.ids",
+        "prscope.pipeline",
+        "prscope.pipeline.parse_snapshot",
+        "support.repo_builder",
+        "support.repo_builder.build",
+        "support.repo_builder.large_synthetic",
+        "sys",
+        "tempfile",
+        "time",
+        "tracemalloc"
       ]
     },
     {
@@ -2388,6 +2480,66 @@
       "kind": "fixture"
     },
     {
+      "from": "tests/integration/test_gate_g2.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g2.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g2.py",
+      "to": "src/prscope/analysis/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g2.py",
+      "to": "src/prscope/analysis/parse_cache.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g2.py",
+      "to": "src/prscope/analysis/parser.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g2.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g2.py",
+      "to": "src/prscope/git/snapshot.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g2.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g2.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g2.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g2.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g2.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
       "from": "tests/integration/test_parse_stage.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -2446,6 +2598,56 @@
       "from": "tests/integration/test_parse_stage.py",
       "to": "tests/conftest.py",
       "kind": "fixture"
+    },
+    {
+      "from": "tests/property/test_parse.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/property/test_parse.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/property/test_parse.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/property/test_parse.py",
+      "to": "src/prscope/analysis/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/property/test_parse.py",
+      "to": "src/prscope/analysis/parse_cache.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/property/test_parse.py",
+      "to": "src/prscope/analysis/parser.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/property/test_parse.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/property/test_parse.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/property/test_parse.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/property/test_parse.py",
+      "to": "src/prscope/model/imports.py",
+      "kind": "python"
     },
     {
       "from": "tests/support/catalogue.py",
@@ -3085,6 +3287,51 @@
     {
       "from": "tests/unit/reporting/test_text.py",
       "to": "src/prscope/reporting/text.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_parse.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench_parse.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench_parse.py",
+      "to": "src/prscope/analysis/parse_cache.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_parse.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench_parse.py",
+      "to": "src/prscope/git/runner.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_parse.py",
+      "to": "src/prscope/git/snapshot.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_parse.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench_parse.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_parse.py",
+      "to": "src/prscope/pipeline.py",
       "kind": "python"
     },
     {

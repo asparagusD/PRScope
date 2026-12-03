@@ -18,6 +18,16 @@ Measured with `uv run --locked python tools/bench_snapshot.py --modules 5000 --r
 |---|---|---|---|
 | 5,000 | 0.036 s | 0.481 s | 1.789 s |
 
+## Parse stage (C4.G, gate G2)
+
+Measured with `uv run --locked python tools/bench_parse.py --modules 5000 --repeat 3`, on `large_synthetic(5000, seed=1)`: 5,250 Python files, 4,629 distinct blobs, 10,337 import records. Machine: AMD Ryzen 5 5600X, 32 GB RAM, Windows 11 Pro (build 26300), Python 3.11.9, git 2.54.0.windows.1. Commit eabdc31 plus the C4.G benchmark tool.
+
+| Modules | Parse the head snapshot (open, read every file, parse, extract; best of 3) | Python heap peak (tracemalloc, one run) | Second snapshot of the same commit, same cache |
+|---|---|---|---|
+| 5,000 | 2.615 s | 5.6 MiB | 0 files parsed; 2.146 s, all of it listing and reading blobs |
+
+The heap peak is Python allocations only (tracemalloc), not process RSS. Trees are dropped after each file, and the cache holds outcomes only.
+
 ## Peak memory (MiB)
 
 | Modules | Peak RSS | Commit | Machine |

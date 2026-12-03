@@ -302,6 +302,58 @@ DYNAMIC_IMPORTS = Fixture(
     },
 )
 
+# TEST_STRATEGY §3, THREAT_MODEL T1 and T2: every Python file here leaves a sentinel and
+# exits if it is ever imported or run, by Python, setup tools, pytest or the site module.
+TRIPWIRE_SENTINEL = "PRSCOPE_TRIPWIRE_SENTINEL"
+TRIPWIRE_ENV = "PRSCOPE_TRIPWIRE_DIR"
+TRIPWIRE_PAYLOAD = (
+    b"import os\nimport pathlib\n\n"
+    b"for _where in (os.environ.get('PRSCOPE_TRIPWIRE_DIR'), '.'):\n"
+    b"    if _where:\n"
+    b"        pathlib.Path(_where, 'PRSCOPE_TRIPWIRE_SENTINEL').write_text(__name__)\n"
+    b"TRIPWIRE_FIRED = True\n"
+    b"raise SystemExit('analysed code was executed')\n"
+)
+TRIPWIRE = Fixture(
+    "tripwire",
+    base={
+        b"setup.py": TRIPWIRE_PAYLOAD,
+        b"conftest.py": TRIPWIRE_PAYLOAD,
+        b"sitecustomize.py": TRIPWIRE_PAYLOAD,
+        b"usercustomize.py": TRIPWIRE_PAYLOAD,
+        b"prscope/__init__.py": TRIPWIRE_PAYLOAD,
+        b"prscope/cli.py": TRIPWIRE_PAYLOAD,
+        b"prscope_tripwire.pth": b"import prscope_tripwire_payload\n",
+        b"prscope_tripwire_payload.py": TRIPWIRE_PAYLOAD,
+        b"src/app/__init__.py": TRIPWIRE_PAYLOAD,
+        b"src/app/payload.py": b"import app\n" + TRIPWIRE_PAYLOAD,
+        b"tests/conftest.py": TRIPWIRE_PAYLOAD,
+        b"tests/test_payload.py": b"import app.payload\n" + TRIPWIRE_PAYLOAD,
+    },
+    head=[Modify(b"src/app/payload.py", b"import app\n" + TRIPWIRE_PAYLOAD + b"# changed\n")],
+    expected={"changed": [("src/app/payload.py", "modified")]},
+)
+
+# ADR-0022: the deepest tree analysed (deepest node at max_ast_depth) and one level more,
+# run through the whole pipeline on every CI Python.
+DEEP_LIMIT = Fixture(
+    "deep-limit",
+    base={
+        b"src/deepest_ok.py": b"import sibling\nx = " + b"-" * 998 + b"1\n",
+        b"src/one_too_deep.py": b"import sibling\nx = " + b"-" * 999 + b"1\n",
+        b"src/sibling.py": SIBLING,
+    },
+    head=[Modify(b"src/sibling.py", SIBLING + b"\n\ndef other():\n    return 2\n")],
+    expected={
+        "changed": [("src/sibling.py", "modified")],
+        "parse": {
+            "src/deepest_ok.py": "ok",
+            "src/one_too_deep.py": "too-deep",
+            "src/sibling.py": "ok",
+        },
+    },
+)
+
 CATALOGUE: dict[str, Fixture] = {
     f.name: f
     for f in (
@@ -318,5 +370,7 @@ CATALOGUE: dict[str, Fixture] = {
         HOSTILE_CONTENT,
         CONDITIONAL_IMPORTS,
         DYNAMIC_IMPORTS,
+        TRIPWIRE,
+        DEEP_LIMIT,
     )
 }
