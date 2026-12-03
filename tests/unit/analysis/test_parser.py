@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 from prscope.analysis import parser
+from prscope.analysis.parse_cache import ParseCache
 from prscope.analysis.parser import PLACEHOLDER_FILENAME, parse_module
 from prscope.git.snapshot import Snapshot
 from prscope.model.diagnostics import REMEDY, Code, Diagnostic
@@ -67,17 +68,23 @@ def test_one_hundred_thousand_nested_parentheses_are_refused() -> None:
 
 
 @pytest.mark.parametrize(
-    ("data", "detail"),
+    "data",
     [
-        (b"x = " + b"a+" * 100_000 + b"a\n", "RecursionError"),
-        (b"x = a" + b".b" * 100_000 + b"\n", "RecursionError"),
-        (b"x = " + b"-" * 100_000 + b"1\n", "MemoryError"),
-        (b"x = " + b"not " * 100_000 + b"1\n", "MemoryError"),
+        b"x = " + b"a+" * 100_000 + b"a\n",
+        b"x = a" + b".b" * 100_000 + b"\n",
+        b"x = " + b"-" * 100_000 + b"1\n",
+        b"x = " + b"not " * 100_000 + b"1\n",
     ],
 )
-def test_parser_depth_limits_become_too_deep(data: bytes, detail: str) -> None:
-    failure = _failure(data)
-    assert (failure.code, failure.line, failure.detail) == (Code.TOO_DEEP, None, detail)
+def test_parser_depth_limits_become_too_deep(data: bytes) -> None:
+    # Where the refusal happens depends on the platform (likely its C stack): Windows raises
+    # RecursionError or MemoryError inside ast.parse, while Linux 3.15 parses all 100,000
+    # levels (CI run 47157835062) and max_ast_depth refuses the tree (ADR-0022). The
+    # verdict is the same everywhere: too-deep, and no exception escapes.
+    outcome = ParseCache().outcome(Sha("0" * 40), data)
+    assert not isinstance(outcome, Diagnostic)
+    assert [(d.code, d.line) for d in outcome.diagnostics] == [(Code.TOO_DEEP, None)]
+    assert outcome.diagnostics[0].detail in {"RecursionError", "MemoryError", "max_ast_depth"}
 
 
 def test_deep_inputs_never_crash_the_interpreter() -> None:

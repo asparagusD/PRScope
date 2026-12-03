@@ -15,6 +15,14 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 
 ## Entries
 
+## 2026-12-03 · C4.G · a deep-nesting test failed on Linux with Python 3.15 only
+- Reproduce: PR 4, CI run 47157835062, ubuntu-latest with Python 3.15.2: `test_parser_depth_limits_become_too_deep` failed for the 100,000-level `+` and attribute chains, with "expected the parse to be refused". `ast.parse` returned a Module. The Windows legs and 3.11 passed.
+- Layer: tests (parser behaviour assumed by a C4.2 test).
+- Hypotheses: (1) recent CPython bounds the parser by the actual C stack, larger on Linux, so the 100,000-level chains parse there: consistent with the log, cause not verified against CPython sources (a Module was returned, no crash, and the child-process crash test passed on the same leg). (2) A product fault: refuted. The same input through the parse cache is refused by `max_ast_depth` (ADR-0022) on every platform.
+- Root cause: the C4.2 test pinned which layer refuses deep input (the parser's exception) instead of the verdict. Before ADR-0022 nothing after the parser would have refused it, so on Linux 3.15 such a file would have been analysed with a 100,000-deep tree.
+- Fix: the test asserts the end-to-end verdict through `ParseCache.outcome`: `too-deep`, with the detail naming the parser's exception or `max_ast_depth`. ADR-0022's context records the Linux fact. Commit: `fix(tests): assert the too-deep verdict, not the layer that gives it`.
+- Recognize it next time: a parser-limit test that passes on Windows and fails on Linux with a newer Python.
+
 ## 2026-12-03 · C2.1 · graph-check failed on the web rules as soon as src/prscope existed
 - Reproduce: after `uv init` added `src/prscope/`, `python tools/dev.py graph-check` printed "rule matches no file" for "plot is independent of the explorer and the site" and "web/src never imports the site", then `graph-check FAIL`.
 - Layer: tooling (tools/repo_graph/check.py).

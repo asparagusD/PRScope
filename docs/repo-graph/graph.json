@@ -1393,6 +1393,7 @@
         "collections.abc",
         "pathlib",
         "prscope.analysis",
+        "prscope.analysis.parse_cache",
         "prscope.analysis.parser",
         "prscope.analysis.parser.parse_module",
         "prscope.git.snapshot",
@@ -2973,6 +2974,11 @@
       "from": "tests/unit/analysis/test_parser.py",
       "to": "src/prscope/analysis/__init__.py",
       "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_parser.py",
+      "to": "src/prscope/analysis/parse_cache.py",
+      "kind": "python"
     },
     {
       "from": "tests/unit/analysis/test_parser.py",

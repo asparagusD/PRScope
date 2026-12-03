@@ -9,6 +9,7 @@ Measured (child-process probe, five chain shapes, default recursion limit). The 
 - 3.11.9: 2,985 from a shallow stack, but only 582 from 800 frames deep. The ceiling there is about 3 × (recursion limit − stack depth).
 - 3.12.13: 2,995 at either depth.
 - 3.14.3: 5,966 for unary and `not` chains, 37,202 for binary, attribute and call chains.
+- Those are Windows numbers. On Linux, CPython 3.15.2 parses 100,000-level binary and attribute chains (CI run 47157835062), likely because recent CPython bounds the parser by the real C stack, which is larger there (cause not verified against CPython sources). So the platform matters too, and only a cap gives one verdict.
 
 ## Options and tradeoffs
 - **(A) 200, as the table said.** Gain: small trees. Pay: ordinary long `+` chains become not-analysed, losing their edges and triggering ADR-0009's truncated floor.
