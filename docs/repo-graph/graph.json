@@ -570,6 +570,23 @@
       ]
     },
     {
+      "id": "src/prscope/analysis/roots.py",
+      "layer": "analysis",
+      "purpose": "Source roots, projects and the module index from one snapshot's file paths: A32 default roots with . last, bad-root and missing roots, project by longest root, search order, own name, per-root dotted names with package-over-module and namespace portions, unimportable files, ambiguity per search order",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "dataclasses.field",
+        "keyword",
+        "prscope.model.diagnostics",
+        "prscope.model.paths",
+        "prscope.model.policy"
+      ]
+    },
+    {
       "id": "src/prscope/cli.py",
       "layer": "cli",
       "purpose": "Command-line entry point: analyze, changes and imports subcommands, --version, one-line errors, exit codes 0/1/2 (SPEC 6, A17); hands PATH and SYSTEMROOT to the git runner (ADR-0018)",
@@ -1031,6 +1048,24 @@
       ]
     },
     {
+      "id": "tests/integration/test_index_fixtures.py",
+      "layer": "tests",
+      "purpose": "Tests that the head module index of each resolution fixture (src-layout, init-packages, namespace-packages, monorepo-two-projects), read from git, equals its catalogue table",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "prscope.analysis.roots",
+        "prscope.analysis.roots.build_layout",
+        "prscope.git.snapshot",
+        "prscope.model.ids",
+        "prscope.model.paths",
+        "pytest",
+        "support.catalogue",
+        "support.repo_builder"
+      ]
+    },
+    {
       "id": "tests/integration/test_parse_stage.py",
       "layer": "tests",
       "purpose": "Tests the parse stage over git snapshots: each distinct blob parsed once across base and head, a syntax error leaves other outcomes intact, refused files skipped, byte budget, only",
@@ -1087,7 +1122,7 @@
     {
       "id": "tests/support/catalogue.py",
       "layer": "tests",
-      "purpose": "Fixture catalogue (pair, fan-in, chain, no-python-change, multi-change, deleted and renamed modules, hostile-paths, syntax-error, hostile-content, conditional-imports, dynamic-imports, tripwire, deep-limit) with expected changes, parse results, contexts and SPEC blast radius",
+      "purpose": "Fixture catalogue (pair, fan-in, chain, no-python-change, multi-change, deleted and renamed modules, hostile-paths, syntax-error, hostile-content, conditional-imports, dynamic-imports, tripwire, deep-limit, src-layout, init-packages, namespace-packages, monorepo-two-projects) with expected changes, parse results, contexts, module-index tables and SPEC blast radius",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1408,6 +1443,23 @@
         "support.repo_builder",
         "sys",
         "warnings"
+      ]
+    },
+    {
+      "id": "tests/unit/analysis/test_roots.py",
+      "layer": "tests",
+      "purpose": "Tests IMPORT_RESOLUTION sections 2, 3 and 9 row by row: default and configured roots, bad and missing roots, projects and search order, own name, dotted names, unimportable files, namespace portions, precedence, exclusions, ambiguity, order independence",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "hypothesis",
+        "hypothesis.given",
+        "hypothesis.strategies",
+        "prscope.analysis.roots",
+        "prscope.analysis.roots.build_layout",
+        "prscope.analysis.roots.module_name",
+        "prscope.model.diagnostics",
+        "prscope.model.paths"
       ]
     },
     {
@@ -1933,6 +1985,31 @@
     },
     {
       "from": "src/prscope/analysis/parser.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/roots.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/roots.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/roots.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/roots.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/roots.py",
       "to": "src/prscope/model/policy.py",
       "kind": "python"
     },
@@ -2542,6 +2619,51 @@
       "kind": "fixture"
     },
     {
+      "from": "tests/integration/test_index_fixtures.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_index_fixtures.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_index_fixtures.py",
+      "to": "src/prscope/analysis/roots.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_index_fixtures.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_index_fixtures.py",
+      "to": "src/prscope/git/snapshot.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_index_fixtures.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_index_fixtures.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_index_fixtures.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_index_fixtures.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
       "from": "tests/integration/test_parse_stage.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -3025,6 +3147,41 @@
       "from": "tests/unit/analysis/test_parser.py",
       "to": "tests/conftest.py",
       "kind": "fixture"
+    },
+    {
+      "from": "tests/unit/analysis/test_roots.py",
+      "to": "README.md",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/unit/analysis/test_roots.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_roots.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_roots.py",
+      "to": "src/prscope/analysis/roots.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_roots.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_roots.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_roots.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
     },
     {
       "from": "tests/unit/git/test_changes.py",

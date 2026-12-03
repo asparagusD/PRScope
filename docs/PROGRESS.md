@@ -55,7 +55,7 @@ Gate: G2 (never throws, never executes): **G2: PASS** (2026-12-03, docs/TEST_REP
 ## C5 resolution and graph
 Time: planned 8 / actual —
 Gate: G3 (the product's engine agrees with tools/repo_graph on every Python edge of this repository)
-- [ ] C5.1 roots + module index
+- [x] C5.1 roots + module index. `analysis/roots.py` follows A32 (src is a default root when it holds `.py` files and has no `src/__init__.py`), not the brief's "when it holds Python packages". `RootsConfig` is a plain value until C7.5 reads it from the merge-base. A configured root absent from one snapshot is set aside in `missing_roots`; `bad-root` for a root missing from both snapshots is the pipeline's to emit (C5.5). Ambiguity is recorded per search order (shared, and each project's).
 - [ ] C5.2 absolute imports
 - [ ] C5.3 relative imports
 - [ ] C5.4 dependency graph
@@ -199,6 +199,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **C5.1 over the ~200-line rule:** about 780 hand-written lines (roots 230, unit tests 210, fixture test 65, catalogue fixtures and index tables 270). The C5.1 brief fixed it as one commit.
 - **C4.1–C4.3 PROGRESS lines garbled:** 4b02b41, 9645dad and 0378710 wrote their C4 tick lines through PowerShell `python -c`, whose backtick escapes turned code spans into control characters (`\b`, `\a`) or dropped the backticks. Rewritten in the G2 verdict commit; a control-character scan of every tracked text file now finds none.
 - **C4.5 over the ~200-line rule:** about 560 hand-written lines (pipeline 110, cache 45, renderer 90, cli 30, report 10, tests 240, goldens tooling 15), plus 105 lines of reviewed goldens. The C4.5 brief fixed it as one commit.
 - **C4.4b over the ~200-line rule:** about 430 hand-written lines (aliases 85, dynamic 90, walker changes 60, tests 200). Splitting further would separate the dynamic-call reader from its tests.
