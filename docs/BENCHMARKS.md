@@ -10,6 +10,14 @@ Measured with `python tools/dev.py bench` (arrives in a later chunk) on generate
 | 1,000 | | | | | | | | |
 | 5,000 | | | | | | | | |
 
+## Git layer (C3.G, gate G1)
+
+Measured with `uv run --locked python tools/bench_snapshot.py --modules 5000 --repeat 3`, on `large_synthetic(5000, seed=1)` (5,250 Python files including package `__init__.py`, 216,044 bytes). Each number is the best of 3 runs. Machine: AMD Ryzen 5 5600X, 32 GB RAM, Windows 11 Pro (build 26300), Python 3.11.9, git 2.54.0.windows.1. Commit d4af6b3.
+
+| Modules | Changed files (merge-base, diff, numstat) | Tree listing and Python file list | Read every Python file (one `cat-file --batch`, 5,250 reads) |
+|---|---|---|---|
+| 5,000 | 0.036 s | 0.481 s | 1.789 s |
+
 ## Peak memory (MiB)
 
 | Modules | Peak RSS | Commit | Machine |

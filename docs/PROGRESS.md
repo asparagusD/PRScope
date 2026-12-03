@@ -34,13 +34,13 @@ Time: planned 5 (1.5 in the close brief) / actual 0.6 (about 36 min). Measured f
 
 ## C3 git layer
 Time: planned 6 / actual —
-Gate: G1
+Gate: G1 (exact and injection-proof): **G1: PASS** (2026-12-03, docs/TEST_REPORT.md; CI run 47134061841 green on ubuntu and windows × Python 3.11 and 3.15)
 - [x] C3.1 model types. Deviation from the C3.1 brief, kept to ADR-0002, DATA_MODEL §1 and THREAT_MODEL T5 after a second opinion: paths decode as strict UTF-8 (not surrogateescape) and a newline or other C0 control character gives `path-rejected`; the policy lives in `model/policy.py`, not `src/prscope/policy.py` (ARCHITECTURE layer table, repo-graph reporting rule).
 - [x] C3.2 git runner (ADR-0018: `--attr-source` on the empty tree, git 2.43.0 or newer; the dubious-ownership retry is not verified locally).
 - [x] C3.3 changes. Decided: `x.py` renamed to `x.txt` stays one `renamed` record (is_python true, role of `x.py`), a deletion for Python by its old side; role comes from the regular-file side, so a `.py` turned symlink keeps its source role with `symlink-skipped` (ADR-0007), while symlink- or submodule-only entries are `other`.
 - [x] C3.4 snapshots (ADR-0019: one long-lived `cat-file --batch` per snapshot, superseding ADR-0002's `subprocess.run(input=)` rule; `python_files(first=…)` takes the ADR-0007 order from C3.5).
 - [x] C3.5 CLI wiring (report schema 0.2; goldens for multi-change and renamed-module via `dev.py goldens --update`).
-- [ ] C3.G gate G1
+- [x] C3.G gate G1
 
 ## C4 parsing
 Time: planned 6 / actual —

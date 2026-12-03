@@ -7,7 +7,7 @@ Status values: `pass`, `fail`, `not run`, `not verified`. Evidence is a command 
 | Gate | Chunk | Verdict | Evidence |
 |---|---|---|---|
 | G0 | C1.G | **pass** | see "G0 evidence" below |
-| G1 | C3.G | not run | |
+| G1 | C3.G | **pass** | see "G1 evidence" below; CI run 47134061841 |
 | G2 | C4.G | not run | |
 | G3 | C5.G | not run | |
 | G4 | C6.G | not run | |
@@ -40,6 +40,65 @@ Pass conditions from TEST_STRATEGY.md §5:
    - The forbidden-word and secret scans on the staged diff are clean.
 
 Verdict: **G0: PASS.** Implementation may start (C2). The facts not yet checked are listed under "Not verified".
+
+## G1 evidence (2026-12-03)
+
+The gate tests are in `tests/integration/test_gate_g1.py` (commit d4af6b3). Each item below names the test that proves it.
+
+1. **The change list equals an independent computation.** `test_every_fixture_matches_an_independent_computation` covers all 9 catalogue fixtures in SHA-1 and SHA-256 (18 cases). The independent side:
+   - uses the builder's own git helper with a different environment;
+   - runs plain `merge-base` and `diff --name-status -z -M50%`;
+   - parses the result separately and restates the path rules independently.
+
+   It compares the merge-base, every (kind, path, old path), the `path-rejected` count and `is_python`.
+2. **Hostile paths round-trip byte for byte.** `test_hostile_paths_round_trip_byte_for_byte`: the 8 acceptable names of `hostile-paths` come back identical through:
+   - `changed_files`;
+   - the snapshot listing and blob reads;
+   - `report.json`;
+   - `prscope changes`.
+
+   The newline name and the invalid UTF-8 name are `path-rejected`.
+3. **No path in a shell string.** `test_no_path_is_ever_part_of_a_shell_string` parses every file under `src/` with `ast`:
+   - every `shell=` is the constant `False`;
+   - there is no `os.system` or `os.popen`;
+   - `subprocess.run` and `Popen` appear only in `git/runner.py`, and always on the `argv` list built there.
+
+   `python tools/dev.py static-only`: `static-only OK: 22 files, 0 offenders`.
+4. **Refs are rejected before any other git command runs.**
+   - `test_option_like_or_spaced_refs_run_no_git_at_all`: `--upload-pack=touch x`, `-n1`, `a b` and `main<TAB>tab` start no process at all.
+   - `test_a_blob_id_is_rejected_before_any_other_git_command`: a blob id fails at `rev-parse --verify --end-of-options <id>^{commit}`, and no `diff`, `merge-base`, `ls-tree`, `cat-file` or `rev-list` runs.
+   - The runner unit tests reject non-hex and dash-leading values.
+5. **No file content is read from the working tree.** `test_no_content_is_read_from_the_working_tree`: the `fan-in` report is byte-identical in four states:
+   - from the bare repository;
+   - from a checkout;
+   - from the checkout with every work-tree file overwritten and `* -diff` written to `.gitattributes`;
+   - from the checkout with everything except `.git` deleted.
+
+   The runner test `test_pr_and_home_attributes_do_not_steer_git` shows plain git printing `-` under the same attributes, while the runner prints `2 1`.
+6. **A symlink to `/etc/passwd` is never opened.** `test_a_symlink_to_etc_passwd_is_never_opened`: with `open`, `io.open` and `os.open` guarded and blob reads recorded, symlinks to `/etc/passwd` and `../../.git/config` are never opened and never requested by blob id. Each gets `symlink-skipped`.
+7. **Other TEST_STRATEGY G1 conditions.**
+   - `test_rename_limit_and_behind_base`: 1,200 edited renames give `rename-limit-hit`, and a head 3 commits behind base gives `behind_base` 3.
+   - Criss-cross history gives `multiple-merge-bases` (`tests/unit/git/test_changes.py`).
+   - The batch reader handles `missing` and refuses a reply for another id (`test_the_batch_reader_checks_the_echoed_id`).
+   - Two runs give identical reports.
+8. **Benchmark at 5,000 modules.** docs/BENCHMARKS.md, "Git layer": changed files 0.036 s, listing 0.481 s, reading all 5,250 Python files 1.789 s, each the best of 3.
+9. **Checks.**
+   - Local `python tools/dev.py verify`: OK, 293 passed.
+   - `graph-check OK: 636 files, 191 edges, 0 without purpose, 0 stale outputs, 0 forbidden edges (8 rules)`.
+   - CI run 47134061841 on PR 3 at d4af6b3 (git 2.56.1 on Linux, 2.56.1.windows.1 on Windows):
+
+| CI leg | Result |
+|---|---|
+| ubuntu-latest, Python 3.11 | `293 passed in 10.14s`, `verify OK: 6 steps` |
+| ubuntu-latest, Python 3.15 | `293 passed in 9.51s`, `verify OK: 6 steps` |
+| windows-latest, Python 3.11 | `293 passed in 91.55s`, `verify OK: 6 steps` |
+| windows-latest, Python 3.15 | `293 passed in 104.78s`, `verify OK: 6 steps` |
+
+Scope notes:
+- The `git-hostile` and `symlink-and-submodule` cases are built inside the tests (`commit-tree`, the `listing` fixture), not as catalogue entries. The builder has no merge shapes yet.
+- Snapshot listings are compared exactly on the `listing` fixture (both formats), on `hostile-paths` and on the 5,000-module synthetic repository, not on every catalogue fixture.
+
+Verdict: **G1: PASS.**
 
 ## SPEC §11 test cases
 
@@ -96,3 +155,6 @@ Verdict: **G0: PASS.** Implementation may start (C2). The facts not yet checked 
 | Whether GSAP's licence permits redistribution | the licence text is silent | not needed while GSAP stays in the site only (ADR-0013) |
 | Django's default `tests.py` layout | not read | Django docs before C7.1 (ADR-0008) |
 | Whether `actions/checkout` needs `fetch-depth: 0` for the merge-base | asserted by SPEC §4 only | C8.6 fetch measurement (pre-mortem 6) |
+| The runner's `safe.directory` retry after "dubious ownership" | cannot be reproduced on the development machine | a container job, or a repository owned by another user (ADR-0018) |
+| Whether killing Git for Windows' `cmd\git.exe` launcher leaves the real git running | the development machine resolves `mingw64\bin\git.exe` first | a run with only `cmd` on PATH (ADR-0019) |
+| git-cat-file's flush-per-object behaviour, read word for word | the wording was not re-read in full; tests rely on the behaviour and pass | read git-cat-file `--buffer` text verbatim |
