@@ -137,7 +137,11 @@ Notes:
 - **Structural change, chunk start or a risky edit:** repo-graph.
 - **Docs, GitHub state, a browser check or performance evidence:** mcp-usage.
 - **Architectural choices:** decision-record (writes docs/adr/ADR-<nnnn>-<slug>.md), plus the second-opinion subagent. This covers anything hard to reverse, cross-module, about security or permissions, what a report claims, a policy value or weight, or a new dependency. A small reversible choice goes in the commit's Alternatives line instead.
-- **Guardrails (C0.7):** to be listed when they are added.
+- **Guardrails:**
+  - static-only: reading git, analysed contents or paths, or parsing Python;
+  - honest-impact: src/prscope/analysis, src/prscope/reporting, scoring and user-facing copy;
+  - actions-security: workflows, composite actions and the publisher;
+  - design-review: every UI subchunk.
 - **Explorer and site UI:**
   - impeccable (`/impeccable critique|audit|polish`) and frontend-design;
   - svelte-core-bestpractices for every .svelte file;

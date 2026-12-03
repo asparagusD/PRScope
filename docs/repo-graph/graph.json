@@ -48,6 +48,11 @@
       "purpose": "Licences and notices for the vendored skills, and the list of third-party files kept out of git"
     },
     {
+      "id": ".claude/skills/actions-security/SKILL.md",
+      "layer": "claude",
+      "purpose": "Guardrail skill: two-job workflow security rules (no pull_request_target, least permissions, hostile artifacts, SHA pins, env-only interpolation, token handling)"
+    },
+    {
       "id": ".claude/skills/animate/**",
       "layer": "claude",
       "purpose": "Vendored Emil Kowalski skill (MIT): builds an animation by deciding purpose, tool, properties, curve and interruption",
@@ -85,6 +90,11 @@
       "id": ".claude/skills/decision-record/SKILL.md",
       "layer": "claude",
       "purpose": "Project skill: decide architectural choices yourself with options, checked facts and a second opinion, then write a short ADR in docs/adr/"
+    },
+    {
+      "id": ".claude/skills/design-review/SKILL.md",
+      "layer": "claude",
+      "purpose": "Guardrail skill: UI review steps (design skills, mark grammar, tokens, states, keyboard, reduced motion, themes and widths, text-only rendering, detector)"
     },
     {
       "id": ".claude/skills/design-taste-frontend/**",
@@ -147,6 +157,11 @@
       "files": 1
     },
     {
+      "id": ".claude/skills/honest-impact/SKILL.md",
+      "layer": "claude",
+      "purpose": "Guardrail skill: basis on every claim, weakest-edge paths, no heuristic traversal, allowed and forbidden words, explained score, limitations always"
+    },
+    {
       "id": ".claude/skills/impeccable/**",
       "layer": "claude",
       "purpose": "Vendored Impeccable 4.13.1 skill (Apache-2.0): design critique/audit/polish commands, references and the detector launcher",
@@ -179,6 +194,11 @@
       "layer": "claude",
       "purpose": "Vendored Stageshow 1.1.1 (MIT with exceptions): React kit and Playwright filming scripts for faux product UI demos",
       "files": 366
+    },
+    {
+      "id": ".claude/skills/static-only/SKILL.md",
+      "layer": "claude",
+      "purpose": "Guardrail skill: analysed code is hostile data (ast on bytes, guarded parses, size caps, iterative traversal, safe git runner, NUL parsing, no content in logs)"
     },
     {
       "id": ".claude/skills/svelte-core-bestpractices/**",
