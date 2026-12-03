@@ -150,6 +150,7 @@ RENAMED_MODULE = Fixture(
         "direct": ["src/admin.py"],
         "transitive": [],
         "no_longer_resolves": [("src/admin.py", 1, "auth", "src/auth.py")],
+        "dropped": [],  # users.py followed the rename: auth.py is now authentication.py
     },
 )
 
@@ -171,6 +172,27 @@ RENAMED_MODULE_UPDATED = Fixture(
         "direct": [],
         "transitive": [],
         "no_longer_resolves": [],
+        "dropped": [],
+    },
+)
+
+# ADR-0007: a changed file that stops importing a module gives the information finding
+# import-dropped-in-change; the module it still imports gives none.
+DROPPED_IMPORT = Fixture(
+    "dropped-import",
+    base={
+        b"src/auth.py": b"VALUE = 1\n",
+        b"src/util.py": b"VALUE = 2\n",
+        b"src/billing.py": b"import auth\nimport util\n",
+        b"src/api.py": b"import billing\n",
+    },
+    head=[Modify(b"src/billing.py", b"import auth\n")],
+    expected={
+        "changed": [("src/billing.py", "modified")],
+        "direct": ["src/api.py"],
+        "transitive": [],
+        "no_longer_resolves": [],
+        "dropped": [("src/billing.py", "util", "src/util.py")],
     },
 )
 
@@ -1114,6 +1136,7 @@ CATALOGUE: dict[str, Fixture] = {
         DELETED_MODULE_UNUSED,
         RENAMED_MODULE,
         RENAMED_MODULE_UPDATED,
+        DROPPED_IMPORT,
         RENAMED_MODULE_SAME_NAME,
         ROOTS_MOVED,
         HOSTILE_PATHS,

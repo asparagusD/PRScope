@@ -24,6 +24,7 @@ FIXTURES = (
     "renamed-module-updated",
     "renamed-module-same-name",
     "roots-moved",
+    "dropped-import",
 )
 
 
@@ -50,6 +51,12 @@ def test_dependents_and_findings_match_the_catalogue(
     gone = [f for f in view.findings if f.code is FindingCode.IMPORT_NO_LONGER_RESOLVES]
     assert [_row(f) for f in gone] == expected["no_longer_resolves"]
     assert all(f.severity == "notice" for f in gone)
+    dropped = [f for f in view.findings if f.code is FindingCode.IMPORT_DROPPED_IN_CHANGE]
+    rows = [
+        (f.subject.value, dict(f.evidence)["module"], dict(f.evidence)["target"]) for f in dropped
+    ]
+    assert rows == expected.get("dropped", [])
+    assert all(f.severity == "info" for f in dropped)
 
 
 def test_a_stale_importer_of_a_deleted_module_leads_back_to_its_ghost(

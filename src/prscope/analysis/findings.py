@@ -12,6 +12,11 @@ twice: at head with the head layout, and at the merge-base with the merge-base's
 file at head are resolved again. The importer must exist at the merge-base (its old path
 when it was renamed); a file added in the pull request has nothing that "no longer" holds.
 
+``import-dropped-in-change`` (information): a changed file that, at the merge-base,
+imported a repository file it no longer imports at head. Its merge-base parse is one of the
+few the merge-base needs (ADR-0007: changed Python files only). A target that was renamed in
+the pull request counts as kept when the file now imports its new path.
+
 Package-init targets (an ancestor ``__init__.py``) are not counted: the import itself may
 still resolve. The merge-base resolution uses the head's ``__init__`` bindings, which only
 choose between submodule and attribute, never whether a name is internal.
@@ -30,7 +35,7 @@ from prscope.analysis.roots import Layout
 from prscope.model.impact import Finding, FindingCode
 from prscope.model.imports import ParseOutcome
 from prscope.model.paths import RepoPath
-from prscope.model.resolution import Resolution, Status, Target, Via
+from prscope.model.resolution import EdgeKind, Resolution, Status, Target, Via
 
 
 def roots_changed(base: Layout, head: Layout) -> bool:
@@ -116,4 +121,46 @@ def no_longer_resolves(
                     tuple(sorted(evidence)),
                 )
             )
+    return sorted(found, key=lambda finding: finding.sort_key)
+
+
+def dropped_in_change(
+    head: GraphResult,
+    head_outcomes: Mapping[RepoPath, ParseOutcome],
+    base_outcomes: Mapping[RepoPath, ParseOutcome],
+    head_layout: Layout,
+    base_layout: Layout,
+    changed: Mapping[RepoPath, RepoPath],
+    renamed: Mapping[RepoPath, RepoPath],
+) -> list[Finding]:
+    """One ``import-dropped-in-change`` finding per repository file a changed file stopped
+    importing, sorted. ``changed`` maps a changed file's head path to its merge-base path
+    (files present at both); ``renamed`` maps a renamed file's old path to its new one."""
+    nodes = {node.path: node for node in head.graph.nodes}
+    bindings = {path: outcome.flags.bindings for path, outcome in head_outcomes.items()}
+    bindings.update({path: outcome.flags.bindings for path, outcome in base_outcomes.items()})
+    moved = roots_changed(base_layout, head_layout)
+    found: set[Finding] = set()
+    for path, before_path in sorted(changed.items()):
+        before = base_outcomes.get(before_path)
+        node = nodes.get(path)
+        if before is None or not before.analysed or node is None or node.status != "parsed":
+            continue
+        now = {e.dst for e in head.graph.edges_from(path) if e.kind is EdgeKind.IMPORT}
+        reported: set[RepoPath] = set()
+        for record in before.imports:
+            then = resolve(record, before_path, base_layout, bindings=bindings)
+            for target in _real(then.targets, frozenset()):
+                kept = target.path in now or renamed.get(target.path) in now
+                if kept or target.path in reported or target.path == path:
+                    continue
+                reported.add(target.path)
+                evidence = [("module", then.module), ("target", target.path.value)]
+                if moved:
+                    evidence.append(("roots_changed", "true"))
+                found.add(
+                    Finding(
+                        FindingCode.IMPORT_DROPPED_IN_CHANGE, "info", path, tuple(sorted(evidence))
+                    )
+                )
     return sorted(found, key=lambda finding: finding.sort_key)

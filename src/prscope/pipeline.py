@@ -20,7 +20,7 @@ from pathlib import Path
 from prscope import __version__
 from prscope.analysis.changeset import blast_radius, ghost_paths, structural_findings
 from prscope.analysis.classify import role
-from prscope.analysis.findings import no_longer_resolves
+from prscope.analysis.findings import dropped_in_change, no_longer_resolves
 from prscope.analysis.graph import GraphResult, build_graph
 from prscope.analysis.parse_cache import ParseCache
 from prscope.analysis.resolver import resolve
@@ -163,22 +163,30 @@ class HeadParse:
     head_files: tuple[RepoPath, ...]  # every regular file at head
     base_files: tuple[RepoPath, ...]  # every regular file at the merge-base
     at_merge_base: frozenset[RepoPath]  # the merge-base's Python files
+    base_parsed: ParsedSnapshot  # the merge-base's changed Python files only (ADR-0007)
 
 
 def _parse_head(repo: Path, changes: Changes, head: Sha, cache: ParseCache) -> HeadParse:
     """List both snapshots; parse the head in ADR-0007's order (changed files, then files
-    present at the merge-base, then added files). The merge-base is listed, never parsed."""
+    present at the merge-base, then added files). At the merge-base only the changed
+    Python files are parsed (ADR-0007), through the same blob-keyed cache."""
     changed: set[RepoPath] = {
         c.path for c in changes.files if c.is_python and c.kind is not ChangeKind.DELETED
+    }
+    before = {
+        c.old_path if c.old_path is not None else c.path
+        for c in changes.files
+        if c.is_python and c.kind is not ChangeKind.ADDED
     }
     with Snapshot.open(repo, changes.merge_base) as base_snapshot:
         at_merge_base = {entry.path for entry in base_snapshot.python_files()}
         base_files = _regular_files(base_snapshot)
+        base_parsed = parse_snapshot(base_snapshot, cache, before, only=before)
     with Snapshot.open(repo, head) as head_snapshot:
         parsed = parse_snapshot(head_snapshot, cache, changed, at_merge_base)
         files = _regular_files(head_snapshot)
         notes = head_snapshot.diagnostics
-    return HeadParse(parsed, notes, files, base_files, frozenset(at_merge_base))
+    return HeadParse(parsed, notes, files, base_files, frozenset(at_merge_base), base_parsed)
 
 
 def _head_graph(
@@ -202,6 +210,12 @@ def _merge_base_paths(
     pairs = {path: path for path in at_merge_base}
     pairs.update({new: old for new, old in moved.items() if old in at_merge_base})
     return pairs
+
+
+def _changed_paths(changes: Changes) -> list[RepoPath]:
+    """Head paths of changed Python files present at head (modified, renamed, added)."""
+    gone = (ChangeKind.DELETED, ChangeKind.TYPE_CHANGED)
+    return sorted(c.path for c in changes.files if c.is_python and c.kind not in gone)
 
 
 def _parse_failures(stage: HeadParse, paths: Collection[RepoPath]) -> dict[RepoPath, str]:
@@ -252,6 +266,21 @@ def blast_at(repo: Path, base: str, head: str) -> BlastView:
         head_layout,
         base_layout,
         _merge_base_paths(changes, stage.at_merge_base),
+    )
+    renamed = {
+        c.old_path: c.path
+        for c in changes.files
+        if c.kind is ChangeKind.RENAMED and c.old_path is not None
+    }
+    pairs = _merge_base_paths(changes, stage.at_merge_base)
+    findings += dropped_in_change(
+        graph,
+        dict(stage.parsed.outcomes),
+        dict(stage.base_parsed.outcomes),
+        head_layout,
+        base_layout,
+        {path: pairs[path] for path in _changed_paths(changes) if path in pairs},
+        renamed,
     )
     findings += structural_findings(
         changes.files, graph.graph, radius, _parse_failures(stage, radius.origins)

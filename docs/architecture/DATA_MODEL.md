@@ -191,7 +191,7 @@ A finding is a fact about the change, unlike a diagnostic, which is about the an
 | Code | Raised when | Evidence keys |
 |---|---|---|
 | `import-no-longer-resolves` | an import resolved internally at the merge-base and does not resolve internally at head, whatever the cause (ADR-0007). If the PR changed roots, the evidence adds `roots_changed` and the floor does not apply | `module`, `line`, `target`, `roots_changed` |
-| `import-dropped-in-change` (info) | a changed file imported D at the merge-base and no longer does | `module`, `roots_changed` |
+| `import-dropped-in-change` (info) | a changed file imported a repository file D at the merge-base and no longer does; following D's rename counts as kept | `module`, `target`, `roots_changed` |
 | `config-changed-in-pr` | `[tool.prscope]` differs between merge-base and head (A7) | `keys` |
 | `init-changed` | a changed `__init__.py` has source dependents (C6.4) | `dependents`, `package_init_only` (those reaching it only through package-init edges), `package` |
 | `packaging-changed` | a file named like `pyproject.toml`, `setup.py`, `setup.cfg`, `MANIFEST.in`, `requirements*.txt` or `tox.ini` changed, at any depth (the roots may move; policy `packaging_files`) | `file` (the matching name) |

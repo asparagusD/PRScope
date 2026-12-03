@@ -578,7 +578,7 @@
     {
       "id": "src/prscope/analysis/findings.py",
       "layer": "analysis",
-      "purpose": "Findings about the change (ADR-0007): import-no-longer-resolves for head imports of files present at the merge-base that reached a repository file there and reach only a ghost or nothing at head, resolved again against the merge-base's names, with the roots-changed caveat",
+      "purpose": "Findings about the change (ADR-0007): import-no-longer-resolves for head imports of files present at the merge-base that reached a repository file there and reach only a ghost or nothing at head, and import-dropped-in-change for repository files a changed file stopped importing (renames followed), from merge-base parses of changed files; with the roots-changed caveat",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -984,7 +984,7 @@
     {
       "id": "src/prscope/pipeline.py",
       "layer": "pipeline",
-      "purpose": "Wires the stages git -> analysis -> report: resolves commits, lists changed files from the merge-base, parses the head snapshot in ADR-0007 order through a blob-keyed cache with the byte budget, builds the head graph with ghosts, finds the blast radius, imports that no longer resolve and structural findings (blast_at), and inspects one file for prscope imports and graph; tests and score are stubs",
+      "purpose": "Wires the stages git -> analysis -> report: resolves commits, lists changed files from the merge-base, parses the head snapshot in ADR-0007 order and the merge-base's changed Python files through a blob-keyed cache with the byte budget, builds the head graph with ghosts, finds the blast radius, imports that no longer resolve and structural findings (blast_at), and inspects one file for prscope imports and graph; tests and score are stubs",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1003,6 +1003,7 @@
         "prscope.analysis.classify",
         "prscope.analysis.classify.role",
         "prscope.analysis.findings",
+        "prscope.analysis.findings.dropped_in_change",
         "prscope.analysis.findings.no_longer_resolves",
         "prscope.analysis.graph",
         "prscope.analysis.graph.build_graph",
@@ -1417,7 +1418,7 @@
     {
       "id": "tests/integration/test_removed_modules.py",
       "layer": "tests",
-      "purpose": "Tests deleted, renamed and type-changed modules through the pipeline: dependents and import-no-longer-resolves findings equal the catalogue, stale importers lead back to the ghost, a same-name move is an ordinary dependent, two runs agree",
+      "purpose": "Tests deleted, renamed and type-changed modules and dropped imports through the pipeline: dependents, import-no-longer-resolves and import-dropped-in-change findings equal the catalogue, stale importers lead back to the ghost, a same-name move is an ordinary dependent, two runs agree",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1531,7 +1532,7 @@
     {
       "id": "tests/support/catalogue.py",
       "layer": "tests",
-      "purpose": "Fixture catalogue (pair, fan-in, chain, no-python-change, multi-change, deleted and renamed modules (unused, updated, same-name and roots-moved variants), hostile-paths, syntax-error, hostile-content, conditional-imports, dynamic-imports, tripwire, deep-limit, src-layout, init-packages (and an __init__ change), syntax-error-hub, namespace-packages, monorepo-two-projects, absolute, external-lookalike, missing-module, relative, cycle) with expected changes, parse results, contexts, module-index tables, resolution rows, graph edges and components SPEC blast radius and imports that no longer resolve",
+      "purpose": "Fixture catalogue (pair, fan-in, chain, no-python-change, multi-change, deleted and renamed modules (unused, updated, same-name and roots-moved variants), dropped-import, hostile-paths, syntax-error, hostile-content, conditional-imports, dynamic-imports, tripwire, deep-limit, src-layout, init-packages (and an __init__ change), syntax-error-hub, namespace-packages, monorepo-two-projects, absolute, external-lookalike, missing-module, relative, cycle) with expected changes, parse results, contexts, module-index tables, resolution rows, graph edges and components SPEC blast radius and imports that no longer resolve",
       "modules": [
         "__future__",
         "__future__.annotations",
