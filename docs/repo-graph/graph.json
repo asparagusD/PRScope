@@ -1716,6 +1716,38 @@
       ]
     },
     {
+      "id": "tests/integration/test_gate_g5.py",
+      "layer": "tests",
+      "purpose": "Gate G5: adding an importer of a changed module never lowers the score on generated repositories; byte-identical report.json across runs and hash seeds; forbidden-wording scan of src and rendered outputs; SPEC F4 relation and basis on every test entry",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "ast",
+        "collections.abc",
+        "hypothesis",
+        "hypothesis.assume",
+        "hypothesis.given",
+        "hypothesis.settings",
+        "hypothesis.strategies",
+        "json",
+        "os",
+        "pathlib",
+        "prscope.pipeline",
+        "prscope.pipeline.analyze",
+        "prscope.pipeline.risk_at",
+        "prscope.reporting",
+        "prscope.reporting.explain_risk",
+        "prscope.reporting.markdown",
+        "pytest",
+        "re",
+        "subprocess",
+        "support.catalogue",
+        "support.repo_builder",
+        "support.repo_builder.build",
+        "sys"
+      ]
+    },
+    {
       "id": "tests/integration/test_graph_fixtures.py",
       "layer": "tests",
       "purpose": "Tests that the cycle fixture's head graph, built from git, has exactly the catalogue's edges and components",
@@ -5020,6 +5052,36 @@
     },
     {
       "from": "tests/integration/test_gate_g4.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
+      "from": "tests/integration/test_gate_g5.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g5.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g5.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g5.py",
+      "to": "src/prscope/reporting/explain_risk.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g5.py",
+      "to": "src/prscope/reporting/markdown.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g5.py",
       "to": "tests/conftest.py",
       "kind": "fixture"
     },
