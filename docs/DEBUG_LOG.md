@@ -15,6 +15,14 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 
 ## Entries
 
+## 2026-12-04 · C5.G · gate G3: worked examples E20 and E23 had no passing test
+- Reproduce: mapping IMPORT_RESOLUTION §12 to tests (grep for `_eNN` test names): E1, E12, E15, E19, E22 were tested without their row's name or only in part; E20 (ghosts) and E23 (`possibly-internal`) had no implementation. In `renamed-module`, `src/admin.py`'s `import auth` was classified external instead of reaching the ghost `src/auth.py`.
+- Layer: resolver (ghost names, IR §3) and graph (`possibly-internal`, IR §7 rule 4).
+- Hypotheses: (1) the features were deferred past the gate that requires them: confirmed, C5.2 deferred ghosts to C6.3 and C5.4 deferred `possibly-internal`, while TEST_STRATEGY G3 requires the E1–E22 edge sets and the C5.G brief every worked example. (2) The tests existed under other names: refuted for E20 and E23, partly true for the others.
+- Root cause: a gate requirement was planned into a later chunk.
+- Fix: ghost names in the index and resolver (`fix(resolve): resolve deleted and renamed modules through ghost names`); `possibly-internal` in the graph stage (`fix(depgraph): record possibly-internal for imports that look internal`); one gate test per worked example, named `test_ir12_eNN_*`.
+- Recognize it next time: a PROGRESS deferral that names a gate's own examples.
+
 ## 2026-12-04 · C5.3 · E7's own submodule edge came out conditional [attribute-or-submodule]
 - Reproduce: `uv run pytest tests/unit/analysis/test_resolver.py -k e7`: `src/app/api/__init__.py` doing `from . import users` gave `→ src/app/api/users.py · submodule · conditional [attribute-or-submodule]`; IMPORT_RESOLUTION E7 says confirmed.
 - Layer: parser (module bindings, C5.2a), seen through the resolver.

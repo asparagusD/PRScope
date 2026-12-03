@@ -67,7 +67,7 @@ class Step:
 
     root: str
     name: str
-    found: str  # "module", "package", "namespace" or "missing"
+    found: str  # "module", "package", "namespace", "missing" or "ghost" (A6)
 
 
 @dataclass(frozen=True, slots=True)

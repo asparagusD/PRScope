@@ -150,6 +150,11 @@ def resolve(
         return _finish(record, importer, layout, status, module, found, notes, prefix,
                        tuple(missing), tuple(trace))  # fmt: skip
 
+    ghost = None if walk.full else _ghost(layout, order, module, trace)
+    if ghost is not None:  # §3, A6: a name the PR deleted or renamed away is still internal
+        add(_Level(module, ghost), Via.PACKAGE if _is_package(ghost) else Via.MODULE)
+        parents(tuple(level for level in walk.levels if level.name != module))
+        return finish(Status.INTERNAL)
     if not walk.levels or (not walk.regular_top and top in stdlib):
         if walk.levels:
             notes.add(Code.NAMESPACE_OPEN)
@@ -181,7 +186,11 @@ def resolve(
         return finish(Status.INTERNAL)
     for name in record.names:
         sub = _walk(layout, order, f"{module}.{name}", [])
-        if sub.full:
+        gone = None if sub.full else _ghost(layout, order, f"{module}.{name}", trace)
+        if gone is not None:  # a submodule the PR deleted or renamed away (§3, A6)
+            add(_Level(f"{module}.{name}", gone), Via.SUBMODULE)
+            parents(walk.levels)
+        elif sub.full:
             submodule = sub.levels[-1]
             extra: tuple[Reason, ...] = ()
             if target.path is not None and name in bound.get(target.path, ()):
@@ -202,6 +211,17 @@ def resolve(
     if not found and Code.NAMESPACE_OPEN in notes:
         return finish(Status.EXTERNAL)
     return finish(Status.INTERNAL)
+
+
+def _ghost(layout: Layout, order: tuple[str, ...], name: str, trace: list[Step]) -> RepoPath | None:
+    """The merge-base file of ``name`` when the PR deleted or renamed it away (§3, A6):
+    the first root in search order whose ghosts have the name."""
+    for root in order:
+        path = layout.index(root).ghost(name)
+        if path is not None:
+            trace.append(Step(root, name, "ghost"))
+            return path
+    return None
 
 
 def _rewrite(

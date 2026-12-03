@@ -91,19 +91,22 @@ def build_graph(
         edges.append(Edge(src, dst, kind, best, tuple(reasons), lines))
     names: dict[RepoPath, list[str]] = {}
     for index in layout.indexes:
-        for name, file in index.modules:
+        for name, file in (*index.modules, *index.ghosts):
             names.setdefault(file, []).append(name)
     nodes = []
+    listed = set(python)
+    ghosts = layout.ghost_paths
     for path in sorted({*python, *(e.dst for e in edges)}):
-        outcome = outcomes.get(path) if path in python else None
+        outcome = outcomes.get(path) if path in listed else None
         parsed = outcome is not None and outcome.analysed
+        ghost = path not in listed and path in ghosts  # deleted or renamed by the PR (A6)
         nodes.append(
             NodeInfo(
                 path=path,
                 modules=tuple(sorted(names.get(path, ()))),
                 role=role(path, roles),
                 is_init=path.value.rsplit(SEPARATOR, 1)[-1] == INIT,
-                status="parsed" if parsed else "not-analysed",
+                status="parsed" if parsed else "ghost" if ghost else "not-analysed",
                 flags=outcome.flags if outcome is not None and parsed else FileFlags(),
             )
         )

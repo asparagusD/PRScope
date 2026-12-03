@@ -489,6 +489,47 @@ def test_ir6_a_package_under_two_roots_resolves_in_the_importers_root_conditiona
     assert _codes(found) == ["ambiguous-module"]
 
 
+# --- §3 ghost names (A6, ADR-0007) -----------------------------------------------------------
+
+
+def _resolve_with_ghosts(
+    files: dict[str, str], ghosts: tuple[str, ...], importer: str
+) -> list[Resolution]:
+    layout = build_layout([RepoPath(p) for p in files], ghosts=[RepoPath(g) for g in ghosts])
+    outcome = extract_imports(ast.parse(files[importer]))
+    return [resolve(record, RepoPath(importer), layout) for record in outcome.imports]
+
+
+def test_ir3_a_deleted_or_renamed_module_resolves_to_its_ghost_e20() -> None:
+    files = {
+        "src/authentication.py": "",
+        "src/users.py": "from authentication import verify_token\n",
+        "src/admin.py": "import auth\nfrom auth import verify_token\n",
+    }
+    found = _resolve_with_ghosts(files, ("src/auth.py",), "src/admin.py")
+    assert [(r.status, _edges(r)) for r in found] == [
+        (Status.INTERNAL, {("src/auth.py", "module", CONFIRMED, ())}),
+        (Status.INTERNAL, {("src/auth.py", "module", CONFIRMED, ())}),
+    ]
+    [users] = _resolve_with_ghosts(files, ("src/auth.py",), "src/users.py")
+    assert _edges(users) == {("src/authentication.py", "module", CONFIRMED, ())}
+
+
+def test_ir3_a_ghost_is_used_only_when_the_head_has_no_entry_for_the_name() -> None:
+    files = {"src/auth.py": "", "src/admin.py": "import auth\n"}  # re-added at head
+    [found] = _resolve_with_ghosts(files, ("src/auth/__init__.py",), "src/admin.py")
+    assert _edges(found) == {("src/auth.py", "module", CONFIRMED, ())}
+
+
+def test_ir3_a_deleted_submodule_of_a_live_package_is_a_ghost_submodule() -> None:
+    files = {"src/app/__init__.py": "", "src/user.py": "from app import gone\n"}
+    [found] = _resolve_with_ghosts(files, ("src/app/gone.py",), "src/user.py")
+    assert _edges(found) == {
+        ("src/app/gone.py", "submodule", CONFIRMED, ()),
+        ("src/app/__init__.py", "parent-package", CONFIRMED, ()),
+    }
+
+
 def test_the_lookup_sequence_is_recorded_for_explain() -> None:
     found = _one({**E2, "src/main.py": "import a.b.missing\n"}, "src/main.py")
     assert [(s.root, s.name, s.found) for s in found.trace] == [

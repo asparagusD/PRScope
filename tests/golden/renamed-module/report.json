@@ -48,7 +48,7 @@
     "diagnostics_by_code": {},
     "edges_by_basis": {
       "conditional": 0,
-      "confirmed": 1
+      "confirmed": 2
     },
     "modules": 3,
     "not_analysed": 0,

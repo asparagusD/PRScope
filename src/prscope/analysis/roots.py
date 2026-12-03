@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import keyword
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from prscope.model.diagnostics import Code, Diagnostic
 from prscope.model.paths import SEPARATOR, RepoPath
@@ -63,15 +63,23 @@ class ModuleIndex:
     namespaces: tuple[str, ...]  # sorted; namespace portions have a name and no file
     shadowed: tuple[RepoPath, ...]  # modules hidden by a package of the same name
     unimportable: tuple[RepoPath, ...]  # nodes with no dotted name under this root
+    # Merge-base names of Python files the PR deleted, renamed or turned into something
+    # else (A6, ADR-0007), by name; consulted only when the head has no entry (§3).
+    ghosts: tuple[tuple[str, RepoPath], ...] = ()
     _by_name: dict[str, RepoPath] = field(init=False, repr=False, compare=False)
     _portions: frozenset[str] = field(init=False, repr=False, compare=False)
+    _ghosts: dict[str, RepoPath] = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "_by_name", dict(self.modules))
         object.__setattr__(self, "_portions", frozenset(self.namespaces))
+        object.__setattr__(self, "_ghosts", dict(self.ghosts))
 
     def get(self, name: str) -> RepoPath | None:
         return self._by_name.get(name)
+
+    def ghost(self, name: str) -> RepoPath | None:
+        return self._ghosts.get(name)
 
     def is_namespace(self, name: str) -> bool:
         return name in self._portions
@@ -96,6 +104,10 @@ class Layout:
 
     def index(self, root: str) -> ModuleIndex:
         return next(index for index in self.indexes if index.root == root)
+
+    @property
+    def ghost_paths(self) -> frozenset[RepoPath]:
+        return frozenset(path for index in self.indexes for _, path in index.ghosts)
 
     def ambiguity(self, project: str | None, name: str) -> Ambiguity | None:
         """The ambiguity of ``name`` in that project's search order (None: the shared one)."""
@@ -149,6 +161,16 @@ def _unique(roots: Iterable[str]) -> tuple[str, ...]:
     return tuple(dict.fromkeys(roots))
 
 
+def _ghost_names(root: str, ghosts: list[str]) -> tuple[tuple[str, RepoPath], ...]:
+    names: dict[str, str] = {}
+    for path in ghosts:
+        if contains(root, path):
+            named = module_name(_relative(root, path))
+            if named is not None and (named[1] or named[0] not in names):
+                names[named[0]] = path  # a package's __init__ beats a module, as in §3
+    return tuple((name, RepoPath(names[name])) for name in sorted(names))
+
+
 def _build_index(root: str, files: list[str]) -> ModuleIndex:
     packages: dict[str, str] = {}
     plain: dict[str, str] = {}
@@ -183,11 +205,19 @@ def build_layout(
     config: RootsConfig = DEFAULT_ROOTS,
     index: IndexPolicy = DEFAULT_INDEX,
     ingest: IngestPolicy = DEFAULT_INGEST,
+    ghosts: Iterable[RepoPath] = (),
 ) -> Layout:
-    """The roots, projects and per-root module indexes of one snapshot's regular files."""
+    """The roots, projects and per-root module indexes of one snapshot's regular files.
+
+    ``ghosts`` are the merge-base paths of Python files the PR deleted, renamed away or
+    type-changed (A6, ADR-0007); they get names under the same roots, and one still present
+    at head as a regular file is not a ghost."""
     every = sorted({path.value for path in paths})
     python = [p for p in every if p.endswith(PY_SUFFIX)]
     files = [p for p in python if not index.excluded(p)]
+    present_files = set(files)
+    gone = sorted({g.value for g in ghosts} - present_files)
+    gone = [g for g in gone if g.endswith(PY_SUFFIX) and not index.excluded(g)]
     notes: list[Diagnostic] = []
     missing: list[str] = []
 
@@ -221,7 +251,9 @@ def build_layout(
         for i, p in enumerate(config.projects)
     )
     every_root = sorted({*shared, *(root for p in projects for root in p.roots)})
-    indexes = tuple(_build_index(root, files) for root in every_root)
+    indexes = tuple(
+        replace(_build_index(root, files), ghosts=_ghost_names(root, gone)) for root in every_root
+    )
     by_root = {built.root: built for built in indexes}
 
     ambiguous: list[Ambiguity] = []

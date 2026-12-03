@@ -608,7 +608,7 @@
     {
       "id": "src/prscope/analysis/resolver.py",
       "layer": "analysis",
-      "purpose": "Resolves one import record by the IMPORT_RESOLUTION section 5 table in the importer's search order (first root with the top-level name owns it, namespace portions combined level by level); rewrites relative records from the importer's own package (anchor, climb, beyond-top, no-package, not-importable) and searches its own root first; classifies the rest: stdlib, external, open namespace, other project, unresolved with the longest prefix; shadowing, attribute-or-submodule and ambiguity weaken targets; records the lookup trace",
+      "purpose": "Resolves one import record by the IMPORT_RESOLUTION section 5 table in the importer's search order (first root with the top-level name owns it, namespace portions combined level by level); rewrites relative records from the importer's own package (anchor, climb, beyond-top, no-package, not-importable) and searches its own root first; classifies the rest: stdlib, external, open namespace, other project, unresolved with the longest prefix; shadowing, attribute-or-submodule and ambiguity weaken targets; records the lookup trace; falls back to ghost names when the head has none",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -628,7 +628,7 @@
     {
       "id": "src/prscope/analysis/roots.py",
       "layer": "analysis",
-      "purpose": "Source roots, projects and the module index from one snapshot's file paths: A32 default roots with . last, bad-root and missing roots, project by longest root, search order, own name, per-root dotted names with package-over-module and namespace portions, unimportable files, ambiguity per search order",
+      "purpose": "Source roots, projects and the module index from one snapshot's file paths: A32 default roots with . last, bad-root and missing roots, project by longest root, search order, own name, per-root dotted names with package-over-module and namespace portions, unimportable files, ambiguity per search order; ghost names of deleted and renamed modules",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -636,6 +636,7 @@
         "dataclasses",
         "dataclasses.dataclass",
         "dataclasses.field",
+        "dataclasses.replace",
         "keyword",
         "prscope.model.diagnostics",
         "prscope.model.paths",

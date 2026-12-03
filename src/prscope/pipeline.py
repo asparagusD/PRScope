@@ -165,6 +165,20 @@ def _parse_head(
         return parsed, head_snapshot.diagnostics, _regular_files(head_snapshot)
 
 
+def _ghost_paths(changes: Changes) -> tuple[RepoPath, ...]:
+    """Merge-base paths of Python files the PR deleted, renamed away or type-changed: their
+    names stay importable as ghosts (A6, ADR-0007)."""
+    gone: set[RepoPath] = set()
+    for changed in changes.files:
+        if not changed.is_python:
+            continue
+        if changed.kind is ChangeKind.RENAMED and changed.old_path is not None:
+            gone.add(changed.old_path)
+        elif changed.kind in (ChangeKind.DELETED, ChangeKind.TYPE_CHANGED):
+            gone.add(changed.path)
+    return tuple(sorted(gone))
+
+
 def _head_graph(parsed: ParsedSnapshot, layout: Layout) -> GraphResult:
     """Stage 3 (C5): resolve every record of the parsed snapshot into the import graph."""
     python = [path for path, _ in parsed.outcomes] + list(parsed.skipped_paths)
@@ -279,7 +293,7 @@ def _with_graph_stats(stats: Stats, result: GraphResult | None) -> Stats:
     labels = sorted((Basis.CONDITIONAL.label, Basis.CONFIRMED.label))
     return replace(
         stats,
-        modules=sum(1 for node in graph.nodes if node.modules),
+        modules=sum(1 for node in graph.nodes if node.modules and node.status != "ghost"),
         edges_by_basis=tuple((label, by_basis[label]) for label in labels),
         unresolved_imports=len(result.unresolved),
         cycles=len(graph.components()),
@@ -301,7 +315,7 @@ def analyze(request: AnalyzeRequest) -> Report:
         parsed, snapshot_notes, head_files = _parse_head(
             request.repo, found.changes, found.head, ParseCache()
         )
-        layout = build_layout(head_files)
+        layout = build_layout(head_files, ghosts=_ghost_paths(found.changes))
         graph = _head_graph(parsed, layout)
         diagnostics += snapshot_notes
         diagnostics += parsed.diagnostics

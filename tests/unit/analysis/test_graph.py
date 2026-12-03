@@ -230,6 +230,19 @@ def test_an_edge_never_points_outside_the_node_set() -> None:
     }
 
 
+def test_a_ghost_target_is_a_ghost_node_e20() -> None:
+    files = {"src/admin.py": "import auth\n"}
+    paths = [RepoPath(p) for p in files]
+    outcomes = {p: extract_imports(ast.parse(files[p.value])) for p in paths}
+    layout = build_layout(paths, ghosts=[RepoPath("src/auth.py")])
+    graph = build_graph(paths, outcomes, layout).graph
+    assert {(n.path.value, n.status) for n in graph.nodes} == {
+        ("src/admin.py", "parsed"),
+        ("src/auth.py", "ghost"),
+    }
+    assert _rows(graph) == {("src/admin.py", "src/auth.py", "import", "confirmed", (), (1,))}
+
+
 def test_edges_carry_only_confirmed_or_conditional() -> None:
     graph = _build(CYCLES).graph
     assert {e.basis for _, edges in graph.forward for e in edges} <= {
