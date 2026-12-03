@@ -30,7 +30,7 @@ Time: planned 5 / actual —
 - [x] C2.2 verify + static-only scan
 - [x] C2.3 fixture repository builder
 - [x] C2.4 CLI walking skeleton
-- [ ] C2.5 CI
+- [x] C2.5 CI
 
 ## C3 git layer
 Time: planned 6 / actual —
@@ -189,6 +189,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 - Bring `tools/repo_graph/` under ruff lint and format in its own commit. C2.2 excludes it; at 100 columns it has 23 findings, 21 of them in build.py.
 - In C2.3 or later, add an autouse guard that refuses non-loopback sockets in tests ("no network in any test"). C2.2's brief did not include it.
 - In C6.1, add SPEC §11 case 3's linear `d → c → b → a` as its own catalogue entry. The C2.3 brief gave the name `chain` to the SPEC §5 F3 example, while TEST_STRATEGY §3 uses `chain` for the linear one; rename one of them and update TEST_STRATEGY then.
+- Add `python tools/dev.py workflows` and run it in `verify` (actions-security 9, TEST_STRATEGY workflow lint). It covers actionlint, zizmor and the grep gates: no `pull_request_target`, no `${{` in `run:`, no `pip install` under `actions/`, and 40-hex `uses:` pins. actionlint and zizmor become dev dependencies, each with a licence and age check. C2.5 linted ci.yml with one-off `uvx` runs of actionlint 1.7.12 (actionlint-py) and zizmor 1.32.0.
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.

@@ -1,0 +1,63 @@
+# Standard checks on every push to main and every pull request (CLAUDE.md "Standard checks").
+#
+# This runs on pull requests from forks, so every file in the checkout is treated as hostile:
+# - the plain pull_request trigger only (never its privileged "_target" variant): forks get a
+#   read-only token and no secrets;
+# - the token is read-only for every run (top-level permissions) and is not kept in .git;
+# - no secret is used, and no ${{ }} expression appears inside a run: script;
+# - the uv cache is saved only by push runs on this repository, so a pull-request run can
+#   restore the trusted cache but never write one that a later trusted run restores.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: verify (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.15"]
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+      UV_PYTHON_DOWNLOADS: never
+      HYPOTHESIS_PROFILE: prscope-ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.11.7"
+          enable-cache: true
+          save-cache: ${{ github.event_name == 'push' }}
+
+      - name: Install the locked development environment
+        run: uv sync --locked
+
+      - name: Tool versions
+        run: |
+          python --version
+          uv --version
+          git --version
+
+      - name: Standard checks
+        run: python tools/dev.py verify

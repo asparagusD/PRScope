@@ -218,6 +218,11 @@
       "purpose": "Git attributes: LF line endings for all text, binary handling for images and fonts"
     },
     {
+      "id": ".github/workflows/ci.yml",
+      "layer": "actions",
+      "purpose": "CI: tools/dev.py verify on ubuntu and windows with Python 3.11 and 3.15; read-only token, SHA-pinned actions, uv cache saved only on push"
+    },
+    {
       "id": ".gitignore",
       "layer": "meta",
       "purpose": "Git ignore rules: Python and Node build output, env files, editor/OS files, local-only third-party skill files and tool state"
@@ -794,6 +799,11 @@
     }
   ],
   "edges": [
+    {
+      "from": ".github/workflows/ci.yml",
+      "to": "tools/dev.py",
+      "kind": "command"
+    },
     {
       "from": ".mcp.json",
       "to": "tools/mcp/github-headers.mjs",

@@ -38,6 +38,7 @@
   ".claude/skills/svelte-core-bestpractices/**": "Vendored official Svelte skill (MIT): Svelte 5 runes and component best practices",
   ".claude/skills/webapp-testing/**": "Vendored Anthropic skill (Apache-2.0): Python Playwright helpers for testing local web apps",
   ".gitattributes": "Git attributes: LF line endings for all text, binary handling for images and fonts",
+  ".github/workflows/ci.yml": "CI: tools/dev.py verify on ubuntu and windows with Python 3.11 and 3.15; read-only token, SHA-pinned actions, uv cache saved only on push",
   ".gitignore": "Git ignore rules: Python and Node build output, env files, editor/OS files, local-only third-party skill files and tool state",
   ".mcp.json": "Project-scope MCP server registry: seven development servers, GitHub read-only via a headers helper, no credentials",
   ".python-version": "Local development interpreter pin for uv: Python 3.11, the oldest supported minor",
