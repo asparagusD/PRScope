@@ -243,14 +243,34 @@
       "purpose": "Project front page: one-sentence description, pre-release warning and links to the spec and licence"
     },
     {
+      "id": "docs/BENCHMARKS.md",
+      "layer": "docs",
+      "purpose": "Benchmark tables (analysis time by size, memory, sandbox workflow duration, comment size, explorer size and render, animation frame times), filled only with measured numbers"
+    },
+    {
+      "id": "docs/DEBUG_LOG.md",
+      "layer": "docs",
+      "purpose": "Debug log: one entry per debug-protocol failure with reproduction, layer, root cause, fix and how to recognise it"
+    },
+    {
       "id": "docs/MCP.md",
       "layer": "docs",
       "purpose": "MCP server table, exact install commands, licence and maintenance checks, safety rules and the GitHub auth decision"
     },
     {
+      "id": "docs/PROGRESS.md",
+      "layer": "docs",
+      "purpose": "Chunk checklist with planned and actual hours and gates, decisions D1-D14 with starting positions, cuts and follow-ups"
+    },
+    {
       "id": "docs/SPEC.md",
       "layer": "docs",
       "purpose": "PRScope build specification: product behaviour source of truth for sections 1-7 and 9-14"
+    },
+    {
+      "id": "docs/TEST_REPORT.md",
+      "layer": "docs",
+      "purpose": "Test evidence: gate verdicts, SPEC section 11 test cases, SPEC section 14 acceptance criteria and everything not verified"
     },
     {
       "id": "docs/design/SKILL_NOTES.md",
