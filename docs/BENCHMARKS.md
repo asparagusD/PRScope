@@ -38,6 +38,31 @@ Measured with `uv run --locked python tools/bench_graph.py --modules 5000 --repe
 
 The ARCHITECTURE §9 budget is under 10 s for 5,000 modules on `ubuntu-latest`. The 3.767 s here includes resolving both commits, the changed files, listing both snapshots, reading and parsing every head file, the index and the graph; blast radius, tests and the score are not built yet. It was measured on the machine above, not on `ubuntu-latest`; C13.2 measures the full analysis there.
 
+## Blast radius (C6.G, gate G4)
+
+Measured with `uv run --locked python tools/bench_blast.py --modules 5000 --repeat 3`, on `large_synthetic(5000, seed=1)`: 5,250 Python files, 20,645 edges. The change is to `pkg0/mod0.py`, which every later module may import: fan-in 20, and 4,999 modules depend on it (20 direct, at most 9 hops). Each number is the best of 3 runs. Machine: AMD Ryzen 5 5600X, 32 GB RAM, Windows 11 Pro (build 26300), Python 3.11.9, git 2.54.0.windows.1. Commit e532bb9.
+
+| Stage | Time |
+|---|---|
+| Changes (commits, merge-base, changed files) | 0.099 s |
+| Snapshots and parse (both trees listed, head parsed, the merge-base's changed files parsed) | 3.216 s |
+| Index and graph (roots, module indexes with ghosts, every record resolved) | 0.479 s |
+| Blast radius (origins, traversal, split, changed dependencies) | 0.139 s |
+| Findings (no longer resolves, dropped, structural) | 0.004 s |
+| Report graph (capped subgraph) | 0.020 s |
+| **`pipeline.analyze` end to end** | **4.100 s** |
+
+The ARCHITECTURE §9 budget is under 10 s for 5,000 modules on `ubuntu-latest`. The 4.100 s is within it on this machine; the stages above overlap with it but are timed separately, so they do not sum to it exactly. Test impact and the score are not built yet; C13.2 measures the full analysis on `ubuntu-latest`.
+
+Deep graphs (same command and machine):
+
+| Case | Before 812718d | After |
+|---|---|---|
+| Traversal of a 5,000-node single cycle (`dependents`) | 8.023 s | 0.420 s |
+| `blast_at` on the `cycle` fixture | | 0.185 s |
+
+SPEC §11 case 16 (2,000 modules, two runs): `large_synthetic(2000, 1)` through `pipeline.analyze` took 1.905 s and 1.874 s, and the two `report.json` outputs were byte-identical (1,862,317 bytes). Same machine, commit e532bb9; a scratch script, since `tests/integration/test_large.py` is not written yet (PROGRESS follow-up).
+
 ## Peak memory (MiB)
 
 | Modules | Peak RSS | Commit | Machine |
