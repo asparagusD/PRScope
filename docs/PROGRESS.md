@@ -25,7 +25,7 @@ Gate: G0 (design complete and reviewed): **G0: PASS** (2026-12-03, docs/TEST_REP
 - [x] C1.G gate G0
 
 ## C2 scaffold
-Time: planned 5 / actual —
+Time: planned 5 (1.5 in the close brief) / actual 0.6 (about 36 min). Measured from git: the branch was created 19:40 +0600 (reflog); first commit 19:46; merge 76dcffa at 20:13; close finished about 20:16. CI: run 47123927063 green on ubuntu and windows × Python 3.11 and 3.15 at ec92ab6.
 - [x] C2.1 project + package
 - [x] C2.2 verify + static-only scan
 - [x] C2.3 fixture repository builder
