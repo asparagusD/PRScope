@@ -128,3 +128,61 @@ def test_this_repository_is_clean(capsys: pytest.CaptureFixture[str]) -> None:
     root = Path(__file__).resolve().parents[2]
     assert scan.main(["--root", str(root)]) == 0
     assert capsys.readouterr().out.startswith("static-only OK")
+
+
+def _source_using(name: str) -> str:
+    """A one-line module that uses the dotted ``name`` through an import, as code would."""
+    module, _, attr = name.rpartition(".")
+    if not module:
+        return f"{name}('x')"
+    return f"import {module}\n{name}('x')"
+
+
+@pytest.mark.parametrize("name", sorted(scan.FORBIDDEN))
+def test_every_forbidden_name_is_reported(name: str) -> None:
+    source = _source_using(name)
+    assert _messages(source) == [f"uses {name}"]
+
+
+@pytest.mark.parametrize("prefix", scan.FORBIDDEN_PREFIXES)
+def test_every_forbidden_prefix_is_reported(prefix: str) -> None:
+    name = f"{prefix}v" if not prefix.endswith("_") else f"{prefix}spawn"
+    assert _messages(_source_using(name)) == [f"uses {name}"]
+
+
+@pytest.mark.parametrize(
+    "source",
+    ["import re\nre.compile('x')", "import ast\nast.parse(b'')", "pattern.compile()"],
+)
+def test_same_named_legitimate_calls_are_not_reported(source: str) -> None:
+    assert _messages(source) == []
+
+
+@pytest.mark.parametrize("name", sorted(scan.TREE_FORBIDDEN))
+def test_recursive_ast_helpers_are_reported_where_trees_are_walked(name: str) -> None:
+    source = _source_using(name)
+    assert _messages(source, "analysis/imports.py") == [f"uses {name} (recursive)"]
+    assert _messages(source, "model/imports.py") == [f"uses {name} (recursive)"]
+    assert _messages(source, "reporting/text.py") == []
+
+
+def test_a_visitor_subclass_is_reported() -> None:
+    source = "import ast\nclass V(ast.NodeVisitor):\n    pass\n"
+    assert _messages(source) == ["uses ast.NodeVisitor (recursive)"]
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "def walk(node):\n    return [walk(c) for c in node]\n",
+        "class W:\n    def walk(self, node):\n        return self.walk(node)\n",
+        "async def walk(node):\n    await walk(node)\n",
+    ],
+)
+def test_self_recursive_functions_are_reported_in_analysis(source: str) -> None:
+    assert _messages(source) == ["recursive function walk"]
+    assert _messages(source, "git/snapshot.py") == []
+
+
+def test_calling_another_function_is_not_recursion() -> None:
+    assert _messages("def walk(node):\n    return visit(node)\n") == []

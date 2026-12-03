@@ -229,8 +229,32 @@ def test_a_ten_thousand_level_expression_is_walked_without_recursion() -> None:
         ast.Import(names=[ast.alias("deep_after")], lineno=2),
     ]
     tree = ast.Module(body=body, type_ignores=[])
-    records = extract_imports(tree).imports
+    deep_enough = ParsePolicy(max_ast_depth=20_000)  # the walk itself must not recurse
+    records = extract_imports(tree, deep_enough).imports
     assert [(r.module, r.line) for r in records] == [("deep_after", 2)]
+    failure = Diagnostic.of(Code.TOO_DEEP, detail="max_ast_depth")
+    assert extract_imports(tree) == ParseOutcome((), FileFlags(), (failure,), False)
+
+
+def _unary_chain(operators: int) -> ast.Module:
+    # Module 0, Assign 1, UnaryOp 2 .. operators + 1, its operand Constant at operators + 2.
+    tree = parse_module(b"x = " + b"-" * operators + b"1\n", None)
+    assert isinstance(tree, ast.Module)
+    return tree
+
+
+def test_the_depth_cap_is_exact_at_its_boundary() -> None:
+    assert DEFAULT_PARSE.max_ast_depth == 1_000
+    assert extract_imports(_unary_chain(998)).analysed  # deepest node at 1,000
+    outcome = extract_imports(_unary_chain(999))  # deepest node at 1,001
+    assert outcome.diagnostics == (Diagnostic.of(Code.TOO_DEEP, detail="max_ast_depth"),)
+
+
+def test_depth_wins_over_the_import_count() -> None:
+    source = b"".join(b"import m%d\n" % i for i in range(5_001)) + b"x = " + b"-" * 999 + b"1\n"
+    tree = parse_module(source, None)
+    assert isinstance(tree, ast.Module)
+    assert extract_imports(tree).diagnostics[0].code is Code.TOO_DEEP
 
 
 def test_parse_policy_values_are_positive_integers() -> None:

@@ -7,7 +7,9 @@ Parses every file under src/prscope/ with ast and never imports it. Fails on:
 - any call that passes shell= with a value other than False;
 - subprocess imported outside git/runner.py;
 - urllib, http or socket imported outside github/;
-- os.environ or os.getenv read outside cli.py and github/context.py.
+- os.environ or os.getenv read outside cli.py and github/context.py;
+- in analysis/ and model/: recursive AST helpers (NodeVisitor, NodeTransformer, unparse,
+  dump, fix_missing_locations, literal_eval) and functions that call themselves (ADR-0022).
 
 Names are resolved through import aliases (``import os as o``, ``from os import popen``).
 This is a backstop for code review, not a proof: getattr tricks are out of its reach.
@@ -44,6 +46,19 @@ FORBIDDEN = frozenset(
     }
 )
 FORBIDDEN_PREFIXES = ("os.exec", "os.spawn", "os.posix_spawn")
+# Recursive helpers and evaluators, banned where analysed syntax trees are walked (ADR-0022):
+# a tree up to max_ast_depth deep would hit Python's recursion limit in any of them.
+TREE_LAYERS = ("analysis/", "model/")
+TREE_FORBIDDEN = frozenset(
+    {
+        "ast.NodeVisitor",
+        "ast.NodeTransformer",
+        "ast.unparse",
+        "ast.dump",
+        "ast.fix_missing_locations",
+        "ast.literal_eval",
+    }
+)
 ENVIRONMENT = frozenset({"os.environ", "os.environb", "os.getenv", "os.getenvb"})
 ENVIRONMENT_ALLOWED = frozenset({"cli.py", "github/context.py"})
 
@@ -131,10 +146,35 @@ def scan_source(rel: str, source: bytes) -> list[Offender]:
                 continue
             if name in FORBIDDEN or name.startswith(FORBIDDEN_PREFIXES):
                 found.append(Offender(rel, node.lineno, f"uses {name}"))
+            elif name in TREE_FORBIDDEN and rel.startswith(TREE_LAYERS):
+                found.append(Offender(rel, node.lineno, f"uses {name} (recursive)"))
             elif name in ENVIRONMENT and rel not in ENVIRONMENT_ALLOWED:
                 message = f"reads the environment ({name}) outside cli.py and github/context.py"
                 found.append(Offender(rel, node.lineno, message))
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and rel.startswith(
+            TREE_LAYERS
+        ):
+            if _calls_itself(node):
+                found.append(Offender(rel, node.lineno, f"recursive function {node.name}"))
     return sorted(set(found))
+
+
+def _calls_itself(function: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
+    """A direct call to its own name, plain or as ``self.``/``cls.`` method (ADR-0022)."""
+    for node in ast.walk(function):
+        if not isinstance(node, ast.Call):
+            continue
+        callee = node.func
+        if isinstance(callee, ast.Name) and callee.id == function.name:
+            return True
+        if (
+            isinstance(callee, ast.Attribute)
+            and callee.attr == function.name
+            and isinstance(callee.value, ast.Name)
+            and callee.value.id in ("self", "cls")
+        ):
+            return True
+    return False
 
 
 def scan_tree(root: Path) -> tuple[list[Offender], int]:

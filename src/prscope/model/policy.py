@@ -62,6 +62,11 @@ class ParsePolicy:
     # Import statements counted per file, before duplicates merge; beyond it the file is
     # `too-many-imports` and not analysed. Real files have under 200. ADR-0009 (D9); A24.
     max_imports_per_file: int = 5_000
+    # Deepest syntax tree walked, counted iteratively from the module (depth 0); deeper is
+    # `too-deep`. Below CPython's own ceiling on every supported version and call depth, so
+    # the verdict is the same everywhere: 3.11 parses about 3 x (recursion limit - stack
+    # depth) levels, 2,985 from a shallow stack; 3.12 2,995; 3.14 5,966 or more. ADR-0022.
+    max_ast_depth: int = 1_000
 
     def __post_init__(self) -> None:
         for field in fields(self):

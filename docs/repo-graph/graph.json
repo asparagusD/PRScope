@@ -393,6 +393,11 @@
       "purpose": "ADR: one context per import with precedence type-checking > function-local > guarded > top-level, branch removed, with and finally guarded, TYPE_CHECKING only when it is typing's own flag; supersedes ADR-0020's tag lists"
     },
     {
+      "id": "docs/adr/ADR-0022-measured-ast-depth-cap.md",
+      "layer": "docs",
+      "purpose": "ADR: max_ast_depth 1,000, measured below CPython's parse ceiling (which on 3.11 depends on call depth), checked iteratively first; static-only bans recursive AST helpers and self-recursive functions in analysis/ and model/"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -1183,7 +1188,7 @@
     {
       "id": "tests/tools/test_check_static_only.py",
       "layer": "tests",
-      "purpose": "Tests for the static-only scan: each rule on small source strings, path exceptions, tree scan and this repository",
+      "purpose": "Tests for the static-only scan: every forbidden name and prefix, legitimate same-named calls, path exceptions, recursive AST helpers and self-recursion, tree scan and this repository",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1543,7 +1548,7 @@
     {
       "id": "tools/check_static_only.py",
       "layer": "tools",
-      "purpose": "Static-only scan of src/prscope with ast: forbidden exec/eval/import loaders, shell=True, and subprocess, network or environment use outside their modules",
+      "purpose": "Static-only scan of src/prscope with ast: forbidden exec/eval/import loaders, shell=True, subprocess, network or environment use outside their modules, and recursive AST helpers or self-recursive functions in analysis/ and model/",
       "modules": [
         "__future__",
         "__future__.annotations",

@@ -161,8 +161,24 @@ def _is_effectively_empty(tree: ast.Module) -> bool:
     )
 
 
+def _deeper_than(tree: ast.Module, limit: int) -> bool:
+    """Whether any node lies deeper than ``limit`` (the module is depth 0); iterative."""
+    stack: list[tuple[ast.AST, int]] = [(tree, 0)]
+    while stack:
+        node, depth = stack.pop()
+        if depth > limit:
+            return True
+        stack.extend((child, depth + 1) for child in ast.iter_child_nodes(node))
+    return False
+
+
 def extract_imports(tree: ast.Module, policy: ParsePolicy = DEFAULT_PARSE) -> ParseOutcome:
-    """The file's parse outcome: sorted, merged records and dynamic sites, or a failure."""
+    """The file's parse outcome: sorted, merged records and dynamic sites, or a failure.
+
+    Depth is checked first, so a file over both limits is always ``too-deep``."""
+    if _deeper_than(tree, policy.max_ast_depth):
+        failure = Diagnostic.of(Code.TOO_DEEP, detail="max_ast_depth")
+        return ParseOutcome((), FileFlags(), (failure,), analysed=False)
     aliases = collect_aliases(tree)
     found: list[ImportRecord] = []
     sites: list[int] = []

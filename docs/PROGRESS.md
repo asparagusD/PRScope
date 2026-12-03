@@ -180,7 +180,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Follow-ups
 - Add `bindings` (an `__init__`'s module-level names) to the parse outcome before C5 resolves E8c and E22 (`attribute-or-submodule`). ADR-0020 placed it in C4.4; the C4.4 brief did not include it.
-- Decide `max_ast_depth` with an ADR before G2. The walk is iterative, and a cap of 200 would mark long left-deep `+` chains not-analysed (C4.3).
+- ~~Decide `max_ast_depth` with an ADR before G2.~~ Done: ADR-0022, 1,000, measured below CPython's ceiling.
 - Publish PRScope to PyPI.
 - ~~Run `gh auth refresh -s workflow` before the first push that adds `.github/workflows/`~~ Done: `gh auth status` lists the `workflow` scope (C0 close).
 - ~~Decide in C1 whether to narrow the repo-graph `urllib` rule to `urllib.request`~~ Decided in C1.6: keep the stricter rule (ARCHITECTURE.md §5).
