@@ -304,7 +304,7 @@ Verdict: **G4: PASS.**
 | Whether a run's artifact list mixes attempts | not documented | C8.6, a re-run case |
 | Whether Vite builds are byte-reproducible across operating systems | not tested | C10.8, a two-OS build comparison |
 | Whether GSAP's licence permits redistribution | the licence text is silent | not needed while GSAP stays in the site only (ADR-0013) |
-| Django's default `tests.py` layout | not read | Django docs before C7.1 (ADR-0008) |
+| Django's default `tests.py` layout | checked in C7.0 (context7 `/django/django`: startapp creates `tests.py`; discovery pattern `test*.py`) | done: ADR-0025 |
 | Whether `actions/checkout` needs `fetch-depth: 0` for the merge-base | asserted by SPEC §4 only | C8.6 fetch measurement (pre-mortem 6) |
 | The runner's `safe.directory` retry after "dubious ownership" | cannot be reproduced on the development machine | a container job, or a repository owned by another user (ADR-0018) |
 | Whether killing Git for Windows' `cmd\git.exe` launcher leaves the real git running | the development machine resolves `mingw64\bin\git.exe` first | a run with only `cmd` on PATH (ADR-0019) |

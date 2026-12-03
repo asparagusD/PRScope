@@ -408,6 +408,11 @@
       "purpose": "ADR: a top-level `lazy import` (PEP 810, is_lazy) is conditional with reason lazy; other contexts keep theirs; __lazy_modules__ and runtime modes are limitations"
     },
     {
+      "id": "docs/adr/ADR-0025-django-tests-py.md",
+      "layer": "docs",
+      "purpose": "ADR: the exact name tests.py (Django startapp) joins the default test patterns; *_tests.py and test*.py stay out; amends ADR-0008"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"

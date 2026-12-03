@@ -75,7 +75,7 @@ Gate: G4 (the blast radius matches a brute-force oracle): **G4: PASS** (2026-12-
 ## C7 tests and risk
 Time: planned 6 / actual —
 Gate: G5
-- [ ] C7.0 prerequisites. ADR-0024 (lazy imports: a top-level `lazy import` is `conditional` [lazy]; the report schema records the new reason with the C7.4b bump).
+- [x] C7.0 prerequisites. ADR-0024 (lazy imports: a top-level `lazy import` is `conditional` [lazy]; the report schema records the new reason with the C7.4b bump). ADR-0025 (Django's `tests.py` is a default test pattern, A34; checked with context7 `/django/django` and `/pytest-dev/pytest-django`).
 - [ ] C7.1 test classification
 - [ ] C7.2 heuristics
 - [ ] C7.3 risk factors
@@ -194,7 +194,8 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 - ~~Decide in C1 whether to narrow the repo-graph `urllib` rule to `urllib.request`~~ Decided in C1.6: keep the stricter rule (ARCHITECTURE.md §5).
 - Create `prscope-sandbox` as a **public** repository holding fixtures only, before C8.6 (ADR-0012).
 - Add the `gsap` ban to tools/repo_graph/rules.json in its own commit in C9.1 (ADR-0013).
-- Verify Django's default `tests.py` layout from Django's docs before C7.1 (ADR-0008).
+- ~~Verify Django's default `tests.py` layout from Django's docs before C7.1 (ADR-0008).~~ Done in C7.0: ADR-0025.
+- In C7.5, show the active test patterns in the report's configuration section, and add README lines on adding `*_tests.py` or removing `tests.py` (ADR-0025 second opinion).
 - In C8.6, check whether `GET /pulls/{n}` needs Contents read under the publish permissions (ADR-0012).
 - Bring `tools/repo_graph/` under ruff lint and format in its own commit. C2.2 excludes it; at 100 columns it has 23 findings, 21 of them in build.py.
 - In C2.3 or later, add an autouse guard that refuses non-loopback sockets in tests ("no network in any test"). C2.2's brief did not include it.

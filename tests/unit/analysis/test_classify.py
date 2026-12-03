@@ -26,7 +26,12 @@ from prscope.model.policy import RolePolicy
         ("src/api/conftest.py", Role.TEST),
         ("src/testing.py", Role.SOURCE),
         ("src/latest.py", Role.SOURCE),
-        ("tests.py", Role.SOURCE),
+        ("tests.py", Role.TEST),  # Django's startapp layout (ADR-0025)
+        ("app/tests.py", Role.TEST),
+        ("app/mytests.py", Role.SOURCE),
+        ("app/tests_helpers.py", Role.SOURCE),
+        ("app/Tests.py", Role.SOURCE),
+        ("app/views_tests.py", Role.SOURCE),  # `*_tests.py` is not a default
         ("src/Test_auth.py", Role.SOURCE),  # patterns are case-sensitive
     ],
 )

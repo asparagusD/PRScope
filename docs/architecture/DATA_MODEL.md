@@ -297,7 +297,7 @@ Every limit and weight lives in one module, `prscope/model/policy.py`. The analy
 | `rename_limit` | 1,000 (fixed) | `-l1000`; a hit gives `rename-limit-hit` | git's documented default, made explicit so user config cannot change results | D3 |
 | `roots_suspect_min_modules` | 20 | when `roots-suspect` can fire | below this, 0 internal edges is plausible | D4 |
 | `max_config_bytes` | 262,144 | larger `pyproject.toml` gives `config-unreadable` | tomllib docs recommend limiting untrusted input | D10 |
-| `test_patterns` | `test_*.py`, `*_test.py`, `tests/**`, `test/**`; `conftest.py` is support (configurable) | `Role.TEST` | SPEC §5 F4 | D8 |
+| `test_patterns` | `test_*.py`, `*_test.py`, `tests.py`, `tests/**`, `test/**`; `conftest.py` is support (configurable) | `Role.TEST` | SPEC §5 F4; `tests.py` is Django's startapp layout (A34) | D8, ADR-0025 |
 | `exclude` | `.git`, `.venv`, `venv`, `env`, `.tox`, `.nox`, `build`, `dist`, `node_modules`, `__pycache__`, `*.egg-info`, plus configured globs | not indexed, not parsed | SPEC §5 F2 | D4 |
 | `follow_bases` | `confirmed`, `conditional` (fixed) | which edges blast radius traverses | heuristic links are never traversed (honest-impact 4); `conditional` is real code | D6 |
 | `max_hops` | none (fixed) | traversal depth | a cap would hide real dependents; the list caps below bound the output | D6 |
