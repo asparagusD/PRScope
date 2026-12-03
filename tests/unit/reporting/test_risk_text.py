@@ -24,7 +24,7 @@ FORBIDDEN = re.compile(
 
 def _raw(**counts: int) -> RawFactors:
     c = {"direct": 0, "conditional": 0, "affected": 0, "population": 6, "below": 0,
-         "fan_in": 0, "changed": 1, "untested": 0, "pinit": 0, **counts}  # fmt: skip
+         "fan_in": 0, "changed": 1, "untested": 0, "pinit": 0, "also": 0, **counts}  # fmt: skip
     others = max(1, c["population"] - 1)
     factors = (
         RawFactor(FactorId.DIRECT_REACH, c["direct"], tuple(sorted({
@@ -35,7 +35,7 @@ def _raw(**counts: int) -> RawFactors:
             "through_package_init": c["pinit"], "package_init_only": 0,
             "type_checking_only": 0}.items())), ()),
         RawFactor(FactorId.HUB_POSITION, c["below"], tuple(sorted({
-            "below": c["below"], "fan_in": c["fan_in"], "others": others,
+            "also_changed": c["also"], "below": c["below"], "fan_in": c["fan_in"], "others": others,
             "population": c["population"]}.items())), ("src/auth.py",)),
         RawFactor(FactorId.CHANGE_BREADTH, c["changed"], (("changed", c["changed"]),
                   ("deleted", 0), ("renamed", 0)), ()),
@@ -134,3 +134,14 @@ def test_singular_reach_and_a_change_set_with_nothing_left_to_import() -> None:
     factors = (*raw.factors[:4], gone, raw.factors[5])
     sentence = reason_sentence(score(RawFactors(factors, True, ())).factors[4])
     assert sentence == "No changed source module is left at head for a test to import."
+
+
+def test_the_hub_sentence_discloses_modules_counted_only_as_changed() -> None:
+    # ADR-0027: other changed modules count below the hub; the sentence says how many.
+    hub = score(_raw(below=3, fan_in=1, population=4, changed=2, also=1)).factors[2]
+    assert reason_sentence(hub) == (
+        "src/auth.py is imported by 1 module; 3 of the 3 other source modules are imported "
+        "by fewer or changed with it (1 of them counted as changed)."
+    )
+    plain = score(_raw(below=3, fan_in=1, population=4)).factors[2]
+    assert reason_sentence(plain).endswith("3 of the 3 other source modules are imported by fewer.")

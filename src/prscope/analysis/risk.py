@@ -187,16 +187,30 @@ def _hub(
     n = len(inputs.population)
     others = max(1, n - 1)
     if not changed:
-        inputs_ = {"below": 0, "fan_in": 0, "others": others, "population": n}
+        inputs_ = {"also_changed": 0, "below": 0, "fan_in": 0, "others": others, "population": n}
         return _factor(FactorId.HUB_POSITION, 0, inputs_)
     fan = {path: _fan_in(graph, path, roles, blast) for path in changed}
     hub = min(changed, key=lambda path: (-fan[path], path))
     top = fan[hub]
-    below = sum(
-        1 for path in inputs.population if path != hub and _fan_in(graph, path, roles, blast) < top
-    )
-    below = min(below, others)
-    inputs_ = {"below": below, "fan_in": top, "others": others, "population": n}
+    # ADR-0027: the hub stands for the change, so the other changed modules count below it
+    # (P3: an importer of one of them never lowers the score); a hub nobody imports ranks 0.
+    rest = set(changed) - {hub} if top > 0 else set()
+    fewer = also_changed = 0
+    for path in inputs.population:
+        if path == hub:
+            continue
+        if _fan_in(graph, path, roles, blast) < top:
+            fewer += 1
+        elif path in rest:
+            also_changed += 1
+    below = min(fewer + also_changed, others)
+    inputs_ = {
+        "also_changed": also_changed,
+        "below": below,
+        "fan_in": top,
+        "others": others,
+        "population": n,
+    }
     return _factor(FactorId.HUB_POSITION, below, inputs_, (hub.value,))
 
 

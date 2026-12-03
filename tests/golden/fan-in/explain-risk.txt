@@ -5,7 +5,7 @@ Configuration: merge-base:pyproject.toml; roots: src, .
 1. Raw values and their inputs
   direct_reach            3   conditional=0 direct=3 package_init_only=0 type_checking_only=0
   transitive_reach        4   affected=4 denominator=40 package_init_only=0 population=6 through_package_init=0 type_checking_only=0
-  hub_position            5   below=5 fan_in=3 others=5 population=6
+  hub_position            5   also_changed=0 below=5 fan_in=3 others=5 population=6
                      hub module: src/auth.py
   change_breadth          1   changed=1 deleted=0 renamed=0
   test_gap                0   live=1 untested=0

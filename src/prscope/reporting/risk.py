@@ -66,7 +66,12 @@ def reason_sentence(factor: RiskFactor, name: Callable[[str], str] = _plain) -> 
             return "No changed source module to rank."
         return (
             f"{name(factor.subjects[0])} is imported by {_n(d['fan_in'], 'module', 'modules')}; "
-            f"{factor.raw} of the {d['others']} other source modules are imported by fewer."
+            f"{factor.raw} of the {d['others']} other source modules are imported by fewer"
+            + (
+                f" or changed with it ({d['also_changed']} of them counted as changed)."
+                if d.get("also_changed", 0)
+                else "."
+            )
         )
     if factor.id is FactorId.CHANGE_BREADTH:
         return f"{_n(factor.raw, 'Python source module', 'Python source modules')} changed."

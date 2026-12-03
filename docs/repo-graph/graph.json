@@ -418,6 +418,11 @@
       "purpose": "ADR: a name's own namespace portions under the importers' roots are not strong possibly-internal matches (no roots-suspect or floor from them); supersedes ADR-0015, rest unchanged"
     },
     {
+      "id": "docs/adr/ADR-0027-changed-modules-rank-below-the-hub.md",
+      "layer": "docs",
+      "purpose": "ADR: when the hub's fan-in is above 0, other changed modules count below it (detail also_changed), so adding an importer never lowers the score (RISK_MODEL P3)"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"

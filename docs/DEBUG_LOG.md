@@ -87,6 +87,14 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 - Fix: a rule is checked for deadness once the literal top-level directory of one of its `from` globs has files (a wildcard top, as in `**`, is always live). No rule in rules.json changed. Commit: `fix(repograph): check a rule for deadness only once its layer exists`.
 - Recognize it next time: "rule matches no file" for a directory that does not exist yet.
 
+## 2026-12-04 · C7.G · adding an importer of a changed module lowered the score from 35 to 30
+- Reproduce: `CI=1 uv run pytest tests/integration/test_gate_g5.py -x` shrank to `app/m0.py`, `app/m1.py`, `app/m2.py` (m2 imports m0), the PR changing m0 and m1: 35; with `from app import m1` added to m2 the score was 30. Expected: never lower (RISK_MODEL §7 P3).
+- Layer: tests and risk (`explain-risk`): hub position 15 → 10, below 3 → 2 of 3; every other factor equal or higher.
+- Hypotheses: (1) another changed module rising to the hub's fan-in leaves `below`, because ties are not below: confirmed, `test_an_importer_of_a_second_changed_module_never_lowers_the_hub` failed. (2) Package-init edges counted in fan-in: refuted, `_fan_in` keeps `import` edges only.
+- Root cause: §3.3's tie rule compared the hub with the rest of its own change.
+- Fix: ADR-0027, other changed modules count below the hub when its fan-in is above 0 (`also_changed` in the detail and the sentence). Goldens gained only `also_changed` = 0; no score moved. Commit: see `fix(risk): count other changed modules below the hub`.
+- Recognize it next time: a factor that ranks the change against a population containing the change itself.
+
 ## 2026-12-04 · C6.G · the traversal took 8.0 s on a 5,000-node single cycle
 - Reproduce: `uv run --locked python tools/bench_blast.py --modules 5000 --repeat 3` printed `single_cycle_5000_dependents=8.023s`; the 5,000-module synthetic took 0.155 s for the same stage.
 - Layer: blast.

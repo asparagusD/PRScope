@@ -134,7 +134,13 @@ def test_r0_spec_example() -> None:
         "type_checking_only": 0,
     }
     hub = factors.get(FactorId.HUB_POSITION)
-    assert dict(hub.inputs) == {"below": 5, "fan_in": 3, "others": 5, "population": 6}
+    assert dict(hub.inputs) == {
+        "also_changed": 0,
+        "below": 5,
+        "fan_in": 3,
+        "others": 5,
+        "population": 6,
+    }
     assert hub.subjects == ("src/auth.py",)
     assert factors.source_changed is True
 
@@ -162,6 +168,7 @@ def test_r2_hub_in_a_small_repository() -> None:
         "structural_flags": 0,
     }
     assert _inputs(factors, FactorId.HUB_POSITION) == {
+        "also_changed": 0,
         "below": 11,
         "fan_in": 9,
         "others": 11,
@@ -276,6 +283,7 @@ def test_a_repository_with_one_module() -> None:
     factors = _measure([], [_changed("solo.py")])
     assert _raw(factors) == {**_zero_raw(), "change_breadth": 1, "test_gap": 1}
     assert _inputs(factors, FactorId.HUB_POSITION) == {
+        "also_changed": 0,
         "below": 0,
         "fan_in": 0,
         "others": 1,
@@ -309,7 +317,31 @@ def test_the_hub_is_the_most_imported_changed_module_ties_by_path() -> None:
     hub = factors.get(FactorId.HUB_POSITION)
     assert hub.subjects == ("src/a.py",)
     assert dict(hub.inputs)["fan_in"] == 1
-    assert hub.raw == 2  # x.py and y.py have fan-in 0; the other changed module ties
+    # x.py and y.py have fan-in 0; b.py ties and counts as changed with the hub (ADR-0027).
+    assert (hub.raw, dict(hub.inputs)["also_changed"]) == (3, 1)
+
+
+def test_a_change_nobody_imports_has_no_hub_points_however_many_modules_changed() -> None:
+    # ADR-0027's guard: without it, 9 of 11 others would count as changed with the hub.
+    leaves = [_changed(f"src/m{i:02d}.py") for i in range(10)]
+    factors = _measure([], leaves, files=["src/a.py", "src/b.py"])
+    assert _inputs(factors, FactorId.HUB_POSITION)["fan_in"] == 0
+    assert (_raw(factors)["hub_position"], _inputs(factors, FactorId.HUB_POSITION)["others"]) == (
+        0,
+        11,
+    )
+
+
+def test_an_importer_of_a_second_changed_module_never_lowers_the_hub() -> None:
+    # G5's end-to-end counterexample (DEBUG_LOG 2026-12-04): m1 rising to the hub's fan-in
+    # took it out of `below`, and the score fell from 35 to 30 (RISK_MODEL §7 P3).
+    changed = [_changed("app/m0.py"), _changed("app/m1.py")]
+    files = ["app/__init__.py", "app/m2.py"]
+    before = _measure([_edge("app/m2.py", "app/m0.py")], changed, files=files)
+    after = _measure(
+        [_edge("app/m2.py", "app/m0.py"), _edge("app/m2.py", "app/m1.py")], changed, files=files
+    )
+    assert _raw(after)["hub_position"] >= _raw(before)["hub_position"]
 
 
 def test_flags_come_only_from_changed_source_files() -> None:

@@ -254,6 +254,7 @@
       },
       {
         "detail": {
+          "also_changed": "0",
           "below": "5",
           "fan_in": "3",
           "others": "5",
