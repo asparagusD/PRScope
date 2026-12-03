@@ -268,9 +268,134 @@
       "purpose": "PRScope build specification: product behaviour source of truth for sections 1-7 and 9-14"
     },
     {
+      "id": "docs/SPEC_AMENDMENTS.md",
+      "layer": "docs",
+      "purpose": "Proposed amendments A1-A25 to SPEC sections 1-7 and 9-14: what the spec says, the change, why, and the C1.6 decision that settles each"
+    },
+    {
       "id": "docs/TEST_REPORT.md",
       "layer": "docs",
       "purpose": "Test evidence: gate verdicts, SPEC section 11 test cases, SPEC section 14 acceptance criteria and everything not verified"
+    },
+    {
+      "id": "docs/adr/ADR-0001-zero-runtime-dependencies.md",
+      "layer": "docs",
+      "purpose": "ADR D1: zero runtime dependencies, Python >= 3.11, one pinned and recorded Python minor per release"
+    },
+    {
+      "id": "docs/adr/ADR-0002-read-code-from-git-objects.md",
+      "layer": "docs",
+      "purpose": "ADR D2: analysed code read from git objects only (ls-tree, cat-file --batch), hardened batch protocol, attributes isolated"
+    },
+    {
+      "id": "docs/adr/ADR-0003-compare-merge-base-with-head.md",
+      "layer": "docs",
+      "purpose": "ADR D3: merge-base...head with explicit -M50% and -l, neutralised git config, multiple merge bases, behind-base limitation"
+    },
+    {
+      "id": "docs/adr/ADR-0004-path-nodes-and-source-roots.md",
+      "layer": "docs",
+      "purpose": "ADR D4: path-keyed nodes, per-root module index, src/__init__ exception, per-snapshot roots, roots-suspect diagnostic, projects"
+    },
+    {
+      "id": "docs/adr/ADR-0005-edge-semantics.md",
+      "layer": "docs",
+      "purpose": "ADR D5: edges merged per kind, attribute-or-submodule weakening, package-init edges traversed but not scored"
+    },
+    {
+      "id": "docs/adr/ADR-0006-basis-taxonomy-and-traversal.md",
+      "layer": "docs",
+      "purpose": "ADR D6: four ordered basis classes, confirmed and conditional followed, best-path node basis, type-checking edges unscored, not-analysed is node-only"
+    },
+    {
+      "id": "docs/adr/ADR-0007-deleted-and-renamed-modules.md",
+      "layer": "docs",
+      "purpose": "ADR D7: head graph with ghosts (incl. type changes), merge-base index and changed-file parses, generic no-longer-resolves finding, per-snapshot parse budget"
+    },
+    {
+      "id": "docs/adr/ADR-0008-test-mapping.md",
+      "layer": "docs",
+      "purpose": "ADR D8: import relations through re-export hops, scoped heuristic name matches, separate no_importing_test and no_related_test lists"
+    },
+    {
+      "id": "docs/adr/ADR-0009-potential-change-impact-model.md",
+      "layer": "docs",
+      "purpose": "ADR D9: RISK_MODEL factors with package-init and type-checking exclusions, merge-base population, lower-bound floor, saturation shown"
+    },
+    {
+      "id": "docs/adr/ADR-0010-configuration.md",
+      "layer": "docs",
+      "purpose": "ADR D10: TOML from the merge-base, size-capped, strict types, problems are prominent warnings never fatal"
+    },
+    {
+      "id": "docs/adr/ADR-0011-report-contract.md",
+      "layer": "docs",
+      "purpose": "ADR D11: one field table drives the validator and a generated JSON Schema, mutation corpus, code-point caps, UTF-8 comment budget, index edges"
+    },
+    {
+      "id": "docs/adr/ADR-0012-publishing-and-packaging.md",
+      "layer": "docs",
+      "purpose": "ADR D12: two workflows and two composite actions, pip-less install, decompression cap, comment identity, public sandbox, simple-mode gating"
+    },
+    {
+      "id": "docs/adr/ADR-0013-frontend-stack-and-embedding.md",
+      "layer": "docs",
+      "purpose": "ADR D13: Svelte 5 + Vite + Astro, TS 6, GSAP on the site only, CSP, size budgets, two-level drift check, explorer delivery"
+    },
+    {
+      "id": "docs/adr/ADR-0014-graph-layout.md",
+      "layer": "docs",
+      "purpose": "ADR D14: deterministic radial SVG layout with population-scaled rings, hierarchical aggregation, weakest-basis aggregates, table view"
+    },
+    {
+      "id": "docs/adr/ADR-0015-possibly-internal-imports.md",
+      "layer": "docs",
+      "purpose": "ADR extending D4: possibly-internal diagnostic for imports that look internal under wrong roots, roots-suspect thresholds, lower-bound floor"
+    },
+    {
+      "id": "docs/adr/ADR-0016-impact-model-active-init-changes.md",
+      "layer": "docs",
+      "purpose": "ADR D9, supersedes ADR-0009: active __init__ changes count package-init-only dependents in transitive reach; new R8 example"
+    },
+    {
+      "id": "docs/adr/ADR-0017-publish-integrity.md",
+      "layer": "docs",
+      "purpose": "ADR extending D12: workflow-path and PR-files checks, trusted notices for unverifiable or missing analysis, attempt-specific artifacts, SHA-keyed concurrency"
+    },
+    {
+      "id": "docs/architecture/ARCHITECTURE.md",
+      "layer": "docs",
+      "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
+    },
+    {
+      "id": "docs/architecture/DATA_MODEL.md",
+      "layer": "docs",
+      "purpose": "Data model and report contract: frozen dataclass sketches per stage, diagnostic and finding codes, basis order, report.json schema with caps and ordering, schema-version policy, the policy table and a worked example"
+    },
+    {
+      "id": "docs/architecture/IMPORT_RESOLUTION.md",
+      "layer": "docs",
+      "purpose": "Import-resolution specification for the resolver: source roots and projects, module index, absolute and relative decision tables, classification, context basis, ambiguity, re-exports, unsupported cases and worked examples"
+    },
+    {
+      "id": "docs/architecture/PREMORTEM.md",
+      "layer": "docs",
+      "purpose": "Gate G0 pre-mortem: eight likely failure reasons with prevention, detection and the design changes made"
+    },
+    {
+      "id": "docs/architecture/RISK_MODEL.md",
+      "layer": "docs",
+      "purpose": "Potential change impact model: the quoted definition, six integer-exact factors with weights and saturation, flags, floor, conditional-edge decision, tradeoffs, property-test properties, configuration rules and worked examples"
+    },
+    {
+      "id": "docs/architecture/TEST_STRATEGY.md",
+      "layer": "docs",
+      "purpose": "Test strategy: test layers and what each proves, Hypothesis profiles and properties, the git-object fixture builder, fixture catalogue, SPEC section 11 case map, gates G0-G8 and performance measurement"
+    },
+    {
+      "id": "docs/architecture/THREAT_MODEL.md",
+      "layer": "docs",
+      "purpose": "Threat model and GitHub Actions security model: assets, actors, trust boundaries, threat table with mitigations and proofs, the two workflows' permissions, PR verification, simple mode, out of scope and a README summary"
     },
     {
       "id": "docs/design/SKILL_NOTES.md",

@@ -32,14 +32,14 @@ Never cut an invariant, a gate, the two-workflow publisher, output escaping, the
 
 ## Commands
 - `python tools/dev.py graph | graph-query <file> | graph-check` (available now)
-- `python tools/dev.py verify | static-only | workflows | samples | shots | bench` (added with the scaffold and later chunks)
+- `python tools/dev.py verify | static-only | workflows | samples | shots | bench | goldens` (added with the scaffold and later chunks)
 - `uv run prscope analyze | changes | imports | graph | why | explain-risk | render | validate | publish` (arrive with the CLI, one subcommand per feature chunk)
 
 ## Hard constraints
 1. **Static only.**
    - Never execute, import or install analysed repository code; ast parsing only.
    - No eval, exec, runpy, importlib or `__import__` on analysed content.
-   - subprocess only in src/prscope/git/runner.py, with argument lists only, never a shell.
+   - Inside src/, subprocess only in src/prscope/git/runner.py, with argument lists only, never a shell.
 2. **Everything from a pull request is untrusted:** contents, paths, branch names, titles, artifacts.
    - Limits on size and depth.
    - NUL-separated git parsing.
@@ -48,7 +48,7 @@ Never cut an invariant, a gate, the two-workflow publisher, output escaping, the
    - Potential impact, never breakage or bug probability.
    - Every edge and test mapping carries its basis (confirmed, conditional, heuristic, not analysed), and nothing upgrades one.
    - Limitations are always printed.
-4. **Deterministic.** The same commits and configuration give byte-identical outputs.
+4. **Deterministic.** The same commits and configuration give byte-identical outputs (with the same PRScope, Python minor and git versions, A16).
    - Everything sorted.
    - No dependence on the clock, randomness, dictionary order or filesystem order.
    - No absolute paths.
@@ -145,7 +145,7 @@ Notes:
 - **Explorer and site UI:**
   - impeccable (`/impeccable critique|audit|polish`) and frontend-design;
   - svelte-core-bestpractices for every .svelte file;
-  - gsap-* for motion;
+  - gsap-* for site motion only; the explorer uses Svelte motion (ADR-0013);
   - emil-design-eng, animate, review-animations (by name), animation-performance, find-animation-opportunities and improve-animations;
   - break-ui for worst-case data;
   - webapp-testing for Playwright.
