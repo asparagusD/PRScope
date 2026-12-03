@@ -188,12 +188,13 @@ A finding is a fact about the change, unlike a diagnostic, which is about the an
 ```python
 @dataclass(frozen=True, slots=True)
 class RiskFactor:
-    id: str            # policy factor id, e.g. "direct_dependents"
-    raw: int           # the counted value
-    normalised: int    # 0…1000 per mille of saturation: min(raw, saturation) * 1000 // saturation
-    weight: int        # the factor's cap in points
-    points: int        # min(weight, (raw // unit_size) * per_unit)  (SPEC §5 F5)
-    reason: str        # fixed template id, e.g. "direct-dependents"; renderers own the wording
+    id: str            # policy factor id, e.g. "direct_reach" (RISK_MODEL.md §3)
+    raw: int           # the factor's main count (direct, A, max fan-in, |C|, u, flag points)
+    normalised: int    # display only: num * 1000 // den (RISK_MODEL.md §2)
+    weight: int        # the factor's maximum points; the six weights sum to 100
+    points: int        # weight * num // den, from the exact fraction
+    reason: str        # fixed template id, e.g. "direct-reach"; renderers own the wording
+    detail: tuple[tuple[str, str], ...]   # sorted inputs for the reason string (N, conditional count, module…)
 
 @dataclass(frozen=True, slots=True)
 class Floor:  id: str; applied: bool; minimum_level: str
@@ -229,7 +230,7 @@ class Risk:   score: int; level: Literal["low", "medium", "high"]; factors: tupl
 }
 ```
 - **No title.** `pull_request.title` is left out because A25 proposes never carrying the title. If D10 rejects A25, `title` becomes an optional string capped at 256 characters and goes through every output's escaper.
-- **`risk` is `null`** when no Python file changed (SPEC §5 F1) or when `status` is `incomplete`.
+- **`risk` is `null`** only when `status` is `incomplete`. A PR with no Python source change carries a zero score, and the renderers print "No Python source module changed; no impact was scored" in place of the factor table (RISK_MODEL.md §2).
 - **`limitations`** always contains `static-only` and `dynamic-not-traced`, plus one entry per diagnostic code present, with its count (SPEC §5 F6 item 9, HC3). The renderers own the sentences, so the report carries no prose.
 - **`graph`** is the subgraph around the change, capped by policy (§10). `truncated` says whether the cap cut it.
 
@@ -275,14 +276,14 @@ Every limit and weight lives in one module, `prscope/model/policy.py`. The analy
 | `exclude` | `.git`, `.venv`, `venv`, `env`, `.tox`, `.nox`, `build`, `dist`, `node_modules`, `__pycache__`, `*.egg-info`, plus configured globs | not indexed, not parsed | SPEC §5 F2 | D11 |
 | `follow_bases` | `confirmed`, `conditional` (fixed) | which edges blast radius traverses | heuristic links are never traversed (honest-impact 4); `conditional` is real code | D11 |
 | `max_hops` | none (fixed) | traversal depth | a cap would hide real dependents; the list caps below bound the output | D11 |
-| factor `direct_dependents` | `per_unit` 8, `unit_size` 1, cap 30 → saturates at 4 | points | SPEC §5 F5 | D12 |
-| factor `transitive_dependents` | 3, 1, cap 15 → saturates at 5 | points | SPEC §5 F5 | D12 |
-| factor `untested_modules` | 5, 1, cap 15 → saturates at 3 | points | SPEC §5 F5 | D12 |
-| factor `deleted_or_renamed` | 10, 1, cap 20 → saturates at 2 | points | SPEC §5 F5 | D12 |
-| factor `lines_changed` | 1, 20, cap 10 → saturates at 200 lines | points | SPEC §5 F5 | D12 |
-| factor `package_init_changed` | 10, 1, cap 10 → saturates at 1 | points | SPEC §5 F5 | D12 |
+| weights | direct_reach 25, transitive_reach 20, hub_position 15, change_breadth 10, test_gap 15, structural_flags 15 (configurable, must sum to 100) | points per factor | RISK_MODEL.md §3, §6 | D12 |
+| `direct_saturation` | 32 (configurable) | direct reach saturates at 6 log steps | a reviewer cannot check more by hand | D12 |
+| `reach_min_denominator`, `reach_saturation_percent` | 40, 25 (configurable) | transitive reach share | tiny repositories don't saturate; a quarter of the repository is full reach | D12 |
+| `breadth_saturation` | 16 (configurable) | change breadth saturates at 5 log steps | mechanical sweeps don't dominate | D12 |
+| `test_gap_saturation` | 3 (configurable) | test gap saturates | matches SPEC §5 F5's untested cap of 3 × 5 | D12 |
+| `flag_points` | no-longer-resolves 8, init-with-dependents 5, packaging 4, parse-failed 5, dynamic-import 3; total capped at 15 (configurable) | structural flags | RISK_MODEL.md §3.6 | D12 |
 | level thresholds | medium ≥ 30, high ≥ 60 (fixed) | level | SPEC §5 F5: fixed | D12 |
-| floor `deleted-with-importers` | at least medium (score ≥ 30) | applies when a deleted or renamed module still has importers at head | such an importer is the clearest potential impact; C1.4 decides | D12 |
+| floor `import-no-longer-resolves` | at least 30, medium (fixed) | applies when any import no longer resolves | the clearest potential impact we can see; RISK_MODEL.md §4 | D12 |
 | `comment_char_budget` | 60,000 | the truncation in SPEC §5 F6 | under GitHub's 65,536 (SPEC §5 F6; not checked in GitHub docs, verified against the API in the C8.6 sandbox) | D10 |
 | `summary_byte_budget` | 1,000,000 bytes | job summary truncation | checked: "each step is restricted to a maximum size of 1MiB" (workflow commands page) | D3 |
 | `max_items_inline` | 10 (configurable) | rows before `<details>` | SPEC §5 F6 | D10 |
@@ -324,7 +325,7 @@ tests/test_payments.py from payments import charge
 | test impact | `test_auth` imports-changed `auth`; `test_auth` name-match `auth` (heuristic); `test_payments` imports-affected `auth` via `payments`; `test_users` imports-affected `auth` via `users` |
 | untested | a module has a related test when a test imports it directly or matches it by name. `admin`, `main`. A deleted module is not counted, because it no longer exists |
 | findings | `import-no-longer-resolves` on `src/admin.py` (`line` 2, `module` notifications, `target` src/notifications.py) |
-| score | direct 3 → 24; transitive 1 → 3; untested 2 → 10; deleted 1 → 10; lines 145 → ⌊145/20⌋ = 7; init 0 → 0. **Sum 54 → medium**. Floor `deleted-with-importers` holds (admin) and changes nothing, since 54 ≥ 30 |
+| score (RISK_MODEL.md) | N = 6 source nodes (5 + ghost). Direct reach 3 → 2/6 steps → 8; transitive reach A = 4, D = 40 → 16/40 → 8; hub position: `auth` has fan-in 3, above all 5 others → 15; change breadth 2 → 2/5 → 4; test gap 0 (`auth` is imported by `test_auth`; the deleted module is not counted) → 0; flags: no-longer-resolves 8 → 8. **Sum 43 → medium**. The floor holds and changes nothing |
 
 **`report.json` fragment.** The file itself is compact canonical JSON; it is pretty-printed here.
 ```json
@@ -348,15 +349,15 @@ tests/test_payments.py from payments import charge
   "findings": [ { "code": "import-no-longer-resolves", "severity": "notice",
                   "subject": "src/admin.py",
                   "evidence": [["line", "2"], ["module", "notifications"], ["target", "src/notifications.py"]] } ],
-  "risk": { "score": 54, "level": "medium",
+  "risk": { "score": 43, "level": "medium",
             "factors": [
-              { "id": "direct_dependents", "raw": 3, "normalised": 750, "weight": 30, "points": 24, "reason": "direct-dependents" },
-              { "id": "transitive_dependents", "raw": 1, "normalised": 200, "weight": 15, "points": 3, "reason": "transitive-dependents" },
-              { "id": "untested_modules", "raw": 2, "normalised": 666, "weight": 15, "points": 10, "reason": "untested-modules" },
-              { "id": "deleted_or_renamed", "raw": 1, "normalised": 500, "weight": 20, "points": 10, "reason": "deleted-or-renamed" },
-              { "id": "lines_changed", "raw": 145, "normalised": 725, "weight": 10, "points": 7, "reason": "lines-changed" },
-              { "id": "package_init_changed", "raw": 0, "normalised": 0, "weight": 10, "points": 0, "reason": "package-init-changed" } ],
-            "floors": [ { "id": "deleted-with-importers", "applied": true, "minimum_level": "medium" } ] },
+              { "id": "direct_reach", "raw": 3, "normalised": 333, "weight": 25, "points": 8, "reason": "direct-reach", "detail": [["conditional", "0"]] },
+              { "id": "transitive_reach", "raw": 4, "normalised": 400, "weight": 20, "points": 8, "reason": "transitive-reach", "detail": [["denominator", "40"], ["source_modules", "6"]] },
+              { "id": "hub_position", "raw": 3, "normalised": 1000, "weight": 15, "points": 15, "reason": "hub-position", "detail": [["below", "5"], ["module", "src/auth.py"], ["others", "5"]] },
+              { "id": "change_breadth", "raw": 2, "normalised": 400, "weight": 10, "points": 4, "reason": "change-breadth", "detail": [] },
+              { "id": "test_gap", "raw": 0, "normalised": 0, "weight": 15, "points": 0, "reason": "test-gap", "detail": [] },
+              { "id": "structural_flags", "raw": 8, "normalised": 533, "weight": 15, "points": 8, "reason": "structural-flags", "detail": [["flags", "import-no-longer-resolves"]] } ],
+            "floors": [ { "id": "import-no-longer-resolves", "applied": true, "minimum_level": "medium" } ] },
   "limitations": [ { "code": "dynamic-not-traced", "count": 1 }, { "code": "static-only", "count": 1 } ]
 }
 ```
@@ -369,7 +370,7 @@ tests/test_payments.py from payments import charge
 > PRScope reports **potential** impact found by static import analysis.
 > A dependency on a changed file does not mean the dependent is broken.
 
-**Summary:** 2 Python files changed · 3 directly affected · 1 transitively affected · 3 related test files · Potential change impact **MEDIUM (54/100)**
+**Summary:** 2 Python files changed · 3 directly affected · 1 transitively affected · 3 related test files · Potential change impact **MEDIUM (43/100)**
 
 ### Findings
 

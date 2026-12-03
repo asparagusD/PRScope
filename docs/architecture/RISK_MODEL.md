@@ -152,3 +152,50 @@ flag_points = { import_no_longer_resolves = 8, init_changed_with_dependents = 5,
 **Fixed:** the level thresholds (SPEC §5 F5), the floor, the factor list and the followed bases.
 
 **Follow-up, not now:** critical-path patterns, such as extra points when `auth/**` changes. They are SPEC §13 "configurable risk policies" and need a design for how path globs interact with P3.
+
+## 9. Worked examples (golden tests)
+
+These numbers become golden tests of `analysis/risk.py` with hand-built inputs (SPEC §11 "risk algorithm in isolation"). Each cell shows `points (normalised ‰)`. They were computed with integer arithmetic exactly as in §2.
+
+| # | Scenario | Inputs | Direct 25 | Reach 20 | Hub 15 | Breadth 10 | Gap 15 | Flags 15 | Pre | Score |
+|---|---|---|---|---|---|---|---|---|---|---|
+| R0 | SPEC §2: `auth.py` modified | N 6, direct 3, A 4, `auth` fan-in 3 above all 5 others, \|C\| 1, `test_auth` imports `auth` | 8 (333) | 8 (400) | 15 (1000) | 2 (200) | 0 (0) | 0 (0) | 33 | **33 medium** |
+| R1 | Leaf in a large repository | N 2,000, `reports/csv_util.py` changed, fan-in 0, only a name-matched test | 0 (0) | 0 (0) | 0 (0) | 2 (200) | 5 (333) | 0 (0) | 7 | **7 low** |
+| R2 | Hub in a small repository | N 12, `core/config.py` changed, imported by 9, A 11, next-highest fan-in 3, imported by its test | 16 (666) | 20 (1000) | 15 (1000) | 2 (200) | 0 (0) | 0 (0) | 53 | **53 medium** |
+| R3 | Docs-only PR | `README.md`, `docs/usage.md`; \|C\| 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0 low**, "No Python source module changed" |
+| R4 | Deleted module still imported | N 60 (incl. ghost), `legacy/csv.py` deleted, `reports.py` still imports it, 40 of 59 others have fan-in 0 | 4 (166) | 1 (66) | 10 (677) | 2 (200) | 0 (0) | 8 (533) | 25 | **30 medium** (floor) |
+| R5 | Twenty leaves, no dependents | N 300, 20 changed modules with fan-in 0, 5 with no importing test | 0 (0) | 0 (0) | 0 (0) | 10 (1000) | 15 (1000) | 0 (0) | 25 | **25 low** |
+| R6 | Test-only PR | `tests/test_users.py`, `tests/conftest.py`; \|C\| 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0 low**; the related tests and conftest scope are still listed |
+
+**How each number arises:**
+- **R0:**
+  - direct: bitlen(3) = 2, so 25·2 // 6 = 8;
+  - reach: D = max(6, 40) = 40 and num = min(400, 1000), so 20·400 // 1000 = 8;
+  - hub: below = 5 (users 1, payments 0, admin 0, notifications 0, main 0), so 15·5 // 5 = 15;
+  - breadth: bitlen(1) = 1, so 10·1 // 5 = 2.
+
+  SPEC §2 gave 43 under the old table; the level, medium, is unchanged (A31).
+- **R1:**
+  - breadth gives 2;
+  - test gap: u = 1, because a name match is not import-confirmed, so 15·1 // 3 = 5.
+
+  Nothing imports the module, so reach and hub are 0.
+- **R2:**
+  - direct: bitlen(9) = 4, so 25·4 // 6 = 16;
+  - reach: num = min(1100, 1000) = 1000, so 20;
+  - hub: all 11 others have fan-in ≤ 3 < 9, so 15.
+
+  This shows the small-repository effect of §3.3.
+- **R4:**
+  - direct: bitlen(1) = 1, so 25 // 6 = 4;
+  - reach: num = 100 and den = 25·60 = 1500, so 20·100 // 1500 = 1;
+  - hub: 15·40 // 59 = 10;
+  - breadth: 2;
+  - test gap: `C_live` is empty, so 0;
+  - flags: 8.
+
+  The total is 25; the floor lifts it to 30.
+- **R5:**
+  - breadth: bitlen(min(20, 16)) = 5, so 10;
+  - test gap: min(5, 3) = 3, so 15.
+- **Cross-check.** The DATA_MODEL.md §11 example, with `auth.py` modified and `notifications.py` deleted while still imported, scores 8 + 8 + 15 + 4 + 0 + 8 = **43 medium**. The floor holds without effect.

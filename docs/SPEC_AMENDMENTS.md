@@ -186,3 +186,9 @@ Changes to docs/SPEC.md §1–§7 and §9–§14. CLAUDE.md makes SPEC "as amend
 - **Proposed:** `ChangedFile.kind` adds `type-changed`, and the record gains `is_python` and `role` (DATA_MODEL.md §2).
 - **Why:** a `.py` file turning into a symlink is no longer analysed (static-only 8). Calling it "modified" would hide that, which conflicts with HC3.
 - **Status:** proposed (D10).
+
+## A31 A structural score replaces the SPEC factor table
+- **Spec says:** SPEC §5 F5 has six factors: direct, transitive, untested, deleted or renamed, lines changed and `__init__` changed. Each scores per unit up to a cap. The SPEC §2 example scores 43, medium.
+- **Proposed:** the six factors of RISK_MODEL.md §3 (direct reach, transitive reach as a share, hub position by fan-in percentile, change breadth, test gap, structural flags), computed with integer arithmetic. The floor is any import that no longer resolves gives at least 30. Line counts carry no points. A PR with no Python source change scores 0 with a statement. SPEC §5 F5's levels, determinism and "show every factor" rules are kept. The SPEC §2 example recomputes to 33, still medium (RISK_MODEL.md §9 R0).
+- **Why:** reach, centrality and resolution breaks describe potential impact better than edit size. Saturation stops one dimension from dominating. Integer steps keep the score byte-identical (HC4).
+- **Status:** proposed (D12).
