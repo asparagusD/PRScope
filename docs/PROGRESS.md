@@ -44,13 +44,13 @@ Gate: G1 (exact and injection-proof): **G1: PASS** (2026-12-03, docs/TEST_REPORT
 
 ## C4 parsing
 Time: planned 6 / actual —
-Gate: G2
-- [x] C4.1 import records. ADR-0020: the brief's types, completed for IMPORT_RESOLUTION §8 (a ranch context, tag tuples, a package= anchor, dynamic-site lines, an explicit nalysed field); parse diagnostics carry no path so outcomes can be cached by blob; Basis and Reason added in model/basis.py.
-- [x] C4.2 guarded parse. No interpreter crash on 18 deep-nesting shapes at 100,000 levels on 3.11.9, 3.12.13 and 3.14.3 (child-process probe; a CI test repeats ten of them on 3.15). The parser's MemoryError and OverflowError are 	oo-deep as the brief says, and out-of-memory stays reserved. NUL bytes and decoding are checked before st.parse, so the diagnostics are the same on every Python. An unexpected parser exception is a per-file internal-error.
-- [x] C4.3 import extraction. Records merge per (form, module, names, level, context) and keep the first line, as the brief says; IR section 4 now says an edge lists the line of each distinct record. max_imports_per_file is counted on statements before merging. max_ast_depth is deferred: the walk is iterative, so depth cannot overflow it, and a cap of 200 would mark left-deep chains of a few hundred + terms not-analysed. To be decided with an ADR before G2.
+Gate: G2 (never throws, never executes): **G2: PASS** (2026-12-03, docs/TEST_REPORT.md; CI run 47159142841 green on ubuntu and windows × Python 3.11 and 3.15)
+- [x] C4.1 import records. ADR-0020: the brief's types, completed for IMPORT_RESOLUTION §8 (a `branch` context, tag tuples, a `package=` anchor, dynamic-site lines, an explicit `analysed` field); parse diagnostics carry no path so outcomes can be cached by blob; `Basis` and `Reason` added in `model/basis.py`. The `branch` context was removed again by ADR-0021.
+- [x] C4.2 guarded parse. No interpreter crash on 18 deep-nesting shapes at 100,000 levels on 3.11.9, 3.12.13 and 3.14.3 (child-process probe; a CI test repeats ten of them on 3.15). The parser's MemoryError and OverflowError are `too-deep` as the brief says, and `out-of-memory` stays reserved. NUL bytes and decoding are checked before `ast.parse`, so the diagnostics are the same on every Python. An unexpected parser exception is a per-file `internal-error`.
+- [x] C4.3 import extraction. Records merge per (form, module, names, level, context) and keep the first line, as the brief says; IR section 4 now says an edge lists the line of each distinct record. `max_imports_per_file` is counted on statements before merging. `max_ast_depth` was deferred here and decided by ADR-0022 in C4.G.
 - [x] C4.4 context and dynamic imports. ADR-0021: one context per record (type-checking > function-local > guarded > top-level); `branch` removed; `with` and `finally` guarded; TYPE_CHECKING, importlib and `__import__` count only through names the file binds solely by importing them. Dynamic literals are records with a `dynamic-literal` reason; computed names are sites with a `dynamic-import` diagnostic and no record. `is_effectively_empty` is computed for every file. Split into a (contexts) and b (dynamic imports).
 - [x] C4.5 cache + imports (was "cache + explain"). `parse_snapshot` reads each Python file in ADR-0007 order through a `ParseCache` keyed by blob id, a plain value passed in. Every file costs its size against `max_total_parse_bytes`, cached or not, and one `limit-hit` marks the cut. `prscope imports <path> --at <sha>` prints one file's records. Report schema 0.3 adds `parsed`, `not_analysed` and `diagnostics_by_code`, named as in DATA_MODEL §8. A parser defect is now a failed outcome for that blob (`internal-error` joins PARSE_FAILURE_CODES).
-- [ ] C4.G gate G2
+- [x] C4.G gate G2. ADR-0022 (`max_ast_depth` 1,000, measured) first; one CI failure on Linux 3.15 fixed in 1939404 (DEBUG_LOG).
 
 ## C5 resolution and graph
 Time: planned 8 / actual —
@@ -198,6 +198,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **C4.1–C4.3 PROGRESS lines garbled:** 4b02b41, 9645dad and 0378710 wrote their C4 tick lines through PowerShell `python -c`, whose backtick escapes turned code spans into control characters (`\b`, `\a`) or dropped the backticks. Rewritten in the G2 verdict commit; a control-character scan of every tracked text file now finds none.
 - **C4.5 over the ~200-line rule:** about 560 hand-written lines (pipeline 110, cache 45, renderer 90, cli 30, report 10, tests 240, goldens tooling 15), plus 105 lines of reviewed goldens. The C4.5 brief fixed it as one commit.
 - **C4.4b over the ~200-line rule:** about 430 hand-written lines (aliases 85, dynamic 90, walker changes 60, tests 200). Splitting further would separate the dynamic-call reader from its tests.
 - **C4.4a over the ~200-line rule:** about 500 hand-written lines (context walker 150, tests 240, fixture 70, ADR-0021 and docs 55). Splitting the context rules from their tests and fixture would leave a commit whose code its tests cannot exercise.
