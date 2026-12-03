@@ -493,6 +493,67 @@
       "purpose": "Layer docstring: pure data types, policy and report schema; standard library only, no I/O"
     },
     {
+      "id": "src/prscope/model/changes.py",
+      "layer": "model",
+      "purpose": "ChangeKind, Role and ChangedFile with the SPEC F1 .py filter and invariants (old_path only for renames, counts both known or both unknown)",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "enum",
+        "prscope.model.paths"
+      ]
+    },
+    {
+      "id": "src/prscope/model/diagnostics.py",
+      "layer": "model",
+      "purpose": "Closed diagnostic code enum with one fixed severity per code, Diagnostic.of constructor and DATA_MODEL sort key",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "enum",
+        "prscope.model.paths"
+      ]
+    },
+    {
+      "id": "src/prscope/model/ids.py",
+      "layer": "model",
+      "purpose": "Sha: full lowercase 40- or 64-hex object ids only, rejected otherwise; short display form",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "re"
+      ]
+    },
+    {
+      "id": "src/prscope/model/paths.py",
+      "layer": "model",
+      "purpose": "RepoPath: the only constructor for untrusted git paths; strict UTF-8, no C0 controls, no absolute, empty, . or .. segments, length cap; code-point order",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "dataclasses",
+        "dataclasses.dataclass"
+      ]
+    },
+    {
+      "id": "src/prscope/model/policy.py",
+      "layer": "model",
+      "purpose": "Policy module, ingest part: file, count, byte and path limits, git timeout and rename settings, each naming its ADR",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "dataclasses.fields"
+      ]
+    },
+    {
       "id": "src/prscope/model/report.py",
       "layer": "model",
       "purpose": "Walking-skeleton report dataclasses (schema 0.1, status, tool, refs, empty lists, not-yet-computed risk, limitations) and deterministic to_json",
@@ -694,6 +755,60 @@
       ]
     },
     {
+      "id": "tests/unit/__init__.py",
+      "layer": "tests",
+      "purpose": "Package marker for unit tests, so test modules in different layers can share base names"
+    },
+    {
+      "id": "tests/unit/model/__init__.py",
+      "layer": "tests",
+      "purpose": "Package marker for the model unit tests"
+    },
+    {
+      "id": "tests/unit/model/test_changes_and_diagnostics.py",
+      "layer": "tests",
+      "purpose": "Tests ChangedFile invariants, diagnostic codes against DATA_MODEL section 3, severities, sort order and ingest policy defaults",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "dataclasses",
+        "pathlib",
+        "prscope.model.changes",
+        "prscope.model.changes.is_python_change",
+        "prscope.model.diagnostics",
+        "prscope.model.paths",
+        "prscope.model.policy",
+        "pytest",
+        "re"
+      ]
+    },
+    {
+      "id": "tests/unit/model/test_ids.py",
+      "layer": "tests",
+      "purpose": "Tests Sha accepts only full-length lowercase hex and rejects abbreviations, refs and dash-leading values",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "prscope.model.ids",
+        "pytest"
+      ]
+    },
+    {
+      "id": "tests/unit/model/test_paths.py",
+      "layer": "tests",
+      "purpose": "Tests RepoPath acceptance and rejection rules, code-point ordering and Hypothesis totality on bytes and text",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "hypothesis",
+        "hypothesis.given",
+        "hypothesis.strategies",
+        "prscope.model.paths",
+        "prscope.model.policy",
+        "pytest"
+      ]
+    },
+    {
       "id": "tools/check_static_only.py",
       "layer": "tools",
       "purpose": "Static-only scan of src/prscope with ast: forbidden exec/eval/import loaders, shell=True, and subprocess, network or environment use outside their modules",
@@ -850,6 +965,36 @@
       "kind": "python"
     },
     {
+      "from": "src/prscope/model/changes.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/model/changes.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/model/changes.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/diagnostics.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/model/diagnostics.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/model/diagnostics.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/pipeline.py",
       "to": "src/prscope/__init__.py",
       "kind": "python"
@@ -943,6 +1088,76 @@
       "from": "tests/tools/test_repo_graph_check.py",
       "to": "src/prscope/model/__init__.py",
       "kind": "path-ref"
+    },
+    {
+      "from": "tests/unit/model/test_changes_and_diagnostics.py",
+      "to": "README.md",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/unit/model/test_changes_and_diagnostics.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/model/test_changes_and_diagnostics.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/model/test_changes_and_diagnostics.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/model/test_changes_and_diagnostics.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/model/test_changes_and_diagnostics.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/model/test_changes_and_diagnostics.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/model/test_ids.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/model/test_ids.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/model/test_ids.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/model/test_paths.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/model/test_paths.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/model/test_paths.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/model/test_paths.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
     },
     {
       "from": "tools/dev.py",

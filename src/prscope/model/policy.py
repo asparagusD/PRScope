@@ -1,0 +1,46 @@
+"""The policy: every limit and weight PRScope uses (DATA_MODEL.md §10, honest-impact 9).
+
+C3.1 adds the ingest part, the values the git layer needs before any file is parsed. Later
+chunks add parsing, resolution, scoring and report values to this module, never elsewhere.
+Values marked "fixed" change only through an ADR; "configurable" values are overridden from
+``[tool.prscope]`` at the merge-base in C7.5 (ADR-0010).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, fields
+
+
+@dataclass(frozen=True, slots=True)
+class IngestPolicy:
+    # Larger blobs get `too-large` and are never read; the size comes from `ls-tree -l`.
+    # Configurable. ADR-0009 (D9) and SPEC §5 F2; A24.
+    max_file_bytes: int = 1_000_000
+    # Python files kept per snapshot, dropped beyond it in ADR-0007 order with
+    # `too-many-files`. ADR-0007 (D7), ADR-0009 (D9); A24.
+    max_files: int = 20_000
+    # Bytes parsed per snapshot; the rest is `not-analysed` with `limit-hit`.
+    # ADR-0007 (D7), ADR-0009 (D9); A24.
+    max_total_parse_bytes: int = 200_000_000
+    # Longer paths get `path-rejected`; also the cap on every path in report.json.
+    # ADR-0011 (D11).
+    max_path_length: int = 1_024
+    # Each git call is killed after this many seconds and the analysis is `incomplete`.
+    # ADR-0002 (D2).
+    git_timeout_seconds: int = 60
+    # `-M50%`: git's default similarity threshold, named by SPEC §5 F1. Fixed. ADR-0003 (D3).
+    rename_similarity: int = 50
+    # `-l1000`: git's documented default, explicit so user config cannot change results;
+    # a hit gives `rename-limit-hit`. Fixed. ADR-0003 (D3).
+    rename_limit: int = 1_000
+
+    def __post_init__(self) -> None:
+        for field in fields(self):
+            value = getattr(self, field.name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{field.name} must be a positive integer")
+        if self.rename_similarity > 100:
+            raise ValueError("rename_similarity is a percentage")
+
+
+DEFAULT_INGEST = IngestPolicy()

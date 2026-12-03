@@ -35,7 +35,7 @@ Time: planned 5 (1.5 in the close brief) / actual 0.6 (about 36 min). Measured f
 ## C3 git layer
 Time: planned 6 / actual —
 Gate: G1
-- [ ] C3.1 model types
+- [x] C3.1 model types. Deviation from the C3.1 brief, kept to ADR-0002, DATA_MODEL §1 and THREAT_MODEL T5 after a second opinion: paths decode as strict UTF-8 (not surrogateescape) and a newline or other C0 control character gives `path-rejected`; the policy lives in `model/policy.py`, not `src/prscope/policy.py` (ARCHITECTURE layer table, repo-graph reporting rule).
 - [ ] C3.2 git runner
 - [ ] C3.3 changes
 - [ ] C3.4 snapshots
@@ -190,9 +190,12 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 - In C2.3 or later, add an autouse guard that refuses non-loopback sockets in tests ("no network in any test"). C2.2's brief did not include it.
 - In C6.1, add SPEC §11 case 3's linear `d → c → b → a` as its own catalogue entry. The C2.3 brief gave the name `chain` to the SPEC §5 F3 example, while TEST_STRATEGY §3 uses `chain` for the linear one; rename one of them and update TEST_STRATEGY then.
 - Add `python tools/dev.py workflows` and run it in `verify` (actions-security 9, TEST_STRATEGY workflow lint). It covers actionlint, zizmor and the grep gates: no `pull_request_target`, no `${{` in `run:`, no `pip install` under `actions/`, and 40-hex `uses:` pins. actionlint and zizmor become dev dependencies, each with a licence and age check. C2.5 linted ci.yml with one-off `uvx` runs of actionlint 1.7.12 (actionlint-py) and zizmor 1.32.0.
+- Decide in C3.3/C3.4 how a `path-rejected` diagnostic shows the rejected name: `Diagnostic.path` is `RepoPath | None`, so it needs `path=None` plus a capped, escaped rendering, which DATA_MODEL §3's fixed-vocabulary `detail` rule does not allow yet (second opinion, C3.1).
+- Add a crash test in C3.4/C3.5: a tree with a name holding the byte 0xFF and a name holding a newline gives valid UTF-8 JSON and two `path-rejected` diagnostics.
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **C3.1 over the ~200-line rule:** about 650 hand-written lines (model 339, tests 307). The C3.1 brief fixed it as one commit.
 - **C2 commits over the ~200-line rule:** the C2.2 commit, about 510 hand-written lines (scanner 172, its tests 130, configuration and verify). The brief fixed it as one commit. C2.3a, about 510 lines (builder 330, tests 180). The builder alone is over the limit, and splitting it further would leave a commit whose code its tests cannot exercise. The C2.4 commit, about 420 lines (cli, pipeline, report, Markdown and the end-to-end tests); the brief fixed it as one commit.
 - **C1 claims made before the check ran:**
   - 3f4cc9c says "MCP: n/a (json and dataclass options are as documented…)". `dataclass(slots=True)`, `StrEnum` and the `json.dumps` options were checked with context7 only before f4160b9.
