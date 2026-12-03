@@ -40,10 +40,13 @@
     "reason": "not-yet-computed",
     "score": 0
   },
-  "schema_version": "0.2",
+  "schema_version": "0.3",
   "stats": {
     "changed_other": 0,
     "changed_python": 2,
+    "diagnostics_by_code": {},
+    "not_analysed": 0,
+    "parsed": 3,
     "python_files": 3,
     "python_source_changed": true
   },

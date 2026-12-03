@@ -228,9 +228,9 @@ def test_a_failed_parse_has_one_failure_and_claims_nothing(code: Code) -> None:
         _ok(diagnostics=(Diagnostic.of(code, line=1),))  # an analysed file has no failure
 
 
-def test_parse_failure_codes_are_the_parse_stage_codes_only() -> None:
-    # DATA_MODEL §3 parse row only: too-large (git), limit-hit and internal-error (pipeline)
-    # are other stages.
+def test_parse_failure_codes_are_the_parse_stage_codes() -> None:
+    # DATA_MODEL §3 parse row and a per-blob parser defect; too-large (git) and limit-hit
+    # (pipeline) are other stages.
     assert PARSE_FAILURE_CODES == {
         Code.SYNTAX_ERROR,
         Code.NULL_BYTES,
@@ -238,6 +238,7 @@ def test_parse_failure_codes_are_the_parse_stage_codes_only() -> None:
         Code.TOO_DEEP,
         Code.OUT_OF_MEMORY,
         Code.TOO_MANY_IMPORTS,
+        Code.INTERNAL_ERROR,  # a parser defect for that blob (C4.5)
     }
     with pytest.raises(ValueError):
         _failed(Code.LIMIT_HIT)

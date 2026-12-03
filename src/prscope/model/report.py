@@ -1,4 +1,4 @@
-"""The report, reduced to what the pipeline computes so far (C3.5).
+"""The report, reduced to what the pipeline computes so far (C3.5, C4.5).
 
 The full contract (DATA_MODEL.md §8, ADR-0011) replaces this in C8.1: its field table,
 validator and schema 1.0. Until then the report carries the git stages only: the commits,
@@ -18,7 +18,9 @@ from prscope.model.diagnostics import Diagnostic
 
 # Not "1.0": this skeleton does not meet the 1.0 contract, so it must not claim it.
 # 0.2 adds the merge-base, changed files, stats and diagnostics (C3.5).
-SKELETON_SCHEMA_VERSION = "0.2"
+# 0.3 adds parsed, not_analysed and diagnostics_by_code to the stats (C4.5), named as in
+# DATA_MODEL §8.
+SKELETON_SCHEMA_VERSION = "0.3"
 
 # Always printed (honest-impact 8, DATA_MODEL §8); the renderers own the sentences.
 PERMANENT_LIMITATIONS = (
@@ -49,6 +51,9 @@ class PullRequestRefs:
 @dataclass(frozen=True, slots=True)
 class Stats:
     python_files: int  # regular, non-excluded .py files in the head snapshot, after the cap
+    parsed: int  # of those, files whose imports are known
+    not_analysed: int  # the rest: refused, over budget, or failed to parse
+    diagnostics_by_code: tuple[tuple[str, int], ...]  # sorted by code; every diagnostic
     changed_python: int
     changed_other: int
     python_source_changed: bool  # RISK_MODEL §2: false means nothing is scored
@@ -120,6 +125,9 @@ class Report:
             },
             "stats": {
                 "python_files": stats.python_files,
+                "parsed": stats.parsed,
+                "not_analysed": stats.not_analysed,
+                "diagnostics_by_code": dict(stats.diagnostics_by_code),
                 "changed_python": stats.changed_python,
                 "changed_other": stats.changed_other,
                 "python_source_changed": stats.python_source_changed,

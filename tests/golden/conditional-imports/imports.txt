@@ -1,0 +1,12 @@
+file	src/report.py
+commit	3da7d40d40a010ad43e599996a96608e4a60546e
+analysed	yes
+import	1	from	0	typing	TYPE_CHECKING	-	top-level	confirmed	-
+import	2	import	0	fmt	-	-	top-level	confirmed	-
+import	4	from	0	models	Order	-	type-checking	conditional	type-checking
+import	6	import	0	fastjson	-	-	guarded	conditional	guarded
+import	10	import	0	columns	-	-	top-level	confirmed	-
+import	12	import	0	charts	-	-	function-local	conditional	local
+import	14	import	0	cli	-	-	guarded	conditional	guarded
+flag	dynamic_sites	-
+flag	is_effectively_empty	no

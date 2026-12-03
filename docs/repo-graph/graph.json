@@ -532,6 +532,23 @@
       ]
     },
     {
+      "id": "src/prscope/analysis/parse_cache.py",
+      "layer": "analysis",
+      "purpose": "Blob-keyed parse cache: a plain value passed in, parsing each blob once across both snapshots; failed parses cached as failed outcomes, oversize blobs refused uncached",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "prscope.analysis.imports",
+        "prscope.analysis.imports.extract_imports",
+        "prscope.analysis.parser",
+        "prscope.analysis.parser.parse_module",
+        "prscope.model.diagnostics",
+        "prscope.model.ids",
+        "prscope.model.imports",
+        "prscope.model.policy"
+      ]
+    },
+    {
       "id": "src/prscope/analysis/parser.py",
       "layer": "analysis",
       "purpose": "Guarded parse of untrusted bytes: size cap first, NUL and PEP 263/BOM decoding checks, ast.parse on the bytes with a placeholder filename and warnings suppressed; every failure becomes one diagnostic with line and exception type, never text",
@@ -550,7 +567,7 @@
     {
       "id": "src/prscope/cli.py",
       "layer": "cli",
-      "purpose": "Command-line entry point: analyze and changes subcommands, --version, one-line errors, exit codes 0/1/2 (SPEC 6, A17); hands PATH and SYSTEMROOT to the git runner (ADR-0018)",
+      "purpose": "Command-line entry point: analyze, changes and imports subcommands, --version, one-line errors, exit codes 0/1/2 (SPEC 6, A17); hands PATH and SYSTEMROOT to the git runner (ADR-0018)",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -561,11 +578,15 @@
         "prscope",
         "prscope.git",
         "prscope.git.runner",
+        "prscope.model.paths",
+        "prscope.model.policy",
         "prscope.pipeline",
         "prscope.pipeline.analyze",
         "prscope.pipeline.detect_changes",
+        "prscope.pipeline.inspect_file",
         "prscope.reporting",
         "prscope.reporting.changes",
+        "prscope.reporting.imports",
         "prscope.reporting.markdown",
         "re",
         "sys",
@@ -747,7 +768,7 @@
     {
       "id": "src/prscope/model/report.py",
       "layer": "model",
-      "purpose": "Skeleton report (schema 0.2): tool with git version, refs with merge-base and behind-base, stats, changed files, diagnostics, not-yet-computed risk, limitations; deterministic to_json",
+      "purpose": "Skeleton report (schema 0.3): tool with git version, refs with merge-base and behind-base, stats with parsed, not_analysed and diagnostics by code, changed files, diagnostics, not-yet-computed risk, limitations; deterministic to_json",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -762,17 +783,21 @@
     {
       "id": "src/prscope/pipeline.py",
       "layer": "pipeline",
-      "purpose": "Wires the stages git -> analysis -> report: resolves commits, lists changed files from the merge-base, counts head Python files in ADR-0007 order; later stages are stubs and the report is incomplete",
+      "purpose": "Wires the stages git -> analysis -> report: resolves commits, lists changed files from the merge-base, parses the head snapshot in ADR-0007 order through a blob-keyed cache with the byte budget, and inspects one file for prscope imports; later stages are stubs",
       "modules": [
         "__future__",
         "__future__.annotations",
+        "collections",
+        "collections.abc",
         "dataclasses",
         "dataclasses.dataclass",
+        "dataclasses.replace",
         "pathlib",
         "platform",
         "prscope",
         "prscope.analysis.classify",
         "prscope.analysis.classify.role",
+        "prscope.analysis.parse_cache",
         "prscope.git.changes",
         "prscope.git.changes.behind_base",
         "prscope.git.changes.changed_files",
@@ -783,7 +808,9 @@
         "prscope.model.changes",
         "prscope.model.diagnostics",
         "prscope.model.ids",
+        "prscope.model.imports",
         "prscope.model.paths",
+        "prscope.model.policy",
         "prscope.model.report"
       ]
     },
@@ -810,6 +837,24 @@
         "prscope.model.diagnostics",
         "prscope.model.report",
         "prscope.model.report.changed_file_dict",
+        "prscope.model.report.diagnostic_dict",
+        "prscope.reporting.text",
+        "prscope.reporting.text.terminal"
+      ]
+    },
+    {
+      "id": "src/prscope/reporting/imports.py",
+      "layer": "reporting",
+      "purpose": "Output of prscope imports: one file's records with basis and reasons, flags and diagnostics as escaped tab-separated lines or JSON",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "json",
+        "prscope.model.diagnostics",
+        "prscope.model.ids",
+        "prscope.model.imports",
+        "prscope.model.paths",
+        "prscope.model.report",
         "prscope.model.report.diagnostic_dict",
         "prscope.reporting.text",
         "prscope.reporting.text.terminal"
@@ -858,6 +903,16 @@
         "support.repo_builder",
         "support.repo_builder.build"
       ]
+    },
+    {
+      "id": "tests/golden/conditional-imports/imports.json",
+      "layer": "tests",
+      "purpose": "Golden prscope imports JSON output for src/report.py (IMPORT_RESOLUTION E15) in the conditional-imports fixture"
+    },
+    {
+      "id": "tests/golden/conditional-imports/imports.txt",
+      "layer": "tests",
+      "purpose": "Golden prscope imports text output for src/report.py (IMPORT_RESOLUTION E15) in the conditional-imports fixture"
     },
     {
       "id": "tests/golden/multi-change/changes.txt",
@@ -936,6 +991,25 @@
       ]
     },
     {
+      "id": "tests/integration/test_parse_stage.py",
+      "layer": "tests",
+      "purpose": "Tests the parse stage over git snapshots: each distinct blob parsed once across base and head, a syntax error leaves other outcomes intact, refused files skipped, byte budget, only",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "prscope.analysis.parse_cache",
+        "prscope.git.snapshot",
+        "prscope.model.diagnostics",
+        "prscope.model.ids",
+        "prscope.model.paths",
+        "prscope.model.policy",
+        "prscope.pipeline",
+        "prscope.pipeline.parse_snapshot",
+        "support.repo_builder"
+      ]
+    },
+    {
       "id": "tests/support/__init__.py",
       "layer": "tests",
       "purpose": "Marks tests/support as a package of shared test helpers"
@@ -953,7 +1027,7 @@
     {
       "id": "tests/support/goldens.py",
       "layer": "tests",
-      "purpose": "Golden producer: builds a catalogue fixture, runs the CLI as python -I -m prscope from an empty directory, normalises version fields",
+      "purpose": "Golden producer: builds a catalogue fixture, runs the CLI as python -I -m prscope from an empty directory (analyze and changes, or imports for one file), normalises version fields",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1044,6 +1118,22 @@
         "json",
         "pathlib",
         "subprocess",
+        "support.goldens",
+        "support.goldens.cli",
+        "support.repo_builder"
+      ]
+    },
+    {
+      "id": "tests/test_cli_imports.py",
+      "layer": "tests",
+      "purpose": "Tests prscope imports end to end: JSON records with basis, failed and skipped files, usage errors and unknown commits",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "json",
+        "pathlib",
+        "pytest",
         "support.goldens",
         "support.goldens.cli",
         "support.repo_builder"
@@ -1205,6 +1295,21 @@
         "prscope.model.policy",
         "pytest",
         "textwrap"
+      ]
+    },
+    {
+      "id": "tests/unit/analysis/test_parse_cache.py",
+      "layer": "tests",
+      "purpose": "Tests the parse cache: one parse per blob, failed and defect outcomes without paths, oversize blobs refused and not cached",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "ast",
+        "prscope.analysis.parse_cache",
+        "prscope.model.diagnostics",
+        "prscope.model.ids",
+        "prscope.model.policy",
+        "pytest"
       ]
     },
     {
@@ -1663,6 +1768,51 @@
       "kind": "python"
     },
     {
+      "from": "src/prscope/analysis/parse_cache.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/parse_cache.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/parse_cache.py",
+      "to": "src/prscope/analysis/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/parse_cache.py",
+      "to": "src/prscope/analysis/parser.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/parse_cache.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/parse_cache.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/parse_cache.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/parse_cache.py",
+      "to": "src/prscope/model/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/parse_cache.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/analysis/parser.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -1709,6 +1859,21 @@
     },
     {
       "from": "src/prscope/cli.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
       "to": "src/prscope/pipeline.py",
       "kind": "python"
     },
@@ -1720,6 +1885,11 @@
     {
       "from": "src/prscope/cli.py",
       "to": "src/prscope/reporting/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/reporting/imports.py",
       "kind": "python"
     },
     {
@@ -1939,6 +2109,11 @@
     },
     {
       "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/analysis/parse_cache.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
       "to": "src/prscope/git/__init__.py",
       "kind": "python-init"
     },
@@ -1979,7 +2154,17 @@
     },
     {
       "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/model/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
       "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/model/policy.py",
       "kind": "python"
     },
     {
@@ -2019,6 +2204,51 @@
     },
     {
       "from": "src/prscope/reporting/changes.py",
+      "to": "src/prscope/reporting/text.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/imports.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/imports.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/imports.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/imports.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/imports.py",
+      "to": "src/prscope/model/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/imports.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/imports.py",
+      "to": "src/prscope/model/report.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/imports.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/imports.py",
       "to": "src/prscope/reporting/text.py",
       "kind": "python"
     },
@@ -2153,6 +2383,66 @@
       "kind": "fixture"
     },
     {
+      "from": "tests/integration/test_parse_stage.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_parse_stage.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_parse_stage.py",
+      "to": "src/prscope/analysis/parse_cache.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_parse_stage.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_parse_stage.py",
+      "to": "src/prscope/git/snapshot.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_parse_stage.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_parse_stage.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_parse_stage.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_parse_stage.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_parse_stage.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_parse_stage.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_parse_stage.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
       "from": "tests/support/catalogue.py",
       "to": "README.md",
       "kind": "path-ref"
@@ -2184,6 +2474,21 @@
     },
     {
       "from": "tests/test_cli_changes.py",
+      "to": "tests/support/repo_builder.py",
+      "kind": "python-sibling"
+    },
+    {
+      "from": "tests/test_cli_imports.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
+      "from": "tests/test_cli_imports.py",
+      "to": "tests/support/goldens.py",
+      "kind": "python-sibling"
+    },
+    {
+      "from": "tests/test_cli_imports.py",
       "to": "tests/support/repo_builder.py",
       "kind": "python-sibling"
     },
@@ -2414,6 +2719,41 @@
     },
     {
       "from": "tests/unit/analysis/test_imports.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_parse_cache.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_parse_cache.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_parse_cache.py",
+      "to": "src/prscope/analysis/parse_cache.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_parse_cache.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_parse_cache.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_parse_cache.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_parse_cache.py",
       "to": "src/prscope/model/policy.py",
       "kind": "python"
     },

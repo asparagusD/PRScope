@@ -3,7 +3,8 @@
 Exit codes (SPEC §6, A17): 0 the analysis ran; 1 an internal error; 2 invalid usage or an
 invalid commit id. Errors are one line on stderr; --debug adds the traceback.
 
-Subcommands arrive one per feature chunk (A17): C2.4 adds ``analyze``, C3.5 ``changes``.
+Subcommands arrive one per feature chunk (A17): C2.4 adds ``analyze``, C3.5 ``changes``,
+C4.5 ``imports``.
 """
 
 from __future__ import annotations
@@ -19,8 +20,17 @@ from typing import NoReturn
 
 from prscope import __version__
 from prscope.git import runner
-from prscope.pipeline import AnalyzeRequest, analyze, detect_changes
+from prscope.model.paths import RepoPath
+from prscope.model.policy import DEFAULT_INGEST
+from prscope.pipeline import (
+    AnalyzeRequest,
+    NotAPythonFile,
+    analyze,
+    detect_changes,
+    inspect_file,
+)
 from prscope.reporting import changes as changes_output
+from prscope.reporting import imports as imports_output
 from prscope.reporting import markdown
 
 EXIT_OK, EXIT_INTERNAL_ERROR, EXIT_USAGE = 0, 1, 2
@@ -60,6 +70,12 @@ def _parser() -> _Parser:
     listing.add_argument("--head", type=_object_id, required=True, help="head commit id")
     listing.add_argument("--json", action="store_true", help="print JSON instead of lines")
     listing.add_argument("--debug", action="store_true", help="print a traceback on failure")
+    one = commands.add_parser("imports", help="print one file's import records (debugging)")
+    one.add_argument("path", help="the repository path of a .py file")
+    one.add_argument("--at", type=_object_id, required=True, help="commit id")
+    one.add_argument("--repo", type=Path, default=Path("."), help="the repository")
+    one.add_argument("--json", action="store_true", help="print JSON instead of lines")
+    one.add_argument("--debug", action="store_true", help="print a traceback on failure")
     return parser
 
 
@@ -87,6 +103,22 @@ def _changes(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _imports(args: argparse.Namespace) -> int:
+    path = RepoPath.parse(args.path, DEFAULT_INGEST.max_path_length)
+    if path is None:
+        sys.stderr.write("prscope: error: the path is not a repository path\n")
+        return EXIT_USAGE
+    try:
+        found = inspect_file(args.repo, args.at, path)
+    except NotAPythonFile:
+        sys.stderr.write("prscope: error: the path is not a Python file at that commit\n")
+        return EXIT_USAGE
+    render = imports_output.render_json if args.json else imports_output.render_text
+    sys.stdout.buffer.write(render(found.path, found.commit, found.result).encode("utf-8"))
+    sys.stdout.flush()
+    return EXIT_OK
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
@@ -95,9 +127,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     # The only environment read for git: PATH and SYSTEMROOT, nothing else (ADR-0018).
     runner.set_host(runner.Host.from_environment(os.environ))
     try:
-        return _changes(args) if args.command == "changes" else _analyze(args)
+        command = {"analyze": _analyze, "changes": _changes, "imports": _imports}
+        return command[args.command](args)
     except (runner.CommitNotFound, runner.InvalidRevision):
-        sys.stderr.write("prscope: error: --base or --head is not a commit in --repo\n")
+        sys.stderr.write("prscope: error: a commit id given is not a commit in --repo\n")
         return EXIT_USAGE
     except runner.GitTooOld as error:
         sys.stderr.write(f"prscope: {error.reason}\n")

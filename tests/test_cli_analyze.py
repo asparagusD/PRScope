@@ -81,6 +81,9 @@ def test_analyze_writes_a_deterministic_report(cwd: Path, pair: BuiltRepo) -> No
     ]
     assert report["stats"] == {
         "python_files": 2,
+        "parsed": 2,
+        "not_analysed": 0,
+        "diagnostics_by_code": {},
         "changed_python": 1,
         "changed_other": 0,
         "python_source_changed": True,
@@ -153,4 +156,4 @@ def test_version(cwd: Path) -> None:
 def test_an_unknown_commit_is_a_usage_error(cwd: Path, pair: BuiltRepo) -> None:
     result = _run(cwd, "analyze", "--repo", str(pair.path), "--base", "0" * 40, "--head", pair.head)
     assert result.returncode == 2
-    assert result.stderr.strip() == "prscope: error: --base or --head is not a commit in --repo"
+    assert result.stderr.strip() == "prscope: error: a commit id given is not a commit in --repo"

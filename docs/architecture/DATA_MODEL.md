@@ -101,7 +101,7 @@ class ParseOutcome:  imports: tuple[ImportRecord, ...]; flags: FileFlags; diagno
 - **Basis.** `basis_of(form, context)` and `reasons_of(form, context)` give an edge's starting basis and reasons (IR §8). `(TOP_LEVEL,)` with a static form is `confirmed`; each tag adds its reason (`function-local` → `local`), and `DYNAMIC_LITERAL` adds `dynamic-literal`. The resolver may only add `ambiguous` or `attribute-or-submodule`.
 - **Dynamic imports.** Literal calls become `DYNAMIC_LITERAL` records. `FileFlags.dynamic_sites` holds the lines of non-literal calls, and `has_unresolvable_dynamic_import` is true when there is one (IR §8).
 - **Empty `__init__`.** `is_effectively_empty`: the body is empty or a docstring alone (comments are not in the tree). It is computed for every file, so the outcome stays independent of the path; readers use it for `__init__.py`. False whenever it is not known.
-- **Failure.** `analysed` is false exactly when the outcome holds one diagnostic from `PARSE_FAILURE_CODES` (§3 parse row). Such an outcome has no imports and default flags.
+- **Failure.** `analysed` is false exactly when the outcome holds one diagnostic from `PARSE_FAILURE_CODES`: the §3 parse row, plus `internal-error` when the parser itself fails on that blob (C4.5). Size and budget skips (`too-large`, `limit-hit`) are not outcomes. Such an outcome has no imports and default flags.
 - **Order.** `imports` by `(line, module or "", form, names, level, package or "", context)`, which is total. `dynamic_sites` are ascending and unique.
 
 ## 5. Basis, edges and the graph
@@ -229,6 +229,7 @@ class Risk:   score: int; level: Literal["low", "medium", "high"]; factors: tupl
               "changed_in_pr": bool, "changed_keys": [str],
               "roots": [str], "projects": [str] },          (pre-mortem 1: shown in the footer)
   "stats": { "python_files": int, "parsed": int, "not_analysed": int,
+             "diagnostics_by_code": {code: int},
              "edges": int, "changed_python": int, "changed_other": int,
              "direct": int, "transitive": int, "package_init_only": int,
              "related_tests": int, "no_importing_test": int, "no_related_test": int },

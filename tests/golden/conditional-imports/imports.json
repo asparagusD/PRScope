@@ -1,0 +1,115 @@
+{
+  "analysed": true,
+  "commit": "3da7d40d40a010ad43e599996a96608e4a60546e",
+  "diagnostics": [],
+  "flags": {
+    "dynamic_sites": [],
+    "is_effectively_empty": false
+  },
+  "imports": [
+    {
+      "basis": "confirmed",
+      "context": [
+        "top-level"
+      ],
+      "form": "from",
+      "level": 0,
+      "line": 1,
+      "module": "typing",
+      "names": [
+        "TYPE_CHECKING"
+      ],
+      "package": null,
+      "reasons": []
+    },
+    {
+      "basis": "confirmed",
+      "context": [
+        "top-level"
+      ],
+      "form": "import",
+      "level": 0,
+      "line": 2,
+      "module": "fmt",
+      "names": [],
+      "package": null,
+      "reasons": []
+    },
+    {
+      "basis": "conditional",
+      "context": [
+        "type-checking"
+      ],
+      "form": "from",
+      "level": 0,
+      "line": 4,
+      "module": "models",
+      "names": [
+        "Order"
+      ],
+      "package": null,
+      "reasons": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "context": [
+        "guarded"
+      ],
+      "form": "import",
+      "level": 0,
+      "line": 6,
+      "module": "fastjson",
+      "names": [],
+      "package": null,
+      "reasons": [
+        "guarded"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "context": [
+        "top-level"
+      ],
+      "form": "import",
+      "level": 0,
+      "line": 10,
+      "module": "columns",
+      "names": [],
+      "package": null,
+      "reasons": []
+    },
+    {
+      "basis": "conditional",
+      "context": [
+        "function-local"
+      ],
+      "form": "import",
+      "level": 0,
+      "line": 12,
+      "module": "charts",
+      "names": [],
+      "package": null,
+      "reasons": [
+        "local"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "context": [
+        "guarded"
+      ],
+      "form": "import",
+      "level": 0,
+      "line": 14,
+      "module": "cli",
+      "names": [],
+      "package": null,
+      "reasons": [
+        "guarded"
+      ]
+    }
+  ],
+  "path": "src/report.py"
+}

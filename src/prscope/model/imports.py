@@ -45,7 +45,8 @@ _TAG_REASON = {
     ImportContext.FUNCTION_LOCAL: Reason.LOCAL,
 }
 
-# DATA_MODEL §3, parse row: a file with one of these is `not-analysed` as an importer.
+# DATA_MODEL §3, parse row, plus a parser defect (internal-error from analysis.parser for
+# that blob only, C4.5): a file with one of these is `not-analysed` as an importer.
 PARSE_FAILURE_CODES = frozenset(
     {
         Code.SYNTAX_ERROR,
@@ -54,6 +55,7 @@ PARSE_FAILURE_CODES = frozenset(
         Code.TOO_DEEP,
         Code.OUT_OF_MEMORY,
         Code.TOO_MANY_IMPORTS,
+        Code.INTERNAL_ERROR,
     }
 )
 
