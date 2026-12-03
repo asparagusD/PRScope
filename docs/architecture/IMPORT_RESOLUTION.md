@@ -429,7 +429,7 @@ backend/billing/forms.py
 ```
 No roots are configured, so the roots are `["."]`.
 - `from core.models import Tenant`: `core` is not in the index (it only knows `backend.core`) and is not standard library, so it is classified external, with `possibly-internal` naming `backend/core/` (a package-directory match).
-- `from . import forms` resolves normally: `backend/billing/views.py → backend/billing/forms.py` · import · confirmed.
+- `from . import forms` resolves normally: `backend/billing/views.py → backend/billing/forms.py` · import · confirmed, plus `→ backend/billing/__init__.py` · package-init · confirmed (§6 step 4).
 - If `backend/core/models.py` changes, it lies under the strongly matched `backend/core/`, so the score is a lower bound with the `analysis-truncated` floor (ADR-0016).
 - **Variant b:** the PR also deletes `backend/core/__init__.py`. The match still holds, because it is computed on both snapshots.
 - **Variant c:** `myapp/logging.py` exists and code does `import logging`. There is no `possibly-internal`, because `logging` is a stdlib name and `shadows-stdlib` applies instead.

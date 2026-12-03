@@ -1179,6 +1179,49 @@
       ]
     },
     {
+      "id": "tests/integration/test_gate_g3.py",
+      "layer": "tests",
+      "purpose": "Gate G3 checks: every IMPORT_RESOLUTION worked example E1-E23 (with variants) built in git and its edge set compared exactly; no target reached by another name and no edge from look-alike stdlib or external imports across every fixture; the unsupported list gives a diagnostic or nothing; 200 shuffles give byte-identical graph JSON; no edge crosses projects except into shared roots",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "ast",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "dataclasses.field",
+        "hypothesis",
+        "hypothesis.given",
+        "hypothesis.settings",
+        "hypothesis.strategies",
+        "json",
+        "pathlib",
+        "prscope.analysis.graph",
+        "prscope.analysis.graph.build_graph",
+        "prscope.analysis.imports",
+        "prscope.analysis.imports.extract_imports",
+        "prscope.analysis.parse_cache",
+        "prscope.analysis.resolver",
+        "prscope.analysis.resolver.resolve",
+        "prscope.analysis.roots",
+        "prscope.analysis.roots.build_layout",
+        "prscope.git.snapshot",
+        "prscope.model.diagnostics",
+        "prscope.model.ids",
+        "prscope.model.imports",
+        "prscope.model.paths",
+        "prscope.model.resolution",
+        "prscope.pipeline",
+        "prscope.pipeline.parse_snapshot",
+        "prscope.reporting.graph",
+        "prscope.reporting.graph.render_json",
+        "pytest",
+        "support.catalogue",
+        "support.repo_builder",
+        "support.repo_builder.build"
+      ]
+    },
+    {
       "id": "tests/integration/test_graph_fixtures.py",
       "layer": "tests",
       "purpose": "Tests that the cycle fixture's head graph, built from git, has exactly the catalogue's edges and components",
@@ -1914,6 +1957,39 @@
         "prscope.reporting.text.markdown_code",
         "prscope.reporting.text.terminal",
         "pytest"
+      ]
+    },
+    {
+      "id": "tools/bench_graph.py",
+      "layer": "tools",
+      "purpose": "Benchmark of the graph stage on large_synthetic: index and resolve-and-build times, tracemalloc heap peak, and pipeline.analyze end to end, best of N runs",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "argparse",
+        "collections.abc",
+        "os",
+        "pathlib",
+        "platform",
+        "prscope.analysis.graph",
+        "prscope.analysis.graph.build_graph",
+        "prscope.analysis.parse_cache",
+        "prscope.analysis.roots",
+        "prscope.analysis.roots.build_layout",
+        "prscope.git",
+        "prscope.git.runner",
+        "prscope.git.snapshot",
+        "prscope.model.ids",
+        "prscope.pipeline",
+        "prscope.pipeline.analyze",
+        "prscope.pipeline.parse_snapshot",
+        "support.repo_builder",
+        "support.repo_builder.build",
+        "support.repo_builder.large_synthetic",
+        "sys",
+        "tempfile",
+        "time",
+        "tracemalloc"
       ]
     },
     {
@@ -3169,6 +3245,106 @@
       "kind": "fixture"
     },
     {
+      "from": "tests/integration/test_gate_g3.py",
+      "to": "pyproject.toml",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/integration/test_gate_g3.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g3.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g3.py",
+      "to": "src/prscope/analysis/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g3.py",
+      "to": "src/prscope/analysis/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g3.py",
+      "to": "src/prscope/analysis/parse_cache.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g3.py",
+      "to": "src/prscope/analysis/resolver.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g3.py",
+      "to": "src/prscope/analysis/roots.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g3.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g3.py",
+      "to": "src/prscope/git/snapshot.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g3.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g3.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g3.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g3.py",
+      "to": "src/prscope/model/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g3.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g3.py",
+      "to": "src/prscope/model/resolution.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g3.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g3.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g3.py",
+      "to": "src/prscope/reporting/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g3.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
       "from": "tests/integration/test_graph_fixtures.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -4321,6 +4497,61 @@
     {
       "from": "tests/unit/reporting/test_text.py",
       "to": "src/prscope/reporting/text.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_graph.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench_graph.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench_graph.py",
+      "to": "src/prscope/analysis/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_graph.py",
+      "to": "src/prscope/analysis/parse_cache.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_graph.py",
+      "to": "src/prscope/analysis/roots.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_graph.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench_graph.py",
+      "to": "src/prscope/git/runner.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_graph.py",
+      "to": "src/prscope/git/snapshot.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_graph.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench_graph.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_graph.py",
+      "to": "src/prscope/pipeline.py",
       "kind": "python"
     },
     {
