@@ -56,6 +56,29 @@ DEFAULT_INGEST = IngestPolicy()
 
 
 @dataclass(frozen=True, slots=True)
+class ParsePolicy:
+    """Limits on one parsed file (DATA_MODEL §10)."""
+
+    # Import statements counted per file, before duplicates merge; beyond it the file is
+    # `too-many-imports` and not analysed. Real files have under 200. ADR-0009 (D9); A24.
+    max_imports_per_file: int = 5_000
+    # Deepest syntax tree walked, counted iteratively from the module (depth 0); deeper is
+    # `too-deep`. Below CPython's own ceiling on every supported version and call depth, so
+    # the verdict is the same everywhere: 3.11 parses about 3 x (recursion limit - stack
+    # depth) levels, 2,985 from a shallow stack; 3.12 2,995; 3.14 5,966 or more. ADR-0022.
+    max_ast_depth: int = 1_000
+
+    def __post_init__(self) -> None:
+        for field in fields(self):
+            value = getattr(self, field.name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{field.name} must be a positive integer")
+
+
+DEFAULT_PARSE = ParsePolicy()
+
+
+@dataclass(frozen=True, slots=True)
 class RolePolicy:
     """Which `.py` files are tests (SPEC §5 F4, DATA_MODEL §10, ADR-0008).
 

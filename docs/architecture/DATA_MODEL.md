@@ -69,35 +69,40 @@ A diagnostic is a problem with the analysis, not with the PR. `detail` is chosen
 |---|---|
 | context, git | `shallow-history` (error: merge-base not found), `ignored-status` (info), `path-rejected` (warning), `symlink-skipped` (info), `submodule-skipped` (info), `too-large` (warning), `too-many-files` (warning), `multiple-merge-bases` (info), `numstat-unknown` (info), `rename-limit-hit` (warning), `partial-clone` (error) |
 | config | `config-invalid` (warning, detail = key path), `config-unreadable` (warning), `bad-root` (warning), `roots-suspect` (warning). Config problems are listed first in Limitations and named in the summary line (ADR-0010) |
-| parse | `syntax-error`, `null-bytes`, `decode-error`, `too-deep` (RecursionError or depth cap), `out-of-memory`, `too-many-imports` (all warning, detail = exception type or limit) |
+| parse | `syntax-error` (detail `SyntaxError`, `IndentationError` or `TabError`; line kept, text never), `null-bytes` (checked before parsing, so 3.11 and 3.12+ agree), `decode-error` (`UnicodeDecodeError`, `LookupError` for an unknown declared codec, or `SyntaxError` for a BOM that contradicts the declaration), `too-deep` (the parser's `RecursionError`, `MemoryError` or `OverflowError`, or `max_ast_depth`; for files deeper than CPython's ceiling the detail names that Python's exception, A16), `out-of-memory` (reserved; the parser's `MemoryError` is `too-deep`, C4.2), `too-many-imports` (all warning, detail = exception type or limit). A parser exception outside these is `internal-error` for that file only |
 | resolve (IR §11) | `unresolved-internal`, `unresolved-relative` (detail `beyond-top`, `no-package` or `not-importable`), `ambiguous-module`, `other-project` (warning); `shadows-stdlib`, `shadows-dependency`, `shadowed-module`, `namespace-open`, `possibly-internal` (ADR-0015), `not-importable`, `excluded-target`, `dynamic-import` (info) |
 | tests | `name-match-ambiguous` (info, ADR-0008) |
 | pipeline | `limit-hit` (warning, detail = policy name; the score becomes a lower bound, ADR-0009), `internal-error` (error, the report is `incomplete`, A21) |
 
 ## 4. Parsing
 
+`src/prscope/model/imports.py` (ADR-0020, which replaced the `Parsed | NotParsed` sketch).
+
 ```python
-class ImportForm(StrEnum):  IMPORT="import"; FROM="from"; DYNAMIC="dynamic"
-class ContextTag(StrEnum):  TYPE_CHECKING="type-checking"; GUARDED="guarded"; BRANCH="branch"; LOCAL="local"
+class ImportForm(StrEnum):    IMPORT="import"; FROM="from"; STAR="star"; DYNAMIC_LITERAL="dynamic-literal"
+class ImportContext(StrEnum): TOP_LEVEL="top-level"; TYPE_CHECKING="type-checking"; GUARDED="guarded"; FUNCTION_LOCAL="function-local"
 
 @dataclass(frozen=True, slots=True)
 class ImportRecord:
     form: ImportForm
-    module: str | None            # dotted text after `import`/`from`; None for `from . import x`
-    names: tuple[str, ...]        # imported names in source order; ("*",) for star; () for `import a.b`
+    module: str | None            # dotted text after `import`/`from`; None only for a relative `from . import x` or `from . import *`
+    names: tuple[str, ...]        # FROM only: imported names in source order; () for IMPORT, STAR, DYNAMIC_LITERAL
     level: int                    # 0 absolute, n leading dots
     line: int
-    context: tuple[ContextTag, ...]   # sorted, unique; () means top level, class body or `with`
+    context: tuple[ImportContext, ...]  # one context from the extractor (ADR-0021); the model also accepts sorted, unique tags
+    package: str | None = None    # relative DYNAMIC_LITERAL only: the literal `package=` anchor
 
 @dataclass(frozen=True, slots=True)
-class Parsed:     path: RepoPath; blob: Sha; imports: tuple[ImportRecord, ...]; dynamic_sites: tuple[int, ...]
+class FileFlags:  dynamic_sites: tuple[int, ...] = (); is_effectively_empty: bool = False
 @dataclass(frozen=True, slots=True)
-class NotParsed:  path: RepoPath; blob: Sha; diagnostic: Diagnostic
-ParseOutcome = Parsed | NotParsed
+class ParseOutcome:  imports: tuple[ImportRecord, ...]; flags: FileFlags; diagnostics: tuple[Diagnostic, ...]; analysed: bool
 ```
-- **What a record holds.** An `ImportRecord` is only what the syntax says (IR §4 step 1). Resolution and basis come later, so parsing stays independent of roots and configuration and can be cached by blob id across both snapshots (A6).
-- **Literal dynamic imports** become `DYNAMIC` records. `dynamic_sites` holds the lines of non-literal calls (IR §8).
-- **Order.** `imports` by `(line, form, module, names)`, and `dynamic_sites` ascending.
+- **What a record holds.** An `ImportRecord` is only what the syntax says (IR §4 step 1). Resolution comes later, so parsing stays independent of roots and configuration and can be cached by blob id across both snapshots (A6). For that reason the outcome holds no path, and its diagnostics have `path=None` until the outcome is bound to a file.
+- **Basis.** `basis_of(form, context)` and `reasons_of(form, context)` give an edge's starting basis and reasons (IR §8). `(TOP_LEVEL,)` with a static form is `confirmed`; each tag adds its reason (`function-local` → `local`), and `DYNAMIC_LITERAL` adds `dynamic-literal`. The resolver may only add `ambiguous` or `attribute-or-submodule`.
+- **Dynamic imports.** Literal calls become `DYNAMIC_LITERAL` records. `FileFlags.dynamic_sites` holds the lines of non-literal calls, and `has_unresolvable_dynamic_import` is true when there is one (IR §8).
+- **Empty `__init__`.** `is_effectively_empty`: the body is empty or a docstring alone (comments are not in the tree). It is computed for every file, so the outcome stays independent of the path; readers use it for `__init__.py`. False whenever it is not known.
+- **Failure.** `analysed` is false exactly when the outcome holds one diagnostic from `PARSE_FAILURE_CODES`: the §3 parse row, plus `internal-error` when the parser itself fails on that blob (C4.5). Size and budget skips (`too-large`, `limit-hit`) are not outcomes. Such an outcome has no imports and default flags.
+- **Order.** `imports` by `(line, module or "", form, names, level, package or "", context)`, which is total. `dynamic_sites` are ascending and unique.
 
 ## 5. Basis, edges and the graph
 
@@ -108,7 +113,7 @@ class Basis(IntEnum):   # higher is stronger; JSON uses the names below
     CONDITIONAL  = 2    # "conditional"
     CONFIRMED    = 3    # "confirmed"
 class EdgeKind(StrEnum): IMPORT="import"; PACKAGE_INIT="package-init"
-class Reason(StrEnum):   TYPE_CHECKING="type-checking"; GUARDED="guarded"; BRANCH="branch"; LOCAL="local"; AMBIGUOUS="ambiguous"; DYNAMIC_LITERAL="dynamic-literal"; ATTRIBUTE_OR_SUBMODULE="attribute-or-submodule"
+class Reason(StrEnum):   TYPE_CHECKING="type-checking"; GUARDED="guarded"; LOCAL="local"; AMBIGUOUS="ambiguous"; DYNAMIC_LITERAL="dynamic-literal"; ATTRIBUTE_OR_SUBMODULE="attribute-or-submodule"
 
 @dataclass(frozen=True, slots=True)
 class Edge:
@@ -224,6 +229,7 @@ class Risk:   score: int; level: Literal["low", "medium", "high"]; factors: tupl
               "changed_in_pr": bool, "changed_keys": [str],
               "roots": [str], "projects": [str] },          (pre-mortem 1: shown in the footer)
   "stats": { "python_files": int, "parsed": int, "not_analysed": int,
+             "diagnostics_by_code": {code: int},
              "edges": int, "changed_python": int, "changed_other": int,
              "direct": int, "transitive": int, "package_init_only": int,
              "related_tests": int, "no_importing_test": int, "no_related_test": int },
@@ -274,7 +280,7 @@ Every limit and weight lives in one module, `prscope/model/policy.py`. The analy
 | `max_files` | 20,000 Python files per snapshot | beyond this, files are dropped in ADR-0007 order (changed, then present at the merge-base, then added; each by path) with `too-many-files` | 4× the 5,000-module budget, and bounds memory | D7, D9, A24 |
 | `max_total_parse_bytes` | 200,000,000 per snapshot, in ADR-0007 order | stops parsing; the rest is `not-analysed` with `limit-hit` | a hostile PR full of 1 MB files | D7, D9, A24 |
 | `max_imports_per_file` | 5,000 | `too-many-imports`; the file is `not-analysed` | real files have under 200 | D9, A24 |
-| `max_ast_depth` | 200 (checked iteratively) | `too-deep` | far above real code; well inside the parser's own nesting limits | D9, A24 |
+| `max_ast_depth` | 1,000 (checked iteratively, module = depth 0) | `too-deep` with detail `max_ast_depth` | a long `+` chain of a few hundred terms stays analysed; below CPython's own ceiling on every supported version and call depth (3.11 about 2,985 from a shallow stack, less from a deep one), so the verdict does not depend on where the parse runs | ADR-0022 |
 | `max_path_length` | 1,024 code points | `path-rejected` | longer than any real path; bounds every table cell | D11 |
 | `git_timeout_seconds` | 60 per git call | the git runner kills the call; the analysis is `incomplete` | `cat-file --batch` on 5,000 blobs takes seconds | D2 |
 | `git_batch_seconds` | 600 (fixed) | the whole life of one snapshot's `cat-file --batch` reader; each read also gets at most `git_timeout_seconds` | a 5,000-module snapshot reads in seconds; a stalled git cannot hold the job | ADR-0019 |

@@ -44,13 +44,13 @@ Gate: G1 (exact and injection-proof): **G1: PASS** (2026-12-03, docs/TEST_REPORT
 
 ## C4 parsing
 Time: planned 6 / actual —
-Gate: G2
-- [ ] C4.1 import records
-- [ ] C4.2 guarded parse
-- [ ] C4.3 import extraction
-- [ ] C4.4 context and dynamic imports
-- [ ] C4.5 cache + explain
-- [ ] C4.G gate G2
+Gate: G2 (never throws, never executes): **G2: PASS** (2026-12-03, docs/TEST_REPORT.md; CI run 47159142841 green on ubuntu and windows × Python 3.11 and 3.15)
+- [x] C4.1 import records. ADR-0020: the brief's types, completed for IMPORT_RESOLUTION §8 (a `branch` context, tag tuples, a `package=` anchor, dynamic-site lines, an explicit `analysed` field); parse diagnostics carry no path so outcomes can be cached by blob; `Basis` and `Reason` added in `model/basis.py`. The `branch` context was removed again by ADR-0021.
+- [x] C4.2 guarded parse. No interpreter crash on 18 deep-nesting shapes at 100,000 levels on 3.11.9, 3.12.13 and 3.14.3 (child-process probe; a CI test repeats ten of them on 3.15). The parser's MemoryError and OverflowError are `too-deep` as the brief says, and `out-of-memory` stays reserved. NUL bytes and decoding are checked before `ast.parse`, so the diagnostics are the same on every Python. An unexpected parser exception is a per-file `internal-error`.
+- [x] C4.3 import extraction. Records merge per (form, module, names, level, context) and keep the first line, as the brief says; IR section 4 now says an edge lists the line of each distinct record. `max_imports_per_file` is counted on statements before merging. `max_ast_depth` was deferred here and decided by ADR-0022 in C4.G.
+- [x] C4.4 context and dynamic imports. ADR-0021: one context per record (type-checking > function-local > guarded > top-level); `branch` removed; `with` and `finally` guarded; TYPE_CHECKING, importlib and `__import__` count only through names the file binds solely by importing them. Dynamic literals are records with a `dynamic-literal` reason; computed names are sites with a `dynamic-import` diagnostic and no record. `is_effectively_empty` is computed for every file. Split into a (contexts) and b (dynamic imports).
+- [x] C4.5 cache + imports (was "cache + explain"). `parse_snapshot` reads each Python file in ADR-0007 order through a `ParseCache` keyed by blob id, a plain value passed in. Every file costs its size against `max_total_parse_bytes`, cached or not, and one `limit-hit` marks the cut. `prscope imports <path> --at <sha>` prints one file's records. Report schema 0.3 adds `parsed`, `not_analysed` and `diagnostics_by_code`, named as in DATA_MODEL §8. A parser defect is now a failed outcome for that blob (`internal-error` joins PARSE_FAILURE_CODES).
+- [x] C4.G gate G2. ADR-0022 (`max_ast_depth` 1,000, measured) first; one CI failure on Linux 3.15 fixed in 1939404 (DEBUG_LOG).
 
 ## C5 resolution and graph
 Time: planned 8 / actual —
@@ -179,6 +179,8 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 (none yet)
 
 ## Follow-ups
+- Add `bindings` (an `__init__`'s module-level names) to the parse outcome before C5 resolves E8c and E22 (`attribute-or-submodule`). ADR-0020 placed it in C4.4; the C4.4 brief did not include it.
+- ~~Decide `max_ast_depth` with an ADR before G2.~~ Done: ADR-0022, 1,000, measured below CPython's ceiling.
 - Publish PRScope to PyPI.
 - ~~Run `gh auth refresh -s workflow` before the first push that adds `.github/workflows/`~~ Done: `gh auth status` lists the `workflow` scope (C0 close).
 - ~~Decide in C1 whether to narrow the repo-graph `urllib` rule to `urllib.request`~~ Decided in C1.6: keep the stricter rule (ARCHITECTURE.md §5).
@@ -196,6 +198,13 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **C4.1–C4.3 PROGRESS lines garbled:** 4b02b41, 9645dad and 0378710 wrote their C4 tick lines through PowerShell `python -c`, whose backtick escapes turned code spans into control characters (`\b`, `\a`) or dropped the backticks. Rewritten in the G2 verdict commit; a control-character scan of every tracked text file now finds none.
+- **C4.5 over the ~200-line rule:** about 560 hand-written lines (pipeline 110, cache 45, renderer 90, cli 30, report 10, tests 240, goldens tooling 15), plus 105 lines of reviewed goldens. The C4.5 brief fixed it as one commit.
+- **C4.4b over the ~200-line rule:** about 430 hand-written lines (aliases 85, dynamic 90, walker changes 60, tests 200). Splitting further would separate the dynamic-call reader from its tests.
+- **C4.4a over the ~200-line rule:** about 500 hand-written lines (context walker 150, tests 240, fixture 70, ADR-0021 and docs 55). Splitting the context rules from their tests and fixture would leave a commit whose code its tests cannot exercise.
+- **C4.3 over the ~200-line rule:** about 300 hand-written lines (extractor 70, policy 17, tests 205, docs 5). The C4.3 brief fixed it as one commit.
+- **C4.2 over the ~200-line rule:** about 400 hand-written lines (parser 85, tests 230, catalogue 55, docs 10). The C4.2 brief fixed it as one commit.
+- **C4.1 over the ~200-line rule:** about 560 hand-written lines (model 200, tests 250, ADR-0020 and DATA_MODEL 110). The C4.1 brief fixed it as one commit.
 - **C3.5 over the ~200-line rule:** about 700 hand-written lines (pipeline, report, renderers, cli 380; golden tooling 120; tests 200), plus 162 lines of reviewed goldens. The C3.5 brief fixed it as one commit.
 - **C3.4 over the ~200-line rule:** about 640 hand-written lines (reader 170, snapshot 170, tests 250, ADR-0019 and docs 50). The C3.4 brief fixed it as one commit.
 - **C3.3 over the ~200-line rule:** about 720 hand-written lines (changes 230, classify and model 90, catalogue 100, tests 300). The C3.3 brief fixed it as one commit.

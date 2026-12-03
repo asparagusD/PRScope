@@ -55,7 +55,7 @@ The index is built per snapshot, from the snapshot's tree entries only (A18):
 6. **Merge (ADR-0005).** Statements yielding the same `(importer, target, kind)` merge into one edge. An `import` edge and a `package-init` edge to the same target stay **separate edges**, so one kind's evidence never strengthens the other's.
    - **basis:** the strongest of that kind's bases, since one unconditional statement is sufficient evidence for that kind;
    - **reasons:** the union of the reasons of the statements at that basis, sorted;
-   - **lines:** every source line, sorted.
+   - **lines:** the line of every distinct record, sorted. Records identical in form, module, names, level and context are one record with the first line (C4.3), so repeating the same statement in the same context adds no line.
 7. **Traversal.** Package-init edges are traversed like any followed edge. An affected node whose every followed path contains a package-init edge is `package_init_only`. It is listed separately and not scored (A5, ADR-0009).
 
 ## 5. Absolute imports
@@ -106,31 +106,37 @@ Classification happens in this order, on the first component (the top-level name
 
 ## 8. Context and basis
 
-An import's basis (A4, honest-impact 1) comes from the chain of AST nodes that encloses it. The chain is found with an explicit stack, never recursion (static-only 4).
+An import's basis (A4, honest-impact 1) comes from the chain of AST nodes that encloses it. The chain is found with an explicit stack, never recursion (static-only 4). Each record has **one context**, the first of these that applies (ADR-0021, which replaced the earlier tag list and its `branch` tag):
 
-| Enclosing node anywhere in the chain | Basis | Reason tag |
+| Context | Where | Basis | Reason |
+|---|---|---|---|
+| `type-checking` | the body of an `If` whose test is typing's flag: a bare `TYPE_CHECKING`, a name bound by `from typing|typing_extensions import TYPE_CHECKING [as X]`, or `<m>.TYPE_CHECKING` where `m` is `typing`, `typing_extensions` or an alias of either. A name the file binds in any other way (assignment, another module's import, def, `global`) does not count. Wins over everything: that code never runs | `conditional` | `type-checking` |
+| `function-local` | anywhere in a `FunctionDef`, `AsyncFunctionDef` or `Lambda` body, nested or not (methods included); also annotations, which may be deferred, and generator-expression bodies, which are lazy | `conditional` | `local` |
+| `guarded` | any part of `Try`/`TryStar`; the bodies of every other `If` and of all `else`/`elif` branches (including `if __name__ == "__main__"`, version checks and `if not TYPE_CHECKING`); `While`, `For`, `AsyncFor` bodies and their `else`; `With`/`AsyncWith` bodies; `Match` cases; for calls inside expressions, `IfExp` branches, `BoolOp` operands after the first, and list, set and dict comprehension bodies after the first iterable | `conditional` | `guarded` |
+| `top-level` | module level, and class bodies, which take their enclosing context | `confirmed` | — |
+
+Tests, iterables, `with` items, match subjects, decorators and defaults are evaluated where their statement is, so they keep the enclosing context. Edge-level reasons added by the resolver:
+
+| Case | Basis | Reason |
 |---|---|---|
-| only `Module`, `ClassDef` or `With`/`AsyncWith` | `confirmed` | — |
-| `If` whose test is `TYPE_CHECKING` or `<name>.TYPE_CHECKING` (body only) | `conditional` | `type-checking` |
-| `Try`/`TryStar` (any part) | `conditional` | `guarded` |
-| any other `If` (including its `else`, `if __name__ == "__main__"` and version checks), `Match` cases, `For`, `While`, `AsyncFor` | `conditional` | `branch` |
-| `FunctionDef`, `AsyncFunctionDef`, `Lambda` (methods included) | `conditional` | `local` |
 | the target name is ambiguous (§9) | `conditional` | `ambiguous` |
 | literal dynamic import (below) | `conditional` | `dynamic-literal` |
 | `from a.b import c` where both a submodule `c` and a top-level binding of `c` in `a/b/__init__.py` exist (submodule edge only) | `conditional` | `attribute-or-submodule` |
 
-- **Multiple reasons.** When several apply, all tags are kept, sorted, and the basis is `conditional`.
-- **No folding.** `if True:` is still `branch`. Constants are never evaluated (honest-impact 5: take the weaker claim).
+- **Multiple reasons.** An edge keeps its record's context reason plus any edge-level reasons, sorted; the basis is `conditional`.
+- **No folding.** `if True:` is still `guarded`. Constants are never evaluated (honest-impact 5: take the weaker claim).
 - **`not-analysed`.** Any file that failed to parse, was oversize or hit a limit has basis `not-analysed` as an importer: we know nothing of its imports. Edges *into* it are unaffected.
 
 **Dynamic imports (SPEC §9, A27).** The parser looks at calls and recognises the importers by name:
 - `importlib.import_module(…)`, including through an alias from the file's own `import importlib as il`;
 - `import_module(…)` after `from importlib import import_module`;
-- `__import__(…)` and `importlib.__import__(…)`.
+- `__import__(…)`, `importlib.__import__(…)` and `builtins.__import__(…)`.
+
+A name counts only if every binding of it in the file is that import (`__import__` also when the file never binds it). A name the file also assigns or imports from elsewhere is not an importer (ADR-0021).
 
 Two cases:
-- **Literal.** The first argument is an `ast.Constant` string. If it is relative, the `package=` argument must also be an `ast.Constant`. The name is resolved as `import <name>` (§5/§6), and the edges get `conditional` + `dynamic-literal`.
-- **Non-literal.** Anything else, such as an f-string, a variable, concatenation or `__name__`: the file and line are recorded as `dynamic-import`, and **no edge is invented**.
+- **Literal.** The name argument is an `ast.Constant` string holding a dotted name. If it is relative, `import_module`'s `package=` argument must also be one, and it becomes the anchor; `__import__` has no anchor, so a relative name or a `level` argument counts as non-literal. The name is resolved as `import <name>` (§5/§6), and the edges get `conditional` + `dynamic-literal`.
+- **Non-literal.** Anything else, such as an f-string, a variable, concatenation, `__name__` or `*args`: the file and line are recorded as `dynamic-import`, and **no edge is invented**.
 
 `getattr(importlib, "import_module")` and other indirections are not recognised (§10).
 
@@ -333,7 +339,7 @@ src/report.py:
 | `src/fastjson.py` | conditional [guarded] |
 | `src/columns.py` | confirmed (class bodies run at import) |
 | `src/charts.py` | conditional [local] |
-| `src/cli.py` | conditional [branch] |
+| `src/cli.py` | conditional [guarded] |
 
 `typing` is standard library, with no edge.
 

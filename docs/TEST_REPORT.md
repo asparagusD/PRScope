@@ -8,7 +8,7 @@ Status values: `pass`, `fail`, `not run`, `not verified`. Evidence is a command 
 |---|---|---|---|
 | G0 | C1.G | **pass** | see "G0 evidence" below |
 | G1 | C3.G | **pass** | see "G1 evidence" below; CI run 47134061841 |
-| G2 | C4.G | not run | |
+| G2 | C4.G | **pass** | see "G2 evidence" below; CI run 47159142841 |
 | G3 | C5.G | not run | |
 | G4 | C6.G | not run | |
 | G5 | C7.G | not run | |
@@ -101,6 +101,65 @@ Scope notes:
 
 Verdict: **G1: PASS.**
 
+## G2 evidence (2026-12-03)
+
+The gate checks are in `tests/integration/test_gate_g2.py` and `tests/property/test_parse.py` (commit 5225034). The static-only scan's own tests are in `tests/tools/test_check_static_only.py` (commit eabdc31). Each item names its proof.
+
+1. **The parser never raises (properties, `prscope-ci`).** `HYPOTHESIS_PROFILE=prscope-ci`, locally. Every input goes through `parse_module`, `extract_imports` and `ParseCache.outcome`:
+   - `test_arbitrary_bytes_never_raise` (up to 64 KiB): 500 passing, 0 failing.
+   - `test_mutated_valid_sources_never_raise`: 500 passing, 0 failing, 27 invalid. The inputs are every `src/prscope` module and catalogue source, with bytes deleted, inserted and swapped.
+   - `test_deep_near_python_never_raises`: 500 passing, 0 failing. Eleven openers, nested up to 4,000 deep.
+   - No counter-example was found, so there were none to keep as unit tests.
+   - CI sets `CI`, so all four legs below also ran these under `prscope-ci`.
+   - Scope: random bytes mostly end at the decode check (typical runtime under 1 ms). The mutated sources (about 0–5 ms) and the deep text (about 0–22 ms) reach the parser and the walker.
+2. **Nothing from the analysed repository runs (tripwire, T1 and T2).** `test_tripwire_code_is_never_imported_or_run`:
+   - The `tripwire` fixture is checked out to a real working tree: `setup.py`, `conftest.py`, `sitecustomize.py`, `usercustomize.py`, `prscope/__init__.py`, `prscope/cli.py`, a `.pth` file and app modules. Each writes a sentinel and raises `SystemExit` if run.
+   - The analysis runs in a `python -I` child, from inside the checkout, with the checkout as `--repo`. Exit 0, empty stderr, all 11 files parsed.
+   - The sentinel exists nowhere.
+   - No module in `sys.modules` has a file in the checkout or the repository. The checkout and `''` are not on `sys.path`.
+   - `python -I -m prscope analyze` from the checkout gives the same result.
+3. **The static-only scan is the authority.**
+   - `python tools/dev.py static-only`: `static-only OK: 30 files, 0 offenders`.
+   - Its tests show every `FORBIDDEN` name and every prefix (`os.exec`, `os.spawn`, `os.posix_spawn`) reported, generated from the scanner's own sets.
+   - `re.compile`, `ast.parse` and `x.compile()` are not reported.
+   - Since ADR-0022, recursive AST helpers and self-recursive functions are banned in `analysis/` and `model/`.
+4. **No analysed content in any output.** `test_no_analysed_content_reaches_any_output`, for `hostile-content`, `syntax-error` and `tripwire`:
+   - It covers `report.json`, `comment.md`, the stdout of `analyze`, `changes` and `changes --json`, and `imports` in text and JSON for every Python file of the fixture.
+   - None contains a canary from the files' text: nested parentheses, `#` runs, latin-1 and UTF-8 `été`, `def broken(`, the docstring, `ValueError, TypeError`, `write_text`, `TRIPWIRE_FIRED`.
+   - Every stderr is empty, and every exit code is 0.
+5. **5,000 modules, and no reparse.** docs/BENCHMARKS.md, "Parse stage": 5,250 files and 4,629 distinct blobs.
+   - Head parse: 2.615 s, best of 3.
+   - Heap peak: 5.6 MiB (tracemalloc).
+   - A second snapshot of the same commit with the same cache parsed **0** files.
+   - `test_a_second_snapshot_of_the_same_commit_parses_nothing` repeats the check at 300 modules.
+6. **Other TEST_STRATEGY G2 conditions.**
+   - `hostile-content` and `syntax-error` give exactly their expected results per file. These are read from git in `tests/unit/analysis/test_parser.py` and `tests/integration/test_parse_stage.py`.
+   - The records for every IMPORT_RESOLUTION E1–E22 statement equal the expected table (`test_records_for_every_worked_example`, 28 cases).
+   - Outcomes are reused by blob id: a counter shows 6 parses and 2 hits for multi-change base then head.
+   - The `deep-limit` fixture runs through `analyze`. The deepest node at 1,000 is analysed, and at 1,001 it is `too-deep` with detail `max_ast_depth`.
+7. **A failure on the way, fixed.** The first CI run, 47157835062 at 5225034, failed on ubuntu-latest with Python 3.15 only: 2 failed, 635 passed.
+   - Linux CPython 3.15.2 parses 100,000-level `+` and attribute chains, which the C4.2 test assumed the parser would refuse.
+   - The verdict there was still `too-deep`, through `max_ast_depth`.
+   - The test now asserts the verdict, not the layer (1939404, DEBUG_LOG). Nothing crashed on any leg.
+8. **Checks.**
+   - Local `python tools/dev.py verify`: OK, 637 passed.
+   - `graph-check OK: 661 files, 338 edges, 0 without purpose, 0 stale outputs, 0 forbidden edges (8 rules)`.
+   - CI run 47159142841 on PR 4 at 1939404 (git 2.56.1 on Linux, 2.56.1.windows.1 on Windows):
+
+| CI leg | Result |
+|---|---|
+| ubuntu-latest, Python 3.11 | `637 passed in 26.34s`, `verify OK: 6 steps` |
+| ubuntu-latest, Python 3.15 | `637 passed in 29.27s`, `verify OK: 6 steps` |
+| windows-latest, Python 3.11 | `637 passed in 120.14s`, `verify OK: 6 steps` |
+| windows-latest, Python 3.15 | `637 passed in 122.99s`, `verify OK: 6 steps` |
+
+Scope notes:
+- The benchmark's memory figure is the Python heap (tracemalloc), not process RSS.
+- Not verified: why Linux parses deeper than Windows; a larger C stack is likely (ADR-0022).
+- The tripwire covers import and execution by PRScope's own process. The sandbox run in C8.6 (G6) repeats T2 inside a real workflow.
+
+Verdict: **G2: PASS.**
+
 ## SPEC §11 test cases
 
 | # | Case | Test file | Status |
@@ -116,7 +175,7 @@ Verdict: **G1: PASS.**
 | 9 | Deleted modules | | not run |
 | 10 | Renamed modules | | not run |
 | 11 | Multiple changed files | | not run |
-| 12 | Files with syntax errors | | not run |
+| 12 | Files with syntax errors | `tests/unit/analysis/test_parser.py`, `tests/integration/test_parse_stage.py` | pass at parse level (G2): a syntax error and NUL bytes are not analysed with their diagnostic, every other file's outcome is intact, and the report completes; the report section wording comes in C8.2 |
 | 13 | Packages containing `__init__.py` | | not run |
 | 14 | Namespace packages | | not run |
 | 15 | Test files importing modified modules | | not run |
@@ -139,7 +198,7 @@ Verdict: **G1: PASS.**
 | 9 | Readable Markdown report | | not run |
 | 10 | Publishes or updates one comment | | not run |
 | 11 | Handles deleted files and basic resolution edge cases | | not run |
-| 12 | Never executes repository code | | not run |
+| 12 | Never executes repository code | G2 tripwire (`tests/integration/test_gate_g2.py`), static-only scan | pass locally and in CI; the workflow-level check is C8.6 (G6) |
 | 13 | Automated tests cover the main analysis | | not run |
 | 14 | Works without paid services or an external backend | | not run |
 

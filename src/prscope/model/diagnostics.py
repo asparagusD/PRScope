@@ -108,6 +108,15 @@ SEVERITY: dict[Code, Severity] = {
 }
 
 
+# What a reader can do about a diagnostic, shown with it in Limitations (C8.2).
+REMEDY: dict[Code, str] = {
+    Code.SYNTAX_ERROR: (
+        "If this file uses syntax newer than the Python that ran PRScope, "
+        "run the action on the newest Python."
+    ),
+}
+
+
 @dataclass(frozen=True, slots=True)
 class Diagnostic:
     code: Code

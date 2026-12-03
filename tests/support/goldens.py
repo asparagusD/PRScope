@@ -17,7 +17,9 @@ from support.catalogue import CATALOGUE
 from support.repo_builder import build
 
 GOLDEN_DIR = Path(__file__).resolve().parents[1] / "golden"
-CASES = ("multi-change", "renamed-module")
+CASES = ("multi-change", "renamed-module", "conditional-imports")
+# Cases that hold `prscope imports` output for one file instead of a full analysis.
+IMPORTS_CASES = {"conditional-imports": "src/report.py"}
 VERSION_FIELDS = ("version", "python", "git")
 NORMALISED = "<normalised>"
 TIMEOUT_SECONDS = 120
@@ -46,6 +48,16 @@ def produce(case: str, workdir: Path) -> dict[str, bytes]:
     built = build(CATALOGUE[case], workdir / "repo")
     cwd = workdir / "cwd"
     cwd.mkdir()
+    if case in IMPORTS_CASES:
+        one = ["imports", IMPORTS_CASES[case], "--repo", str(built.path), "--at", built.head]
+        text, data = cli(cwd, *one), cli(cwd, *one, "--json")
+        for result in (text, data):
+            if result.returncode != 0:
+                raise RuntimeError(f"prscope failed: {result.stderr.decode(errors='replace')}")
+        return {
+            "imports.txt": text.stdout.replace(b"\r\n", b"\n"),
+            "imports.json": data.stdout.replace(b"\r\n", b"\n"),
+        }
     refs = ["--repo", str(built.path), "--base", built.base, "--head", built.head]
     analyze = cli(cwd, "analyze", *refs, "--json", "report.json", "--markdown", "comment.md")
     changes = cli(cwd, "changes", *refs)

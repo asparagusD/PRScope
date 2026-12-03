@@ -146,6 +146,214 @@ HOSTILE_PATHS = Fixture(
     },
 )
 
+# TEST_STRATEGY §3. ``parse`` maps each head .py file to the parse result it must give: a
+# diagnostic code, or "ok". ``parse_since`` names files that parse only from that Python on
+# and are a syntax-error before it (the remedy is to run on the newest Python).
+SIBLING = b"def helper():\n    return 1\n"
+SYNTAX_ERROR = Fixture(
+    "syntax-error",
+    base={
+        b"src/broken.py": b'"""A module with a typo."""\n\n\ndef broken(:\n    return 1\n',
+        b"src/nul.py": b"x = 1\x00\ny = 2\n",
+        b"src/newer.py": b"try:\n    pass\nexcept ValueError, TypeError:\n    pass\n",
+        b"src/sibling.py": SIBLING,
+    },
+    head=[Modify(b"src/sibling.py", SIBLING + b"\n\ndef other():\n    return 2\n")],
+    expected={
+        "changed": [("src/sibling.py", "modified")],
+        "parse": {
+            "src/broken.py": "syntax-error",
+            "src/nul.py": "null-bytes",
+            "src/newer.py": "syntax-error",
+            "src/sibling.py": "ok",
+        },
+        "parse_since": {"src/newer.py": (3, 14)},  # PEP 758
+    },
+)
+
+FIVE_THOUSAND_AND_ONE_IMPORTS = b"".join(b"import m%d\n" % i for i in range(5_001))
+HOSTILE_CONTENT = Fixture(
+    "hostile-content",
+    base={
+        b"src/parens.py": b"x = " + b"(" * 100_000 + b"1" + b")" * 100_000 + b"\n",
+        b"src/nul.py": b"\x00",
+        b"src/huge.py": b"x = 1\n" + b"#" * (1_000_001 - 7) + b"\n",
+        b"src/latin1.py": b"# -*- coding: latin-1 -*-\nname = '\xe9t\xe9'\n",
+        b"src/bom.py": b"\xef\xbb\xbfname = '\xc3\xa9'\n",
+        b"src/many_imports.py": FIVE_THOUSAND_AND_ONE_IMPORTS,
+        b"src/sibling.py": SIBLING,
+    },
+    head=[Modify(b"src/sibling.py", SIBLING + b"\n\ndef other():\n    return 2\n")],
+    expected={
+        "changed": [("src/sibling.py", "modified")],
+        "parse": {
+            "src/bom.py": "ok",
+            "src/huge.py": "too-large",  # 1,000,001 bytes: refused before any read
+            "src/latin1.py": "ok",
+            "src/many_imports.py": "ok",  # too-many-imports is counted by the extractor (C4.3)
+            "src/nul.py": "null-bytes",
+            "src/parens.py": "syntax-error",
+            "src/sibling.py": "ok",
+        },
+        "parse_since": {},
+    },
+)
+
+# TEST_STRATEGY §3: IMPORT_RESOLUTION E15 and E16, a hub imported only under TYPE_CHECKING
+# by 150 modules, and a module with a conditional one-hop and a confirmed two-hop path to
+# `target`. ``contexts`` maps a file to its records as (module, line, context), ADR-0021.
+E15_REPORT = b"""from typing import TYPE_CHECKING
+import fmt
+if TYPE_CHECKING:
+    from models import Order
+try:
+    import fastjson
+except ImportError:
+    fastjson = None
+class Exporter:
+    import columns
+def render():
+    import charts
+if __name__ == "__main__":
+    import cli
+"""
+TYPES_HUB_USERS = {
+    b"src/users/user_%03d.py" % i: b"from typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n"
+    b"    import types_hub\n"
+    for i in range(150)
+}
+CONDITIONAL_IMPORTS = Fixture(
+    "conditional-imports",
+    base={
+        **{
+            b"src/%s.py" % name: b"VALUE = 1\n"
+            for name in (
+                b"fmt",
+                b"models",
+                b"fastjson",
+                b"columns",
+                b"charts",
+                b"cli",
+                b"b",
+                b"types_hub",
+                b"target",
+            )
+        },  # fmt: skip
+        b"src/report.py": E15_REPORT,
+        b"src/a.py": b"import b\ndef f():\n    import b\n",
+        **TYPES_HUB_USERS,
+        b"src/mid.py": b"import target\n",
+        b"src/both_paths.py": b"import mid\n\n\ndef late():\n    import target\n",
+    },
+    head=[
+        Modify(b"src/target.py", b"VALUE = 2\n"),
+        Modify(b"src/types_hub.py", b"VALUE = 2\n"),
+    ],
+    expected={
+        "changed": [("src/target.py", "modified"), ("src/types_hub.py", "modified")],
+        "contexts": {
+            "src/report.py": [
+                ("typing", 1, "top-level"),
+                ("fmt", 2, "top-level"),
+                ("models", 4, "type-checking"),
+                ("fastjson", 6, "guarded"),
+                ("columns", 10, "top-level"),
+                ("charts", 12, "function-local"),
+                ("cli", 14, "guarded"),
+            ],
+            "src/a.py": [("b", 1, "top-level"), ("b", 3, "function-local")],
+            "src/users/user_000.py": [
+                ("typing", 1, "top-level"),
+                ("types_hub", 4, "type-checking"),
+            ],
+            "src/both_paths.py": [("mid", 1, "top-level"), ("target", 5, "function-local")],
+        },
+    },
+)
+
+# TEST_STRATEGY §3: IMPORT_RESOLUTION E17. ``dynamic`` lists the literal records as
+# (module, level, package, line); ``sites`` the lines of computed names (no edge).
+E17_LOADER = b"""import importlib
+from importlib import import_module
+a = importlib.import_module("plugins.csv_export")
+b = import_module(".csv_export", package="plugins")
+name = "csv_export"
+c = importlib.import_module(f"plugins.{name}")
+d = __import__(name)
+"""
+DYNAMIC_IMPORTS = Fixture(
+    "dynamic-imports",
+    base={
+        b"src/plugins/__init__.py": b'"""Plugins loaded by name."""\n# nothing else here\n',
+        b"src/plugins/csv_export.py": b"def export(rows):\n    return list(rows)\n",
+        b"src/loader.py": E17_LOADER,
+    },
+    head=[
+        Modify(
+            b"src/plugins/csv_export.py",
+            b"def export(rows):\n    return [list(row) for row in rows]\n",
+        )
+    ],
+    expected={
+        "changed": [("src/plugins/csv_export.py", "modified")],
+        "dynamic": [("plugins.csv_export", 0, None, 3), ("csv_export", 1, "plugins", 4)],
+        "sites": [6, 7],
+        "effectively_empty": ["src/plugins/__init__.py"],
+    },
+)
+
+# TEST_STRATEGY §3, THREAT_MODEL T1 and T2: every Python file here leaves a sentinel and
+# exits if it is ever imported or run, by Python, setup tools, pytest or the site module.
+TRIPWIRE_SENTINEL = "PRSCOPE_TRIPWIRE_SENTINEL"
+TRIPWIRE_ENV = "PRSCOPE_TRIPWIRE_DIR"
+TRIPWIRE_PAYLOAD = (
+    b"import os\nimport pathlib\n\n"
+    b"for _where in (os.environ.get('PRSCOPE_TRIPWIRE_DIR'), '.'):\n"
+    b"    if _where:\n"
+    b"        pathlib.Path(_where, 'PRSCOPE_TRIPWIRE_SENTINEL').write_text(__name__)\n"
+    b"TRIPWIRE_FIRED = True\n"
+    b"raise SystemExit('analysed code was executed')\n"
+)
+TRIPWIRE = Fixture(
+    "tripwire",
+    base={
+        b"setup.py": TRIPWIRE_PAYLOAD,
+        b"conftest.py": TRIPWIRE_PAYLOAD,
+        b"sitecustomize.py": TRIPWIRE_PAYLOAD,
+        b"usercustomize.py": TRIPWIRE_PAYLOAD,
+        b"prscope/__init__.py": TRIPWIRE_PAYLOAD,
+        b"prscope/cli.py": TRIPWIRE_PAYLOAD,
+        b"prscope_tripwire.pth": b"import prscope_tripwire_payload\n",
+        b"prscope_tripwire_payload.py": TRIPWIRE_PAYLOAD,
+        b"src/app/__init__.py": TRIPWIRE_PAYLOAD,
+        b"src/app/payload.py": b"import app\n" + TRIPWIRE_PAYLOAD,
+        b"tests/conftest.py": TRIPWIRE_PAYLOAD,
+        b"tests/test_payload.py": b"import app.payload\n" + TRIPWIRE_PAYLOAD,
+    },
+    head=[Modify(b"src/app/payload.py", b"import app\n" + TRIPWIRE_PAYLOAD + b"# changed\n")],
+    expected={"changed": [("src/app/payload.py", "modified")]},
+)
+
+# ADR-0022: the deepest tree analysed (deepest node at max_ast_depth) and one level more,
+# run through the whole pipeline on every CI Python.
+DEEP_LIMIT = Fixture(
+    "deep-limit",
+    base={
+        b"src/deepest_ok.py": b"import sibling\nx = " + b"-" * 998 + b"1\n",
+        b"src/one_too_deep.py": b"import sibling\nx = " + b"-" * 999 + b"1\n",
+        b"src/sibling.py": SIBLING,
+    },
+    head=[Modify(b"src/sibling.py", SIBLING + b"\n\ndef other():\n    return 2\n")],
+    expected={
+        "changed": [("src/sibling.py", "modified")],
+        "parse": {
+            "src/deepest_ok.py": "ok",
+            "src/one_too_deep.py": "too-deep",
+            "src/sibling.py": "ok",
+        },
+    },
+)
+
 CATALOGUE: dict[str, Fixture] = {
     f.name: f
     for f in (
@@ -158,5 +366,11 @@ CATALOGUE: dict[str, Fixture] = {
         DELETED_MODULE_SYMLINK,
         RENAMED_MODULE,
         HOSTILE_PATHS,
+        SYNTAX_ERROR,
+        HOSTILE_CONTENT,
+        CONDITIONAL_IMPORTS,
+        DYNAMIC_IMPORTS,
+        TRIPWIRE,
+        DEEP_LIMIT,
     )
 }
