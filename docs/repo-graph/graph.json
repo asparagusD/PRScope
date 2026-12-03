@@ -303,6 +303,31 @@
       "purpose": "ADR D5: edges merged per kind, attribute-or-submodule weakening, package-init edges traversed but not scored"
     },
     {
+      "id": "docs/adr/ADR-0006-basis-taxonomy-and-traversal.md",
+      "layer": "docs",
+      "purpose": "ADR D6: four ordered basis classes, confirmed and conditional followed, best-path node basis, type-checking edges unscored, not-analysed is node-only"
+    },
+    {
+      "id": "docs/adr/ADR-0007-deleted-and-renamed-modules.md",
+      "layer": "docs",
+      "purpose": "ADR D7: head graph with ghosts (incl. type changes), merge-base index and changed-file parses, generic no-longer-resolves finding, per-snapshot parse budget"
+    },
+    {
+      "id": "docs/adr/ADR-0008-test-mapping.md",
+      "layer": "docs",
+      "purpose": "ADR D8: import relations through re-export hops, scoped heuristic name matches, separate no_importing_test and no_related_test lists"
+    },
+    {
+      "id": "docs/adr/ADR-0009-potential-change-impact-model.md",
+      "layer": "docs",
+      "purpose": "ADR D9: RISK_MODEL factors with package-init and type-checking exclusions, merge-base population, lower-bound floor, saturation shown"
+    },
+    {
+      "id": "docs/adr/ADR-0010-configuration.md",
+      "layer": "docs",
+      "purpose": "ADR D10: TOML from the merge-base, size-capped, strict types, problems are prominent warnings never fatal"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
