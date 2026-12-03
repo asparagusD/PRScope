@@ -104,6 +104,24 @@ DEFAULT_ROLES = RolePolicy()
 
 
 @dataclass(frozen=True, slots=True)
+class RelatedTestPolicy:
+    """Caps on the test mapping (DATA_MODEL §10, A12, ADR-0008)."""
+
+    # Test files listed for one changed conftest.py; the count keeps the total, and a cut
+    # gives `limit-hit` (detail `max_conftest_tests`). Configurable. ADR-0008 (D8).
+    max_conftest_tests: int = 200
+
+    def __post_init__(self) -> None:
+        for field in fields(self):
+            value = getattr(self, field.name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{field.name} must be a positive integer")
+
+
+DEFAULT_RELATED = RelatedTestPolicy()
+
+
+@dataclass(frozen=True, slots=True)
 class IndexPolicy:
     """Files never indexed or parsed (DATA_MODEL §10 `exclude`, SPEC §5 F2, ADR-0004).
 

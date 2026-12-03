@@ -77,7 +77,7 @@ Time: planned 6 / actual —
 Gate: G5
 - [x] C7.0 prerequisites. ADR-0024 (lazy imports: a top-level `lazy import` is `conditional` [lazy]; the report schema records the new reason with the C7.4b bump). ADR-0025 (Django's `tests.py` is a default test pattern, A34; checked with context7 `/django/django` and `/pytest-dev/pytest-django`).
 - [x] C7.1 test classification. `analysis/test_impact.py` and `Relation`/`TestImpact` in `model/impact.py`. Classification by policy patterns was already applied when the graph is built (C5.4, `analysis/graph.py`). One import relation per test file the traversal reached, from its own record: `imports-changed` at 1 hop, `imports-affected` with `via` = `why[1]`, `subject` = the changed file `why` ends at; `TestImpact` gains `hops` and `why` (DATA_MODEL §6). Order kept to DATA_MODEL §6, `(path, relation, subject)` with the import relations first, not the brief's "relation strength, hops, path": it is the report contract, and renderers can group. `BlastView.test_impact` carries the records; report.json's `tests` stays empty until C7.4b's schema bump. `no_importing_test` (the test-gap input) moved to C7.2 with the unmapped lists. Catalogue: `tests-importing`.
-- [ ] C7.2 heuristics
+- [x] C7.2 heuristics. `related_tests` in `analysis/test_impact.py` gives a `TestMapping`: import relations plus unambiguous name matches; `AmbiguousNameMatch` entries with a `name-match-ambiguous` diagnostic; one `ConftestScope` per changed conftest.py (subtree, count, capped by `RelatedTestPolicy.max_conftest_tests` with `limit-hit`); `no_importing_test` (`Unmapped`, name matches beside) and `no_related_test`. Mirror preference: the test's directory without test-directory names equals the module's package path (resolves ADR-0008's 30-app clash). A name match that is also import-related appears once, as the import relation (DATA_MODEL §6 changed from "two entries"). `Relation.CONFTEST_SCOPE` removed: the brief's collapsed entry replaces a relation per test. Name matching applies to changed modules only (the brief), not affected ones (SPEC F4). pytest scope quoted from its fixtures reference. Catalogue: `conftest-scope`; `BlastView.tests` replaces `test_impact`.
 - [ ] C7.3 risk factors
 - [ ] C7.4 score
 - [ ] C7.5 configuration
@@ -207,6 +207,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **C7.2 over the ~200-line rule:** about 620 hand-written lines (test mapping 190, model 75, policy 17, pipeline 8, unit tests 250, fixture and fixture tests 65, docs 30). The C7.2 brief fixed it as one commit.
 - **C7.1 over the ~200-line rule:** about 380 hand-written lines (model 58, test impact 42, pipeline 5, unit tests 165, fixture 67, fixture tests 37, docs 15). The C7.1 brief fixed it as one commit.
 - **e532bb9 message:** it says the no-changed-file check covers "47 fixtures"; the catalogue has 33 (47 is the gate file's test count).
 - **C6.5 over the ~200-line rule:** about 750 hand-written lines (report model 120, report graph 50, pipeline 90, why renderer 80, cli 30, Markdown 40, policy 25, tests 280, golden tooling 25, docs 15), plus reviewed goldens. The C6.5 brief fixed it as one commit; `import-dropped-in-change` went in its own commit first.

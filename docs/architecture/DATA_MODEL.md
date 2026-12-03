@@ -166,7 +166,7 @@ class Affected:
 - **Order.** By `(hops, path)` (SPEC §5 F3).
 
 ```python
-class Relation(StrEnum): IMPORTS_CHANGED="imports-changed"; IMPORTS_AFFECTED="imports-affected"; NAME_MATCH="name-match"; CONFTEST_SCOPE="conftest-scope"
+class Relation(StrEnum): IMPORTS_CHANGED="imports-changed"; IMPORTS_AFFECTED="imports-affected"; NAME_MATCH="name-match"   # a changed conftest.py is a ConftestScope entry (C7.2)
 
 @dataclass(frozen=True, slots=True)
 class TestImpact:
@@ -179,7 +179,28 @@ class TestImpact:
     why: tuple[RepoPath, ...]       # imports-*: the test's shortest path to `subject`; () for heuristics (C7.1)
 ```
 - **Import relations come from the traversal (C7.1).** Each test or test-support file in `BlastRadius.test_dependents` gives one record: `imports-changed` at 1 hop, `imports-affected` beyond, with that record's `why`, hops and best path basis. A test reached only through a type-checking import is `conditional`. `subject` is the changed file its `why` ends at; the other changed files it reaches are in its blast-radius `origins`.
-- **One entry per `(path, relation, subject)`.** A test that imports a changed module and also matches it by name has two entries. Renderers group them into one row.
+- **One entry per `(path, relation, subject)`.** A test that already depends on a changed module by import is never also listed as its name match: it appears once, with its import relation (C7.2).
+- **Name match (C7.2, ADR-0008).** For each live changed source module `foo.py` other than an `__init__.py`: unchanged test files named `test_foo.py` or `foo_test.py` in the same project. Those whose directory, with test directory names such as `tests` removed, equals the module's package path are preferred. One mirrored candidate, or else one candidate for a stem no other source module of the project has, gives `name-match` (basis `heuristic`). Otherwise the candidates are one `AmbiguousNameMatch(subject, candidates)` entry and a `name-match-ambiguous` diagnostic, and no relation is claimed.
+
+```python
+@dataclass(frozen=True, slots=True)
+class ConftestScope:                # A12: one entry per changed conftest.py
+    conftest: RepoPath
+    directory: str                  # "" at the repository root; pytest scopes the conftest to this subtree
+    tests: tuple[RepoPath, ...]     # unchanged test files below it, sorted, the first max_conftest_tests
+    count: int                      # all of them; a cut gives limit-hit (detail max_conftest_tests)
+
+@dataclass(frozen=True, slots=True)
+class Unmapped:                     # one row of no_importing_test (ADR-0008), the test-gap input
+    path: RepoPath                  # a live changed source module no test reaches through only __init__ hops
+    name_matches: tuple[RepoPath, ...]   # shown beside it; a name match never maps it
+
+@dataclass(frozen=True, slots=True)
+class TestMapping:
+    relations: tuple[TestImpact, ...]; ambiguous: tuple[AmbiguousNameMatch, ...]; conftest: tuple[ConftestScope, ...]
+    no_importing_test: tuple[Unmapped, ...]; no_related_test: tuple[RepoPath, ...]; diagnostics: tuple[Diagnostic, ...]
+```
+- **`no_related_test`** (informational): changed and affected source modules that no test file reaches through followed edges and no unambiguous name match names. For SPEC §2 it is exactly `admin.py` and `main.py`.
 - **Order.** By `(path, relation, subject)`.
 
 ```python

@@ -28,7 +28,7 @@ from prscope.analysis.parse_cache import ParseCache
 from prscope.analysis.report_graph import report_graph
 from prscope.analysis.resolver import resolve
 from prscope.analysis.roots import Layout, build_layout
-from prscope.analysis.test_impact import import_impact
+from prscope.analysis.test_impact import related_tests
 from prscope.git.changes import ShallowHistory, behind_base, changed_files
 from prscope.git.runner import git_version, resolve_commit
 from prscope.git.snapshot import EntryKind, Snapshot
@@ -36,7 +36,7 @@ from prscope.model.basis import Basis
 from prscope.model.changes import ChangedFile, ChangeKind, Changes
 from prscope.model.diagnostics import Code, Diagnostic
 from prscope.model.ids import Sha
-from prscope.model.impact import Affected, ChangedDependency, Finding, TestImpact, WhyAnswer
+from prscope.model.impact import Affected, ChangedDependency, Finding, TestMapping, WhyAnswer
 from prscope.model.imports import ImportRecord, ParseOutcome
 from prscope.model.paths import RepoPath
 from prscope.model.policy import (
@@ -254,7 +254,7 @@ class BlastView:
     origins: tuple[RepoPath, ...]  # sorted
     affected: tuple[Affected, ...]  # source modules, by (hops, path)
     test_dependents: tuple[Affected, ...]  # test files, by (hops, path), for C7
-    test_impact: tuple[TestImpact, ...]  # import relations of those files (C7.1), sorted
+    tests: TestMapping  # related tests, conftest scopes and the unmapped lists (C7.1, C7.2)
     changed: tuple[ChangedDependency, ...]  # changed files that depend on others, by path
     findings: tuple[Finding, ...]  # by (code, subject, evidence)
     merge_base_parsed: int  # changed Python files read at the merge-base (ADR-0007)
@@ -312,7 +312,12 @@ def _blast(repo: Path, found: ChangesResult) -> tuple[BlastView, HeadParse]:
         origins=radius.origins,
         affected=radius.affected,
         test_dependents=radius.test_dependents,
-        test_impact=import_impact(radius.test_dependents),
+        tests=related_tests(
+            graph.graph,
+            changes.files,
+            radius,
+            projects={n.path: head_layout.project_of(n.path) for n in graph.graph.nodes},
+        ),
         changed=radius.changed,
         findings=tuple(sorted(findings, key=lambda finding: finding.sort_key)),
         merge_base_parsed=stage.base_parsed.listed,

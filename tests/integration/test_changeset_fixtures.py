@@ -70,7 +70,7 @@ def _impact_rows(view: BlastView) -> list[tuple[object, ...]]:
             t.basis.label,
             t.hops,
         )
-        for t in view.test_impact
+        for t in view.tests.relations
     ]
 
 
@@ -93,3 +93,29 @@ def test_spec_section_2_tests_from_git(repo: Callable[[str], BuiltRepo]) -> None
         ("tests/test_users.py", "imports-affected", "src/auth.py", "src/users.py",
          "confirmed", 2),
     ]  # fmt: skip
+
+
+def test_spec_section_2_untested_list_from_git(repo: Callable[[str], BuiltRepo]) -> None:
+    # SPEC §5 F4: the modules with no related test are exactly admin.py and main.py.
+    built = repo("fan-in")
+    view = blast_at(built.path, built.base, built.head)
+    assert [p.value for p in view.tests.no_related_test] == ["src/admin.py", "src/main.py"]
+    assert view.tests.no_importing_test == ()
+
+
+def test_tests_importing_has_no_unmapped_module(repo: Callable[[str], BuiltRepo]) -> None:
+    built = repo("tests-importing")
+    view = blast_at(built.path, built.base, built.head)
+    expected = CATALOGUE["tests-importing"].expected["no_importing_test"]
+    assert [u.path.value for u in view.tests.no_importing_test] == expected
+
+
+def test_a_changed_conftest_from_git(repo: Callable[[str], BuiltRepo]) -> None:
+    built = repo("conftest-scope")
+    view = blast_at(built.path, built.base, built.head)
+    rows = [
+        (s.conftest.value, s.directory, s.count, [t.value for t in s.tests])
+        for s in view.tests.conftest
+    ]
+    assert rows == CATALOGUE["conftest-scope"].expected["conftest"]
+    assert view.affected == () and view.tests.relations == ()

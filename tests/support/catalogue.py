@@ -161,7 +161,37 @@ TESTS_IMPORTING = Fixture(
                 "confirmed",
                 2,
             ),
+            ("tests/test_tax.py", "name-match", "src/shop/tax.py", None, "heuristic", None),
             ("tests/test_typing.py", "imports-changed", "src/shop/tax.py", None, "conditional", 1),
+        ],
+        # Every live changed module has a test importing it (ADR-0008 counting).
+        "no_importing_test": [],
+    },
+)
+
+# A12 and pytest's directory scope: a changed tests/api/conftest.py reaches the test files
+# in its subtree; a nested conftest.py is support, and tests/apix/ and tests/ are outside.
+CONFTEST_SCOPE = Fixture(
+    "conftest-scope",
+    base={
+        b"src/app.py": b"VALUE = 1\n",
+        b"tests/api/conftest.py": b"import pytest\n",
+        b"tests/api/test_users.py": b"def test_users():\n    pass\n",
+        b"tests/api/v2/conftest.py": b"import pytest\n",
+        b"tests/api/v2/test_orders.py": b"def test_orders():\n    pass\n",
+        b"tests/apix/test_z.py": b"def test_z():\n    pass\n",
+        b"tests/test_other.py": b"import app\n",
+    },
+    head=[Modify(b"tests/api/conftest.py", b"import pytest\n\nFIXTURE = 1\n")],
+    expected={
+        "changed": [("tests/api/conftest.py", "modified")],
+        "conftest": [
+            (
+                "tests/api/conftest.py",
+                "tests/api",
+                2,
+                ["tests/api/test_users.py", "tests/api/v2/test_orders.py"],
+            ),
         ],
     },
 )
@@ -1216,6 +1246,7 @@ CATALOGUE: dict[str, Fixture] = {
         WORKED_EXAMPLE,
         MULTI_CHANGE,
         TESTS_IMPORTING,
+        CONFTEST_SCOPE,
         DELETED_MODULE,
         DELETED_MODULE_SYMLINK,
         DELETED_MODULE_UNUSED,

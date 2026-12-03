@@ -738,12 +738,20 @@
     {
       "id": "src/prscope/analysis/test_impact.py",
       "layer": "analysis",
-      "purpose": "Import-confirmed test impact (SPEC F4 heuristic 1, ADR-0008): each test file the blast radius reached becomes imports-changed (1 hop) or imports-affected (via the next node on its why), with its why, hops and best path basis; never claims the test exercises the change",
+      "purpose": "Test mapping (SPEC F4, A12, ADR-0008): import relations from the blast radius, heuristic name matches with mirror preference and ambiguity entries, conftest subtree scopes, and the no_importing_test and no_related_test lists; heuristics never traversed, never claims a test exercises the change",
       "modules": [
         "__future__",
         "__future__.annotations",
         "collections.abc",
-        "prscope.model.impact"
+        "prscope.analysis.blast_radius",
+        "prscope.analysis.blast_radius.not_type_checking_only",
+        "prscope.model.basis",
+        "prscope.model.changes",
+        "prscope.model.diagnostics",
+        "prscope.model.graph",
+        "prscope.model.impact",
+        "prscope.model.paths",
+        "prscope.model.policy"
       ]
     },
     {
@@ -945,6 +953,7 @@
         "enum",
         "prscope.model.basis",
         "prscope.model.changes",
+        "prscope.model.diagnostics",
         "prscope.model.graph",
         "prscope.model.paths",
         "prscope.model.resolution",
@@ -1061,7 +1070,7 @@
         "prscope.analysis.roots",
         "prscope.analysis.roots.build_layout",
         "prscope.analysis.test_impact",
-        "prscope.analysis.test_impact.import_impact",
+        "prscope.analysis.test_impact.related_tests",
         "prscope.git.changes",
         "prscope.git.changes.behind_base",
         "prscope.git.changes.changed_files",
@@ -2135,6 +2144,28 @@
       ]
     },
     {
+      "id": "tests/unit/analysis/test_related_tests.py",
+      "layer": "tests",
+      "purpose": "Tests the test-name and conftest heuristics and the unmapped lists on hand-built graphs: mirror preference, ambiguous common stems, the 30-app layout, import-confirmed over name match, project scope, conftest subtree and cap, ADR-0008 test-gap counting, the SPEC section 2 untested list",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "prscope.analysis.changeset",
+        "prscope.analysis.changeset.blast_radius",
+        "prscope.analysis.test_impact",
+        "prscope.analysis.test_impact.related_tests",
+        "prscope.model.basis",
+        "prscope.model.changes",
+        "prscope.model.diagnostics",
+        "prscope.model.graph",
+        "prscope.model.impact",
+        "prscope.model.imports",
+        "prscope.model.paths",
+        "prscope.model.policy",
+        "prscope.model.resolution"
+      ]
+    },
+    {
       "id": "tests/unit/analysis/test_report_graph.py",
       "layer": "tests",
       "purpose": "Tests the report graph: induced on changed and affected files, node and edge caps keeping the nearest hops, lines capped with the count, conditional edges kept with reasons, ReportPolicy checks",
@@ -3146,12 +3177,52 @@
     },
     {
       "from": "src/prscope/analysis/test_impact.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/analysis/test_impact.py",
+      "to": "src/prscope/analysis/blast_radius.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/test_impact.py",
       "to": "src/prscope/model/__init__.py",
       "kind": "python-init"
     },
     {
       "from": "src/prscope/analysis/test_impact.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/test_impact.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/test_impact.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/test_impact.py",
+      "to": "src/prscope/model/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/test_impact.py",
       "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/test_impact.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/test_impact.py",
+      "to": "src/prscope/model/policy.py",
       "kind": "python"
     },
     {
@@ -3432,6 +3503,11 @@
     {
       "from": "src/prscope/model/impact.py",
       "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/impact.py",
+      "to": "src/prscope/model/diagnostics.py",
       "kind": "python"
     },
     {
@@ -5353,6 +5429,76 @@
       "from": "tests/unit/analysis/test_parser.py",
       "to": "tests/conftest.py",
       "kind": "fixture"
+    },
+    {
+      "from": "tests/unit/analysis/test_related_tests.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_related_tests.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_related_tests.py",
+      "to": "src/prscope/analysis/changeset.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_related_tests.py",
+      "to": "src/prscope/analysis/test_impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_related_tests.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_related_tests.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_related_tests.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_related_tests.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_related_tests.py",
+      "to": "src/prscope/model/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_related_tests.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_related_tests.py",
+      "to": "src/prscope/model/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_related_tests.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_related_tests.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_related_tests.py",
+      "to": "src/prscope/model/resolution.py",
+      "kind": "python"
     },
     {
       "from": "tests/unit/analysis/test_report_graph.py",
