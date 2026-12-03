@@ -495,7 +495,7 @@
     {
       "id": "src/prscope/analysis/bindings.py",
       "layer": "analysis",
-      "purpose": "Names a module binds at module scope (assignment, def, class and import targets, including inside module-level blocks), found iteratively, for the attribute-or-submodule rule; star imports and `from . import x` (the package's own submodule) are not counted",
+      "purpose": "Names a module binds at module scope (assignment, def, class, import, walrus, type alias and match-capture targets, including inside module-level blocks), found iteratively, for the attribute-or-submodule rule; star imports and an unaliased `from . import x` (the package's own submodule) are not counted (ADR-0023)",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1580,7 +1580,8 @@
         "prscope.analysis.imports",
         "prscope.analysis.imports.extract_imports",
         "prscope.model.imports",
-        "pytest"
+        "pytest",
+        "sys"
       ]
     },
     {

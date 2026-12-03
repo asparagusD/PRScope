@@ -55,12 +55,55 @@ def _bound_by(node: ast.AST) -> list[str]:
     if isinstance(node, ast.ImportFrom):
         if node.level == 1 and node.module is None:
             # In an __init__.py, `from . import x` binds the package's own submodule x (or,
-            # when there is none, an attribute and no submodule): never a rival to x.
-            return []
+            # when there is none, an attribute and no submodule): never a rival to x. An
+            # alias does rebind: `from . import legacy as users` makes `users` the legacy
+            # module, a rival to users.py (ADR-0023).
+            return [a.asname for a in node.names if a.asname and a.asname != a.name]
         return [alias.asname or alias.name for alias in node.names if alias.name != "*"]
     if isinstance(node, ast.ExceptHandler):
         return [node.name] if node.name else []
+    if _TYPE_ALIAS is not None and isinstance(node, _TYPE_ALIAS):  # `type X = ...`, 3.12+
+        name = getattr(node, "name", None)  # an ast.Name; TypeAlias is missing on 3.11
+        return _target_names(name) if isinstance(name, ast.expr) else []
+    if isinstance(node, ast.match_case):
+        return _capture_names(node.pattern)
     return []
+
+
+_TYPE_ALIAS: type[ast.AST] | None = getattr(ast, "TypeAlias", None)
+
+
+def _capture_names(pattern: ast.pattern) -> list[str]:
+    """Names a match pattern captures: `x`, `[*rest]`, `{**extra}` and `... as whole`."""
+    names: list[str] = []
+    stack: list[ast.AST] = [pattern]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, ast.MatchAs | ast.MatchStar) and node.name:
+            names.append(node.name)
+        elif isinstance(node, ast.MatchMapping) and node.rest:
+            names.append(node.rest)
+        stack.extend(
+            child for child in ast.iter_child_nodes(node) if isinstance(child, ast.pattern)
+        )
+    return names
+
+
+def _walrus_names(node: ast.AST) -> list[str]:
+    """Targets of `:=` in the expressions a module-scope statement evaluates there, including
+    comprehensions (which bind in the enclosing scope) but not lambdas or nested blocks."""
+    names: list[str] = []
+    stack = [c for c in ast.iter_child_nodes(node) if not isinstance(c, _NESTED)]
+    while stack:
+        child = stack.pop()
+        if isinstance(child, ast.NamedExpr):
+            names.extend(_target_names(child.target))
+        stack.extend(c for c in ast.iter_child_nodes(child) if not isinstance(c, _NESTED))
+    return names
+
+
+# Children whose code runs in another scope or is reached as a block of its own.
+_NESTED = (ast.stmt, ast.Lambda, ast.excepthandler, ast.match_case)
 
 
 def module_bindings(tree: ast.Module) -> tuple[str, ...]:
@@ -71,7 +114,8 @@ def module_bindings(tree: ast.Module) -> tuple[str, ...]:
         node = stack.pop()
         names.update(_bound_by(node))
         if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
-            continue
+            continue  # decorators and defaults may still hold `:=`, but rarely; see ADR-0023
+        names.update(_walrus_names(node))
         for block in _BLOCKS:  # match cases and except handlers are reached as blocks too
             stack.extend(getattr(node, block, ()))
     return tuple(sorted(names))

@@ -8,6 +8,7 @@ the attribute exists, the weaker claim is the conditional edge (honest-impact 5)
 from __future__ import annotations
 
 import ast
+import sys
 
 import pytest
 
@@ -34,6 +35,17 @@ def _bindings(source: str) -> tuple[str, ...]:
         ("from .core import Engine\nfrom m import n as o\n", ("Engine", "o")),
         ("from m import *\n", ()),  # names behind a star import are not seen (IR §10)
         ("from . import users\nfrom .. import up\n", ("up",)),  # `from . import x` is x itself (E7)
+        (
+            "from . import legacy as users\nfrom . import same as same\n",
+            ("users",),
+        ),  # an alias rebinds
+        ("if (found := probe()):\n    pass\n[y := 1]\n", ("found", "y")),  # module-level walrus
+        ("def f():\n    (inner := 1)\nlam = lambda: (z := 2)\n", ("f", "lam")),  # not in functions
+        (
+            "match v:\n    case [first, *rest]:\n        pass\n"
+            "    case {'k': 1, **extra} as whole:\n        pass\n",
+            ("extra", "first", "rest", "whole"),
+        ),  # match captures
         ("if FLAG:\n    p = 1\nelse:\n    q = 2\n", ("p", "q")),
         ("try:\n    import fast\nexcept ImportError as err:\n    fast = None\n", ("err", "fast")),
         ("with open(f) as (h, i):\n    j = 1\n", ("h", "i", "j")),
@@ -45,6 +57,11 @@ def _bindings(source: str) -> tuple[str, ...]:
 )
 def test_ir10_module_level_bindings(source: str, expected: tuple[str, ...]) -> None:
     assert _bindings(source) == expected
+
+
+@pytest.mark.skipif(sys.version_info < (3, 12), reason="`type X = ...` is Python 3.12 syntax")
+def test_ir10_a_type_alias_is_a_binding() -> None:
+    assert _bindings("type users = list[int]\n") == ("users",)
 
 
 def test_ir10_bindings_are_sorted_and_unique() -> None:
