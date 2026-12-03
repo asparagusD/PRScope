@@ -73,7 +73,7 @@ Gate: G4 (the blast radius matches a brute-force oracle): **G4: PASS** (2026-12-
 - [x] C6.G gate G4. A repeated-relaxation oracle on graphs up to 60 nodes (500 `prscope-ci` examples, two mutations caught), the fixed examples, cycles, catalogue findings and no changed file listed across all 33 fixtures. The 5,000-node cycle first took 8.023 s; 812718d (shared why-path suffixes, constant-time record checks) brought it to 0.420 s (DEBUG_LOG). 5,000 modules end to end: 4.100 s (BENCHMARKS).
 
 ## C7 tests and risk
-Time: planned 6 / actual —
+Time: planned 6 (1.75 in the close brief) / actual 2.7 (about 2 h 42 min). Measured from git: the branch was created 02:56 +0600 (reflog), as the first step of the C7 plan; first commit 03:15; merge 5d1beb9 at 05:35; close finished about 05:38. That is 54% over the close brief's 1.75, past the 50% that requires a cut: see Cuts. CI: run 47227492024 green on ubuntu and windows × Python 3.11 and 3.15 at de6eacb (3.11: 1313 passed, 2 skipped; 3.15: 1314 passed, 1 skipped).
 Gate: G5 (the score is bounded, monotone, deterministic and explainable): **G5: PASS** (2026-12-04, docs/TEST_REPORT.md; local `CI=1` verify; CI runs with the C7 pull request)
 - [x] C7.0 prerequisites. ADR-0024 (lazy imports: a top-level `lazy import` is `conditional` [lazy]; the report schema records the new reason with the 0.6 bump, done after C7.4). ADR-0025 (Django's `tests.py` is a default test pattern, A34; checked with context7 `/django/django` and `/pytest-dev/pytest-django`).
 - [x] C7.1 test classification. `analysis/test_impact.py` and `Relation`/`TestImpact` in `model/impact.py`. Classification by policy patterns was already applied when the graph is built (C5.4, `analysis/graph.py`). One import relation per test file the traversal reached, from its own record: `imports-changed` at 1 hop, `imports-affected` with `via` = `why[1]`, `subject` = the changed file `why` ends at; `TestImpact` gains `hops` and `why` (DATA_MODEL §6). Order kept to DATA_MODEL §6, `(path, relation, subject)` with the import relations first, not the brief's "relation strength, hops, path": it is the report contract, and renderers can group. `BlastView.test_impact` carries the records; report.json's `tests` stays empty until C7.4b's schema bump. `no_importing_test` (the test-gap input) moved to C7.2 with the unmapped lists. Catalogue: `tests-importing`.
@@ -177,7 +177,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 | D14 | Graph layout | Deterministic radial SVG, population-scaled rings, hierarchical aggregation | refined (layered columns as measured fallback) | ADR-0014 |
 
 ## Cuts
-(none yet)
+- **C7 close: the README animation** (safe-to-cut item 1). C7 ran 54% over its close brief (2.7 h against 1.75 h), and every C7 deliverable was already built and gated, so the cut is taken from the first item on the list, which no chunk has started. The README keeps a static image instead.
 
 ## Follow-ups
 - Before C8.1, decide with an ADR how report.json bounds why-path length: every path is kept in full, so a chain of n modules gives about n²/2 path entries (G4 scope note). `max_report_affected` bounds the count only.
@@ -210,6 +210,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **5c87436 message:** its How verified line calls the fault fixed in ee55b83 a "bug", a word honest-impact 6 keeps out of commit messages; "fault" was meant.
 - **5c87436 over the ~200-line rule:** about 210 hand-written lines (the gate G5 integration checks), after splitting the property tests into 4d1aa12.
 - **C7.5b:** about 230 hand-written lines (renderer 85, cli 30, model and score 20, pipeline 6, tests 75, golden tooling 10), plus reviewed goldens.
 - **C7.5a over the ~200-line rule:** about 700 hand-written lines (config 280, git reader 25, pipeline 120, report and cli 60, unit tests 210, fixture and integration tests 120), plus reviewed goldens. The brief allowed one a/b split, used for the explain-risk command.
