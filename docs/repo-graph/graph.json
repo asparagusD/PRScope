@@ -1375,6 +1375,7 @@
         "__future__",
         "__future__.annotations",
         "ast",
+        "prscope.analysis",
         "prscope.analysis.parse_cache",
         "prscope.model.diagnostics",
         "prscope.model.ids",

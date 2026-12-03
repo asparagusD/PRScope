@@ -6,6 +6,7 @@ import ast
 
 import pytest
 
+from prscope.analysis import parse_cache
 from prscope.analysis.parse_cache import ParseCache
 from prscope.model.diagnostics import Code, Diagnostic
 from prscope.model.ids import Sha
@@ -46,3 +47,19 @@ def test_an_oversize_blob_is_refused_not_cached() -> None:
     refused = cache.outcome(A, b"x = 12345\n")
     assert refused == Diagnostic.of(Code.TOO_LARGE, detail="10")
     assert cache.parses == 0
+
+
+def test_an_extractor_defect_is_a_failed_outcome_for_that_blob(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # static-only 2: one file's failure never costs the others, even a defect of ours.
+    def broken(*args: object, **kwargs: object) -> None:
+        raise ValueError("record invariant")
+
+    monkeypatch.setattr(parse_cache, "extract_imports", broken)
+    cache = ParseCache()
+    outcome = cache.outcome(A, b"import os\n")
+    assert not isinstance(outcome, Diagnostic)
+    assert not outcome.analysed
+    assert outcome.diagnostics == (Diagnostic.of(Code.INTERNAL_ERROR, detail="ValueError"),)
+    assert cache.parses == 1

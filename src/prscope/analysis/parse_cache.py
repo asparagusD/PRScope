@@ -39,6 +39,10 @@ class ParseCache:
         if isinstance(tree, Diagnostic):
             result = ParseOutcome((), FileFlags(), (tree,), analysed=False)
         else:
-            result = extract_imports(tree, self._parse)
+            try:
+                result = extract_imports(tree, self._parse)
+            except Exception as error:  # a defect of ours: this blob only, never the run
+                failure = Diagnostic.of(Code.INTERNAL_ERROR, detail=type(error).__name__)
+                result = ParseOutcome((), FileFlags(), (failure,), analysed=False)
         self._outcomes[blob] = result
         return result
