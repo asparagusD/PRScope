@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 import prscope
+from prscope.reporting.risk import SCORE_STATEMENT
 from support.repo_builder import BuiltRepo
 
 TIMEOUT_SECONDS = 60
@@ -75,7 +76,31 @@ def test_analyze_writes_a_deterministic_report(cwd: Path, pair: BuiltRepo) -> No
     assert report["tool"]["name"] == "prscope"
     assert report["tool"]["version"] == prscope.__version__
     assert report["tool"]["git"].startswith("git version ")
-    assert report["risk"] == {"score": 0, "level": None, "reason": "not-yet-computed"}
+    # RISK_MODEL §3 on `pair` (N 2, b.py imports a.py, no test): 4 + 2 + 15 + 2 + 5 + 0.
+    risk = report["risk"]
+    assert (risk["score"], risk["level"], risk["pre_floor"]) == (28, "low", 28)
+    assert (risk["lower_bound"], risk["note"]) == (False, None)
+    assert [(f["id"], f["raw"], f["points"]) for f in risk["factors"]] == [
+        ("direct_reach", 1, 4),
+        ("transitive_reach", 1, 2),
+        ("hub_position", 1, 15),
+        ("change_breadth", 1, 2),
+        ("test_gap", 1, 5),
+        ("structural_flags", 0, 0),
+    ]
+    assert risk["factors"][2]["subjects"] == ["a.py"]
+    assert risk["factors"][0]["detail"] == {
+        "conditional": "0",
+        "direct": "1",
+        "package_init_only": "0",
+        "type_checking_only": "0",
+    }
+    assert [(f["id"], f["applied"], f["minimum"]) for f in risk["floors"]] == [
+        ("analysis-truncated", False, 30),
+        ("import-no-longer-resolves", False, 30),
+    ]
+    assert report["no_importing_test"] == [{"path": "a.py", "name_matches": []}]
+    assert report["no_related_test"] == ["a.py", "b.py"]
     assert [(c["path"], c["kind"], c["role"]) for c in report["changed"]] == [
         ("a.py", "modified", "source")
     ]
@@ -95,11 +120,21 @@ def test_analyze_writes_a_deterministic_report(cwd: Path, pair: BuiltRepo) -> No
         "direct": 1,
         "transitive": 0,
         "package_init_only": 0,
+        "related_tests": 0,
+        "no_importing_test": 1,
+        "no_related_test": 2,
     }
     assert [(a["path"], a["hops"], a["why"]) for a in report["affected"]] == [
         ("b.py", 1, ["b.py", "a.py"])
     ]
-    for key in ("tests", "findings", "diagnostics", "changed_dependencies"):
+    for key in (
+        "tests",
+        "findings",
+        "diagnostics",
+        "changed_dependencies",
+        "ambiguous_name_matches",
+        "conftest_scopes",
+    ):
         assert report[key] == []
     assert "static-only" in report["limitations"]
 
@@ -108,12 +143,17 @@ def test_analyze_writes_a_deterministic_report(cwd: Path, pair: BuiltRepo) -> No
         assert absolute not in text and absolute.replace("\\", "\\\\") not in text
 
 
-def test_markdown_placeholder(cwd: Path, pair: BuiltRepo) -> None:
+def test_markdown_comment(cwd: Path, pair: BuiltRepo) -> None:
     assert _analyze(cwd, pair, "--markdown", "comment.md").returncode == 0
     markdown = (cwd / "comment.md").read_text(encoding="utf-8")
     assert markdown.startswith("<!-- PRSCOPE_REPORT -->\n")
     assert pair.base in markdown and pair.head in markdown
-    assert "Related tests and the potential change impact score are not computed yet" in markdown
+    assert "not computed yet" not in markdown
+    assert "### Potential change impact: LOW (28/100)" in markdown
+    assert SCORE_STATEMENT in markdown  # RISK_MODEL §1, verbatim, in every report
+    assert "| Direct reach | 1 | 25 | 32 | 4 |" in markdown
+    assert "| Structural flags | 0 | 15 | 15 | 0 | No structural flags. |" in markdown
+    assert "No test file imports these changed source modules: <code>a.py</code>" in markdown
     assert "- <code>a.py</code> modified" in markdown
     assert "### Directly affected (1)\n\n- <code>b.py</code> · confirmed\n" in markdown
     assert "## Limitations" in markdown

@@ -1045,7 +1045,7 @@
     {
       "id": "src/prscope/model/report.py",
       "layer": "model",
-      "purpose": "Skeleton report (schema 0.5): tool, refs, stats (parse, graph and blast-radius counts), changed files, affected records, changed dependencies, findings, the capped report graph with index edges, diagnostics, not-yet-computed risk, limitations; deterministic to_json",
+      "purpose": "Skeleton report (schema 0.6): tool, refs, stats (parse, graph, blast-radius and test-mapping counts), changed files, affected records, changed dependencies, findings, the capped report graph with index edges, the test mapping lists, the full potential change impact record, diagnostics and permanent limitations; canonical JSON",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1058,6 +1058,7 @@
         "prscope.model.graph",
         "prscope.model.impact",
         "prscope.model.resolution",
+        "prscope.model.risk",
         "typing"
       ]
     },
@@ -1227,15 +1228,19 @@
     {
       "id": "src/prscope/reporting/markdown.py",
       "layer": "reporting",
-      "purpose": "Placeholder Markdown renderer: marker, honesty sentences, commit ids and merge-base, changed Python files, findings with evidence, directly and transitively affected modules with basis, the not-analysed sentence, no-source-change line and Limitations with diagnostic counts; every path and name in escaped code elements",
+      "purpose": "Markdown comment (pre-C8.2): marker, honesty sentences, commit ids, changed Python files, potential change impact with the verbatim statement, factor table and floors, findings, affected modules with basis, related tests with the Related-means sentence and untested lists, limitations; every path escaped",
       "modules": [
         "__future__",
         "__future__.annotations",
         "collections",
+        "collections.abc",
         "prscope.model.changes",
         "prscope.model.diagnostics",
         "prscope.model.impact",
         "prscope.model.report",
+        "prscope.reporting.risk",
+        "prscope.reporting.risk.floor_sentences",
+        "prscope.reporting.risk.reason_sentence",
         "prscope.reporting.text",
         "prscope.reporting.text.markdown_code"
       ]
@@ -1247,6 +1252,7 @@
       "modules": [
         "__future__",
         "__future__.annotations",
+        "collections.abc",
         "prscope.model.risk"
       ]
     },
@@ -1869,6 +1875,7 @@
         "json",
         "pathlib",
         "prscope",
+        "prscope.reporting.risk",
         "pytest",
         "subprocess",
         "support.repo_builder",
@@ -2552,6 +2559,7 @@
       "modules": [
         "__future__",
         "__future__.annotations",
+        "pathlib",
         "prscope.analysis.risk",
         "prscope.analysis.risk.score",
         "prscope.model.risk",
@@ -2559,6 +2567,8 @@
         "prscope.reporting.risk.floor_sentences",
         "prscope.reporting.risk.reason_sentence",
         "prscope.reporting.risk.risk_sentences",
+        "prscope.reporting.text",
+        "prscope.reporting.text.markdown_code",
         "re"
       ]
     },
@@ -3854,6 +3864,11 @@
       "kind": "python"
     },
     {
+      "from": "src/prscope/model/report.py",
+      "to": "src/prscope/model/risk.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/model/resolution.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -4237,6 +4252,11 @@
       "from": "src/prscope/reporting/markdown.py",
       "to": "src/prscope/reporting/__init__.py",
       "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/markdown.py",
+      "to": "src/prscope/reporting/risk.py",
+      "kind": "python"
     },
     {
       "from": "src/prscope/reporting/markdown.py",
@@ -5121,6 +5141,21 @@
     {
       "from": "tests/test_cli_analyze.py",
       "to": "src/prscope/__init__.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/test_cli_analyze.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/test_cli_analyze.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/test_cli_analyze.py",
+      "to": "src/prscope/reporting/risk.py",
       "kind": "python"
     },
     {
@@ -6430,6 +6465,11 @@
     },
     {
       "from": "tests/unit/reporting/test_risk_text.py",
+      "to": "docs/architecture/RISK_MODEL.md",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/unit/reporting/test_risk_text.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
     },
@@ -6461,6 +6501,11 @@
     {
       "from": "tests/unit/reporting/test_risk_text.py",
       "to": "src/prscope/reporting/risk.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_risk_text.py",
+      "to": "src/prscope/reporting/text.py",
       "kind": "python"
     },
     {

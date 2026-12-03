@@ -270,12 +270,16 @@ class Risk:   score: int; level: Literal["low", "medium", "high"]; pre_floor: in
   "changed":   [ChangedFile],     "affected": [Affected],     (with why_basis; why_edges stay in graph)
   "changed_dependencies": [ { "path", "depends_on": [path] } ],   (C6.4)
   "tests":     [TestImpact],      "no_related_test": [path],   (ADR-0008)
+  "no_importing_test": [ { "path", "name_matches": [path] } ],    (C7.2: the test-gap input)
+  "ambiguous_name_matches": [ { "subject", "candidates": [path] } ],
+  "conftest_scopes": [ { "conftest", "directory", "tests": [path], "count" } ],   (A12)
   "findings":  [Finding],         "risk": Risk | null,
   "graph": { "nodes": [NodeInfo], "edges": [[src_index, dst_index, kind, basis, reasons, lines, line_count]], "truncated": bool },  (ADR-0011)
   "limitations": [ { "code": str, "count": int } ],
   "diagnostics": [Diagnostic]
 }
 ```
+- **As built (skeleton 0.6, C7).** `tests` holds `TestImpact` records (`path`, `relation`, `basis`, `subject`, `via`, `hops`, `why`); `risk` holds `score`, `level`, `pre_floor`, `lower_bound`, `note`, the six `factors` in RISK_MODEL §3 order (`id`, `raw`, `normalised`, `weight`, `points`, `saturation`, `reason`, `detail` as an object of strings, `subjects`) and both `floors` by id (`id`, `applied`, `minimum`, `minimum_level`). Edge reasons may include `lazy` (ADR-0024). `risk` is null only when base and head share no history.
 - **No title.** `pull_request.title` is never carried (A25, accepted in ADR-0011).
 - **`risk` is `null`** only when `status` is `incomplete`. A PR with no Python source change carries a zero score, and the renderers print "No Python source module changed; no impact was scored" in place of the factor table (RISK_MODEL.md §2).
 - **`limitations`** always contains `static-only`, `dynamic-not-traced`, `python-version` (ADR-0001), `merge-base-only` (ADR-0003; its count is `pull_request.behind_base`) and `unsupported-imports` (IR §10), plus one entry per diagnostic code present, with its count (SPEC §5 F6 item 9, HC3). The renderers own the sentences, so the report carries no prose.

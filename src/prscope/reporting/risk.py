@@ -9,17 +9,44 @@ given; each output escapes them (A14).
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from prscope.model.risk import FactorId, Floor, FloorId, Risk, RiskFactor
 
 NO_SOURCE_CHANGE = "No Python source module changed; no impact was scored."
+
+# RISK_MODEL §1, quoted verbatim in every report (a unit test compares the two).
+SCORE_STATEMENT = (
+    "Potential change impact summarises, from 0 to 100, how far this change reaches "
+    "through the repository's import graph: how many modules import the changed code, how "
+    "central the changed modules are, how many changed, whether a test imports them, and "
+    "structural signals such as an import that no longer resolves. It is not the chance "
+    "that the change contains a defect, it is not a judgement of code quality, and it is "
+    "not advice to merge or not to merge. Its weights are uncalibrated: no defect data was "
+    "used to choose them."
+)
+
+FACTOR_TITLES = {
+    FactorId.DIRECT_REACH: "Direct reach",
+    FactorId.TRANSITIVE_REACH: "Transitive reach",
+    FactorId.HUB_POSITION: "Hub position",
+    FactorId.CHANGE_BREADTH: "Change breadth",
+    FactorId.TEST_GAP: "Test gap",
+    FactorId.STRUCTURAL_FLAGS: "Structural flags",
+}
+
+
+def _plain(text: str) -> str:
+    return text
 
 
 def _n(count: int, one: str, many: str) -> str:
     return f"{count} {one if count == 1 else many}"
 
 
-def reason_sentence(factor: RiskFactor) -> str:
-    """One sentence for one factor, from its template id and details."""
+def reason_sentence(factor: RiskFactor, name: Callable[[str], str] = _plain) -> str:
+    """One sentence for one factor, from its template id and details; ``name`` escapes
+    the repository paths it mentions for the output at hand (A14)."""
     d = {key: int(value) for key, value in factor.detail if value.isdigit()}
     if factor.id is FactorId.DIRECT_REACH:
         conditional = d.get("conditional", 0)
@@ -29,20 +56,23 @@ def reason_sentence(factor: RiskFactor) -> str:
     if factor.id is FactorId.TRANSITIVE_REACH:
         through = d.get("through_package_init", 0)
         extra = f" ({through} of them only through package initialisation)" if through else ""
+        verb = "imports" if factor.raw == 1 else "import"
         return (
-            f"{factor.raw} of {_n(d['population'], 'source module', 'source modules')} import "
+            f"{factor.raw} of {_n(d['population'], 'source module', 'source modules')} {verb} "
             f"a changed module directly or through other modules{extra}."
         )
     if factor.id is FactorId.HUB_POSITION:
         if not factor.subjects:
             return "No changed source module to rank."
         return (
-            f"{factor.subjects[0]} is imported by {_n(d['fan_in'], 'module', 'modules')}; "
+            f"{name(factor.subjects[0])} is imported by {_n(d['fan_in'], 'module', 'modules')}; "
             f"{factor.raw} of the {d['others']} other source modules are imported by fewer."
         )
     if factor.id is FactorId.CHANGE_BREADTH:
         return f"{_n(factor.raw, 'Python source module', 'Python source modules')} changed."
     if factor.id is FactorId.TEST_GAP:
+        if d.get("live", 0) == 0:
+            return "No changed source module is left at head for a test to import."
         if factor.raw == 0:
             return "Every changed source module has a test file that imports it."
         if factor.raw == 1:
@@ -53,18 +83,18 @@ def reason_sentence(factor: RiskFactor) -> str:
     return "Flags: " + ", ".join(s.replace("_", "-") for s in factor.subjects) + "."
 
 
-def risk_sentences(risk: Risk) -> list[str]:
+def risk_sentences(risk: Risk, name: Callable[[str], str] = _plain) -> list[str]:
     """One sentence per factor in order, or the single no-source statement."""
     if risk.note == "no-python-source-change":
         return [NO_SOURCE_CHANGE]
-    return [reason_sentence(factor) for factor in risk.factors]
+    return [reason_sentence(factor, name) for factor in risk.factors]
 
 
 def _floor_sentence(floor: Floor) -> str:
     at_least = f"at least {floor.minimum} ({floor.minimum_level})"
     if floor.id is FloorId.ANALYSIS_TRUNCATED:
-        return f"Analysis truncated; the score is a lower bound, raised to {at_least}."
-    return f"An import no longer resolves; the score is raised to {at_least}."
+        return f"Analysis truncated: the score is a lower bound, and {at_least}."
+    return f"An import no longer resolves, so the score is {at_least}."
 
 
 def floor_sentences(risk: Risk) -> list[str]:

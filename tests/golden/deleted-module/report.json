@@ -33,6 +33,7 @@
       "why_basis": "confirmed"
     }
   ],
+  "ambiguous_name_matches": [],
   "changed": [
     {
       "is_python": true,
@@ -45,6 +46,7 @@
     }
   ],
   "changed_dependencies": [],
+  "conftest_scopes": [],
   "diagnostics": [],
   "findings": [
     {
@@ -155,6 +157,11 @@
     "static-only",
     "unsupported-imports"
   ],
+  "no_importing_test": [],
+  "no_related_test": [
+    "src/admin.py",
+    "src/users.py"
+  ],
   "pull_request": {
     "base": "41b7a0225ac926e1fa81e6bef6b9d305eb79a70c",
     "behind_base": 0,
@@ -162,11 +169,125 @@
     "merge_base": "41b7a0225ac926e1fa81e6bef6b9d305eb79a70c"
   },
   "risk": {
-    "level": null,
-    "reason": "not-yet-computed",
-    "score": 0
+    "factors": [
+      {
+        "detail": {
+          "conditional": "0",
+          "direct": "2",
+          "package_init_only": "0",
+          "type_checking_only": "0"
+        },
+        "id": "direct_reach",
+        "normalised": 333,
+        "points": 8,
+        "raw": 2,
+        "reason": "direct-reach",
+        "saturation": 32,
+        "subjects": [],
+        "weight": 25
+      },
+      {
+        "detail": {
+          "affected": "2",
+          "denominator": "40",
+          "package_init_only": "0",
+          "population": "3",
+          "through_package_init": "0",
+          "type_checking_only": "0"
+        },
+        "id": "transitive_reach",
+        "normalised": 200,
+        "points": 4,
+        "raw": 2,
+        "reason": "transitive-reach",
+        "saturation": 10,
+        "subjects": [],
+        "weight": 20
+      },
+      {
+        "detail": {
+          "below": "2",
+          "fan_in": "2",
+          "others": "2",
+          "population": "3"
+        },
+        "id": "hub_position",
+        "normalised": 1000,
+        "points": 15,
+        "raw": 2,
+        "reason": "hub-position",
+        "saturation": 2,
+        "subjects": [
+          "src/auth.py"
+        ],
+        "weight": 15
+      },
+      {
+        "detail": {
+          "changed": "1",
+          "deleted": "1",
+          "renamed": "0"
+        },
+        "id": "change_breadth",
+        "normalised": 200,
+        "points": 2,
+        "raw": 1,
+        "reason": "change-breadth",
+        "saturation": 16,
+        "subjects": [],
+        "weight": 10
+      },
+      {
+        "detail": {
+          "live": "0",
+          "untested": "0"
+        },
+        "id": "test_gap",
+        "normalised": 0,
+        "points": 0,
+        "raw": 0,
+        "reason": "test-gap",
+        "saturation": 3,
+        "subjects": [],
+        "weight": 15
+      },
+      {
+        "detail": {
+          "import_no_longer_resolves": "8"
+        },
+        "id": "structural_flags",
+        "normalised": 533,
+        "points": 8,
+        "raw": 8,
+        "reason": "structural-flags",
+        "saturation": 15,
+        "subjects": [
+          "import_no_longer_resolves"
+        ],
+        "weight": 15
+      }
+    ],
+    "floors": [
+      {
+        "applied": false,
+        "id": "analysis-truncated",
+        "minimum": 30,
+        "minimum_level": "medium"
+      },
+      {
+        "applied": true,
+        "id": "import-no-longer-resolves",
+        "minimum": 30,
+        "minimum_level": "medium"
+      }
+    ],
+    "level": "medium",
+    "lower_bound": false,
+    "note": null,
+    "pre_floor": 37,
+    "score": 37
   },
-  "schema_version": "0.5",
+  "schema_version": "0.6",
   "stats": {
     "changed_other": 0,
     "changed_python": 1,
@@ -179,11 +300,14 @@
       "confirmed": 2
     },
     "modules": 2,
+    "no_importing_test": 0,
+    "no_related_test": 2,
     "not_analysed": 0,
     "package_init_only": 0,
     "parsed": 2,
     "python_files": 2,
     "python_source_changed": true,
+    "related_tests": 0,
     "transitive": 0,
     "unresolved_imports": 0
   },

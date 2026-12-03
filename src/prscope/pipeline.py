@@ -38,7 +38,14 @@ from prscope.model.basis import Basis
 from prscope.model.changes import ChangedFile, ChangeKind, Changes, Role
 from prscope.model.diagnostics import Code, Diagnostic
 from prscope.model.ids import Sha
-from prscope.model.impact import Affected, ChangedDependency, Finding, TestMapping, WhyAnswer
+from prscope.model.impact import (
+    EMPTY_TEST_MAPPING,
+    Affected,
+    ChangedDependency,
+    Finding,
+    TestMapping,
+    WhyAnswer,
+)
 from prscope.model.imports import ImportRecord, ParseOutcome
 from prscope.model.paths import RepoPath
 from prscope.model.policy import (
@@ -50,7 +57,6 @@ from prscope.model.policy import (
 )
 from prscope.model.report import (
     EMPTY_GRAPH,
-    NOT_YET_COMPUTED,
     PERMANENT_LIMITATIONS,
     SKELETON_SCHEMA_VERSION,
     PullRequestRefs,
@@ -513,10 +519,6 @@ def inspect_file(repo: Path, at: str, path: RepoPath) -> FileImports:
     return FileImports(path, commit, result)
 
 
-def _test_impact(view: BlastView | None) -> tuple[str, ...]:
-    return ()  # C7
-
-
 def _capped(
     affected: tuple[Affected, ...], policy: ReportPolicy
 ) -> tuple[tuple[Affected, ...], list[Diagnostic]]:
@@ -545,6 +547,9 @@ def _with_graph_stats(stats: Stats, view: BlastView | None) -> Stats:
         direct=sum(1 for a in view.affected if a.hops == 1),
         transitive=sum(1 for a in view.affected if a.hops >= 2),
         package_init_only=sum(1 for a in view.affected if a.package_init_only),
+        related_tests=len({t.path for t in view.tests.relations}),
+        no_importing_test=len(view.tests.no_importing_test),
+        no_related_test=len(view.tests.no_related_test),
     )
 
 
@@ -568,7 +573,7 @@ def analyze(request: AnalyzeRequest, policy: ReportPolicy = DEFAULT_REPORT) -> R
         affected, cut = _capped(view.affected, policy)
         diagnostics += cut
         graph = report_graph(view.head.graph, view.origins, view.affected, policy)
-    tests = _test_impact(view)
+    tests = EMPTY_TEST_MAPPING if view is None else view.tests
     changed_python = sum(1 for c in files if c.is_python)
     by_code = Counter(d.code.value for d in diagnostics)
     return Report(
@@ -601,7 +606,7 @@ def analyze(request: AnalyzeRequest, policy: ReportPolicy = DEFAULT_REPORT) -> R
         tests=tests,
         findings=() if view is None else view.findings,
         diagnostics=tuple(sorted(diagnostics, key=Diagnostic.sort_key)),
-        risk=NOT_YET_COMPUTED,
+        risk=None if view is None else view.risk,
         limitations=PERMANENT_LIMITATIONS,
         changed_dependencies=() if view is None else view.changed,
         graph=graph,
