@@ -198,3 +198,9 @@ Changes to docs/SPEC.md §1–§7 and §9–§14. CLAUDE.md makes SPEC "as amend
 - **Proposed:** `src` is a default root only when it contains `.py` files **and** has no `src/__init__.py`. `.` is always the last root. Roots are validated per snapshot. A `roots-suspect` diagnostic flags layouts that look misconfigured (ADR-0004).
 - **Why:** when `src` is itself a package, treating it as a root breaks every relative import inside it. An unconfigured monorepo must report "roots look wrong" instead of a reassuring 0.
 - **Status:** accepted (ADR-0004).
+
+## A33 Fixtures are built as git objects in code
+- **Spec says:** SPEC §11 stores fixture repositories as plain directory trees, copied into a temporary directory, then `git init` and two commits.
+- **Proposed:** fixtures are Python data built by a test helper that writes blobs, trees and commits directly (`hash-object`, `mktree -z`, `commit-tree`) with fixed identities and dates (TEST_STRATEGY.md §2). Every SPEC §11 case keeps its fixture.
+- **Why:** paths a filesystem refuses (newlines, invalid UTF-8, Windows reserved names), symlinks and gitlinks can then be tested on every OS, and commit ids are identical everywhere, so goldens can contain SHAs.
+- **Status:** accepted (C1.7; small and reversible, so no ADR).

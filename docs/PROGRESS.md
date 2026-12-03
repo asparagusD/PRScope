@@ -21,7 +21,7 @@ Gate: G0 (design complete and reviewed)
 - [x] C1.4 risk model
 - [x] C1.5 threat model
 - [x] C1.6 decisions D1–D14 and ADRs
-- [ ] C1.7 test strategy
+- [x] C1.7 test strategy
 - [ ] C1.G gate G0
 
 ## C2 scaffold

@@ -368,6 +368,11 @@
       "purpose": "Potential change impact model: the quoted definition, six integer-exact factors with weights and saturation, flags, floor, conditional-edge decision, tradeoffs, property-test properties, configuration rules and worked examples"
     },
     {
+      "id": "docs/architecture/TEST_STRATEGY.md",
+      "layer": "docs",
+      "purpose": "Test strategy: test layers and what each proves, Hypothesis profiles and properties, the git-object fixture builder, fixture catalogue, SPEC section 11 case map, gates G0-G8 and performance measurement"
+    },
+    {
       "id": "docs/architecture/THREAT_MODEL.md",
       "layer": "docs",
       "purpose": "Threat model and GitHub Actions security model: assets, actors, trust boundaries, threat table with mitigations and proofs, the two workflows' permissions, PR verification, simple mode, out of scope and a README summary"
