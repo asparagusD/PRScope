@@ -180,7 +180,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Follow-ups
 - Decide in C5, with an ADR, the basis of Python 3.15 explicit lazy imports (PEP 810). Checked with context7 (`/python/cpython`, ast.rst): `ast.Import` and `ast.ImportFrom` gain `is_lazy` in 3.15 (`lazy import x`, `lazy from m import y`), and `__lazy_modules__` makes listed module-scope imports lazy too. Today such a statement is an ordinary record (confirmed at top level) on 3.15 and a syntax error on 3.11; a module loaded only on first use is arguably `conditional`. Also add it to IMPORT_RESOLUTION §10's limitations if it stays unmodelled.
-- Add `bindings` (an `__init__`'s module-level names) to the parse outcome before C5 resolves E8c and E22 (`attribute-or-submodule`). ADR-0020 placed it in C4.4; the C4.4 brief did not include it.
+- ~~Add `bindings` (an `__init__`'s module-level names) to the parse outcome before C5 resolves E8c and E22 (`attribute-or-submodule`).~~ Done in C5.2a: `FileFlags.bindings`, module scope including module-level blocks (the weaker claim, honest-impact 5).
 - ~~Decide `max_ast_depth` with an ADR before G2.~~ Done: ADR-0022, 1,000, measured below CPython's ceiling.
 - Publish PRScope to PyPI.
 - ~~Run `gh auth refresh -s workflow` before the first push that adds `.github/workflows/`~~ Done: `gh auth status` lists the `workflow` scope (C0 close).

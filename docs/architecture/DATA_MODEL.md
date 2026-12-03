@@ -93,7 +93,7 @@ class ImportRecord:
     package: str | None = None    # relative DYNAMIC_LITERAL only: the literal `package=` anchor
 
 @dataclass(frozen=True, slots=True)
-class FileFlags:  dynamic_sites: tuple[int, ...] = (); is_effectively_empty: bool = False
+class FileFlags:  dynamic_sites: tuple[int, ...] = (); is_effectively_empty: bool = False; bindings: tuple[str, ...] = ()
 @dataclass(frozen=True, slots=True)
 class ParseOutcome:  imports: tuple[ImportRecord, ...]; flags: FileFlags; diagnostics: tuple[Diagnostic, ...]; analysed: bool
 ```
@@ -101,6 +101,7 @@ class ParseOutcome:  imports: tuple[ImportRecord, ...]; flags: FileFlags; diagno
 - **Basis.** `basis_of(form, context)` and `reasons_of(form, context)` give an edge's starting basis and reasons (IR §8). `(TOP_LEVEL,)` with a static form is `confirmed`; each tag adds its reason (`function-local` → `local`), and `DYNAMIC_LITERAL` adds `dynamic-literal`. The resolver may only add `ambiguous` or `attribute-or-submodule`.
 - **Dynamic imports.** Literal calls become `DYNAMIC_LITERAL` records. `FileFlags.dynamic_sites` holds the lines of non-literal calls, and `has_unresolvable_dynamic_import` is true when there is one (IR §8).
 - **Empty `__init__`.** `is_effectively_empty`: the body is empty or a docstring alone (comments are not in the tree). It is computed for every file, so the outcome stays independent of the path; readers use it for `__init__.py`. False whenever it is not known.
+- **Bindings.** `bindings` holds the names the module binds at module scope (assignment, def, class or import target), including inside module-level blocks, sorted. The resolver reads them for `__init__.py` (IR §10, `attribute-or-submodule`). Names behind a star import are not seen.
 - **Failure.** `analysed` is false exactly when the outcome holds one diagnostic from `PARSE_FAILURE_CODES`: the §3 parse row, plus `internal-error` when the parser itself fails on that blob (C4.5). Size and budget skips (`too-large`, `limit-hit`) are not outcomes. Such an outcome has no imports and default flags.
 - **Order.** `imports` by `(line, module or "", form, names, level, package or "", context)`, which is total. `dynamic_sites` are ascending and unique.
 

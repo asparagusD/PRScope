@@ -493,6 +493,16 @@
       ]
     },
     {
+      "id": "src/prscope/analysis/bindings.py",
+      "layer": "analysis",
+      "purpose": "Names a module binds at module scope (assignment, def, class and import targets, including inside module-level blocks), found iteratively, for the attribute-or-submodule rule; star imports are not seen",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "ast"
+      ]
+    },
+    {
       "id": "src/prscope/analysis/classify.py",
       "layer": "analysis",
       "purpose": "Pure role classifier: source, test or other from the path and the test patterns only, conftest.py as test support",
@@ -528,6 +538,8 @@
         "ast",
         "prscope.analysis.aliases",
         "prscope.analysis.aliases.collect_aliases",
+        "prscope.analysis.bindings",
+        "prscope.analysis.bindings.module_bindings",
         "prscope.analysis.dynamic",
         "prscope.analysis.dynamic.read_call",
         "prscope.model.diagnostics",
@@ -1322,6 +1334,20 @@
       "purpose": "Package marker for the analysis unit tests"
     },
     {
+      "id": "tests/unit/analysis/test_bindings.py",
+      "layer": "tests",
+      "purpose": "Tests module-level bindings: each binding statement, module-level blocks, no function or class bodies, no star-import names, sorted unique names, deep blocks without recursion",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "ast",
+        "prscope.analysis.imports",
+        "prscope.analysis.imports.extract_imports",
+        "prscope.model.imports",
+        "pytest"
+      ]
+    },
+    {
       "id": "tests/unit/analysis/test_classify.py",
       "layer": "tests",
       "purpose": "Tests the role classifier against the default and configured test patterns and pattern validation",
@@ -1891,6 +1917,11 @@
     {
       "from": "src/prscope/analysis/imports.py",
       "to": "src/prscope/analysis/aliases.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/analysis/imports.py",
+      "to": "src/prscope/analysis/bindings.py",
       "kind": "python"
     },
     {
@@ -2857,6 +2888,31 @@
       "from": "tests/tools/test_repo_graph_check.py",
       "to": "src/prscope/model/__init__.py",
       "kind": "path-ref"
+    },
+    {
+      "from": "tests/unit/analysis/test_bindings.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_bindings.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_bindings.py",
+      "to": "src/prscope/analysis/imports.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/analysis/test_bindings.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/analysis/test_bindings.py",
+      "to": "src/prscope/model/imports.py",
+      "kind": "python"
     },
     {
       "from": "tests/unit/analysis/test_classify.py",
