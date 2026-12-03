@@ -52,7 +52,7 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 - Layer: blast.
 - Hypotheses: (1) the walk itself is quadratic: refuted, `_walk` visits each node once (the oracle and the profile agree). (2) Rebuilding each why-path from scratch costs n steps per node: confirmed, cProfile showed `_Walk.path` and 37,732,478 `RepoPath.__hash__` calls for (node, level) lookups. (3) `Affected.__post_init__` walks every path: confirmed, 12.5 million generator steps, a `set()` of every path and `min()` over every edge for `why_basis`.
 - Root cause: per-record work proportional to the path length; a single cycle of n has paths of n/2 on average, so n²/2 steps of Python-level hashing and comparison.
-- Fix: paths share their suffixes (built once per (node, level), each a tuple copy onto its predecessor's), `why_basis` is stored by the traversal, and the record's checks are constant-time; the oracles keep checking every step. 8.023 s → 0.420 s. Commit: `perf(blast): share why-path suffixes and keep record checks constant-time`.
+- Fix: paths share their suffixes (built once per (node, level), each a tuple copy onto its predecessor's), `why_basis` is stored by the traversal, and the record's checks are constant-time; the oracles keep checking every step. 8.023 s → 0.420 s. Commit: 812718d (`perf(blast): share why-path suffixes, constant-time record checks`).
 - Recognize it next time: a stage that is fast on wide graphs and slow on deep ones.
 - Still open: report.json holds every why-path in full, so its size is still quadratic in the depth of a chain (PROGRESS follow-up).
 

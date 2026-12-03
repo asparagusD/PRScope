@@ -1456,6 +1456,36 @@
       ]
     },
     {
+      "id": "tests/integration/test_gate_g4.py",
+      "layer": "tests",
+      "purpose": "Gate G4: on random graphs of up to 60 nodes the traversal equals a repeated-relaxation oracle (affected set, hops, why-path and best basis, origins, only-flags) with every why-path a real path of its length; SPEC F3 and DATA_MODEL 11 examples; the cycle fixture and a 5,000-node cycle terminate; catalogue-predicted findings exactly; no changed file listed as affected in any fixture",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "hypothesis",
+        "hypothesis.given",
+        "hypothesis.strategies",
+        "json",
+        "prscope.analysis.blast_radius",
+        "prscope.analysis.blast_radius.dependents",
+        "prscope.analysis.blast_radius.direct",
+        "prscope.analysis.blast_radius.transitive",
+        "prscope.model.basis",
+        "prscope.model.changes",
+        "prscope.model.graph",
+        "prscope.model.impact",
+        "prscope.model.paths",
+        "prscope.model.resolution",
+        "prscope.pipeline",
+        "prscope.pipeline.analyze",
+        "prscope.pipeline.blast_at",
+        "pytest",
+        "support.catalogue",
+        "support.repo_builder"
+      ]
+    },
+    {
       "id": "tests/integration/test_graph_fixtures.py",
       "layer": "tests",
       "purpose": "Tests that the cycle fixture's head graph, built from git, has exactly the catalogue's edges and components",
@@ -2323,6 +2353,50 @@
         "prscope.reporting.text.markdown_code",
         "prscope.reporting.text.terminal",
         "pytest"
+      ]
+    },
+    {
+      "id": "tools/bench_blast.py",
+      "layer": "tools",
+      "purpose": "Benchmark for gate G4: stage times up to the blast radius (changes, snapshots and parse, index and graph, blast radius, findings, report graph) and pipeline.analyze on large_synthetic with its hub changed, plus the traversal on a 5,000-node single cycle and blast_at on the cycle fixture",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "argparse",
+        "collections.abc",
+        "os",
+        "pathlib",
+        "platform",
+        "prscope",
+        "prscope.analysis.blast_radius",
+        "prscope.analysis.blast_radius.dependents",
+        "prscope.analysis.changeset",
+        "prscope.analysis.changeset.blast_radius",
+        "prscope.analysis.changeset.ghost_paths",
+        "prscope.analysis.changeset.structural_findings",
+        "prscope.analysis.findings",
+        "prscope.analysis.findings.dropped_in_change",
+        "prscope.analysis.findings.no_longer_resolves",
+        "prscope.analysis.parse_cache",
+        "prscope.analysis.report_graph",
+        "prscope.analysis.report_graph.report_graph",
+        "prscope.analysis.roots",
+        "prscope.analysis.roots.build_layout",
+        "prscope.git",
+        "prscope.git.runner",
+        "prscope.model.basis",
+        "prscope.model.changes",
+        "prscope.model.graph",
+        "prscope.model.paths",
+        "prscope.model.resolution",
+        "prscope.pipeline",
+        "support.catalogue",
+        "support.repo_builder",
+        "support.repo_builder.build",
+        "support.repo_builder.large_synthetic",
+        "sys",
+        "tempfile",
+        "time"
       ]
     },
     {
@@ -4131,6 +4205,66 @@
       "kind": "fixture"
     },
     {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/analysis/blast_radius.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/model/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/model/resolution.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
       "from": "tests/integration/test_graph_fixtures.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -5588,6 +5722,91 @@
     {
       "from": "tests/unit/reporting/test_text.py",
       "to": "src/prscope/reporting/text.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/analysis/blast_radius.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/analysis/changeset.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/analysis/findings.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/analysis/parse_cache.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/analysis/report_graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/analysis/roots.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/git/runner.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/model/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/model/resolution.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench_blast.py",
+      "to": "src/prscope/pipeline.py",
       "kind": "python"
     },
     {
