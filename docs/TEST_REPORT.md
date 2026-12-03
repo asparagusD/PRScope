@@ -95,6 +95,7 @@ The gate tests are in `tests/integration/test_gate_g1.py` (commit d4af6b3). Each
 | windows-latest, Python 3.15 | `293 passed in 104.78s`, `verify OK: 6 steps` |
 
 Scope notes:
+- Checked at chunk close: git-scm git-cat-file (last updated in 2.56.0), `--buffer`: "Normally batch output is flushed after each object is output, so that a process can interactively read and write from `cat-file`." ADR-0019's one-request-in-flight reader relies on this.
 - The `git-hostile` and `symlink-and-submodule` cases are built inside the tests (`commit-tree`, the `listing` fixture), not as catalogue entries. The builder has no merge shapes yet.
 - Snapshot listings are compared exactly on the `listing` fixture (both formats), on `hostile-paths` and on the 5,000-module synthetic repository, not on every catalogue fixture.
 
@@ -157,4 +158,3 @@ Verdict: **G1: PASS.**
 | Whether `actions/checkout` needs `fetch-depth: 0` for the merge-base | asserted by SPEC §4 only | C8.6 fetch measurement (pre-mortem 6) |
 | The runner's `safe.directory` retry after "dubious ownership" | cannot be reproduced on the development machine | a container job, or a repository owned by another user (ADR-0018) |
 | Whether killing Git for Windows' `cmd\git.exe` launcher leaves the real git running | the development machine resolves `mingw64\bin\git.exe` first | a run with only `cmd` on PATH (ADR-0019) |
-| git-cat-file's flush-per-object behaviour, read word for word | the wording was not re-read in full; tests rely on the behaviour and pass | read git-cat-file `--buffer` text verbatim |
