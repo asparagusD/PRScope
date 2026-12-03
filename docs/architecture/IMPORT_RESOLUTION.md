@@ -157,3 +157,234 @@ A dotted name is **ambiguous** for a file when it resolves to different files in
 ## 11. Diagnostics introduced here
 
 `bad-root`, `other-project`, `not-importable`, `shadowed-module`, `excluded-target`, `unresolved-internal`, `relative-beyond-top`, `relative-no-package`, `namespace-open`, `shadows-stdlib`, `shadows-dependency`, `ambiguous-module`, `dynamic-import`. Each carries the path and line, never source text (static-only 9). DATA_MODEL.md (C1.3) fixes their schema.
+
+## 12. Worked examples
+
+Each example becomes the fixture `tests/fixtures/repos/ir-NN-<slug>/` verbatim (C1.7). Unless stated otherwise, the roots are the default `["src", "."]`, there are no projects, every file is unconditional top-level code, and edges are written `importer → target · kind · basis [reason]`. Edges not listed do not exist.
+
+### E1 Attribute from-import (SPEC §2) · `ir-01-attribute`
+```text
+src/auth.py
+src/users.py           from auth import verify_token
+```
+- `src/users.py → src/auth.py` · import · confirmed
+
+### E2 Dotted import with parent packages (SPEC §11.6, A5) · `ir-02-dotted`
+```text
+src/a/__init__.py
+src/a/b/__init__.py
+src/a/b/c.py
+src/main.py            import a.b.c as abc
+```
+- `src/main.py → src/a/b/c.py` · import · confirmed
+- `src/main.py → src/a/__init__.py` · package_init · confirmed
+- `src/main.py → src/a/b/__init__.py` · package_init · confirmed
+
+### E3 Submodule and attribute in one parenthesised from-import · `ir-03-from-mixed`
+```text
+src/app/__init__.py
+src/app/services/__init__.py     DEFAULT_TIMEOUT = 5
+src/app/services/payment.py
+src/app/cli.py         from app.services import (payment as pay, DEFAULT_TIMEOUT)
+```
+- `src/app/cli.py → src/app/services/payment.py` · import · confirmed (`payment` is a submodule)
+- `src/app/cli.py → src/app/services/__init__.py` · import · confirmed (`DEFAULT_TIMEOUT` is an attribute; this merges with the ancestor edge)
+- `src/app/cli.py → src/app/__init__.py` · package_init · confirmed
+
+### E4 Star import is not expanded · `ir-04-star`
+```text
+src/app/__init__.py
+src/app/models/__init__.py       __all__ = ["User"]
+src/app/models/user.py
+src/app/views.py       from app.models import *
+```
+- `src/app/views.py → src/app/models/__init__.py` · import · confirmed
+- `src/app/views.py → src/app/__init__.py` · package_init · confirmed
+- No edge to `user.py`. `__all__` is not read.
+
+### E5 Relative, level 1 (SPEC §5 F2) · `ir-05-relative-1`
+```text
+src/app/__init__.py
+src/app/api/__init__.py
+src/app/api/database.py
+src/app/api/users.py   from .database import get_connection
+```
+The anchor is `app.api`, so the import is rewritten to `from app.api.database import get_connection`.
+- `src/app/api/users.py → src/app/api/database.py` · import · confirmed
+- `→ src/app/__init__.py` and `→ src/app/api/__init__.py` · package_init · confirmed
+
+### E6 Relative, level 2 (SPEC §5 F2) · `ir-06-relative-2`
+```text
+src/app/__init__.py
+src/app/api/__init__.py
+src/app/api/users.py   from ..services.payment import process_payment
+src/app/services/__init__.py
+src/app/services/payment/__init__.py
+```
+The anchor is `app.api`, level 2 removes one component to give `app`, and the import is rewritten to `from app.services.payment import process_payment`. `payment` is a package, so the target is its `__init__.py`.
+- `src/app/api/users.py → src/app/services/payment/__init__.py` · import · confirmed
+- `→ src/app/__init__.py` and `→ src/app/services/__init__.py` · package_init · confirmed
+
+### E7 Relative import inside `__init__.py` (SPEC §11.13) · `ir-07-init-relative`
+```text
+src/app/__init__.py
+src/app/api/__init__.py          from . import users
+src/app/api/users.py
+```
+The anchor is `app.api` itself.
+- `src/app/api/__init__.py → src/app/api/users.py` · import · confirmed
+- `→ src/app/__init__.py` · package_init · confirmed. The self-edge to `src/app/api/__init__.py` is dropped.
+
+### E8 `from .. import name`: submodule, then attribute · `ir-08-parent-name`
+```text
+src/app/__init__.py              config = load()       (variant b only)
+src/app/config.py                                      (variant a only)
+src/app/api/__init__.py
+src/app/api/users.py   from .. import config
+```
+- **Variant a:** `src/app/api/users.py → src/app/config.py` · import · confirmed, plus `→ src/app/__init__.py` · package_init · confirmed.
+- **Variant b:** `src/app/api/users.py → src/app/__init__.py` · import · confirmed.
+
+### E9 Relative imports with nowhere to go (SPEC §11.5) · `ir-09-relative-invalid`
+```text
+src/app/__init__.py
+src/app/x.py           from ... import y
+src/tool.py            from . import helpers
+src/helpers.py
+```
+- `src/app/x.py`: the anchor is `app`, and level 3 would remove 2 of its 1 components. This is `relative-beyond-top` (line 1), with no edge.
+- `src/tool.py`: its own name comes from the longest root (`src`) and is `tool`, which has no package. This is `relative-no-package`, with no edge, even though `src.tool` under `.` would have one.
+
+### E10 Namespace packages (SPEC §11.14, A28) · `ir-10-namespace`
+```text
+src/ns/mod.py                    (no src/ns/__init__.py)
+src/main.py            import ns.mod
+                       from ns import plugin
+```
+- `src/main.py → src/ns/mod.py` · import · confirmed. There is no package_init edge, because a namespace package has no file.
+- `from ns import plugin`: `ns.plugin` is not in the index and `ns` exists only as a namespace. It is classified external, with `namespace-open`.
+
+### E11 Standard library, external, and no file-name matching (SPEC §11.7) · `ir-11-classify`
+```text
+src/utils/__init__.py
+src/utils/requests.py
+src/app.py             import os
+                       import requests
+                       import numpy as np
+                       from utils import requests as http
+```
+- `os` is standard library. `requests` and `numpy` are external. None of them gets an edge: `requests` never matches `utils/requests.py`.
+- `src/app.py → src/utils/requests.py` · import · confirmed
+- `src/app.py → src/utils/__init__.py` · package_init · confirmed
+
+### E12 A local module shadows the standard library · `ir-12-shadow`
+```text
+src/logging.py
+src/app.py             import logging
+```
+- `src/app.py → src/logging.py` · import · confirmed, plus the diagnostic `shadows-stdlib` (`logging`).
+
+### E13 Unresolved internal imports (SPEC §11.8) · `ir-13-unresolved`
+```text
+src/app/__init__.py
+src/app/b.py
+src/app/main.py        from app.missing import x
+                       import app.b.c
+```
+- `from app.missing import x`: `unresolved-internal` (longest prefix `app`), with no edge at all.
+- `import app.b.c`: `unresolved-internal` (longest prefix `app.b`, a module, so it can have no submodule), with no edge.
+
+### E14 Ambiguity across roots, and projects (A26, A29) · `ir-14-ambiguous`
+```text
+services/api/src/utils.py
+services/worker/src/utils.py
+services/worker/src/job.py       import utils
+```
+- **Without projects** (`source_roots = ["services/api/src", "services/worker/src"]`): the search order is api, worker, `.`. The result is `services/worker/src/job.py → services/api/src/utils.py` · import · conditional [ambiguous], plus `ambiguous-module` listing both candidates.
+- **With projects** `api` and `worker`, each owning its own root: `job.py` searches the worker root first, so `→ services/worker/src/utils.py` · import · confirmed. There is no ambiguity.
+
+### E15 Context bases in one file · `ir-15-context`
+```text
+src/fmt.py  src/models.py  src/fastjson.py  src/columns.py  src/charts.py  src/cli.py
+src/report.py:
+    from typing import TYPE_CHECKING
+    import fmt
+    if TYPE_CHECKING:
+        from models import Order
+    try:
+        import fastjson
+    except ImportError:
+        fastjson = None
+    class Exporter:
+        import columns
+    def render():
+        import charts
+    if __name__ == "__main__":
+        import cli
+```
+| target | basis [reason] |
+|---|---|
+| `src/fmt.py` | confirmed |
+| `src/models.py` | conditional [type_checking] |
+| `src/fastjson.py` | conditional [guarded] |
+| `src/columns.py` | confirmed (class bodies run at import) |
+| `src/charts.py` | conditional [local] |
+| `src/cli.py` | conditional [branch] |
+
+`typing` is standard library, with no edge.
+
+### E16 Statements to the same target merge · `ir-16-merge`
+```text
+src/b.py
+src/a.py               import b                (line 1)
+                       def f():
+                           import b            (line 3)
+```
+- `src/a.py → src/b.py` · import · confirmed, lines [1, 3]. One unconditional statement is enough evidence.
+
+### E17 Dynamic imports (SPEC §9, A27) · `ir-17-dynamic`
+```text
+src/plugins/__init__.py
+src/plugins/csv_export.py
+src/loader.py:
+    import importlib
+    from importlib import import_module
+    a = importlib.import_module("plugins.csv_export")
+    b = import_module(".csv_export", package="plugins")
+    name = "csv_export"
+    c = importlib.import_module(f"plugins.{name}")
+    d = __import__(name)
+```
+- `src/loader.py → src/plugins/csv_export.py` · import · conditional [dynamic_literal], lines [3, 4]
+- `src/loader.py → src/plugins/__init__.py` · package_init · conditional [dynamic_literal]
+- Lines 6 and 7: `dynamic-import`, with no edge. `importlib` is standard library.
+
+### E18 Re-export through a package (§10) · `ir-18-reexport`
+```text
+src/pkg/__init__.py    from .core import Engine
+src/pkg/core.py
+src/app.py             from pkg import Engine
+```
+- `src/pkg/__init__.py → src/pkg/core.py` · import · confirmed
+- `src/app.py → src/pkg/__init__.py` · import · confirmed
+- If `core.py` changes, the direct dependent is `src/pkg/__init__.py` and the transitive one is `src/app.py`, with the path `app → pkg → pkg.core`.
+
+### E19 A package beats a module of the same name (PEP 420 order) · `ir-19-precedence`
+```text
+src/a.py
+src/a/__init__.py
+src/main.py            import a
+```
+- `src/main.py → src/a/__init__.py` · import · confirmed, plus `shadowed-module` on `src/a.py`.
+
+### E20 Deleted and renamed modules through ghosts (SPEC §11.9–10, A6) · `ir-20-ghost`
+```text
+base: src/auth.py
+      src/users.py     from auth import verify_token
+      src/admin.py     import auth
+head: auth.py renamed to src/authentication.py;
+      src/users.py now imports from authentication; admin.py unchanged
+```
+- `src/users.py → src/authentication.py` · import · confirmed
+- `src/admin.py → src/auth.py (ghost)` · import · confirmed, with the finding "import of `auth` no longer resolves" (it resolved at the merge-base)
+- **Deletion variant** (auth.py deleted, users.py unchanged): `src/users.py → src/auth.py (ghost)` · import · confirmed, with the same finding.
