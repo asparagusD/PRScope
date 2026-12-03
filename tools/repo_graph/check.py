@@ -56,13 +56,29 @@ def rule_violations(g: Graph, rules: list[dict]) -> list[str]:
     return sorted(set(out))
 
 
+def _top_dir(pattern: str) -> str | None:
+    """The literal first path segment of a glob, or None when it is itself a wildcard."""
+    first = pattern.split("/", 1)[0]
+    return None if any(c in first for c in "*?[") else first
+
+
 def dead_rules(g: Graph, rules: list[dict]) -> list[str]:
-    """Once src/prscope exists, a rule whose 'from' matches no file has silently stopped working."""
+    """A rule whose 'from' matches no file has silently stopped working.
+
+    A rule only counts once the top-level directory it governs has files (src/ from C2,
+    web/ from C9), so rules written ahead of their layer are not reported early.
+    """
     files = [n for n in g.members if not n.endswith("/**")]
-    if not any(f.startswith("src/prscope/") for f in files):
-        return []
+
+    def live(rule: dict) -> bool:
+        for pattern in rule["from"]:
+            top = _top_dir(pattern)
+            if top is None or any(f.startswith(top + "/") for f in files):
+                return True
+        return False
+
     return [f"rule matches no file: {r['name']} (from {r['from']})"
-            for r in rules if not any(glob_match(f, r["from"]) for f in files)]
+            for r in rules if live(r) and not any(glob_match(f, r["from"]) for f in files)]
 
 
 def main(argv: list[str] | None = None) -> int:

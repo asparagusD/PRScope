@@ -62,18 +62,20 @@ The laws:
 
 ## 2. The fixture builder
 
-Fixtures are **built in code as real git repositories**, never from hand-made archives and never through a working tree. `tests/support/gitbuild.py` writes objects directly:
-1. **Repository.** `git init --bare --object-format=<sha1|sha256>` in `tmp_path`.
-2. **Blobs.** Each blob via `git hash-object -w --stdin`. A symlink is a blob holding the target, with mode `120000`. A submodule is a gitlink with mode `160000` pointing at an object id that does not exist, which mktree allows.
+Fixtures are **built in code as real git repositories**, never from hand-made archives and never through a working tree. `tests/support/repo_builder.py` (C2.3) writes objects directly:
+1. **Repository.** `git init --bare --template= --object-format=<sha1|sha256>` in `tmp_path`.
+2. **Blobs.** All blobs in one `git hash-object -w --no-filters --stdin-paths` call, reading scratch files named by index. A symlink is a blob holding the target, with mode `120000`. A submodule is a gitlink with mode `160000` pointing at an object id that does not exist, which mktree allows.
 3. **Trees.** Each directory level via `git mktree -z`, bottom-up. Because names never touch a filesystem, paths a filesystem would refuse (a newline, invalid UTF-8, `con.py` on Windows) can still be tested.
 4. **Commits.** Via `git commit-tree`, with fixed author, committer, dates and messages, so commit ids are identical on every machine and goldens can contain SHAs. Then `git update-ref`.
 
 The builder is test code. It uses argument-list subprocess calls with a scrubbed environment, like the product's runner, and lives outside `src/`, so HC1's runner rule is not affected.
 
-**Fixture definition.** A fixture is a Python module `tests/fixtures/<name>.py` that exports:
-- `BASE` and `HEAD` (or a list of commits for merge shapes): dicts of `path → bytes | Symlink(target) | Gitlink(oid)`;
-- optional `CONFIG` (the merge-base `pyproject.toml` bytes);
-- `EXPECTED`: a dict checked by `test_fixtures.py`. A module can hold several named cases; the IMPORT_RESOLUTION example ids (`ir-NN-<slug>`) are case ids inside the modules listed in §3.
+**Fixture definition (as built in C2.3).** A fixture is a `Fixture` value in `tests/support/catalogue.py`, with these parts:
+- `base`: a dict of `path → bytes | Executable | Symlink(target) | Gitlink(oid)`;
+- `head`: a list of changes (`Add`, `Modify`, `Delete`, `Rename`, `ChangeMode`, `AddSymlink`, `AddSubmodule`). Merge shapes add a list of commits when C3 needs them;
+- `expected`: the facts a test checks, and only facts the fixture determines. The configuration is the base `pyproject.toml` entry.
+
+The session fixture `repo(name)` builds each catalogue entry once. When the catalogue grows, it may split into one module per fixture under `tests/fixtures/`. The IMPORT_RESOLUTION example ids (`ir-NN-<slug>`) become case names.
 
 Generated fixtures take `(seed, size, shape)`. Every fixture builds in both object formats unless marked `sha1-only`.
 

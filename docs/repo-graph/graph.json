@@ -218,6 +218,11 @@
       "purpose": "Git attributes: LF line endings for all text, binary handling for images and fonts"
     },
     {
+      "id": ".github/workflows/ci.yml",
+      "layer": "actions",
+      "purpose": "CI: tools/dev.py verify on ubuntu and windows with Python 3.11 and 3.15; read-only token, SHA-pinned actions, uv cache saved only on push"
+    },
+    {
       "id": ".gitignore",
       "layer": "meta",
       "purpose": "Git ignore rules: Python and Node build output, env files, editor/OS files, local-only third-party skill files and tool state"
@@ -226,6 +231,11 @@
       "id": ".mcp.json",
       "layer": "meta",
       "purpose": "Project-scope MCP server registry: seven development servers, GitHub read-only via a headers helper, no credentials"
+    },
+    {
+      "id": ".python-version",
+      "layer": "meta",
+      "purpose": "Local development interpreter pin for uv: Python 3.11, the oldest supported minor"
     },
     {
       "id": "CLAUDE.md",
@@ -240,7 +250,7 @@
     {
       "id": "README.md",
       "layer": "meta",
-      "purpose": "Project front page: one-sentence description, pre-release warning and links to the spec and licence"
+      "purpose": "Project front page: one-sentence description, pre-release warning, what exists so far (design, scaffold, verify, walking skeleton), and links to the spec, progress and licence"
     },
     {
       "id": "docs/BENCHMARKS.md",
@@ -418,18 +428,295 @@
       "purpose": "Hand-written one-line purpose for every file, with /** keys covering vendored folders"
     },
     {
+      "id": "pyproject.toml",
+      "layer": "meta",
+      "purpose": "Package metadata (prscope, MIT, Python >= 3.11, zero runtime dependencies, prscope console script), dev dependency group, uv_build backend, 14-day exclude-newer, and ruff, mypy and pytest configuration"
+    },
+    {
       "id": "skills-lock.json",
       "layer": "meta",
       "purpose": "Lockfile written by the skills CLI: source, commit and content hash of each vendored skill for `npx skills install`"
     },
     {
-      "id": "tools/dev.py",
-      "layer": "tools",
-      "purpose": "Standard-library task runner for development tasks (graph, graph-query, graph-check)",
+      "id": "src/prscope/__init__.py",
+      "layer": "package",
+      "purpose": "Package root: the __version__ string"
+    },
+    {
+      "id": "src/prscope/__main__.py",
+      "layer": "cli",
+      "purpose": "Entry for `python -I -m prscope`, the form the actions use so no pull-request file is importable (A19)",
+      "modules": [
+        "prscope.cli",
+        "prscope.cli.main"
+      ]
+    },
+    {
+      "id": "src/prscope/analysis/__init__.py",
+      "layer": "analysis",
+      "purpose": "Layer docstring: pure analysis stages; no git, github, reporting, cli, subprocess or network"
+    },
+    {
+      "id": "src/prscope/cli.py",
+      "layer": "cli",
+      "purpose": "Command-line entry point: argparse with the analyze subcommand and --version, one-line errors, exit codes 0/1/2 (SPEC 6, A17)",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "argparse",
+        "collections.abc",
+        "pathlib",
+        "prscope",
+        "prscope.pipeline",
+        "prscope.pipeline.analyze",
+        "prscope.reporting",
+        "prscope.reporting.markdown",
+        "re",
+        "sys",
+        "traceback",
+        "typing"
+      ]
+    },
+    {
+      "id": "src/prscope/git/__init__.py",
+      "layer": "git",
+      "purpose": "Layer docstring: the only layer that runs git, via git/runner.py with argument lists"
+    },
+    {
+      "id": "src/prscope/github/__init__.py",
+      "layer": "github",
+      "purpose": "Layer docstring: the only network user, the GitHub REST client and publisher"
+    },
+    {
+      "id": "src/prscope/model/__init__.py",
+      "layer": "model",
+      "purpose": "Layer docstring: pure data types, policy and report schema; standard library only, no I/O"
+    },
+    {
+      "id": "src/prscope/model/report.py",
+      "layer": "model",
+      "purpose": "Walking-skeleton report dataclasses (schema 0.1, status, tool, refs, empty lists, not-yet-computed risk, limitations) and deterministic to_json",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "json",
+        "typing"
+      ]
+    },
+    {
+      "id": "src/prscope/pipeline.py",
+      "layer": "pipeline",
+      "purpose": "Wires the stages git -> analysis -> report; in the C2.4 skeleton every stage is a typed stub and the report is incomplete",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "pathlib",
+        "platform",
+        "prscope",
+        "prscope.model.report"
+      ]
+    },
+    {
+      "id": "src/prscope/py.typed",
+      "layer": "package",
+      "purpose": "PEP 561 marker: the package ships inline type hints"
+    },
+    {
+      "id": "src/prscope/reporting/__init__.py",
+      "layer": "reporting",
+      "purpose": "Layer docstring: pure renderers from a validated report; imports only prscope.model and the stdlib"
+    },
+    {
+      "id": "src/prscope/reporting/markdown.py",
+      "layer": "reporting",
+      "purpose": "Placeholder Markdown renderer: marker, honesty sentences, both commit ids, not-implemented status and the Limitations section",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "prscope.model.report"
+      ]
+    },
+    {
+      "id": "tests/conftest.py",
+      "layer": "tests",
+      "purpose": "Shared pytest configuration: the session repo(name) fixture over the catalogue, and the prscope-dev and prscope-ci Hypothesis profiles",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "hypothesis",
+        "hypothesis.settings",
+        "os",
+        "pytest",
+        "support.catalogue",
+        "support.repo_builder",
+        "support.repo_builder.build"
+      ]
+    },
+    {
+      "id": "tests/support/__init__.py",
+      "layer": "tests",
+      "purpose": "Marks tests/support as a package of shared test helpers"
+    },
+    {
+      "id": "tests/support/catalogue.py",
+      "layer": "tests",
+      "purpose": "Fixture catalogue (pair, fan-in, chain, no-python-change) with each entry's expected changes and SPEC blast radius",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "support.repo_builder"
+      ]
+    },
+    {
+      "id": "tests/support/repo_builder.py",
+      "layer": "tests",
+      "purpose": "Hermetic, deterministic builder of bare fixture git repositories from a declarative description, writing objects only (hash-object, mktree, commit-tree); also large_synthetic",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "dataclasses.field",
+        "os",
+        "pathlib",
+        "random",
+        "shutil",
+        "subprocess",
+        "typing"
+      ]
+    },
+    {
+      "id": "tests/support/test_catalogue.py",
+      "layer": "tests",
+      "purpose": "Tests that every catalogue entry builds, its expected changes equal git diff -M, chain is the SPEC F3 example, and repo() caches",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "pytest",
+        "support.catalogue",
+        "support.repo_builder",
+        "support.repo_builder.git"
+      ]
+    },
+    {
+      "id": "tests/support/test_repo_builder.py",
+      "layer": "tests",
+      "purpose": "Tests for the fixture builder: identical ids, sha256, odd paths via ls-tree -z, rename detection, modes, rejected inputs, hermeticity, large_synthetic",
       "modules": [
         "__future__",
         "__future__.annotations",
         "pathlib",
+        "pytest",
+        "re",
+        "support.repo_builder",
+        "support.repo_builder.build",
+        "support.repo_builder.git",
+        "support.repo_builder.large_synthetic",
+        "tempfile"
+      ]
+    },
+    {
+      "id": "tests/test_cli_analyze.py",
+      "layer": "tests",
+      "purpose": "End-to-end tests of `python -I -m prscope analyze` on the pair fixture: deterministic report, Markdown, stdout, usage errors, failure exit, --version",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "json",
+        "pathlib",
+        "prscope",
+        "pytest",
+        "subprocess",
+        "support.repo_builder",
+        "sys"
+      ]
+    },
+    {
+      "id": "tests/test_hypothesis_profiles.py",
+      "layer": "tests",
+      "purpose": "Tests that the Hypothesis profiles match TEST_STRATEGY and one derandomized profile is loaded",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "conftest",
+        "conftest.profile_name",
+        "hypothesis",
+        "hypothesis.given",
+        "hypothesis.settings",
+        "hypothesis.strategies"
+      ]
+    },
+    {
+      "id": "tests/test_package.py",
+      "layer": "tests",
+      "purpose": "Package tests: imports, version matches pyproject and metadata, no runtime requirement, console script target",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "importlib.metadata",
+        "pathlib",
+        "prscope",
+        "tomllib"
+      ]
+    },
+    {
+      "id": "tests/tools/test_check_static_only.py",
+      "layer": "tests",
+      "purpose": "Tests for the static-only scan: each rule on small source strings, path exceptions, tree scan and this repository",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "check_static_only",
+        "pathlib",
+        "pytest"
+      ]
+    },
+    {
+      "id": "tests/tools/test_repo_graph_check.py",
+      "layer": "tests",
+      "purpose": "Tests for the repo-graph check: a rule is reported dead only once its top-level directory has files",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "importlib.util",
+        "pathlib",
+        "sys",
+        "types"
+      ]
+    },
+    {
+      "id": "tools/check_static_only.py",
+      "layer": "tools",
+      "purpose": "Static-only scan of src/prscope with ast: forbidden exec/eval/import loaders, shell=True, and subprocess, network or environment use outside their modules",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "argparse",
+        "ast",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "pathlib",
+        "sys"
+      ]
+    },
+    {
+      "id": "tools/dev.py",
+      "layer": "tools",
+      "purpose": "Standard-library task runner: graph, graph-query, graph-check, static-only and verify (ruff, format, mypy, pytest, static-only, graph-check)",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "pathlib",
+        "shutil",
         "subprocess",
         "sys"
       ]
@@ -504,13 +791,163 @@
       "id": "tools/repo_graph/rules.json",
       "layer": "tools",
       "purpose": "Forbidden-edge rules for layers and packages, evaluated by check.py"
+    },
+    {
+      "id": "uv.lock",
+      "layer": "meta",
+      "purpose": "Generated uv lockfile pinning the dev dependency group with hashes and the exclude-newer cutoff"
     }
   ],
   "edges": [
     {
+      "from": ".github/workflows/ci.yml",
+      "to": "tools/dev.py",
+      "kind": "command"
+    },
+    {
       "from": ".mcp.json",
       "to": "tools/mcp/github-headers.mjs",
       "kind": "command"
+    },
+    {
+      "from": "pyproject.toml",
+      "to": "src/prscope/cli.py",
+      "kind": "entrypoint"
+    },
+    {
+      "from": "src/prscope/__main__.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/__main__.py",
+      "to": "src/prscope/cli.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/reporting/markdown.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/model/report.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/markdown.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/markdown.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/markdown.py",
+      "to": "src/prscope/model/report.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/conftest.py",
+      "to": "tests/support/catalogue.py",
+      "kind": "python-sibling"
+    },
+    {
+      "from": "tests/conftest.py",
+      "to": "tests/support/repo_builder.py",
+      "kind": "python-sibling"
+    },
+    {
+      "from": "tests/support/catalogue.py",
+      "to": "README.md",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/support/test_catalogue.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
+      "from": "tests/test_cli_analyze.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/test_cli_analyze.py",
+      "to": "tests/support/repo_builder.py",
+      "kind": "python-sibling"
+    },
+    {
+      "from": "tests/test_hypothesis_profiles.py",
+      "to": "tests/conftest.py",
+      "kind": "python-sibling"
+    },
+    {
+      "from": "tests/test_package.py",
+      "to": "pyproject.toml",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/test_package.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/tools/test_repo_graph_check.py",
+      "to": "README.md",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/tools/test_repo_graph_check.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/tools/test_repo_graph_check.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tools/dev.py",
+      "to": "tools/check_static_only.py",
+      "kind": "path-ref"
     },
     {
       "from": "tools/dev.py",
@@ -550,6 +987,11 @@
     {
       "from": "tools/repo_graph/build.py",
       "to": "docs/repo-graph/purposes.json",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tools/repo_graph/build.py",
+      "to": "pyproject.toml",
       "kind": "path-ref"
     },
     {

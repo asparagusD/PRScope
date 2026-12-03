@@ -1,0 +1,93 @@
+[project]
+name = "prscope"
+version = "0.1.0.dev0"
+description = "Static, explainable blast-radius analysis of a pull request's Python import graph"
+readme = "README.md"
+authors = [
+    { name = "asparagusD", email = "163432647+asparagusD@users.noreply.github.com" }
+]
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+# Zero runtime dependencies (ADR-0001, CLAUDE.md HC6). Never add one here.
+dependencies = []
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Software Development :: Quality Assurance",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/asparagusD/PRScope"
+
+[project.scripts]
+prscope = "prscope.cli:main"
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.170.15",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.5",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.7,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+# Development dependencies must be at least two weeks old (CLAUDE.md HC8).
+# uv records the resolved cutoff timestamp in uv.lock.
+exclude-newer = "14 days"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests", "tools"]
+# Vendored skills are third-party; tools/repo_graph (C0) is brought under ruff in its own commit.
+extend-exclude = [".claude", "tools/repo_graph"]
+
+[tool.ruff.format]
+# Code blocks in the design docs are aligned sketches, not source.
+exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = [
+    "F",    # pyflakes
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "I",    # isort
+    "B",    # flake8-bugbear
+    "UP",   # pyupgrade
+    "S102", # exec
+    "S307", # eval
+    "S602", # subprocess with shell=True
+    "S604", # any call with shell=True
+    "S605", # a process started with a shell
+    "S606", # a process started without a shell (os.exec*, os.spawn*)
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["prscope"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src", "tests"]
+mypy_path = "tools"
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
+
+[tool.pytest]
+minversion = "9.0"
+testpaths = ["tests"]
+pythonpath = ["tools"]
+strict_markers = true
+strict_config = true
+xfail_strict = true
+filterwarnings = ["error"]
+addopts = ["-ra"]
