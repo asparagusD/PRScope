@@ -5,7 +5,8 @@ tuples changes nothing.
 Graphs have 2-8 nodes, both edge kinds, both edge bases, cycles allowed, and a followed set
 of confirmed+conditional or confirmed only. Checked per dependent: hops, why (shortest, then
 strongest, then the smallest sequence), the basis of why, the best basis over any path,
-strongest_why (shortest, then smallest, among the strongest paths) and origins.
+strongest_why (shortest, then smallest, among the strongest paths), origins, and whether
+every path uses a package-init edge or an edge whose only reason is type-checking.
 """
 
 from __future__ import annotations
@@ -82,14 +83,26 @@ def _oracle(
                     stack.append(((*path, nxt), strength))
         return found
 
-    def reachable(start: RepoPath) -> tuple[RepoPath, ...]:
+    def reachable(start: RepoPath, keep: object = None) -> tuple[RepoPath, ...]:
+        """Origins reachable from start over followed edges (only ``keep`` ones if given)."""
+        steps: dict[RepoPath, set[RepoPath]] = {}
+        for _, edges in graph.forward:
+            for e in edges:
+                if e.basis in follow and (keep is None or keep(e)):  # type: ignore[operator]
+                    steps.setdefault(e.src, set()).add(e.dst)
         seen, todo = {start}, [start]
         while todo:
-            for nxt in out.get(todo.pop(), []):
+            for nxt in steps.get(todo.pop(), set()):
                 if nxt not in seen:
                     seen.add(nxt)
                     todo.append(nxt)
         return tuple(sorted(seen & origin_set))
+
+    def no_package_init(e: Edge) -> bool:
+        return e.kind is not EdgeKind.PACKAGE_INIT
+
+    def not_type_only(e: Edge) -> bool:
+        return e.reasons != (Reason.TYPE_CHECKING,)
 
     result: dict[RepoPath, tuple[object, ...]] = {}
     for node in graph.nodes:
@@ -103,13 +116,32 @@ def _oracle(
         strongest = None
         if best > why_basis:
             strongest = min((len(p), p) for p, b in every if b == best)[1]
-        result[node.path] = (hops, why, why_basis, best, strongest, reachable(node.path))
+        result[node.path] = (
+            hops,
+            why,
+            why_basis,
+            best,
+            strongest,
+            reachable(node.path),
+            not reachable(node.path, no_package_init),
+            not reachable(node.path, not_type_only),
+        )
     return result
 
 
 def _facts(found: list[Affected]) -> dict[RepoPath, tuple[object, ...]]:
     return {
-        a.path: (a.hops, a.why, a.why_basis, a.basis, a.strongest_why, a.origins) for a in found
+        a.path: (
+            a.hops,
+            a.why,
+            a.why_basis,
+            a.basis,
+            a.strongest_why,
+            a.origins,
+            a.package_init_only,
+            a.type_checking_only,
+        )
+        for a in found
     }
 
 

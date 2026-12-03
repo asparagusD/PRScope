@@ -162,6 +162,7 @@ class Affected:
 - **Which path `why` shows.** Among the shortest paths, the one with the strongest basis, then the lexicographically smallest sequence. This is a refinement of SPEC §5 F3's tie-break. `basis` reports the strongest evidence for the node. It combines paths and upgrades none (ADR-0006). When a longer path is stronger, `strongest_why` shows it. `package_init_only` and `type_checking_only` nodes are listed but not scored (ADR-0009).
 - **Derived from `why_edges`** (C6.2). `why_basis` is the weakest edge on `why`; `basis` is never weaker, and `strongest_why` is set exactly when it is stronger. `limiting_edge` is the first edge on `why` at `why_basis`, when that is below confirmed ("type-checking import at users.py:4"). `why_notes` are the sorted reasons on `why`, plus `package-init` when a step is a package-init edge. Between one importer and one imported file the step is the strongest followed edge, an `import` edge before a `package-init` edge of the same basis.
 - **Who is excluded.** Changed files are never `Affected`. Test files are reported as `TestImpact`, not `Affected` (A3).
+- **Origins and the split (C6.4).** The traversal starts from the changed Python files present at head and the ghosts of deleted, renamed-away and type-changed ones (ADR-0007); changed test files are origins too. `BlastRadius` holds `origins`, `affected` (source modules only), `test_dependents` (the test and test-support files reached, for the test mapping) and `changed`: one `ChangedDependency(path, depends_on)` per changed file that reaches other changed files, since it is never listed as affected.
 - **Order.** By `(hops, path)` (SPEC §5 F3).
 
 ```python
@@ -185,16 +186,17 @@ class Finding:
     subject: RepoPath
     evidence: tuple[tuple[str, str], ...]   # sorted (key, value) pairs from a fixed key vocabulary
 ```
-A finding is a fact about the change, unlike a diagnostic, which is about the analysis. Order: `(code, subject)`. The starting codes are:
+A finding is a fact about the change, unlike a diagnostic, which is about the analysis. Order: `(code, subject)`, then evidence. Evidence values are fixed words or integers of at most 64 code points, except `module`, `package` and `target`, which are names and paths capped by `max_path_length`. The starting codes are:
 
 | Code | Raised when | Evidence keys |
 |---|---|---|
 | `import-no-longer-resolves` | an import resolved internally at the merge-base and does not resolve internally at head, whatever the cause (ADR-0007). If the PR changed roots, the evidence adds `roots_changed` and the floor does not apply | `module`, `line`, `target`, `roots_changed` |
 | `import-dropped-in-change` (info) | a changed file imported D at the merge-base and no longer does | `module`, `roots_changed` |
 | `config-changed-in-pr` | `[tool.prscope]` differs between merge-base and head (A7) | `keys` |
-| `init-changed` | a changed file is an `__init__.py` | `package` |
-| `packaging-changed` | `pyproject.toml`, `setup.py`, `setup.cfg`, `MANIFEST.in` or `requirements*.txt` changed (the roots may move) | `file` |
-| `parse-failed-in-change` | a changed Python file is `NotParsed` at head | `diagnostic` |
+| `init-changed` | a changed `__init__.py` has source dependents (C6.4) | `dependents`, `package_init_only` (those reaching it only through package-init edges), `package` |
+| `packaging-changed` | a file named like `pyproject.toml`, `setup.py`, `setup.cfg`, `MANIFEST.in`, `requirements*.txt` or `tox.ini` changed, at any depth (the roots may move; policy `packaging_files`) | `file` (the matching name) |
+| `parse-failed-in-change` | a changed Python file is not analysed at head; its dependents are still found, since their edges come from their own parses | `diagnostic`, `dependents` |
+| `dynamic-import-in-change` | a changed Python file has imports with computed names (C6.4; RISK_MODEL's `dynamic_import_in_change`) | `line` (the first), `sites` |
 
 ## 7. Potential change impact (score)
 

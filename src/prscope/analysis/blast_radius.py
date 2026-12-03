@@ -16,6 +16,9 @@ no adjacency, origin or dict order can change a result.
   the node is still reachable using only edges at least that strong. A second walk per
   stronger level finds it, and its ``why`` at that level is ``strongest_why``.
 - **origins** is every origin reachable from the node, at any distance (DATA_MODEL §6).
+- **package_init_only** and **type_checking_only**: every followed path uses a package-init
+  edge, or an edge whose only reason is type-checking; that is, the node is not reachable
+  without such edges (ADR-0005, ADR-0006). Listed, never scored (ADR-0009).
 
 Between one importer and one imported file, the strongest followed edge is the step, an
 ``import`` edge before a ``package-init`` edge of the same basis. Origins are never in the
@@ -25,12 +28,12 @@ result. Pure: the graph is read, nothing else.
 from __future__ import annotations
 
 from collections import deque
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
-from prscope.model.basis import Basis
+from prscope.model.basis import Basis, Reason
 from prscope.model.graph import DepGraph, Edge
-from prscope.model.impact import Affected
+from prscope.model.impact import Affected, ChangedDependency
 from prscope.model.paths import RepoPath
 from prscope.model.policy import DEFAULT_BLAST
 from prscope.model.resolution import EdgeKind
@@ -110,6 +113,51 @@ def _origin_masks(
     return masks
 
 
+def reachable(
+    graph: DepGraph,
+    seeds: Iterable[RepoPath],
+    follow: Sequence[Basis] = DEFAULT_BLAST.follow_bases,
+    keep: Callable[[Edge], bool] = lambda edge: True,
+) -> frozenset[RepoPath]:
+    """Every node that reaches a seed over followed edges that ``keep`` accepts, seeds
+    included; the walk goes on through seeds, as ``origins`` does."""
+    allowed = frozenset(follow)
+    seen = set(seeds)
+    work = deque(sorted(seen))
+    while work:
+        node = work.popleft()
+        for edge in graph.edges_to(node):
+            if edge.basis in allowed and keep(edge) and edge.src not in seen:
+                seen.add(edge.src)
+                work.append(edge.src)
+    return frozenset(seen)
+
+
+def not_package_init(edge: Edge) -> bool:
+    return edge.kind is not EdgeKind.PACKAGE_INIT
+
+
+def not_type_checking_only(edge: Edge) -> bool:
+    return edge.reasons != (Reason.TYPE_CHECKING,)
+
+
+def changed_dependencies(
+    graph: DepGraph,
+    origins: Iterable[RepoPath],
+    follow: Sequence[Basis] = DEFAULT_BLAST.follow_bases,
+) -> list[ChangedDependency]:
+    """Each origin that reaches other origins over followed edges, with those it reaches:
+    a changed file is never affected, so its dependence is noted here instead."""
+    seeds = sorted(set(origins))
+    masks = _origin_masks(graph, seeds, frozenset(follow))
+    found = []
+    for i, seed in enumerate(seeds):
+        others = tuple(s for j, s in enumerate(seeds) if j != i and masks[seed] >> j & 1)
+        if others:
+            found.append(ChangedDependency(seed, others))
+    return found
+
+
 def dependents(
     graph: DepGraph,
     origins: Iterable[RepoPath],
@@ -122,6 +170,8 @@ def dependents(
     main = _walk(graph, seeds, levels)
     stronger = {at: _walk(graph, seeds, [b for b in levels if b >= at]) for at in levels[:-1]}
     masks = _origin_masks(graph, seeds, frozenset(levels))
+    by_import = reachable(graph, seeds, levels, not_package_init)
+    by_runtime = reachable(graph, seeds, levels, not_type_checking_only)
     found: list[Affected] = []
     for node in sorted(set(main.hops) - set(seeds)):
         why, why_edges = main.path(node, main.level[node])
@@ -139,6 +189,8 @@ def dependents(
                 basis=best,
                 strongest_why=strongest_why,
                 origins=tuple(seed for i, seed in enumerate(seeds) if mask >> i & 1),
+                package_init_only=node not in by_import,
+                type_checking_only=node not in by_runtime,
             )
         )
     return sorted(found, key=lambda affected: affected.sort_key)

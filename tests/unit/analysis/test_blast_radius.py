@@ -283,6 +283,8 @@ def _good() -> dict[str, object]:
         "basis": Basis.CONFIRMED,
         "strongest_why": None,
         "origins": (_p("a.py"),),
+        "package_init_only": False,
+        "type_checking_only": False,
     }
 
 

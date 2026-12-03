@@ -3,8 +3,9 @@
 A path is as strong as its weakest edge, and nothing raises a basis (honest-impact 3).
 ``why`` is one shortest path; ``basis`` is the best basis over every followed path, so when a
 longer path is stronger than ``why``, ``strongest_why`` shows it ("confirmed at 3 hops,
-conditional at 1"). The ``package_init_only`` and ``type_checking_only`` flags are not here
-yet: they arrive with the changed-set semantics (C6.4).
+conditional at 1"). ``package_init_only`` and ``type_checking_only`` say that every followed
+path uses a package-init edge, or an edge whose only reason is type-checking (ADR-0005,
+ADR-0006); such dependents are listed and not scored (ADR-0009).
 """
 
 from __future__ import annotations
@@ -38,6 +39,8 @@ class Affected:
     basis: Basis  # best path basis: max over followed paths of each path's weakest edge
     strongest_why: tuple[RepoPath, ...] | None  # set exactly when basis > why_basis
     origins: tuple[RepoPath, ...]  # every changed file reachable from here, sorted, unique
+    package_init_only: bool  # every followed path uses a package-init edge
+    type_checking_only: bool  # every followed path uses an edge whose only reason is that
 
     def __post_init__(self) -> None:
         if self.hops < 1:
@@ -103,14 +106,28 @@ class FindingCode(StrEnum):
     INIT_CHANGED = "init-changed"
     PACKAGING_CHANGED = "packaging-changed"
     PARSE_FAILED_IN_CHANGE = "parse-failed-in-change"
+    DYNAMIC_IMPORT_IN_CHANGE = "dynamic-import-in-change"
 
 
-# The fixed evidence vocabulary (DATA_MODEL §6). `module` and `target` hold names and paths,
-# capped by max_path_length; every other value is a fixed word or an integer, at most 64.
+# The fixed evidence vocabulary (DATA_MODEL §6). `module`, `package` and `target` hold names
+# and paths, capped by max_path_length; every other value is a fixed word or an integer, at
+# most 64 code points.
 EVIDENCE_KEYS = frozenset(
-    {"diagnostic", "file", "keys", "line", "module", "package", "roots_changed", "target"}
+    {
+        "dependents",
+        "diagnostic",
+        "file",
+        "keys",
+        "line",
+        "module",
+        "package",
+        "package_init_only",
+        "roots_changed",
+        "sites",
+        "target",
+    }
 )
-_PATH_VALUED = frozenset({"module", "target"})
+_PATH_VALUED = frozenset({"module", "package", "target"})
 _SHORT_VALUE = 64
 
 
@@ -130,9 +147,34 @@ class Finding:
         if not set(keys) <= EVIDENCE_KEYS:
             raise ValueError("evidence keys come from the fixed vocabulary")
         if any(k not in _PATH_VALUED and len(v) > _SHORT_VALUE for k, v in self.evidence):
-            raise ValueError("evidence values other than module and target are at most 64")
+            raise ValueError("evidence values other than names and paths are at most 64")
 
     @property
     def sort_key(self) -> tuple[str, RepoPath, tuple[tuple[str, str], ...]]:
         """DATA_MODEL §6: by (code, subject), then evidence, which makes the order total."""
         return (self.code.value, self.subject, self.evidence)
+
+
+@dataclass(frozen=True, slots=True)
+class ChangedDependency:
+    """A changed file that depends on other changed files. It is never affected (SPEC §5
+    F3), so the dependence is noted on the changed file, once."""
+
+    path: RepoPath
+    depends_on: tuple[RepoPath, ...]  # the other changed files it reaches; sorted, unique
+
+    def __post_init__(self) -> None:
+        if not self.depends_on or list(self.depends_on) != sorted(set(self.depends_on)):
+            raise ValueError("depends_on is non-empty, sorted and unique")
+        if self.path in self.depends_on:
+            raise ValueError("a changed file does not depend on itself here")
+
+
+@dataclass(frozen=True, slots=True)
+class BlastRadius:
+    """What the change set potentially reaches (SPEC §5 F3, A3)."""
+
+    origins: tuple[RepoPath, ...]  # sorted: changed Python files and ghosts of removed ones
+    affected: tuple[Affected, ...]  # source modules only, never a changed file; (hops, path)
+    test_dependents: tuple[Affected, ...]  # test and test-support files, for C7; same order
+    changed: tuple[ChangedDependency, ...]  # by path

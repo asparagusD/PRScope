@@ -162,6 +162,17 @@ class BlastPolicy:
     # conditional may appear. There is no hop cap (`max_hops`: none): a cap would hide real
     # dependents. Fixed. ADR-0006 (D6).
     follow_bases: tuple[Basis, ...] = (Basis.CONFIRMED, Basis.CONDITIONAL)
+    # File-name globs whose change gives `packaging-changed`: the roots or dependencies may
+    # move. Matched on the file name at any depth. A changed conftest.py is left to the test
+    # mapping (C7). Fixed. DATA_MODEL §6; tox.ini added in C6.4.
+    packaging_files: tuple[str, ...] = (
+        "MANIFEST.in",
+        "pyproject.toml",
+        "requirements*.txt",
+        "setup.cfg",
+        "setup.py",
+        "tox.ini",
+    )
 
     def __post_init__(self) -> None:
         bases = self.follow_bases

@@ -567,6 +567,47 @@ INIT_PACKAGES = Fixture(
     },
 )
 
+# A5, ADR-0005: an active change to src/app/__init__.py. loader.py imports a name the
+# package itself binds (an import edge). cli.py (`from app.services import ...`) and
+# api/users.py (`from .. import config`, a submodule) reach it only as a parent package,
+# through package-init edges.
+INIT_PACKAGES_INIT_CHANGE = Fixture(
+    "init-packages-init-change",
+    base={**INIT_PACKAGES.base, b"src/loader.py": b"from app import load\n"},
+    head=[
+        Modify(
+            b"src/app/__init__.py",
+            b"def load():\n    return {'debug': True}\n\n\nconfig = load()\n",
+        )
+    ],
+    expected={
+        "changed": [("src/app/__init__.py", "modified")],
+        "direct": ["src/app/api/users.py", "src/app/cli.py", "src/loader.py"],
+        "transitive": [],
+        "package_init_only": ["src/app/api/users.py", "src/app/cli.py"],
+        "init_changed": {"dependents": "3", "package": "app", "package_init_only": "2"},
+    },
+)
+
+# A syntax error introduced in a hub: its importers' edges come from their own parses, so
+# the hub's dependents are still found, and the finding says how many there are.
+SYNTAX_ERROR_HUB = Fixture(
+    "syntax-error-hub",
+    base={
+        b"src/hub.py": b"def f():\n    return 1\n",
+        b"src/a.py": b"import hub\n",
+        b"src/b.py": b"from hub import f\n",
+        b"src/c.py": b"import a\n",
+    },
+    head=[Modify(b"src/hub.py", b"def f(:\n    return 1\n")],
+    expected={
+        "changed": [("src/hub.py", "modified")],
+        "direct": ["src/a.py", "src/b.py"],
+        "transitive": ["src/c.py"],
+        "parse_failed": {"dependents": "3", "diagnostic": "syntax-error"},
+    },
+)
+
 # IMPORT_RESOLUTION E10 (PEP 420): ns has portions in two roots and no __init__.py anywhere.
 NAMESPACE_PACKAGES = Fixture(
     "namespace-packages",
@@ -1085,6 +1126,8 @@ CATALOGUE: dict[str, Fixture] = {
         SRC_LAYOUT,
         SRC_LAYOUT_PACKAGE,
         INIT_PACKAGES,
+        INIT_PACKAGES_INIT_CHANGE,
+        SYNTAX_ERROR_HUB,
         NAMESPACE_PACKAGES,
         MONOREPO_TWO_PROJECTS,
         ABSOLUTE,

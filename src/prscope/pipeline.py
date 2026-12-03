@@ -18,13 +18,13 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from prscope import __version__
-from prscope.analysis.blast_radius import dependents
+from prscope.analysis.changeset import blast_radius, ghost_paths, structural_findings
 from prscope.analysis.classify import role
 from prscope.analysis.findings import no_longer_resolves
 from prscope.analysis.graph import GraphResult, build_graph
 from prscope.analysis.parse_cache import ParseCache
 from prscope.analysis.resolver import resolve
-from prscope.analysis.roots import PY_SUFFIX, Layout, build_layout
+from prscope.analysis.roots import Layout, build_layout
 from prscope.git.changes import ShallowHistory, behind_base, changed_files
 from prscope.git.runner import git_version, resolve_commit
 from prscope.git.snapshot import EntryKind, Snapshot
@@ -32,7 +32,7 @@ from prscope.model.basis import Basis
 from prscope.model.changes import ChangedFile, ChangeKind, Changes
 from prscope.model.diagnostics import Code, Diagnostic
 from prscope.model.ids import Sha
-from prscope.model.impact import Affected, Finding
+from prscope.model.impact import Affected, ChangedDependency, Finding
 from prscope.model.imports import ImportRecord, ParseOutcome
 from prscope.model.paths import RepoPath
 from prscope.model.policy import DEFAULT_INGEST, IngestPolicy
@@ -181,39 +181,12 @@ def _parse_head(repo: Path, changes: Changes, head: Sha, cache: ParseCache) -> H
     return HeadParse(parsed, notes, files, base_files, frozenset(at_merge_base))
 
 
-def _ghost_paths(changes: Changes) -> tuple[RepoPath, ...]:
-    """Merge-base paths of Python files the PR deleted, renamed away or type-changed: their
-    names stay importable as ghosts (A6, ADR-0007)."""
-    gone: set[RepoPath] = set()
-    for changed in changes.files:
-        if not changed.is_python:
-            continue
-        if changed.kind is ChangeKind.RENAMED and changed.old_path is not None:
-            gone.add(changed.old_path)
-        elif changed.kind in (ChangeKind.DELETED, ChangeKind.TYPE_CHANGED):
-            gone.add(changed.path)
-    return tuple(sorted(gone))
-
-
 def _head_graph(
     parsed: ParsedSnapshot, layout: Layout, at_merge_base: Collection[RepoPath] = ()
 ) -> GraphResult:
     """Stage 3 (C5): resolve every record of the parsed snapshot into the import graph."""
     python = [path for path, _ in parsed.outcomes] + list(parsed.skipped_paths)
     return build_graph(python, dict(parsed.outcomes), layout, other_snapshot=at_merge_base)
-
-
-def _origins(changes: Changes) -> tuple[RepoPath, ...]:
-    """The blast radius's seeds: changed Python files present at head, and the ghosts of
-    those deleted, renamed away or type-changed (SPEC §5 F3, §9)."""
-    present = {
-        c.path
-        for c in changes.files
-        if c.is_python
-        and c.path.value.endswith(PY_SUFFIX)
-        and c.kind not in (ChangeKind.DELETED, ChangeKind.TYPE_CHANGED)
-    }
-    return tuple(sorted(present | set(_ghost_paths(changes))))
 
 
 def _merge_base_paths(
@@ -231,6 +204,22 @@ def _merge_base_paths(
     return pairs
 
 
+def _parse_failures(stage: HeadParse, paths: Collection[RepoPath]) -> dict[RepoPath, str]:
+    """Each of ``paths`` the head lists but did not analyse, with its diagnostic code: the
+    parse failure, the snapshot's refusal (too-large, partial-clone) or the byte budget."""
+    wanted = set(paths)
+    failures = {
+        path: outcome.diagnostics[0].code.value
+        for path, outcome in stage.parsed.outcomes
+        if path in wanted and not outcome.analysed
+    }
+    notes = {d.path: d.code.value for d in (*stage.diagnostics, *stage.parsed.diagnostics)}
+    for path in stage.parsed.skipped_paths:
+        if path in wanted:
+            failures[path] = notes.get(path, Code.LIMIT_HIT.value)
+    return failures
+
+
 @dataclass(frozen=True, slots=True)
 class BlastView:
     """The blast radius of one pull request, for ``prscope why`` and the report (C6)."""
@@ -238,22 +227,25 @@ class BlastView:
     changes: Changes
     head: GraphResult
     origins: tuple[RepoPath, ...]  # sorted
-    affected: tuple[Affected, ...]  # by (hops, path)
+    affected: tuple[Affected, ...]  # source modules, by (hops, path)
+    test_dependents: tuple[Affected, ...]  # test files, by (hops, path), for C7
+    changed: tuple[ChangedDependency, ...]  # changed files that depend on others, by path
     findings: tuple[Finding, ...]  # by (code, subject, evidence)
 
 
 def blast_at(repo: Path, base: str, head: str) -> BlastView:
     """Parse the head, build its graph with ghosts and the merge-base's names, and find
-    every dependent of the change and every import that no longer resolves (ADR-0007)."""
+    every dependent of the change, every import that no longer resolves (ADR-0007) and the
+    structural findings (C6.4)."""
     found = detect_changes(AnalyzeRequest(repo, base, head))
     if found.changes is None:
         raise ShallowHistory()
     changes = found.changes
     stage = _parse_head(repo, changes, found.head, ParseCache())
-    head_layout = build_layout(stage.head_files, ghosts=_ghost_paths(changes))
+    head_layout = build_layout(stage.head_files, ghosts=ghost_paths(changes.files))
     base_layout = build_layout(stage.base_files)
     graph = _head_graph(stage.parsed, head_layout, stage.at_merge_base)
-    origins = _origins(changes)
+    radius = blast_radius(graph.graph, changes.files)
     findings = no_longer_resolves(
         graph,
         dict(stage.parsed.outcomes),
@@ -261,12 +253,17 @@ def blast_at(repo: Path, base: str, head: str) -> BlastView:
         base_layout,
         _merge_base_paths(changes, stage.at_merge_base),
     )
+    findings += structural_findings(
+        changes.files, graph.graph, radius, _parse_failures(stage, radius.origins)
+    )
     return BlastView(
         changes=changes,
         head=graph,
-        origins=origins,
-        affected=tuple(dependents(graph.graph, origins)),
-        findings=tuple(findings),
+        origins=radius.origins,
+        affected=radius.affected,
+        test_dependents=radius.test_dependents,
+        changed=radius.changed,
+        findings=tuple(sorted(findings, key=lambda finding: finding.sort_key)),
     )
 
 
@@ -399,7 +396,7 @@ def analyze(request: AnalyzeRequest) -> Report:
         behind = behind_base(found.base, found.head, cwd=request.repo)
         stage = _parse_head(request.repo, found.changes, found.head, ParseCache())
         parsed = stage.parsed
-        layout = build_layout(stage.head_files, ghosts=_ghost_paths(found.changes))
+        layout = build_layout(stage.head_files, ghosts=ghost_paths(found.changes.files))
         graph = _head_graph(parsed, layout, stage.at_merge_base)
         diagnostics += stage.diagnostics
         diagnostics += parsed.diagnostics
