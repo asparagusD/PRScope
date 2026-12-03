@@ -298,6 +298,11 @@
       "purpose": "Potential change impact model: the quoted definition, six integer-exact factors with weights and saturation, flags, floor, conditional-edge decision, tradeoffs, property-test properties, configuration rules and worked examples"
     },
     {
+      "id": "docs/architecture/THREAT_MODEL.md",
+      "layer": "docs",
+      "purpose": "Threat model and GitHub Actions security model: assets, actors, trust boundaries, threat table with mitigations and proofs, the two workflows' permissions, PR verification, simple mode, out of scope and a README summary"
+    },
+    {
       "id": "docs/design/SKILL_NOTES.md",
       "layer": "docs",
       "purpose": "How each installed design and motion skill is typed, what it runs, where it came from and which were skipped"

@@ -123,7 +123,7 @@ Changes to docs/SPEC.md §1–§7 and §9–§14. CLAUDE.md makes SPEC "as amend
 
 ## A20 Stale publishes are refused by head SHA
 - **Spec says:** SPEC §7 relies on `concurrency` to stop an older run overwriting a newer report.
-- **Proposed:** the publish job posts only if the API confirms that the PR's current head SHA equals the triggering run's head SHA.
+- **Proposed:** the publish job posts only if the API confirms that the PR's current head SHA equals the triggering run's head SHA, and that the PR's head repository and branch match the run's (THREAT_MODEL.md §5.4).
 - **Why:** with two workflows, `concurrency` on the analyze job no longer orders the publish runs. The check also guards the untrusted PR number (actions-security 4).
 - **Status:** proposed (D3).
 
