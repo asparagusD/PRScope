@@ -100,6 +100,72 @@ MULTI_CHANGE = Fixture(
     expected={"changed": [("src/auth.py", "modified"), ("src/billing.py", "modified")]},
 )
 
+# SPEC §11 case 15 and ADR-0008: tests that import changed modules directly, through a
+# package's public API (an `__init__` re-export), inside a test function, only under
+# TYPE_CHECKING, and through a helper module in tests/; a test file with no import (a name
+# match for C7.2); and a changed test file, which is listed as changed, never as impacted.
+TESTS_IMPORTING = Fixture(
+    "tests-importing",
+    base={
+        b"src/shop/__init__.py": b"from .cart import Cart\n",
+        b"src/shop/cart.py": b"class Cart:\n    total = 0\n",
+        b"src/shop/pricing.py": b"def price(n):\n    return n\n",
+        b"src/shop/tax.py": b"RATE = 5\n",
+        b"tests/__init__.py": b"",
+        b"tests/helpers.py": b"from shop.tax import RATE\n",
+        b"tests/test_cart.py": b"from shop.cart import Cart\n",
+        b"tests/test_public.py": b"from shop import Cart\n",
+        b"tests/test_local.py": b"def test_price():\n    from shop.pricing import price\n",
+        b"tests/test_typing.py": b"from typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n"
+        b"    from shop.tax import RATE\n",
+        b"tests/test_helpers_user.py": b"from tests.helpers import RATE\n",
+        b"tests/test_tax.py": b"def test_nothing():\n    pass\n",
+    },
+    head=[
+        Modify(b"src/shop/cart.py", b"class Cart:\n    total = 1\n"),
+        Modify(b"src/shop/pricing.py", b"def price(n):\n    return n + 1\n"),
+        Modify(b"src/shop/tax.py", b"RATE = 6\n"),
+        Modify(b"tests/test_cart.py", b"from shop.cart import Cart\n\nCART = Cart\n"),
+    ],
+    expected={
+        "changed": [
+            ("src/shop/cart.py", "modified"),
+            ("src/shop/pricing.py", "modified"),
+            ("src/shop/tax.py", "modified"),
+            ("tests/test_cart.py", "modified"),
+        ],
+        # (test, relation, subject, via, basis, hops), in report order (DATA_MODEL §6).
+        "test_impact": [
+            ("tests/helpers.py", "imports-changed", "src/shop/tax.py", None, "confirmed", 1),
+            (
+                "tests/test_helpers_user.py",
+                "imports-affected",
+                "src/shop/tax.py",
+                "tests/helpers.py",
+                "confirmed",
+                2,
+            ),
+            (
+                "tests/test_local.py",
+                "imports-changed",
+                "src/shop/pricing.py",
+                None,
+                "conditional",
+                1,
+            ),
+            (
+                "tests/test_public.py",
+                "imports-affected",
+                "src/shop/cart.py",
+                "src/shop/__init__.py",
+                "confirmed",
+                2,
+            ),
+            ("tests/test_typing.py", "imports-changed", "src/shop/tax.py", None, "conditional", 1),
+        ],
+    },
+)
+
 E20_BASE: dict[bytes, bytes] = {
     b"src/auth.py": b"def verify_token(token):\n    return bool(token)\n",
     b"src/users.py": b"from auth import verify_token\n",
@@ -1149,6 +1215,7 @@ CATALOGUE: dict[str, Fixture] = {
         NO_PYTHON_CHANGE,
         WORKED_EXAMPLE,
         MULTI_CHANGE,
+        TESTS_IMPORTING,
         DELETED_MODULE,
         DELETED_MODULE_SYMLINK,
         DELETED_MODULE_UNUSED,

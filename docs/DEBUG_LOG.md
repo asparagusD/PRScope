@@ -15,6 +15,14 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 
 ## Entries
 
+## 2026-12-04 · C7.1 · the new fixture failed to import: unterminated byte string
+- Reproduce: `uv run pytest -q tests/unit/analysis/test_test_impact.py tests/integration/test_changeset_fixtures.py` gave `SyntaxError: unterminated string literal` at tests/support/catalogue.py:110.
+- Layer: fixture (test code), before any product layer.
+- Hypotheses: (1) the heredoc that inserted the `tests-importing` block turned each escaped `\n` into a real newline: confirmed, the file held raw newlines inside `b"..."`; a repair run through the same heredoc did nothing for the same reason. (2) A ruff format rewrite: refuted, ruff refused to parse the file.
+- Root cause: the Bash tool unescapes backslash sequences in heredoc bodies, the same tooling fault as the C1.2b and C4 entries.
+- Fix: a repair script written with the Write tool and run as `python -I <script> <file>` restored the escapes; the tests then failed only on the missing module, as a test-first run should. Same commit as C7.1. A second, smaller failure on the way: a `pytest.raises` regex expected "hops" where the message says "one hop" (the test, not the code, was wrong).
+- Recognize it next time: any generated Python holding `\n`; write such scripts with the Write tool.
+
 ## 2026-12-04 · C7.0 · 32 model tests failed with KeyError: ImportContext.LAZY
 - Reproduce: `uv run python tools/dev.py verify` after adding `ImportContext.LAZY` (ADR-0024): 32 failed in `tests/unit/model/test_imports.py::test_basis_and_reasons_for_every_form_and_context`, `KeyError: <ImportContext.LAZY: 'lazy'>` at line 60.
 - Layer: model (the test's own table), before any fixture or git layer.

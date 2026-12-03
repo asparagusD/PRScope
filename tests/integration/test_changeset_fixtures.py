@@ -8,7 +8,7 @@ import pytest
 
 from prscope.analysis.blast_radius import direct, transitive
 from prscope.model.impact import FindingCode
-from prscope.pipeline import blast_at
+from prscope.pipeline import BlastView, blast_at
 from support.catalogue import CATALOGUE
 from support.repo_builder import BuiltRepo
 
@@ -58,3 +58,38 @@ def test_changed_tests_are_origins_but_never_affected_modules(
         "tests/test_payments.py",
         "tests/test_users.py",
     ]
+
+
+def _impact_rows(view: BlastView) -> list[tuple[object, ...]]:
+    return [
+        (
+            t.path.value,
+            t.relation.value,
+            t.subject.value,
+            t.via.value if t.via else None,
+            t.basis.label,
+            t.hops,
+        )
+        for t in view.test_impact
+    ]
+
+
+@pytest.mark.parametrize("name", ["tests-importing"])
+def test_import_confirmed_test_impact_from_git(repo: Callable[[str], BuiltRepo], name: str) -> None:
+    # SPEC §11 case 15, ADR-0008: direct, public-API, in-function, type-checking-only and
+    # helper-module imports; the changed test file and the import-less test are not listed.
+    built = repo(name)
+    view = blast_at(built.path, built.base, built.head)
+    assert _impact_rows(view) == CATALOGUE[name].expected["test_impact"]
+
+
+def test_spec_section_2_tests_from_git(repo: Callable[[str], BuiltRepo]) -> None:
+    built = repo("fan-in")
+    view = blast_at(built.path, built.base, built.head)
+    assert _impact_rows(view) == [
+        ("tests/test_auth.py", "imports-changed", "src/auth.py", None, "confirmed", 1),
+        ("tests/test_payments.py", "imports-affected", "src/auth.py", "src/payments.py",
+         "confirmed", 2),
+        ("tests/test_users.py", "imports-affected", "src/auth.py", "src/users.py",
+         "confirmed", 2),
+    ]  # fmt: skip

@@ -173,9 +173,12 @@ class TestImpact:
     path: RepoPath                  # the test file
     relation: Relation
     basis: Basis                    # graph basis for imports-*; HEURISTIC for name-match and conftest-scope
-    subject: RepoPath               # the changed or affected module, or the changed conftest.py
+    subject: RepoPath               # imports-*: the changed module at the end of `why`; heuristics: the matched module, or the changed conftest.py
     via: RepoPath | None            # imports-affected: the next node on `why` (SPEC §5 F4 "via Y")
+    hops: int | None                # imports-*: the test's blast-radius hops; None for heuristics (C7.1)
+    why: tuple[RepoPath, ...]       # imports-*: the test's shortest path to `subject`; () for heuristics (C7.1)
 ```
+- **Import relations come from the traversal (C7.1).** Each test or test-support file in `BlastRadius.test_dependents` gives one record: `imports-changed` at 1 hop, `imports-affected` beyond, with that record's `why`, hops and best path basis. A test reached only through a type-checking import is `conditional`. `subject` is the changed file its `why` ends at; the other changed files it reaches are in its blast-radius `origins`.
 - **One entry per `(path, relation, subject)`.** A test that imports a changed module and also matches it by name has two entries. Renderers group them into one row.
 - **Order.** By `(path, relation, subject)`.
 
