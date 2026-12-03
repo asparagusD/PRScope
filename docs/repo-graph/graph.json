@@ -438,6 +438,15 @@
       "purpose": "Package root: the __version__ string"
     },
     {
+      "id": "src/prscope/__main__.py",
+      "layer": "cli",
+      "purpose": "Entry for `python -I -m prscope`, the form the actions use so no pull-request file is importable (A19)",
+      "modules": [
+        "prscope.cli",
+        "prscope.cli.main"
+      ]
+    },
+    {
       "id": "src/prscope/analysis/__init__.py",
       "layer": "analysis",
       "purpose": "Layer docstring: pure analysis stages; no git, github, reporting, cli, subprocess or network"
@@ -445,13 +454,22 @@
     {
       "id": "src/prscope/cli.py",
       "layer": "cli",
-      "purpose": "Command-line entry point (prscope console script): argument parsing and exit codes only; --version for now",
+      "purpose": "Command-line entry point: argparse with the analyze subcommand and --version, one-line errors, exit codes 0/1/2 (SPEC 6, A17)",
       "modules": [
         "__future__",
         "__future__.annotations",
         "argparse",
         "collections.abc",
-        "prscope"
+        "pathlib",
+        "prscope",
+        "prscope.pipeline",
+        "prscope.pipeline.analyze",
+        "prscope.reporting",
+        "prscope.reporting.markdown",
+        "re",
+        "sys",
+        "traceback",
+        "typing"
       ]
     },
     {
@@ -470,6 +488,34 @@
       "purpose": "Layer docstring: pure data types, policy and report schema; standard library only, no I/O"
     },
     {
+      "id": "src/prscope/model/report.py",
+      "layer": "model",
+      "purpose": "Walking-skeleton report dataclasses (schema 0.1, status, tool, refs, empty lists, not-yet-computed risk, limitations) and deterministic to_json",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "json",
+        "typing"
+      ]
+    },
+    {
+      "id": "src/prscope/pipeline.py",
+      "layer": "pipeline",
+      "purpose": "Wires the stages git -> analysis -> report; in the C2.4 skeleton every stage is a typed stub and the report is incomplete",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "pathlib",
+        "platform",
+        "prscope",
+        "prscope.model.report"
+      ]
+    },
+    {
       "id": "src/prscope/py.typed",
       "layer": "package",
       "purpose": "PEP 561 marker: the package ships inline type hints"
@@ -478,6 +524,16 @@
       "id": "src/prscope/reporting/__init__.py",
       "layer": "reporting",
       "purpose": "Layer docstring: pure renderers from a validated report; imports only prscope.model and the stdlib"
+    },
+    {
+      "id": "src/prscope/reporting/markdown.py",
+      "layer": "reporting",
+      "purpose": "Placeholder Markdown renderer: marker, honesty sentences, both commit ids, not-implemented status and the Limitations section",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "prscope.model.report"
+      ]
     },
     {
       "id": "tests/conftest.py",
@@ -559,6 +615,23 @@
         "support.repo_builder.git",
         "support.repo_builder.large_synthetic",
         "tempfile"
+      ]
+    },
+    {
+      "id": "tests/test_cli_analyze.py",
+      "layer": "tests",
+      "purpose": "End-to-end tests of `python -I -m prscope analyze` on the pair fixture: deterministic report, Markdown, stdout, usage errors, failure exit, --version",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "json",
+        "pathlib",
+        "prscope",
+        "pytest",
+        "subprocess",
+        "support.repo_builder",
+        "sys"
       ]
     },
     {
@@ -732,8 +805,73 @@
       "kind": "entrypoint"
     },
     {
+      "from": "src/prscope/__main__.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/__main__.py",
+      "to": "src/prscope/cli.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/cli.py",
       "to": "src/prscope/__init__.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/reporting/markdown.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/model/report.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/markdown.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/markdown.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/markdown.py",
+      "to": "src/prscope/model/report.py",
       "kind": "python"
     },
     {
@@ -755,6 +893,16 @@
       "from": "tests/support/test_catalogue.py",
       "to": "tests/conftest.py",
       "kind": "fixture"
+    },
+    {
+      "from": "tests/test_cli_analyze.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/test_cli_analyze.py",
+      "to": "tests/support/repo_builder.py",
+      "kind": "python-sibling"
     },
     {
       "from": "tests/test_hypothesis_profiles.py",

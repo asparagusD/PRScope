@@ -29,7 +29,7 @@ Time: planned 5 / actual —
 - [x] C2.1 project + package
 - [x] C2.2 verify + static-only scan
 - [x] C2.3 fixture repository builder
-- [ ] C2.4 CLI walking skeleton
+- [x] C2.4 CLI walking skeleton
 - [ ] C2.5 CI
 
 ## C3 git layer
@@ -192,7 +192,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
-- **C2 commits over the ~200-line rule:** the C2.2 commit, about 510 hand-written lines (scanner 172, its tests 130, configuration and verify). The brief fixed it as one commit. C2.3a, about 510 lines (builder 330, tests 180). The builder alone is over the limit, and splitting it further would leave a commit whose code its tests cannot exercise.
+- **C2 commits over the ~200-line rule:** the C2.2 commit, about 510 hand-written lines (scanner 172, its tests 130, configuration and verify). The brief fixed it as one commit. C2.3a, about 510 lines (builder 330, tests 180). The builder alone is over the limit, and splitting it further would leave a commit whose code its tests cannot exercise. The C2.4 commit, about 420 lines (cli, pipeline, report, Markdown and the end-to-end tests); the brief fixed it as one commit.
 - **C1 claims made before the check ran:**
   - 3f4cc9c says "MCP: n/a (json and dataclass options are as documented…)". `dataclass(slots=True)`, `StrEnum` and the `json.dumps` options were checked with context7 only before f4160b9.
   - d226805 says "graph-check: OK" without having run it in that exact state. It was re-run afterwards at d226805 in a temporary worktree (OK, 547 files), as 3f4cc9c records.
