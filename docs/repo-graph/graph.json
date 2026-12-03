@@ -250,7 +250,7 @@
     {
       "id": "README.md",
       "layer": "meta",
-      "purpose": "Project front page: one-sentence description, pre-release warning, what exists so far, and links to the spec, progress and licence"
+      "purpose": "Project front page: one-sentence description, pre-release warning, what exists so far (design, scaffold, verify, walking skeleton), and links to the spec, progress and licence"
     },
     {
       "id": "docs/BENCHMARKS.md",

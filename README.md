@@ -6,6 +6,12 @@ PRScope will be an open-source GitHub Action and Python CLI that statically anal
 
 The product specification is in [docs/SPEC.md](docs/SPEC.md).
 
-**What exists so far:** the design (docs/architecture/ and the ADRs in docs/adr/) and the first scaffold: a uv project for the `prscope` package (Python 3.11 or newer, no runtime dependencies), its empty layer packages and a `prscope --version` command. Nothing analyses a pull request yet. Progress is tracked in [docs/PROGRESS.md](docs/PROGRESS.md).
+**What exists so far:**
+- **The design:** docs/architecture/ and the ADRs in docs/adr/.
+- **The scaffold:** a uv project for the `prscope` package, which needs Python 3.11 or newer and has no runtime dependencies.
+- **One command for the checks:** `python tools/dev.py verify`, which CI runs on Linux and Windows.
+- **A walking skeleton:** `prscope analyze --base <commit> --head <commit>` writes a report.json and a Markdown placeholder. Both say "incomplete", because no analysis stage is implemented yet.
+
+Nothing analyses a pull request yet. Progress is tracked in [docs/PROGRESS.md](docs/PROGRESS.md).
 
 Licensed under the [MIT License](LICENSE).

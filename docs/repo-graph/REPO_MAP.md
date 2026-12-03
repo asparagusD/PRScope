@@ -256,7 +256,7 @@ flowchart LR
 | `.python-version` | meta | Local development interpreter pin for uv: Python 3.11, the oldest supported minor | — | — |
 | `CLAUDE.md` | meta | Session rules for Claude Code: project scope, roles, session start, hard constraints, working method, commit format, git workflow, shared concepts, skills and MCP routing | — | — |
 | `LICENSE` | meta | MIT licence for PRScope | — | — |
-| `README.md` | meta | Project front page: one-sentence description, pre-release warning, what exists so far, and links to the spec, progress and licence | — | `tests/support/catalogue.py`, `tests/tools/test_repo_graph_check.py` |
+| `README.md` | meta | Project front page: one-sentence description, pre-release warning, what exists so far (design, scaffold, verify, walking skeleton), and links to the spec, progress and licence | — | `tests/support/catalogue.py`, `tests/tools/test_repo_graph_check.py` |
 | `docs/BENCHMARKS.md` | docs | Benchmark tables (analysis time by size, memory, sandbox workflow duration, comment size, explorer size and render, animation frame times), filled only with measured numbers | — | — |
 | `docs/DEBUG_LOG.md` | docs | Debug log: one entry per debug-protocol failure with reproduction, layer, root cause, fix and how to recognise it | — | — |
 | `docs/MCP.md` | docs | MCP server table, exact install commands, licence and maintenance checks, safety rules and the GitHub auth decision | — | — |
