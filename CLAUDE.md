@@ -136,7 +136,7 @@ Notes:
 - **On any failure:** debug-protocol.
 - **Structural change, chunk start or a risky edit:** repo-graph.
 - **Docs, GitHub state, a browser check or performance evidence:** mcp-usage.
-- **Decisions (from C0.6):** decision-record, plus the second-opinion subagent.
+- **Architectural choices:** decision-record (writes docs/adr/ADR-<nnnn>-<slug>.md), plus the second-opinion subagent. This covers anything hard to reverse, cross-module, about security or permissions, what a report claims, a policy value or weight, or a new dependency. A small reversible choice goes in the commit's Alternatives line instead.
 - **Guardrails (C0.7):** to be listed when they are added.
 - **Explorer and site UI:**
   - impeccable (`/impeccable critique|audit|polish`) and frontend-design;

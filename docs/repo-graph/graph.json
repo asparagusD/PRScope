@@ -82,6 +82,11 @@
       "purpose": "Project skill: reproduce, isolate by layer, ranked hypotheses, focused test, smallest fix, verify, record; stop after three refuted hypotheses"
     },
     {
+      "id": ".claude/skills/decision-record/SKILL.md",
+      "layer": "claude",
+      "purpose": "Project skill: decide architectural choices yourself with options, checked facts and a second opinion, then write a short ADR in docs/adr/"
+    },
+    {
       "id": ".claude/skills/design-taste-frontend/**",
       "layer": "claude",
       "purpose": "Vendored taste skill 2.5.1 (MIT): marketing-site builder rules, scripts and checker; switched off, assets kept local",
