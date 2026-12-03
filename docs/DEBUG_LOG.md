@@ -47,6 +47,15 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 - Fix: a rule is checked for deadness once the literal top-level directory of one of its `from` globs has files (a wildcard top, as in `**`, is always live). No rule in rules.json changed. Commit: `fix(repograph): check a rule for deadness only once its layer exists`.
 - Recognize it next time: "rule matches no file" for a directory that does not exist yet.
 
+## 2026-12-04 · C6.G · the traversal took 8.0 s on a 5,000-node single cycle
+- Reproduce: `uv run --locked python tools/bench_blast.py --modules 5000 --repeat 3` printed `single_cycle_5000_dependents=8.023s`; the 5,000-module synthetic took 0.155 s for the same stage.
+- Layer: blast.
+- Hypotheses: (1) the walk itself is quadratic: refuted, `_walk` visits each node once (the oracle and the profile agree). (2) Rebuilding each why-path from scratch costs n steps per node: confirmed, cProfile showed `_Walk.path` and 37,732,478 `RepoPath.__hash__` calls for (node, level) lookups. (3) `Affected.__post_init__` walks every path: confirmed, 12.5 million generator steps, a `set()` of every path and `min()` over every edge for `why_basis`.
+- Root cause: per-record work proportional to the path length; a single cycle of n has paths of n/2 on average, so n²/2 steps of Python-level hashing and comparison.
+- Fix: paths share their suffixes (built once per (node, level), each a tuple copy onto its predecessor's), `why_basis` is stored by the traversal, and the record's checks are constant-time; the oracles keep checking every step. 8.023 s → 0.420 s. Commit: `perf(blast): share why-path suffixes and keep record checks constant-time`.
+- Recognize it next time: a stage that is fast on wide graphs and slow on deep ones.
+- Still open: report.json holds every why-path in full, so its size is still quadratic in the depth of a chain (PROGRESS follow-up).
+
 ## 2026-12-03 · C1.6b · a commit went through although the forbidden-word scan matched
 - Reproduce: `git diff --staged | grep … ; echo "scan exit $?" ; git commit …`, which printed "scan exit 0" (a match) and then committed 6a330c1.
 - Layer: tooling.

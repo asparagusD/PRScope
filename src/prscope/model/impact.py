@@ -21,22 +21,26 @@ from prscope.model.paths import RepoPath
 from prscope.model.resolution import EdgeKind
 
 
-def _simple_path_to_origin(
-    path: tuple[RepoPath, ...], start: RepoPath, origins: tuple[RepoPath, ...]
-) -> bool:
-    return (
-        len(path) >= 2 and path[0] == start and path[-1] in origins and len(set(path)) == len(path)
-    )
+def _ends(path: tuple[RepoPath, ...], start: RepoPath, origins: tuple[RepoPath, ...]) -> bool:
+    return len(path) >= 2 and path[0] == start and path[-1] in origins
 
 
 @dataclass(frozen=True, slots=True)
 class Affected:
-    """A module that depends on a changed file, directly (hops 1) or through others."""
+    """A module that depends on a changed file, directly (hops 1) or through others.
+
+    The checks here are constant-time in the path length: a chain of n modules has n paths
+    of up to n steps, and checking every step of every record would make a deep graph
+    quadratic. That each path is a real, simple path of followed edges whose weakest edge
+    is ``why_basis`` is proved by the traversal oracles (tests/property/test_traversal.py,
+    tests/integration/test_gate_g4.py), which check every step.
+    """
 
     path: RepoPath
     hops: int  # >= 1; the fewest followed imports from here to any changed file
     why: tuple[RepoPath, ...]  # why[0] == path ... why[-1] == a changed file; hops + 1 long
     why_edges: tuple[Edge, ...]  # why_edges[i] is why[i] -> why[i + 1]; hops long
+    why_basis: Basis  # the weakest edge on why (honest-impact 3)
     basis: Basis  # best path basis: max over followed paths of each path's weakest edge
     strongest_why: tuple[RepoPath, ...] | None  # set exactly when basis > why_basis
     origins: tuple[RepoPath, ...]  # every changed file reachable from here, sorted, unique
@@ -50,14 +54,14 @@ class Affected:
             raise ValueError("origins are non-empty, sorted and unique")
         if self.path in self.origins:
             raise ValueError("origins never include the module itself")
-        if len(self.why) != self.hops + 1 or not _simple_path_to_origin(
-            self.why, self.path, self.origins
-        ):
+        if len(self.why) != self.hops + 1 or not _ends(self.why, self.path, self.origins):
             raise ValueError("why runs from the module to one of the origins in hops steps")
-        if len(self.why_edges) != self.hops or any(
-            (e.src, e.dst) != (self.why[i], self.why[i + 1]) for i, e in enumerate(self.why_edges)
+        if (
+            len(self.why_edges) != self.hops
+            or self.why_edges[0].src != self.path
+            or self.why_edges[-1].dst != self.why[-1]
         ):
-            raise ValueError("why_edges join consecutive nodes of why")
+            raise ValueError("why_edges run along why, one per step")
         if self.basis < self.why_basis:
             raise ValueError("basis is the best path's, never weaker than why's")
         stronger = self.basis > self.why_basis
@@ -65,15 +69,10 @@ class Affected:
             self.strongest_why is not None
             and (
                 len(self.strongest_why) <= len(self.why)
-                or not _simple_path_to_origin(self.strongest_why, self.path, self.origins)
+                or not _ends(self.strongest_why, self.path, self.origins)
             )
         ):
             raise ValueError("strongest_why is a longer path, given exactly when it is stronger")
-
-    @property
-    def why_basis(self) -> Basis:
-        """The weakest edge on ``why`` (honest-impact 3)."""
-        return min(edge.basis for edge in self.why_edges)
 
     @property
     def limiting_edge(self) -> Edge | None:

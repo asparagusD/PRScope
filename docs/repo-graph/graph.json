@@ -519,6 +519,7 @@
         "collections.deque",
         "dataclasses",
         "dataclasses.dataclass",
+        "dataclasses.field",
         "prscope.model.basis",
         "prscope.model.graph",
         "prscope.model.impact",

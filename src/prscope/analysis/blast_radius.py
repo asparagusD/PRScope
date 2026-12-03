@@ -29,7 +29,7 @@ from __future__ import annotations
 
 from collections import deque
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from prscope.model.basis import Basis, Reason
 from prscope.model.graph import DepGraph, Edge
@@ -59,14 +59,25 @@ class _Walk:
     hops: dict[RepoPath, int]
     level: dict[RepoPath, Basis]  # the strongest basis among the node's shortest paths
     step: dict[tuple[RepoPath, Basis], Edge]  # (node, level) -> edge to the chosen predecessor
+    # (node, level) -> its path at that level. Paths share their suffixes: a node's path is
+    # its step onto its predecessor's path at the same level, built once, so a chain of n
+    # modules costs n lookups and tuple copies, not n * n lookups.
+    _paths: dict[tuple[RepoPath, Basis], tuple[tuple[RepoPath, ...], tuple[Edge, ...]]] = field(
+        default_factory=dict
+    )
 
     def path(self, node: RepoPath, level: Basis) -> tuple[tuple[RepoPath, ...], tuple[Edge, ...]]:
-        nodes, edges = [node], []
-        while (nodes[-1], level) in self.step:  # origins have no step
-            edge = self.step[(nodes[-1], level)]
-            edges.append(edge)
-            nodes.append(edge.dst)
-        return tuple(nodes), tuple(edges)
+        pending: list[RepoPath] = []
+        here = node
+        while (here, level) not in self._paths and (here, level) in self.step:
+            pending.append(here)  # origins have no step
+            here = self.step[(here, level)].dst
+        nodes, edges = self._paths.get((here, level), ((here,), ()))
+        for closer in reversed(pending):
+            edge = self.step[(closer, level)]
+            nodes, edges = (closer, *nodes), (edge, *edges)
+            self._paths[(closer, level)] = (nodes, edges)
+        return nodes, edges
 
 
 def _walk(graph: DepGraph, seeds: list[RepoPath], levels: Sequence[Basis]) -> _Walk:
@@ -186,6 +197,7 @@ def dependents(
                 hops=main.hops[node],
                 why=why,
                 why_edges=why_edges,
+                why_basis=main.level[node],
                 basis=best,
                 strongest_why=strongest_why,
                 origins=tuple(seed for i, seed in enumerate(seeds) if mask >> i & 1),

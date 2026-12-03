@@ -280,6 +280,7 @@ def _good() -> dict[str, object]:
         "hops": 1,
         "why": (_p("b.py"), _p("a.py")),
         "why_edges": (_edge("b.py", "a.py"),),
+        "why_basis": Basis.CONFIRMED,
         "basis": Basis.CONFIRMED,
         "strongest_why": None,
         "origins": (_p("a.py"),),
