@@ -423,6 +423,19 @@
       "purpose": "Lockfile written by the skills CLI: source, commit and content hash of each vendored skill for `npx skills install`"
     },
     {
+      "id": "tests/tools/test_repo_graph_check.py",
+      "layer": "tests",
+      "purpose": "Tests for the repo-graph check: a rule is reported dead only once its top-level directory has files",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "importlib.util",
+        "pathlib",
+        "sys",
+        "types"
+      ]
+    },
+    {
       "id": "tools/dev.py",
       "layer": "tools",
       "purpose": "Standard-library task runner for development tasks (graph, graph-query, graph-check)",
@@ -511,6 +524,11 @@
       "from": ".mcp.json",
       "to": "tools/mcp/github-headers.mjs",
       "kind": "command"
+    },
+    {
+      "from": "tests/tools/test_repo_graph_check.py",
+      "to": "README.md",
+      "kind": "path-ref"
     },
     {
       "from": "tools/dev.py",
