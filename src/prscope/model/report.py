@@ -34,7 +34,12 @@ from prscope.model.risk import Risk
 # ambiguous_name_matches, conftest_scopes), the stats related_tests, no_importing_test and
 # no_related_test, the full potential change impact record, and the edge reason `lazy`
 # (ADR-0024) (C7.1-C7.4).
-SKELETON_SCHEMA_VERSION = "0.6"
+# 0.7 adds the `config` section: where the configuration came from, whether the PR changes
+# it and which keys, and the roots and projects resolved against (C7.5, A7, ADR-0010).
+SKELETON_SCHEMA_VERSION = "0.7"
+
+# At most this many changed configuration keys are listed (DATA_MODEL §8).
+MAX_CHANGED_KEYS = 64
 
 # Always printed (honest-impact 8, DATA_MODEL §8); the renderers own the sentences.
 PERMANENT_LIMITATIONS = (
@@ -90,6 +95,20 @@ class Stats:
     related_tests: int = 0
     no_importing_test: int = 0
     no_related_test: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class ReportConfig:
+    """Which configuration was applied (DATA_MODEL §8, A7, pre-mortem 1)."""
+
+    source: str  # "merge-base:pyproject.toml", "defaults" or "cli"; never a path
+    changed_in_pr: bool  # the PR edits `[tool.prscope]`; the merge-base's still applies
+    changed_keys: tuple[str, ...]  # sorted, capped at MAX_CHANGED_KEYS, each at 128
+    roots: tuple[str, ...]  # the shared roots resolved against at head, "." last
+    projects: tuple[str, ...]  # configured project names present at head
+
+
+DEFAULT_REPORT_CONFIG = ReportConfig("defaults", False, (), (".",), ())
 
 
 @dataclass(frozen=True, slots=True)
@@ -282,6 +301,7 @@ class Report:
     limitations: tuple[str, ...]
     changed_dependencies: tuple[ChangedDependency, ...] = ()  # by path
     graph: ReportGraph = EMPTY_GRAPH
+    config: ReportConfig = DEFAULT_REPORT_CONFIG
 
     def to_dict(self) -> dict[str, object]:
         refs, stats = self.pull_request, self.stats
@@ -319,6 +339,13 @@ class Report:
                 "related_tests": stats.related_tests,
                 "no_importing_test": stats.no_importing_test,
                 "no_related_test": stats.no_related_test,
+            },
+            "config": {
+                "source": self.config.source,
+                "changed_in_pr": self.config.changed_in_pr,
+                "changed_keys": sorted(self.config.changed_keys)[:MAX_CHANGED_KEYS],
+                "roots": list(self.config.roots),
+                "projects": sorted(self.config.projects),
             },
             "changed": [changed_file_dict(c) for c in sorted(self.changed, key=lambda c: c.path)],
             "affected": [affected_dict(a) for a in sorted(self.affected, key=lambda a: a.sort_key)],

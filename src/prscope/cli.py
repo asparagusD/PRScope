@@ -68,6 +68,11 @@ def _parser() -> _Parser:
     run.add_argument("--head", type=_object_id, required=True, help="head commit id")
     run.add_argument("--json", type=Path, help="write report.json here (default: stdout)")
     run.add_argument("--markdown", type=Path, help="write the Markdown comment here")
+    run.add_argument(
+        "--config",
+        type=Path,
+        help="local use: read [tool.prscope] from this file instead of the merge-base",
+    )
     run.add_argument("--debug", action="store_true", help="print a traceback on failure")
     listing = commands.add_parser("changes", help="list the changed files (for debugging)")
     listing.add_argument("--repo", type=Path, default=Path("."), help="the repository")
@@ -101,7 +106,12 @@ def _parser() -> _Parser:
 
 
 def _analyze(args: argparse.Namespace) -> int:
-    report = analyze(AnalyzeRequest(repo=args.repo, base=args.base, head=args.head))
+    try:
+        config = _config_file(args.config)
+    except OSError:
+        sys.stderr.write("prscope: error: the --config file cannot be read\n")
+        return EXIT_USAGE
+    report = analyze(AnalyzeRequest(repo=args.repo, base=args.base, head=args.head, config=config))
     payload = report.to_json().encode("utf-8")
     if args.json is not None:
         args.json.write_bytes(payload)
@@ -111,6 +121,15 @@ def _analyze(args: argparse.Namespace) -> int:
         sys.stdout.buffer.write(payload)
         sys.stdout.flush()
     return EXIT_OK
+
+
+def _config_file(path: Path | None) -> bytes | None:
+    """At most max_config_bytes + 1 bytes of a local configuration file, so a larger one is
+    reported as `config-unreadable` without being read whole (ADR-0010)."""
+    if path is None:
+        return None
+    with path.open("rb") as handle:
+        return handle.read(DEFAULT_INGEST.max_config_bytes + 1)
 
 
 def _changes(args: argparse.Namespace) -> int:

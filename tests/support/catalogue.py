@@ -196,6 +196,44 @@ CONFTEST_SCOPE = Fixture(
     },
 )
 
+CONFIG_BASE_TOML = (
+    b'[project]\nname = "demo"\n\n[tool.prscope]\nsource_roots = ["src"]\n\n'
+    b"[tool.prscope.risk]\nweights = { direct_reach = 40, transitive_reach = 10, "
+    b"hub_position = 10, change_breadth = 10, test_gap = 15, structural_flags = 15 }\n"
+)
+CONFIG_HEAD_TOML = (
+    b'[project]\nname = "demo"\n\n[tool.prscope]\nsource_roots = ["src"]\n'
+    b'exclude = ["src/b.py"]\n\n'
+    b"[tool.prscope.risk]\nweights = { direct_reach = 0, transitive_reach = 0, "
+    b"hub_position = 0, change_breadth = 0, test_gap = 0, structural_flags = 0 }\n"
+)
+
+# ADR-0010 and A7: the configuration comes from the merge-base. The PR zeroes the weights
+# and excludes an importer; neither applies, and config-changed-in-pr says so.
+CONFIG_CHANGED = Fixture(
+    "config-changed",
+    base={
+        b"pyproject.toml": CONFIG_BASE_TOML,
+        b"src/core.py": b"VALUE = 1\n",
+        b"src/a.py": b"import core\n",
+        b"src/b.py": b"import core\n",
+        b"tests/test_core.py": b"import core\n",
+    },
+    head=[
+        Modify(b"pyproject.toml", CONFIG_HEAD_TOML),
+        Modify(b"src/core.py", b"VALUE = 2\n"),
+    ],
+    expected={
+        "changed": [("pyproject.toml", "modified"), ("src/core.py", "modified")],
+        "direct": ["src/a.py", "src/b.py"],
+        "changed_keys": ["exclude", "risk.weights"],
+        # Base weights 40/10/10/10/15/15: 13 + 2 + 10 + 2 + 0 + 4 (packaging-changed) = 31;
+        # the default weights would give 8 + 4 + 15 + 2 + 0 + 4 = 33.
+        "points": [13, 2, 10, 2, 0, 4],
+        "score": 31,
+    },
+)
+
 E20_BASE: dict[bytes, bytes] = {
     b"src/auth.py": b"def verify_token(token):\n    return bool(token)\n",
     b"src/users.py": b"from auth import verify_token\n",
@@ -1284,6 +1322,7 @@ CATALOGUE: dict[str, Fixture] = {
         MULTI_CHANGE,
         TESTS_IMPORTING,
         CONFTEST_SCOPE,
+        CONFIG_CHANGED,
         DELETED_MODULE,
         DELETED_MODULE_SYMLINK,
         DELETED_MODULE_UNUSED,

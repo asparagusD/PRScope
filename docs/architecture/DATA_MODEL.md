@@ -259,7 +259,7 @@ class Risk:   score: int; level: Literal["low", "medium", "high"]; pre_floor: in
   "tool": { "name": "prscope", "version": str, "python": "3.13.x", "git": str }, (A16, ADR-0001)
   "pull_request": { "repository": str?, "number": int?,
                     "base": sha, "head": sha, "merge_base": sha, "behind_base": int },
-  "config": { "source": "merge-base:pyproject.toml" | "defaults",
+  "config": { "source": "merge-base:pyproject.toml" | "defaults" | "cli",   (cli: local `--config FILE`, never its path)
               "changed_in_pr": bool, "changed_keys": [str],
               "roots": [str], "projects": [str] },          (pre-mortem 1: shown in the footer)
   "stats": { "python_files": int, "parsed": int, "not_analysed": int,
@@ -280,6 +280,7 @@ class Risk:   score: int; level: Literal["low", "medium", "high"]; pre_floor: in
 }
 ```
 - **As built (skeleton 0.6, C7).** `tests` holds `TestImpact` records (`path`, `relation`, `basis`, `subject`, `via`, `hops`, `why`); `risk` holds `score`, `level`, `pre_floor`, `lower_bound`, `note`, the six `factors` in RISK_MODEL §3 order (`id`, `raw`, `normalised`, `weight`, `points`, `saturation`, `reason`, `detail` as an object of strings, `subjects`) and both `floors` by id (`id`, `applied`, `minimum`, `minimum_level`). Edge reasons may include `lazy` (ADR-0024). `risk` is null only when base and head share no history.
+- **Configuration as built (0.7, C7.5).** `config.roots` are the head layout's shared roots, `.` last; `changed_keys` are the `[tool.prscope]` keys whose values differ between the merge-base and head (`risk.*` one level deep), or `tool.prscope` when one side cannot be read; `config-changed-in-pr` carries their count as `keys`. Configurable keys: `source_roots`, `projects`, `test_patterns`, `exclude`, `max_file_bytes`, `max_conftest_tests` and `[tool.prscope.risk]` (`weights`, the four saturation values, `flag_points`). Anything else, including the fixed followed bases and level thresholds, is `config-invalid`.
 - **No title.** `pull_request.title` is never carried (A25, accepted in ADR-0011).
 - **`risk` is `null`** only when `status` is `incomplete`. A PR with no Python source change carries a zero score, and the renderers print "No Python source module changed; no impact was scored" in place of the factor table (RISK_MODEL.md §2).
 - **`limitations`** always contains `static-only`, `dynamic-not-traced`, `python-version` (ADR-0001), `merge-base-only` (ADR-0003; its count is `pull_request.behind_base`) and `unsupported-imports` (IR §10), plus one entry per diagnostic code present, with its count (SPEC §5 F6 item 9, HC3). The renderers own the sentences, so the report carries no prose.

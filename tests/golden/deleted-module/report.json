@@ -46,6 +46,16 @@
     }
   ],
   "changed_dependencies": [],
+  "config": {
+    "changed_in_pr": false,
+    "changed_keys": [],
+    "projects": [],
+    "roots": [
+      "src",
+      "."
+    ],
+    "source": "defaults"
+  },
   "conftest_scopes": [],
   "diagnostics": [],
   "findings": [
@@ -287,7 +297,7 @@
     "pre_floor": 37,
     "score": 37
   },
-  "schema_version": "0.6",
+  "schema_version": "0.7",
   "stats": {
     "changed_other": 0,
     "changed_python": 1,

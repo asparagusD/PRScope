@@ -832,6 +832,25 @@
       ]
     },
     {
+      "id": "src/prscope/config.py",
+      "layer": "package",
+      "purpose": "Configuration from the merge-base pyproject.toml (ADR-0010, A7): size cap before tomllib, config-unreadable on decode, encoding or nesting failure; per-key validation with config-invalid naming the key; weights all or nothing; changed [tool.prscope] keys between two snapshots",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "dataclasses.replace",
+        "prscope.analysis.roots",
+        "prscope.model.diagnostics",
+        "prscope.model.policy",
+        "tomllib",
+        "typing",
+        "typing.cast"
+      ]
+    },
+    {
       "id": "src/prscope/git/__init__.py",
       "layer": "git",
       "purpose": "Layer docstring: the only layer that runs git, via git/runner.py with argument lists"
@@ -1137,6 +1156,9 @@
         "prscope.analysis.roots.build_layout",
         "prscope.analysis.test_impact",
         "prscope.analysis.test_impact.related_tests",
+        "prscope.config",
+        "prscope.config.changed_keys",
+        "prscope.config.load",
         "prscope.git.changes",
         "prscope.git.changes.behind_base",
         "prscope.git.changes.changed_files",
@@ -1144,6 +1166,7 @@
         "prscope.git.runner.git_version",
         "prscope.git.runner.resolve_commit",
         "prscope.git.snapshot",
+        "prscope.git.snapshot.read_root_file",
         "prscope.model.basis",
         "prscope.model.changes",
         "prscope.model.diagnostics",
@@ -1448,6 +1471,24 @@
         "prscope.pipeline",
         "prscope.pipeline.blast_at",
         "pytest",
+        "support.catalogue",
+        "support.repo_builder"
+      ]
+    },
+    {
+      "id": "tests/integration/test_config_fixtures.py",
+      "layer": "tests",
+      "purpose": "Tests configuration end to end from git: a PR that zeroes the weights is scored with the base weights and flagged config-changed-in-pr, the report config section, local --config bytes, defaults without pyproject, configured roots ending the namespace false alarm",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "prscope.model.diagnostics",
+        "prscope.model.impact",
+        "prscope.pipeline",
+        "prscope.pipeline.analyze",
+        "prscope.pipeline.blast_at",
+        "prscope.pipeline.graph_at",
         "support.catalogue",
         "support.repo_builder"
       ]
@@ -2451,6 +2492,7 @@
         "prscope.git",
         "prscope.git.runner",
         "prscope.git.snapshot",
+        "prscope.git.snapshot.read_root_file",
         "prscope.model.diagnostics",
         "prscope.model.ids",
         "prscope.model.paths",
@@ -2586,6 +2628,21 @@
         "prscope.reporting.text",
         "prscope.reporting.text.markdown_code",
         "prscope.reporting.text.terminal",
+        "pytest"
+      ]
+    },
+    {
+      "id": "tests/unit/test_config.py",
+      "layer": "tests",
+      "purpose": "Tests the configuration loader: no file, no table, a valid file for every configurable key, each invalid case named, weights rejected whole, unreadable files (syntax, encoding, size, nesting), the size cap, capped key names, changed keys",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "prscope.config",
+        "prscope.config.changed_keys",
+        "prscope.config.load",
+        "prscope.model.diagnostics",
+        "prscope.model.policy",
         "pytest"
       ]
     },
@@ -3554,6 +3611,36 @@
       "kind": "python"
     },
     {
+      "from": "src/prscope/config.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/config.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/config.py",
+      "to": "src/prscope/analysis/roots.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/config.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/config.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/config.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/git/changes.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -3930,6 +4017,11 @@
     },
     {
       "from": "src/prscope/pipeline.py",
+      "to": "pyproject.toml",
+      "kind": "path-ref"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
       "to": "src/prscope/__init__.py",
       "kind": "python"
     },
@@ -4001,6 +4093,11 @@
     {
       "from": "src/prscope/pipeline.py",
       "to": "src/prscope/analysis/test_impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/pipeline.py",
+      "to": "src/prscope/config.py",
       "kind": "python"
     },
     {
@@ -4445,6 +4542,41 @@
     },
     {
       "from": "tests/integration/test_changeset_fixtures.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
+      "from": "tests/integration/test_config_fixtures.py",
+      "to": "pyproject.toml",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/integration/test_config_fixtures.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_config_fixtures.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_config_fixtures.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_config_fixtures.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_config_fixtures.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_config_fixtures.py",
       "to": "tests/conftest.py",
       "kind": "fixture"
     },
@@ -5131,6 +5263,11 @@
     {
       "from": "tests/support/catalogue.py",
       "to": "README.md",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/support/catalogue.py",
+      "to": "pyproject.toml",
       "kind": "path-ref"
     },
     {
@@ -6280,6 +6417,11 @@
     },
     {
       "from": "tests/unit/git/test_snapshot.py",
+      "to": "pyproject.toml",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/unit/git/test_snapshot.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
     },
@@ -6521,6 +6663,31 @@
     {
       "from": "tests/unit/reporting/test_text.py",
       "to": "src/prscope/reporting/text.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/test_config.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/test_config.py",
+      "to": "src/prscope/config.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/test_config.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/test_config.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/test_config.py",
+      "to": "src/prscope/model/policy.py",
       "kind": "python"
     },
     {

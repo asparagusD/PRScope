@@ -175,3 +175,26 @@ class Snapshot:
         if reply.type != "blob" or len(reply.content) != entry.size:
             raise GitError("cat-file returned a different object than ls-tree listed")
         return reply.content
+
+
+def read_root_file(
+    repo: Path, commit: Sha, name: str, policy: IngestPolicy = DEFAULT_INGEST
+) -> bytes | Diagnostic | None:
+    """The bytes of one regular file at the top of ``commit``'s tree, such as
+    ``pyproject.toml`` (ADR-0010); None when there is no such regular file (absent, a
+    directory, a symlink or a submodule), or a diagnostic when it is refused as too large.
+
+    ``name`` is PRScope's own constant, never repository data. Only the top level is
+    listed (``ls-tree`` without ``-r``), so a directory entry is dropped before parsing.
+    """
+    listing = run(
+        ["ls-tree", "-l", "-z", "--full-tree", "--end-of-options", commit.hex, "--", name],
+        cwd=repo,
+    )
+    records = [r for r in listing.split(b"\0") if r and not r.startswith(b"040000 tree ")]
+    entries, notes = parse_tree(b"\0".join(records) + (b"\0" if records else b""), policy)
+    entry = next((e for e in entries if e.path.value == name and e.kind is EntryKind.FILE), None)
+    if entry is None:
+        return None
+    with Snapshot(repo, commit, entries, notes, policy, DEFAULT_INDEX) as snapshot:
+        return snapshot.read(entry)

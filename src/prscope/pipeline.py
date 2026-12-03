@@ -31,9 +31,11 @@ from prscope.analysis.resolver import resolve
 from prscope.analysis.risk import measure, score
 from prscope.analysis.roots import Layout, build_layout
 from prscope.analysis.test_impact import related_tests
+from prscope.config import DEFAULT_CONFIG, Config, Source, changed_keys
+from prscope.config import load as load_config
 from prscope.git.changes import ShallowHistory, behind_base, changed_files
 from prscope.git.runner import git_version, resolve_commit
-from prscope.git.snapshot import EntryKind, Snapshot
+from prscope.git.snapshot import EntryKind, Snapshot, read_root_file
 from prscope.model.basis import Basis
 from prscope.model.changes import ChangedFile, ChangeKind, Changes, Role
 from prscope.model.diagnostics import Code, Diagnostic
@@ -43,6 +45,7 @@ from prscope.model.impact import (
     Affected,
     ChangedDependency,
     Finding,
+    FindingCode,
     TestMapping,
     WhyAnswer,
 )
@@ -52,15 +55,19 @@ from prscope.model.policy import (
     DEFAULT_BLAST,
     DEFAULT_INGEST,
     DEFAULT_REPORT,
+    DEFAULT_ROLES,
     IngestPolicy,
     ReportPolicy,
+    RolePolicy,
 )
 from prscope.model.report import (
+    DEFAULT_REPORT_CONFIG,
     EMPTY_GRAPH,
     PERMANENT_LIMITATIONS,
     SKELETON_SCHEMA_VERSION,
     PullRequestRefs,
     Report,
+    ReportConfig,
     Stats,
     Tool,
 )
@@ -73,6 +80,9 @@ class AnalyzeRequest:
     repo: Path  # never written to the report (no absolute paths, HC4)
     base: str  # a full lowercase hexadecimal object id, checked by the cli
     head: str
+    # `--config FILE` for local use: these bytes replace the merge-base's pyproject.toml
+    # and the report records the source as "cli" (never the path).
+    config: bytes | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,6 +91,8 @@ class ChangesResult:
     head: Sha
     changes: Changes | None  # None when base and head share no history here
     diagnostics: tuple[Diagnostic, ...]
+    config: Config = DEFAULT_CONFIG  # from the merge-base (ADR-0010), or `--config`
+    config_changed: tuple[str, ...] = ()  # `[tool.prscope]` keys the PR changes (A7)
 
 
 def detect_changes(request: AnalyzeRequest) -> ChangesResult:
@@ -96,7 +108,42 @@ def detect_changes(request: AnalyzeRequest) -> ChangesResult:
         changes = changed_files(base, head, cwd=request.repo, role_of=role)
     except ShallowHistory:
         return ChangesResult(base, head, None, (Diagnostic.of(Code.SHALLOW_HISTORY),))
-    return ChangesResult(base, head, changes, changes.diagnostics)
+    before = _config_bytes(request.repo, changes.merge_base)
+    after = _config_bytes(request.repo, head)
+    if request.config is not None:
+        config = load_config(request.config, "cli")
+    else:
+        config = _loaded(before)
+    if config.roles != DEFAULT_ROLES:  # the test patterns decide each changed file's role
+        roles = config.roles
+        changes = changed_files(
+            base, head, cwd=request.repo, role_of=lambda path: role(path, roles)
+        )
+    keys = changed_keys(_bytes_or_none(before), _bytes_or_none(after))
+    notes = (*changes.diagnostics, *config.diagnostics)
+    return ChangesResult(base, head, changes, notes, config, keys)
+
+
+_CONFIG_FILE = "pyproject.toml"
+
+
+def _config_bytes(repo: Path, commit: Sha) -> bytes | Diagnostic | None:
+    return read_root_file(repo, commit, _CONFIG_FILE)
+
+
+def _bytes_or_none(found: bytes | Diagnostic | None) -> bytes | None:
+    return found if isinstance(found, bytes) else None
+
+
+def _loaded(
+    found: bytes | Diagnostic | None, source: Source = "merge-base:pyproject.toml"
+) -> Config:
+    """The configuration in a read pyproject.toml; a file refused as too large to read at
+    all is `config-unreadable`, like one over max_config_bytes (ADR-0010)."""
+    if isinstance(found, Diagnostic):
+        note = Diagnostic.of(Code.CONFIG_UNREADABLE, detail="max_config_bytes")
+        return Config("defaults", diagnostics=(note,))
+    return load_config(found, source)
 
 
 @dataclass(frozen=True, slots=True)
@@ -215,7 +262,9 @@ def _read_paths(snapshot: Snapshot, paths: Collection[RepoPath]) -> dict[RepoPat
     return found
 
 
-def _parse_head(repo: Path, changes: Changes, head: Sha, cache: ParseCache) -> HeadParse:
+def _parse_head(
+    repo: Path, changes: Changes, head: Sha, cache: ParseCache, config: Config
+) -> HeadParse:
     """List both snapshots; parse the head in ADR-0007's order (changed files, then files
     present at the merge-base, then added files). At the merge-base only the changed
     Python files are parsed (ADR-0007), through the same blob-keyed cache."""
@@ -228,13 +277,15 @@ def _parse_head(repo: Path, changes: Changes, head: Sha, cache: ParseCache) -> H
         if c.is_python and c.kind is not ChangeKind.ADDED
     }
     inits = _init_pairs(changes)
-    with Snapshot.open(repo, changes.merge_base) as base_snapshot:
+    with Snapshot.open(repo, changes.merge_base, config.ingest, config.index) as base_snapshot:
         at_merge_base = {entry.path for entry in base_snapshot.python_files()}
         base_files = _regular_files(base_snapshot)
-        base_parsed = parse_snapshot(base_snapshot, cache, before, only=before)
+        base_parsed = parse_snapshot(
+            base_snapshot, cache, before, only=before, ingest=config.ingest
+        )
         old = _read_paths(base_snapshot, {b for _, b, _ in inits if b is not None})
-    with Snapshot.open(repo, head) as head_snapshot:
-        parsed = parse_snapshot(head_snapshot, cache, changed, at_merge_base)
+    with Snapshot.open(repo, head, config.ingest, config.index) as head_snapshot:
+        parsed = parse_snapshot(head_snapshot, cache, changed, at_merge_base, ingest=config.ingest)
         files = _regular_files(head_snapshot)
         notes = head_snapshot.diagnostics
         new = _read_paths(head_snapshot, {a for _, _, a in inits if a is not None})
@@ -247,11 +298,16 @@ def _parse_head(repo: Path, changes: Changes, head: Sha, cache: ParseCache) -> H
 
 
 def _head_graph(
-    parsed: ParsedSnapshot, layout: Layout, at_merge_base: Collection[RepoPath] = ()
+    parsed: ParsedSnapshot,
+    layout: Layout,
+    at_merge_base: Collection[RepoPath] = (),
+    roles: RolePolicy = DEFAULT_ROLES,
 ) -> GraphResult:
     """Stage 3 (C5): resolve every record of the parsed snapshot into the import graph."""
     python = [path for path, _ in parsed.outcomes] + list(parsed.skipped_paths)
-    return build_graph(python, dict(parsed.outcomes), layout, other_snapshot=at_merge_base)
+    return build_graph(
+        python, dict(parsed.outcomes), layout, roles=roles, other_snapshot=at_merge_base
+    )
 
 
 def _merge_base_paths(
@@ -303,10 +359,24 @@ class BlastView:
     tests: TestMapping  # related tests, conftest scopes and the unmapped lists (C7.1, C7.2)
     factors: RawFactors  # the six raw potential-impact values and their inputs (C7.3)
     risk: Risk  # potential change impact: points, floors, level (C7.4)
+    config: Config  # what was applied (C7.5)
+    config_changed: tuple[str, ...]  # `[tool.prscope]` keys the PR changes (A7)
+    roots: tuple[str, ...]  # the shared roots resolved against at head, `.` last
+    projects: tuple[str, ...]  # configured projects present at head
     changed: tuple[ChangedDependency, ...]  # changed files that depend on others, by path
     findings: tuple[Finding, ...]  # by (code, subject, evidence)
     merge_base_parsed: int  # changed Python files read at the merge-base (ADR-0007)
     diagnostics: tuple[Diagnostic, ...]  # snapshot, parse, roots and resolution; sorted
+
+
+def _bad_roots(config: Config, head: Layout, base: Layout) -> list[Diagnostic]:
+    """IR §2: a configured root that exists in neither snapshot is `bad-root` and ignored."""
+    configured = {
+        *(config.roots.source_roots or ()),
+        *(r for p in config.roots.projects for r in p.roots),
+    }
+    missing = sorted(configured & set(head.missing_roots) & set(base.missing_roots))
+    return [Diagnostic.of(Code.BAD_ROOT, path=RepoPath(root), detail="missing") for root in missing]
 
 
 def blast_at(repo: Path, base: str, head: str) -> BlastView:
@@ -321,11 +391,17 @@ def _blast(repo: Path, found: ChangesResult) -> tuple[BlastView, HeadParse]:
     """Stages 2-4 for a pull request whose changes were found (C6)."""
     if found.changes is None:
         raise ShallowHistory()
-    changes = found.changes
-    stage = _parse_head(repo, changes, found.head, ParseCache())
-    head_layout = build_layout(stage.head_files, ghosts=ghost_paths(changes.files))
-    base_layout = build_layout(stage.base_files)
-    graph = _head_graph(stage.parsed, head_layout, stage.at_merge_base)
+    changes, config = found.changes, found.config
+    stage = _parse_head(repo, changes, found.head, ParseCache(), config)
+    head_layout = build_layout(
+        stage.head_files,
+        config.roots,
+        config.index,
+        config.ingest,
+        ghosts=ghost_paths(changes.files),
+    )
+    base_layout = build_layout(stage.base_files, config.roots, config.index, config.ingest)
+    graph = _head_graph(stage.parsed, head_layout, stage.at_merge_base, config.roles)
     radius = blast_radius(graph.graph, changes.files)
     findings = no_longer_resolves(
         graph,
@@ -352,13 +428,20 @@ def _blast(repo: Path, found: ChangesResult) -> tuple[BlastView, HeadParse]:
     findings += structural_findings(
         changes.files, graph.graph, radius, _parse_failures(stage, radius.origins)
     )
+    if found.config_changed:  # A7: the merge-base's configuration is still the one applied
+        keys = (("keys", str(len(found.config_changed))),)
+        findings.append(
+            Finding(FindingCode.CONFIG_CHANGED_IN_PR, "notice", RepoPath(_CONFIG_FILE), keys)
+        )
     notes = {*stage.diagnostics, *stage.parsed.diagnostics, *head_layout.diagnostics}
-    notes |= set(graph.diagnostics)
+    notes |= set(graph.diagnostics) | set(_bad_roots(config, head_layout, base_layout))
     ordered = tuple(sorted(findings, key=lambda finding: finding.sort_key))
     tests = related_tests(
         graph.graph,
         changes.files,
         radius,
+        roles=config.roles,
+        mapping=config.related,
         projects={n.path: head_layout.project_of(n.path) for n in graph.graph.nodes},
     )
     diagnostics = tuple(sorted(notes, key=Diagnostic.sort_key))
@@ -385,6 +468,7 @@ def _blast(repo: Path, found: ChangesResult) -> tuple[BlastView, HeadParse]:
             ),
         ),
         graph.graph,
+        config.risk,
     )
     view = BlastView(
         changes=changes,
@@ -394,7 +478,11 @@ def _blast(repo: Path, found: ChangesResult) -> tuple[BlastView, HeadParse]:
         test_dependents=radius.test_dependents,
         tests=tests,
         factors=factors,
-        risk=score(factors),
+        risk=score(factors, config.risk),
+        config=config,
+        config_changed=found.config_changed,
+        roots=head_layout.shared_roots,
+        projects=tuple(project.name for project in head_layout.projects),
         changed=radius.changed,
         findings=ordered,
         merge_base_parsed=stage.base_parsed.listed,
@@ -440,14 +528,17 @@ class GraphView:
 
 
 def graph_at(repo: Path, at: str) -> GraphView:
-    """Parse every Python file at ``at`` and build its graph, with default roots."""
+    """Parse every Python file at ``at`` and build its graph, with that commit's own
+    `[tool.prscope]` (roots, exclusions, test patterns)."""
     commit = resolve_commit(at, cwd=repo)
-    with Snapshot.open(repo, commit) as snapshot:
-        parsed = parse_snapshot(snapshot, ParseCache())
+    config = _loaded(_config_bytes(repo, commit), "commit:pyproject.toml")
+    with Snapshot.open(repo, commit, config.ingest, config.index) as snapshot:
+        parsed = parse_snapshot(snapshot, ParseCache(), ingest=config.ingest)
         files, snapshot_notes = _regular_files(snapshot), snapshot.diagnostics
-    layout = build_layout(files)
-    result = _head_graph(parsed, layout)
+    layout = build_layout(files, config.roots, config.index, config.ingest)
+    result = _head_graph(parsed, layout, roles=config.roles)
     notes = {*snapshot_notes, *parsed.diagnostics, *layout.diagnostics, *result.diagnostics}
+    notes |= set(config.diagnostics)
     return GraphView(commit, layout, parsed, result, tuple(sorted(notes, key=Diagnostic.sort_key)))
 
 
@@ -610,4 +701,18 @@ def analyze(request: AnalyzeRequest, policy: ReportPolicy = DEFAULT_REPORT) -> R
         limitations=PERMANENT_LIMITATIONS,
         changed_dependencies=() if view is None else view.changed,
         graph=graph,
+        config=_report_config(found, view),
+    )
+
+
+def _report_config(found: ChangesResult, view: BlastView | None) -> ReportConfig:
+    """The report's `config` section: the source applied, the PR's edits (A7), the roots."""
+    if view is None:
+        return replace(DEFAULT_REPORT_CONFIG, source=found.config.source)
+    return ReportConfig(
+        source=view.config.source,
+        changed_in_pr=bool(view.config_changed),
+        changed_keys=view.config_changed,
+        roots=view.roots,
+        projects=view.projects,
     )

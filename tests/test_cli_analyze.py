@@ -209,3 +209,18 @@ def test_an_unknown_commit_is_a_usage_error(cwd: Path, pair: BuiltRepo) -> None:
     result = _run(cwd, "analyze", "--repo", str(pair.path), "--base", "0" * 40, "--head", pair.head)
     assert result.returncode == 2
     assert result.stderr.strip() == "prscope: error: a commit id given is not a commit in --repo"
+
+
+def test_a_local_config_file_is_recorded_as_the_cli_source(cwd: Path, pair: BuiltRepo) -> None:
+    (cwd / "local.toml").write_bytes(b'[tool.prscope]\nexclude = ["b.py"]\n')
+    result = _analyze(cwd, pair, "--config", "local.toml", "--json", "out.json")
+    assert result.returncode == 0
+    report = json.loads((cwd / "out.json").read_bytes())
+    assert report["config"]["source"] == "cli"
+    assert report["affected"] == []  # b.py excluded by the local file
+
+
+def test_a_missing_config_file_is_a_usage_error(cwd: Path, pair: BuiltRepo) -> None:
+    result = _analyze(cwd, pair, "--config", "absent.toml")
+    assert result.returncode == 2
+    assert result.stderr == "prscope: error: the --config file cannot be read\n"

@@ -41,6 +41,9 @@ class IngestPolicy:
     max_revision_length: int = 256
     # `-M50%`: git's default similarity threshold, named by SPEC §5 F1. Fixed. ADR-0003 (D3).
     rename_similarity: int = 50
+    # Bytes of pyproject.toml read for configuration, checked before tomllib: the tomllib
+    # docs recommend limiting untrusted input. Fixed. ADR-0010 (D10).
+    max_config_bytes: int = 262_144
     # `-l1000`: git's documented default, explicit so user config cannot change results;
     # a hit gives `rename-limit-hit`. Fixed. ADR-0003 (D3).
     rename_limit: int = 1_000
