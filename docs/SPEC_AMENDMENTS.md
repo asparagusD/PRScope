@@ -23,13 +23,13 @@ Changes to docs/SPEC.md §1–§7 and §9–§14. CLAUDE.md makes SPEC "as amend
 
 ## A4 Every edge carries a basis
 - **Spec says:** SPEC §5 F2 treats conditional imports as unconditional.
-- **Proposed:** every edge, path and test mapping carries a basis: `confirmed`, `conditional` (inside `try`, `if TYPE_CHECKING`, other `if`, a loop, a function body, an ambiguous target or a literal dynamic import; class bodies run at import time and stay `confirmed`, IMPORT_RESOLUTION.md §8), `heuristic` (naming) or `not_analysed`. A path takes its weakest edge's basis, and nothing upgrades a basis. Conditional edges stay in the graph and are traversed. Heuristic links are never traversed.
+- **Proposed:** every edge, path and test mapping carries a basis: `confirmed`, `conditional` (inside `try`, `if TYPE_CHECKING`, other `if`, a loop, a function body, an ambiguous target or a literal dynamic import; class bodies run at import time and stay `confirmed`, IMPORT_RESOLUTION.md §8), `heuristic` (naming) or `not-analysed`. A path takes its weakest edge's basis, and nothing upgrades a basis. Conditional edges stay in the graph and are traversed. Heuristic links are never traversed.
 - **Why:** HC3. Dropping type-only imports would hide real dependents; tagging them keeps the dependents and tells the reader how strong each one is.
 - **Status:** proposed (D11; scoring weight in D12).
 
 ## A5 Package `__init__` edges are tagged and shown separately
 - **Spec says:** SPEC §9 adds edges from `import a.b.c` to `a/__init__.py` and `a/b/__init__.py`.
-- **Proposed:** keep these edges with `kind = "package_init"`. When a changed `__init__.py` is reached only through package-init edges, the importer is listed in a separate "imports a changed package" group and does not count as a direct dependent.
+- **Proposed:** keep these edges with `kind = "package-init"`. When a changed `__init__.py` is reached only through package-init edges, the importer is listed in a separate "imports a changed package" group and does not count as a direct dependent.
 - **Why:** otherwise every module looks dependent on a top-level `__init__` (SPEC §15 weak point 8). Dropping the edges would hide real effects of package initialisation.
 - **Status:** proposed (D8).
 
@@ -147,7 +147,7 @@ Changes to docs/SPEC.md §1–§7 and §9–§14. CLAUDE.md makes SPEC "as amend
 
 ## A24 Limits beyond file size
 - **Spec says:** SPEC §10.10 bounds file size, comment size and the job timeout.
-- **Proposed:** the policy module also bounds the number of files, the total bytes parsed, the imports per file, the AST node count per file, the affected list length in the report, artifact size and entry count, and the explorer subgraph size. Hitting a limit is a diagnostic with basis `not_analysed`.
+- **Proposed:** the policy module also bounds the number of files, the total bytes parsed, the imports per file, the AST node count per file, the affected list length in the report, artifact size and entry count, and the explorer subgraph size. Hitting a limit is a diagnostic with basis `not-analysed`.
 - **Why:** a hostile PR can be large in ways other than one file (HC2).
 - **Status:** proposed (D10, values in C1.3).
 
@@ -165,7 +165,7 @@ Changes to docs/SPEC.md §1–§7 and §9–§14. CLAUDE.md makes SPEC "as amend
 
 ## A27 Literal dynamic imports become conditional edges
 - **Spec says:** SPEC §9 detects `importlib.import_module` and `__import__` but resolves nothing, "not even for string literals".
-- **Proposed:** a call whose name argument (and `package=`, if relative) is an `ast.Constant` string resolves like `import <name>`, with basis `conditional` and reason `dynamic_literal`. Non-literal calls stay detection-only (IMPORT_RESOLUTION.md §8).
+- **Proposed:** a call whose name argument (and `package=`, if relative) is an `ast.Constant` string resolves like `import <name>`, with basis `conditional` and reason `dynamic-literal`. Non-literal calls stay detection-only (IMPORT_RESOLUTION.md §8).
 - **Why:** a literal is as static as an import statement, so ignoring it hides real dependents. Nothing is evaluated, so HC1 holds.
 - **Status:** proposed (D11).
 
@@ -180,3 +180,9 @@ Changes to docs/SPEC.md §1–§7 and §9–§14. CLAUDE.md makes SPEC "as amend
 - **Proposed:** optional `[[tool.prscope.projects]]` entries, each with `name` and `roots`. A file's imports search its own project's roots, then the shared roots, then `.`. A name found only in another project gives `other-project` and no edge. Reports and scoring stay repository-wide.
 - **Why:** two services that each have a `utils` package should not look like each other's dependents. The cost is one optional configuration table.
 - **Status:** proposed (D4, D11).
+
+## A30 Type changes keep their own kind
+- **Spec says:** SPEC §5 F1 maps git status `T` to `modified`, and its `ChangedFile.status` has four values.
+- **Proposed:** `ChangedFile.kind` adds `type-changed`, and the record gains `is_python` and `role` (DATA_MODEL.md §2).
+- **Why:** a `.py` file turning into a symlink is no longer analysed (static-only 8). Calling it "modified" would hide that, which conflicts with HC3.
+- **Status:** proposed (D10).

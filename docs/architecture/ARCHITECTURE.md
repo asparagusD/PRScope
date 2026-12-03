@@ -69,7 +69,7 @@ Every stage is a pure function, except the two edges (git and GitHub), which SPE
 |---|---|---|---|---|
 | changes | `Shas(merge_base, head)`, policy | `list[ChangedFile]` sorted by path | unknown status → diagnostic `ignored-status`; bad SHA → usage error, exit 2 | SPEC §5 F1, A1 |
 | snapshots | SHAs, policy limits | two `Snapshot`s: `path → BlobRef(oid, size, mode)` | symlink, submodule, oversize, excluded → diagnostic, entry dropped | SPEC §5 F2 exclusions, §10.6, A18 |
-| parse | `Snapshot` + blob bytes | `ParsedFile(imports, dynamic_import_sites)` or a `ParseFailure` | `SyntaxError`, `ValueError`, `UnicodeDecodeError`, `RecursionError`, `MemoryError` → diagnostic `not-parsed`, file gets basis *not analysed* | SPEC §5 F2, §9 dynamic imports |
+| parse | `Snapshot` + blob bytes | `Parsed(imports, dynamic_sites)` or `NotParsed(diagnostic)` (DATA_MODEL.md §4) | `SyntaxError`, `ValueError`, `UnicodeDecodeError`, `RecursionError`, `MemoryError` → diagnostic `not-parsed`, file gets status `not-analysed` | SPEC §5 F2, §9 dynamic imports |
 | resolve | parsed files, module index for each snapshot, policy roots | `ResolvedImport(kind, targets, basis)` | unresolved internal, beyond top level, ambiguous → diagnostic plus the edge rules of IMPORT_RESOLUTION.md (C1.2) | SPEC §9, A4, A5 |
 | graph | resolved imports | `ImportGraph` (path-keyed forward and reverse adjacency, each edge with basis and kind) | none (pure); size limits are applied before this stage | SPEC §5 F2, §9 |
 | blast radius | head graph, base graph, changed set | `Affected(path, distance, path_to_change, basis)` | none; iterative BFS, so cycles and depth are safe | SPEC §5 F3, §9 cycles, A6 |
@@ -143,7 +143,7 @@ The git layer reads `merge-base(base, head)` and `head` with `ls-tree -r -l -z -
 - **Deleted and renamed modules.** The base snapshot gives the old graph, so importers of a deleted module are found even if they also changed, and an import that stops resolving becomes a finding (A6).
 - **Symlink and submodule safety.** Modes 120000 and 160000 are visible before any read, and those entries are dropped with a diagnostic. No path is ever resolved on disk, so nothing can point outside the repository (SPEC §10.6).
 - **Size limits before reading.** `ls-tree -l` gives the blob size, so oversize files are never loaded.
-- **Cost.** Full history must be fetched for `merge-base` (`fetch-depth: 0`), which is slow on very large repositories. A shallow fetch with `--shallow-exclude` or a deepening loop is a later optimisation, measured in C8. Parsing the base is not free either, but `ParsedFile` is cached by blob id, so unchanged files are parsed once.
+- **Cost.** Full history must be fetched for `merge-base` (`fetch-depth: 0`), which is slow on very large repositories. A shallow fetch with `--shallow-exclude` or a deepening loop is a later optimisation, measured in C8. Parsing the base is not free either, but `Parsed` outcomes are cached by blob id, so unchanged files are parsed once.
 
 > **Tradeoff: git objects over the checkout (D2).** Gain: determinism, deleted-module analysis, no filesystem attack surface, size checks before reads. Pay: a `cat-file --batch` reader and a NUL tree parser (about 150 lines in `git/`), and the full fetch. Checked: context7 `/python/cpython` for `ast.parse` bytes handling. Not checked: git option behaviour. The git man pages are read in C3, when the runner is written.
 

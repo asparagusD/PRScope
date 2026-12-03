@@ -39,7 +39,7 @@ The index is built per snapshot, from the snapshot's tree entries only (A18):
 - **Package before module.** Within one directory, a package beats a module of the same name. PEP 420 says the scan first checks for "`<directory>/foo/__init__.py`" and only "if not" a "`<directory>/foo.{py,…}`" module. The losing `foo.py` gets `shadowed-module`.
 - **Across roots, the first root that has the top-level name wins.** It must have it as a regular package or a module; namespace portions are combined only when no root does. PEP 420: "If the scan completes without returning a module or package, and at least one directory was recorded, then a namespace package is created." Submodules of a regular package come only from that package's directory. Submodules of a namespace package come from all of its portions, in root order.
 - **Not in the index.** Excluded files (SPEC §5 F2 exclusions and `exclude` globs) are left out, and an import that would reach one is recorded as `excluded-target` with no edge. Symlinks and submodules were dropped at the snapshot stage; an import that would reach one gives `unresolved-internal` with the note "target is a symlink or submodule, not followed".
-- **Still in the index.** Oversize and unparseable files stay in. They are valid targets, and their own imports are unknown (basis `not_analysed`, §8).
+- **Still in the index.** Oversize and unparseable files stay in. They are valid targets, and their own imports are unknown (basis `not-analysed`, §8).
 - **Ghost names (A6, SPEC §9).** For every Python file deleted or renamed by the PR, the base snapshot's names are kept as ghost entries. They are used only when the head index has no entry for that name.
 
 ## 4. One import statement, step by step
@@ -49,7 +49,7 @@ The index is built per snapshot, from the snapshot's tree entries only (A18):
 3. **Resolve** against the importing file's search order (§2), using §5.
 4. **Classify** (§7). Only internal results produce edges.
 5. **Emit edges** `importer → target` with a `kind` and a basis:
-   - `kind` is `import` for the statement's target, or `package_init` for an ancestor `__init__.py` (A5).
+   - `kind` is `import` for the statement's target, or `package-init` for an ancestor `__init__.py` (A5).
    - Self-edges are dropped.
 6. **Merge.** Several statements yielding the same `(importer, target)` merge into one edge:
    - **kind:** `import` if any of them is `import`;
@@ -62,12 +62,12 @@ The Language Reference §7.11 gives Python's rule for `from M import n`: "check 
 
 | Statement | Lookup order | Result | Edge basis |
 |---|---|---|---|
-| `import a.b.c` | `a`, then `a.b`, then `a.b.c` in the index; the longest prefix found is recorded | full name found: `import` edge to its file (`.py`, or `__init__.py` for a package), plus `package_init` edges to `a/__init__.py` and `a/b/__init__.py` where they exist (namespace portions have none). Full name not found: `unresolved-internal`, with the longest prefix named in the diagnostic, and **no edge** (SPEC §11.8) | context |
+| `import a.b.c` | `a`, then `a.b`, then `a.b.c` in the index; the longest prefix found is recorded | full name found: `import` edge to its file (`.py`, or `__init__.py` for a package), plus `package-init` edges to `a/__init__.py` and `a/b/__init__.py` where they exist (namespace portions have none). Full name not found: `unresolved-internal`, with the longest prefix named in the diagnostic, and **no edge** (SPEC §11.8) | context |
 | `import a.b.c as x` | same | same; the alias is ignored | context |
 | `import a, b.c` | each name separately | each as above | context |
-| `from a.b import c` | `a.b` must resolve; then `a.b.c` | `a.b.c` in the index: `import` edge to it, plus `package_init` to `a/__init__.py` and `a/b/__init__.py`. Otherwise `c` is an attribute: `import` edge to `a.b`'s file, plus `package_init` to `a/__init__.py` | context |
+| `from a.b import c` | `a.b` must resolve; then `a.b.c` | `a.b.c` in the index: `import` edge to it, plus `package-init` to `a/__init__.py` and `a/b/__init__.py`. Otherwise `c` is an attribute: `import` edge to `a.b`'s file, plus `package-init` to `a/__init__.py` | context |
 | `from a.b import c, d as e` / `from a.b import (c, d)` | each name separately | each as above; parentheses and aliases make no difference | context |
-| `from a.b import *` | `a.b` | `import` edge to `a.b`'s file, plus `package_init` ancestors. `__all__` is not expanded (SPEC §9) | context |
+| `from a.b import *` | `a.b` | `import` edge to `a.b`'s file, plus `package-init` ancestors. `__all__` is not expanded (SPEC §9) | context |
 | `from a.b import c` where `a.b` is a namespace package and `a.b.c` is not in the index | — | a namespace package has no attributes, so `unresolved-internal` unless §7 rule 3 applies | — |
 | `from a import c` where `a` is a plain module (`a.py`) | `a` | `import` edge to `a.py`. A module has no submodules, so `c` is always an attribute | context |
 
@@ -77,13 +77,13 @@ The Language Reference §5.7: "A single leading dot indicates a relative import,
 
 1. **Anchor.** The anchor package `P` is the file's own package. For `a/b/c.py` that is `a.b`. For `a/b/__init__.py` it is `a.b`, the module itself (SPEC §5 F2).
 2. **Climb.** For level `n`, remove `n − 1` trailing components from `P` to get the base `B`.
-   - If `n − 1` exceeds the number of components, the result is `relative-beyond-top`: a diagnostic, no edge, never a guess (SPEC §9).
-   - If the file has no package (a top-level module directly under its root), any relative import is `relative-no-package`: a diagnostic and no edge.
-   - If the file is `not-importable` (§3), its relative imports get that diagnostic and no edge.
+   - If `n − 1` exceeds the number of components, the result is `unresolved-relative` (detail `beyond-top`): a diagnostic, no edge, never a guess (SPEC §9).
+   - If the file has no package (a top-level module directly under its root), any relative import is `unresolved-relative` (detail `no-package`): a diagnostic and no edge.
+   - If the file is `not-importable` (§3), its relative imports get `unresolved-relative` (detail `not-importable`) and no edge.
 3. **Rewrite.**
    - `from .x import y` becomes `from B.x import y`.
    - `from . import x` and `from .. import x` become `from B import x`.
-4. **Resolve.** Apply §5 to the rewritten form. Ancestor `package_init` edges are added as for an absolute import. They often point at packages that are also the importer's own ancestors, and that is correct: the edge records that the importer depends on them.
+4. **Resolve.** Apply §5 to the rewritten form. Ancestor `package-init` edges are added as for an absolute import. They often point at packages that are also the importer's own ancestors, and that is correct: the edge records that the importer depends on them.
 
 ## 7. Classification
 
@@ -109,16 +109,16 @@ An import's basis (A4, honest-impact 1) comes from the chain of AST nodes that e
 | Enclosing node anywhere in the chain | Basis | Reason tag |
 |---|---|---|
 | only `Module`, `ClassDef` or `With`/`AsyncWith` | `confirmed` | — |
-| `If` whose test is `TYPE_CHECKING` or `<name>.TYPE_CHECKING` (body only) | `conditional` | `type_checking` |
+| `If` whose test is `TYPE_CHECKING` or `<name>.TYPE_CHECKING` (body only) | `conditional` | `type-checking` |
 | `Try`/`TryStar` (any part) | `conditional` | `guarded` |
 | any other `If` (including its `else`, `if __name__ == "__main__"` and version checks), `Match` cases, `For`, `While`, `AsyncFor` | `conditional` | `branch` |
 | `FunctionDef`, `AsyncFunctionDef`, `Lambda` (methods included) | `conditional` | `local` |
 | the target name is ambiguous (§9) | `conditional` | `ambiguous` |
-| literal dynamic import (below) | `conditional` | `dynamic_literal` |
+| literal dynamic import (below) | `conditional` | `dynamic-literal` |
 
 - **Multiple reasons.** When several apply, all tags are kept, sorted, and the basis is `conditional`.
 - **No folding.** `if True:` is still `branch`. Constants are never evaluated (honest-impact 5: take the weaker claim).
-- **`not_analysed`.** Any file that failed to parse, was oversize or hit a limit has basis `not_analysed` as an importer: we know nothing of its imports. Edges *into* it are unaffected.
+- **`not-analysed`.** Any file that failed to parse, was oversize or hit a limit has basis `not-analysed` as an importer: we know nothing of its imports. Edges *into* it are unaffected.
 
 **Dynamic imports (SPEC §9, A27).** The parser looks at calls and recognises the importers by name:
 - `importlib.import_module(…)`, including through an alias from the file's own `import importlib as il`;
@@ -126,7 +126,7 @@ An import's basis (A4, honest-impact 1) comes from the chain of AST nodes that e
 - `__import__(…)` and `importlib.__import__(…)`.
 
 Two cases:
-- **Literal.** The first argument is an `ast.Constant` string. If it is relative, the `package=` argument must also be an `ast.Constant`. The name is resolved as `import <name>` (§5/§6), and the edges get `conditional` + `dynamic_literal`.
+- **Literal.** The first argument is an `ast.Constant` string. If it is relative, the `package=` argument must also be an `ast.Constant`. The name is resolved as `import <name>` (§5/§6), and the edges get `conditional` + `dynamic-literal`.
 - **Non-literal.** Anything else, such as an f-string, a variable, concatenation or `__name__`: the file and line are recorded as `dynamic-import`, and **no edge is invented**.
 
 `getattr(importlib, "import_module")` and other indirections are not recognised (§10).
@@ -156,7 +156,7 @@ A dotted name is **ambiguous** for a file when it resolves to different files in
 
 ## 11. Diagnostics introduced here
 
-`bad-root`, `other-project`, `not-importable`, `shadowed-module`, `excluded-target`, `unresolved-internal`, `relative-beyond-top`, `relative-no-package`, `namespace-open`, `shadows-stdlib`, `shadows-dependency`, `ambiguous-module`, `dynamic-import`. Each carries the path and line, never source text (static-only 9). DATA_MODEL.md (C1.3) fixes their schema.
+`bad-root`, `other-project`, `not-importable`, `shadowed-module`, `excluded-target`, `unresolved-internal`, `unresolved-relative`, `namespace-open`, `shadows-stdlib`, `shadows-dependency`, `ambiguous-module`, `dynamic-import`. Each carries the path and line, never source text (static-only 9). DATA_MODEL.md (C1.3) fixes their schema.
 
 ## 12. Worked examples
 
@@ -177,8 +177,8 @@ src/a/b/c.py
 src/main.py            import a.b.c as abc
 ```
 - `src/main.py → src/a/b/c.py` · import · confirmed
-- `src/main.py → src/a/__init__.py` · package_init · confirmed
-- `src/main.py → src/a/b/__init__.py` · package_init · confirmed
+- `src/main.py → src/a/__init__.py` · package-init · confirmed
+- `src/main.py → src/a/b/__init__.py` · package-init · confirmed
 
 ### E3 Submodule and attribute in one parenthesised from-import · `ir-03-from-mixed`
 ```text
@@ -189,7 +189,7 @@ src/app/cli.py         from app.services import (payment as pay, DEFAULT_TIMEOUT
 ```
 - `src/app/cli.py → src/app/services/payment.py` · import · confirmed (`payment` is a submodule)
 - `src/app/cli.py → src/app/services/__init__.py` · import · confirmed (`DEFAULT_TIMEOUT` is an attribute; this merges with the ancestor edge)
-- `src/app/cli.py → src/app/__init__.py` · package_init · confirmed
+- `src/app/cli.py → src/app/__init__.py` · package-init · confirmed
 
 ### E4 Star import is not expanded · `ir-04-star`
 ```text
@@ -199,7 +199,7 @@ src/app/models/user.py
 src/app/views.py       from app.models import *
 ```
 - `src/app/views.py → src/app/models/__init__.py` · import · confirmed
-- `src/app/views.py → src/app/__init__.py` · package_init · confirmed
+- `src/app/views.py → src/app/__init__.py` · package-init · confirmed
 - No edge to `user.py`. `__all__` is not read.
 
 ### E5 Relative, level 1 (SPEC §5 F2) · `ir-05-relative-1`
@@ -211,7 +211,7 @@ src/app/api/users.py   from .database import get_connection
 ```
 The anchor is `app.api`, so the import is rewritten to `from app.api.database import get_connection`.
 - `src/app/api/users.py → src/app/api/database.py` · import · confirmed
-- `→ src/app/__init__.py` and `→ src/app/api/__init__.py` · package_init · confirmed
+- `→ src/app/__init__.py` and `→ src/app/api/__init__.py` · package-init · confirmed
 
 ### E6 Relative, level 2 (SPEC §5 F2) · `ir-06-relative-2`
 ```text
@@ -223,7 +223,7 @@ src/app/services/payment/__init__.py
 ```
 The anchor is `app.api`, level 2 removes one component to give `app`, and the import is rewritten to `from app.services.payment import process_payment`. `payment` is a package, so the target is its `__init__.py`.
 - `src/app/api/users.py → src/app/services/payment/__init__.py` · import · confirmed
-- `→ src/app/__init__.py` and `→ src/app/services/__init__.py` · package_init · confirmed
+- `→ src/app/__init__.py` and `→ src/app/services/__init__.py` · package-init · confirmed
 
 ### E7 Relative import inside `__init__.py` (SPEC §11.13) · `ir-07-init-relative`
 ```text
@@ -233,7 +233,7 @@ src/app/api/users.py
 ```
 The anchor is `app.api` itself.
 - `src/app/api/__init__.py → src/app/api/users.py` · import · confirmed
-- `→ src/app/__init__.py` · package_init · confirmed. The self-edge to `src/app/api/__init__.py` is dropped.
+- `→ src/app/__init__.py` · package-init · confirmed. The self-edge to `src/app/api/__init__.py` is dropped.
 
 ### E8 `from .. import name`: submodule, then attribute · `ir-08-parent-name`
 ```text
@@ -242,7 +242,7 @@ src/app/config.py                                      (variant a only)
 src/app/api/__init__.py
 src/app/api/users.py   from .. import config
 ```
-- **Variant a:** `src/app/api/users.py → src/app/config.py` · import · confirmed, plus `→ src/app/__init__.py` · package_init · confirmed.
+- **Variant a:** `src/app/api/users.py → src/app/config.py` · import · confirmed, plus `→ src/app/__init__.py` · package-init · confirmed.
 - **Variant b:** `src/app/api/users.py → src/app/__init__.py` · import · confirmed.
 
 ### E9 Relative imports with nowhere to go (SPEC §11.5) · `ir-09-relative-invalid`
@@ -252,8 +252,8 @@ src/app/x.py           from ... import y
 src/tool.py            from . import helpers
 src/helpers.py
 ```
-- `src/app/x.py`: the anchor is `app`, and level 3 would remove 2 of its 1 components. This is `relative-beyond-top` (line 1), with no edge.
-- `src/tool.py`: its own name comes from the longest root (`src`) and is `tool`, which has no package. This is `relative-no-package`, with no edge, even though `src.tool` under `.` would have one.
+- `src/app/x.py`: the anchor is `app`, and level 3 would remove 2 of its 1 components. This is `unresolved-relative` (detail `beyond-top`, line 1), with no edge.
+- `src/tool.py`: its own name comes from the longest root (`src`) and is `tool`, which has no package. This is `unresolved-relative` (detail `no-package`), with no edge, even though `src.tool` under `.` would have one.
 
 ### E10 Namespace packages (SPEC §11.14, A28) · `ir-10-namespace`
 ```text
@@ -261,7 +261,7 @@ src/ns/mod.py                    (no src/ns/__init__.py)
 src/main.py            import ns.mod
                        from ns import plugin
 ```
-- `src/main.py → src/ns/mod.py` · import · confirmed. There is no package_init edge, because a namespace package has no file.
+- `src/main.py → src/ns/mod.py` · import · confirmed. There is no package-init edge, because a namespace package has no file.
 - `from ns import plugin`: `ns.plugin` is not in the index and `ns` exists only as a namespace. It is classified external, with `namespace-open`.
 
 ### E11 Standard library, external, and no file-name matching (SPEC §11.7) · `ir-11-classify`
@@ -275,7 +275,7 @@ src/app.py             import os
 ```
 - `os` is standard library. `requests` and `numpy` are external. None of them gets an edge: `requests` never matches `utils/requests.py`.
 - `src/app.py → src/utils/requests.py` · import · confirmed
-- `src/app.py → src/utils/__init__.py` · package_init · confirmed
+- `src/app.py → src/utils/__init__.py` · package-init · confirmed
 
 ### E12 A local module shadows the standard library · `ir-12-shadow`
 ```text
@@ -325,7 +325,7 @@ src/report.py:
 | target | basis [reason] |
 |---|---|
 | `src/fmt.py` | confirmed |
-| `src/models.py` | conditional [type_checking] |
+| `src/models.py` | conditional [type-checking] |
 | `src/fastjson.py` | conditional [guarded] |
 | `src/columns.py` | confirmed (class bodies run at import) |
 | `src/charts.py` | conditional [local] |
@@ -355,8 +355,8 @@ src/loader.py:
     c = importlib.import_module(f"plugins.{name}")
     d = __import__(name)
 ```
-- `src/loader.py → src/plugins/csv_export.py` · import · conditional [dynamic_literal], lines [3, 4]
-- `src/loader.py → src/plugins/__init__.py` · package_init · conditional [dynamic_literal]
+- `src/loader.py → src/plugins/csv_export.py` · import · conditional [dynamic-literal], lines [3, 4]
+- `src/loader.py → src/plugins/__init__.py` · package-init · conditional [dynamic-literal]
 - Lines 6 and 7: `dynamic-import`, with no edge. `importlib` is standard library.
 
 ### E18 Re-export through a package (§10) · `ir-18-reexport`
