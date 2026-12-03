@@ -43,7 +43,7 @@ Gate: G1 (exact and injection-proof): **G1: PASS** (2026-12-03, docs/TEST_REPORT
 - [x] C3.G gate G1
 
 ## C4 parsing
-Time: planned 6 / actual —
+Time: planned 6 (1.5 in the close brief) / actual 2.1 (about 2 h 10 min). Measured from git: the branch was created 21:16 +0600 (reflog), as the first step of the C4 plan; first commit 21:42; merge 11949c4 at 23:22; close finished about 23:26. That is 43% over the close brief's 1.5, under the 50% that requires a cut, so nothing was cut. CI: run 47160966439 green on ubuntu and windows × Python 3.11 and 3.15 at 68e602f.
 Gate: G2 (never throws, never executes): **G2: PASS** (2026-12-03, docs/TEST_REPORT.md; CI run 47159142841 green on ubuntu and windows × Python 3.11 and 3.15)
 - [x] C4.1 import records. ADR-0020: the brief's types, completed for IMPORT_RESOLUTION §8 (a `branch` context, tag tuples, a `package=` anchor, dynamic-site lines, an explicit `analysed` field); parse diagnostics carry no path so outcomes can be cached by blob; `Basis` and `Reason` added in `model/basis.py`. The `branch` context was removed again by ADR-0021.
 - [x] C4.2 guarded parse. No interpreter crash on 18 deep-nesting shapes at 100,000 levels on 3.11.9, 3.12.13 and 3.14.3 (child-process probe; a CI test repeats ten of them on 3.15). The parser's MemoryError and OverflowError are `too-deep` as the brief says, and `out-of-memory` stays reserved. NUL bytes and decoding are checked before `ast.parse`, so the diagnostics are the same on every Python. An unexpected parser exception is a per-file `internal-error`.
@@ -179,6 +179,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 (none yet)
 
 ## Follow-ups
+- Decide in C5, with an ADR, the basis of Python 3.15 explicit lazy imports (PEP 810). Checked with context7 (`/python/cpython`, ast.rst): `ast.Import` and `ast.ImportFrom` gain `is_lazy` in 3.15 (`lazy import x`, `lazy from m import y`), and `__lazy_modules__` makes listed module-scope imports lazy too. Today such a statement is an ordinary record (confirmed at top level) on 3.15 and a syntax error on 3.11; a module loaded only on first use is arguably `conditional`. Also add it to IMPORT_RESOLUTION §10's limitations if it stays unmodelled.
 - Add `bindings` (an `__init__`'s module-level names) to the parse outcome before C5 resolves E8c and E22 (`attribute-or-submodule`). ADR-0020 placed it in C4.4; the C4.4 brief did not include it.
 - ~~Decide `max_ast_depth` with an ADR before G2.~~ Done: ADR-0022, 1,000, measured below CPython's ceiling.
 - Publish PRScope to PyPI.
