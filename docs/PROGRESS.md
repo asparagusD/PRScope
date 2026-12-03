@@ -27,7 +27,7 @@ Gate: G0 (design complete and reviewed): **G0: PASS** (2026-12-03, docs/TEST_REP
 ## C2 scaffold
 Time: planned 5 / actual —
 - [x] C2.1 project + package
-- [ ] C2.2 verify + static-only scan
+- [x] C2.2 verify + static-only scan
 - [ ] C2.3 fixture repository builder
 - [ ] C2.4 CLI walking skeleton
 - [ ] C2.5 CI
@@ -186,9 +186,12 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 - Add the `gsap` ban to tools/repo_graph/rules.json in its own commit in C9.1 (ADR-0013).
 - Verify Django's default `tests.py` layout from Django's docs before C7.1 (ADR-0008).
 - In C8.6, check whether `GET /pulls/{n}` needs Contents read under the publish permissions (ADR-0012).
+- Bring `tools/repo_graph/` under ruff lint and format in its own commit. C2.2 excludes it; at 100 columns it has 23 findings, 21 of them in build.py.
+- In C2.3 or later, add an autouse guard that refuses non-loopback sockets in tests ("no network in any test"). C2.2's brief did not include it.
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **C2 commits over the ~200-line rule:** the C2.2 commit, about 510 hand-written lines (scanner 172, its tests 130, configuration and verify). The brief fixed it as one commit.
 - **C1 claims made before the check ran:**
   - 3f4cc9c says "MCP: n/a (json and dataclass options are as documented…)". `dataclass(slots=True)`, `StrEnum` and the `json.dumps` options were checked with context7 only before f4160b9.
   - d226805 says "graph-check: OK" without having run it in that exact state. It was re-run afterwards at d226805 in a temporary worktree (OK, 547 files), as 3f4cc9c records.

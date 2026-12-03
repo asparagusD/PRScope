@@ -43,3 +43,51 @@ build-backend = "uv_build"
 # Development dependencies must be at least two weeks old (CLAUDE.md HC8).
 # uv records the resolved cutoff timestamp in uv.lock.
 exclude-newer = "14 days"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests", "tools"]
+# Vendored skills are third-party; tools/repo_graph (C0) is brought under ruff in its own commit.
+extend-exclude = [".claude", "tools/repo_graph"]
+
+[tool.ruff.format]
+# Code blocks in the design docs are aligned sketches, not source.
+exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = [
+    "F",    # pyflakes
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "I",    # isort
+    "B",    # flake8-bugbear
+    "UP",   # pyupgrade
+    "S102", # exec
+    "S307", # eval
+    "S602", # subprocess with shell=True
+    "S604", # any call with shell=True
+    "S605", # a process started with a shell
+    "S606", # a process started without a shell (os.exec*, os.spawn*)
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["prscope"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src", "tests"]
+mypy_path = "tools"
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
+
+[tool.pytest]
+minversion = "9.0"
+testpaths = ["tests"]
+pythonpath = ["tools"]
+strict_markers = true
+strict_config = true
+xfail_strict = true
+filterwarnings = ["error"]
+addopts = ["-ra"]

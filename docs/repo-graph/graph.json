@@ -425,7 +425,7 @@
     {
       "id": "pyproject.toml",
       "layer": "meta",
-      "purpose": "Package metadata (prscope, MIT, Python >= 3.11, zero runtime dependencies, prscope console script), the dev dependency group, uv_build backend and the 14-day exclude-newer cooldown"
+      "purpose": "Package metadata (prscope, MIT, Python >= 3.11, zero runtime dependencies, prscope console script), dev dependency group, uv_build backend, 14-day exclude-newer, and ruff, mypy and pytest configuration"
     },
     {
       "id": "skills-lock.json",
@@ -480,6 +480,34 @@
       "purpose": "Layer docstring: pure renderers from a validated report; imports only prscope.model and the stdlib"
     },
     {
+      "id": "tests/conftest.py",
+      "layer": "tests",
+      "purpose": "Shared pytest configuration: registers and loads the prscope-dev and prscope-ci Hypothesis profiles",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "hypothesis",
+        "hypothesis.settings",
+        "os"
+      ]
+    },
+    {
+      "id": "tests/test_hypothesis_profiles.py",
+      "layer": "tests",
+      "purpose": "Tests that the Hypothesis profiles match TEST_STRATEGY and one derandomized profile is loaded",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "conftest",
+        "conftest.profile_name",
+        "hypothesis",
+        "hypothesis.given",
+        "hypothesis.settings",
+        "hypothesis.strategies"
+      ]
+    },
+    {
       "id": "tests/test_package.py",
       "layer": "tests",
       "purpose": "Package tests: imports, version matches pyproject and metadata, no runtime requirement, console script target",
@@ -493,12 +521,25 @@
       ]
     },
     {
+      "id": "tests/tools/test_check_static_only.py",
+      "layer": "tests",
+      "purpose": "Tests for the static-only scan: each rule on small source strings, path exceptions, tree scan and this repository",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "check_static_only",
+        "pathlib",
+        "pytest"
+      ]
+    },
+    {
       "id": "tests/tools/test_repo_graph_check.py",
       "layer": "tests",
       "purpose": "Tests for the repo-graph check: a rule is reported dead only once its top-level directory has files",
       "modules": [
         "__future__",
         "__future__.annotations",
+        "collections.abc",
         "importlib.util",
         "pathlib",
         "sys",
@@ -506,13 +547,29 @@
       ]
     },
     {
+      "id": "tools/check_static_only.py",
+      "layer": "tools",
+      "purpose": "Static-only scan of src/prscope with ast: forbidden exec/eval/import loaders, shell=True, and subprocess, network or environment use outside their modules",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "argparse",
+        "ast",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "pathlib",
+        "sys"
+      ]
+    },
+    {
       "id": "tools/dev.py",
       "layer": "tools",
-      "purpose": "Standard-library task runner for development tasks (graph, graph-query, graph-check)",
+      "purpose": "Standard-library task runner: graph, graph-query, graph-check, static-only and verify (ruff, format, mypy, pytest, static-only, graph-check)",
       "modules": [
         "__future__",
         "__future__.annotations",
         "pathlib",
+        "shutil",
         "subprocess",
         "sys"
       ]
@@ -611,6 +668,11 @@
       "kind": "python"
     },
     {
+      "from": "tests/test_hypothesis_profiles.py",
+      "to": "tests/conftest.py",
+      "kind": "python-sibling"
+    },
+    {
       "from": "tests/test_package.py",
       "to": "pyproject.toml",
       "kind": "path-ref"
@@ -633,6 +695,11 @@
     {
       "from": "tests/tools/test_repo_graph_check.py",
       "to": "src/prscope/model/__init__.py",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tools/dev.py",
+      "to": "tools/check_static_only.py",
       "kind": "path-ref"
     },
     {

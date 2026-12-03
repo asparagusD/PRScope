@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import sys
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
@@ -26,7 +27,7 @@ SRC_RULE = {"name": "model", "from": ["src/prscope/model/**"]}
 ANY_RULE = {"name": "react", "from": ["**"]}
 
 
-def _dead(files: list[str], rules: list[dict[str, object]]) -> list[str]:
+def _dead(files: list[str], rules: Sequence[Mapping[str, object]]) -> list[str]:
     return list(check.dead_rules(SimpleNamespace(members=files), rules))
 
 
