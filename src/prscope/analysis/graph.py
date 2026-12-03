@@ -22,7 +22,7 @@ from prscope.analysis.resolver import resolve
 from prscope.analysis.roots import INIT, Layout
 from prscope.model.basis import Basis, Reason
 from prscope.model.diagnostics import Code, Diagnostic
-from prscope.model.graph import DepGraph, Edge, NodeInfo
+from prscope.model.graph import DepGraph, Edge, NodeInfo, UnresolvedImport
 from prscope.model.imports import FileFlags, ParseOutcome
 from prscope.model.paths import SEPARATOR, RepoPath
 from prscope.model.policy import DEFAULT_ROLES, RolePolicy
@@ -30,15 +30,6 @@ from prscope.model.resolution import EdgeKind, Status
 
 _UNRESOLVED_CODES = (Code.UNRESOLVED_INTERNAL, Code.UNRESOLVED_RELATIVE)
 NamesByFile = tuple[tuple[RepoPath, tuple[str, ...]], ...]
-
-
-@dataclass(frozen=True, slots=True)
-class UnresolvedImport:
-    path: RepoPath
-    line: int
-    module: str  # the dotted name looked up, or the relative spelling when there was none
-    missing: tuple[str, ...]  # dotted names that did not resolve
-    code: Code  # unresolved-internal or unresolved-relative
 
 
 @dataclass(frozen=True, slots=True)

@@ -20,7 +20,8 @@ from prscope.model.diagnostics import Diagnostic
 # 0.2 adds the merge-base, changed files, stats and diagnostics (C3.5).
 # 0.3 adds parsed, not_analysed and diagnostics_by_code to the stats (C4.5), named as in
 # DATA_MODEL §8.
-SKELETON_SCHEMA_VERSION = "0.3"
+# 0.4 adds the head graph's modules, edges_by_basis, unresolved_imports and cycles (C5.5).
+SKELETON_SCHEMA_VERSION = "0.4"
 
 # Always printed (honest-impact 8, DATA_MODEL §8); the renderers own the sentences.
 PERMANENT_LIMITATIONS = (
@@ -57,6 +58,13 @@ class Stats:
     changed_python: int
     changed_other: int
     python_source_changed: bool  # RISK_MODEL §2: false means nothing is scored
+    # The head graph (C5.5): files with a dotted name, edges by basis label (every label
+    # present, zero included), imports that name the repository but reach no file, and
+    # import cycles (strongly connected components of more than one file).
+    modules: int = 0
+    edges_by_basis: tuple[tuple[str, int], ...] = (("conditional", 0), ("confirmed", 0))
+    unresolved_imports: int = 0
+    cycles: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,6 +139,10 @@ class Report:
                 "changed_python": stats.changed_python,
                 "changed_other": stats.changed_other,
                 "python_source_changed": stats.python_source_changed,
+                "modules": stats.modules,
+                "edges_by_basis": dict(stats.edges_by_basis),
+                "unresolved_imports": stats.unresolved_imports,
+                "cycles": stats.cycles,
             },
             "changed": [changed_file_dict(c) for c in sorted(self.changed, key=lambda c: c.path)],
             "affected": sorted(self.affected),

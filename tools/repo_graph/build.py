@@ -316,7 +316,7 @@ def python_edges(g: Graph, idx: PyIndex, path: str, data: bytes, fixtures: dict[
                 if sub:  # `from a.b import c` where a/b/c.py exists
                     g.add_module(path, full)
                     edge(sub, "python")
-                    edge(base_file, "python-init")
+                    parents(full)  # a/__init__.py and a/b/__init__.py both run first
                 else:
                     if alias.name != "*" and alias.name[:1].islower():
                         g.add_module(path, full)  # maybe a submodule we cannot see (http.client)

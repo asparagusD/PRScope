@@ -15,6 +15,7 @@ from typing import Literal
 
 from prscope.model.basis import Basis, Reason
 from prscope.model.changes import Role
+from prscope.model.diagnostics import Code
 from prscope.model.imports import FileFlags
 from prscope.model.paths import RepoPath
 from prscope.model.resolution import EdgeKind
@@ -53,6 +54,17 @@ class NodeInfo:
     is_init: bool
     status: NodeStatus
     flags: FileFlags = FileFlags()  # the parse's flags; empty unless parsed
+
+
+@dataclass(frozen=True, slots=True)
+class UnresolvedImport:
+    """An import that names this repository but reaches no file (IMPORT_RESOLUTION §5-§6)."""
+
+    path: RepoPath
+    line: int
+    module: str  # the dotted name looked up, or the relative spelling when there was none
+    missing: tuple[str, ...]  # dotted names that did not resolve (C6 compares snapshots)
+    code: Code  # unresolved-internal or unresolved-relative
 
 
 Adjacency = tuple[tuple[RepoPath, tuple[Edge, ...]], ...]

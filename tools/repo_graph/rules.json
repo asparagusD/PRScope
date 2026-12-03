@@ -24,6 +24,11 @@
       "allow_only": ["prscope.model", "prscope.reporting"]
     },
     {
+      "name": "the repo graph stays independent of prscope (two implementations for the C5.5 self-check)",
+      "from": ["tools/repo_graph/**"],
+      "forbid_modules": ["prscope"]
+    },
+    {
       "name": "src never imports tests, tools or web",
       "from": ["src/**"],
       "forbid_paths": ["tests/**", "tools/**", "web/**"]
