@@ -379,6 +379,12 @@ def _bad_roots(config: Config, head: Layout, base: Layout) -> list[Diagnostic]:
     return [Diagnostic.of(Code.BAD_ROOT, path=RepoPath(root), detail="missing") for root in missing]
 
 
+def risk_at(request: AnalyzeRequest) -> BlastView:
+    """The pull request's blast view, scored with the configuration the report would use
+    (``prscope explain-risk``, C7.5)."""
+    return _blast(request.repo, detect_changes(request))[0]
+
+
 def blast_at(repo: Path, base: str, head: str) -> BlastView:
     """Parse the head, build its graph with ghosts and the merge-base's names, and find
     every dependent of the change, every import that no longer resolves (ADR-0007) and the

@@ -1,0 +1,40 @@
+Potential change impact: MEDIUM (37/100)
+Base 41b7a0225ac926e1fa81e6bef6b9d305eb79a70c head 5c971fc24020e699e7ea8600b9c13540de3a9eac merge-base 41b7a0225ac926e1fa81e6bef6b9d305eb79a70c
+Configuration: defaults; roots: src, .
+
+1. Raw values and their inputs
+  direct_reach            2   conditional=0 direct=2 package_init_only=0 type_checking_only=0
+  transitive_reach        2   affected=2 denominator=40 package_init_only=0 population=3 through_package_init=0 type_checking_only=0
+  hub_position            2   below=2 fan_in=2 others=2 population=3
+                     hub module: src/auth.py
+  change_breadth          1   changed=1 deleted=1 renamed=0
+  test_gap                0   live=0 untested=0
+  structural_flags        8   import_no_longer_resolves=8
+                     flags: import_no_longer_resolves
+
+2. Normalised (num/den, and per 1000) and 3. points (weight x num // den)
+  direct_reach            2/6  333/1000   25 x 2 // 6 = 8
+  transitive_reach   200/1000  200/1000   20 x 200 // 1000 = 4
+  hub_position            2/2 1000/1000   15 x 2 // 2 = 15
+  change_breadth          1/5  200/1000   10 x 1 // 5 = 2
+  test_gap                0/3    0/1000   15 x 0 // 3 = 0
+  structural_flags       8/15  533/1000   15 x 8 // 15 = 8
+
+Pre-floor total: 8 + 4 + 15 + 2 + 0 + 8 = 37
+
+4. Floors
+  analysis-truncated: not applied (minimum 30, medium)
+  import-no-longer-resolves: applied (minimum 30, medium)
+
+5. Band
+  37 -> medium (low below 30, medium from 30, high from 60)
+
+2 modules import a changed module directly.
+2 of 3 source modules import a changed module directly or through other modules.
+src/auth.py is imported by 2 modules; 2 of the 2 other source modules are imported by fewer.
+1 Python source module changed.
+No changed source module is left at head for a test to import.
+Flags: import-no-longer-resolves.
+An import no longer resolves, so the score is at least 30 (medium).
+
+Potential change impact summarises, from 0 to 100, how far this change reaches through the repository's import graph: how many modules import the changed code, how central the changed modules are, how many changed, whether a test imports them, and structural signals such as an import that no longer resolves. It is not the chance that the change contains a defect, it is not a judgement of code quality, and it is not advice to merge or not to merge. Its weights are uncalibrated: no defect data was used to choose them.

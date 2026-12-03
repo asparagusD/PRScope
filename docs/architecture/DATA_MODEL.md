@@ -236,6 +236,7 @@ class RiskFactor:
     reason: str        # fixed template id, e.g. "direct-reach"; renderers own the wording
     detail: tuple[tuple[str, str], ...]   # sorted inputs for the reason string (N, conditional count, …)
     subjects: tuple[str, ...]  # the hub module, the untested modules, or the flags present (C7.4); paths are escaped by each renderer
+    num: int; den: int         # the exact fraction (C7.5); points == weight * num // den and normalised == num * 1000 // den are checked; shown by `prscope explain-risk`, not written to report.json
 
 @dataclass(frozen=True, slots=True)
 class Floor:  id: str; applied: bool; minimum: int; minimum_level: str   # ids: analysis-truncated, import-no-longer-resolves (ADR-0009); applied only when a source module changed

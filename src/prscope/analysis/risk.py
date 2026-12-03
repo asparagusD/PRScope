@@ -343,17 +343,20 @@ def score(raw: RawFactors, policy: RiskPolicy = DEFAULT_RISK) -> Risk:
         num, den, saturation = _fraction(factor, policy)
         weight = policy.weight(factor.id.value)
         scored = raw.source_changed
+        num = num if scored else 0  # RISK_MODEL §2: nothing is scored
         factors.append(
             RiskFactor(
                 id=factor.id,
                 raw=factor.raw,
-                normalised=num * 1000 // den if scored else 0,
+                normalised=num * 1000 // den,
                 weight=weight,
-                points=weight * num // den if scored else 0,
+                points=weight * num // den,
                 saturation=saturation,
                 reason=factor.id.value.replace("_", "-"),
                 detail=tuple((name, str(value)) for name, value in factor.inputs),
                 subjects=factor.subjects,
+                num=num,
+                den=den,
             )
         )
     floors = tuple(

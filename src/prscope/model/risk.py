@@ -123,10 +123,18 @@ class RiskFactor:
     reason: str  # fixed template id, e.g. "direct-reach"; renderers own the wording
     detail: tuple[tuple[str, str], ...]  # the raw value's inputs, sorted by key
     subjects: tuple[str, ...]  # the hub module, the untested modules, or the flags
+    # The exact fraction num/den in [0, 1] (RISK_MODEL §2): points and normalised are
+    # computed from it. Not in report.json; `prscope explain-risk` shows it.
+    num: int = 0
+    den: int = 1
 
     def __post_init__(self) -> None:
-        if not 0 <= self.points <= self.weight or not 0 <= self.normalised <= 1000:
-            raise ValueError("points are within the weight, normalised within 0..1000")
+        if not 0 <= self.num <= self.den or self.den < 1:
+            raise ValueError("the fraction is num/den with 0 <= num <= den and den >= 1")
+        if self.points != self.weight * self.num // self.den:
+            raise ValueError("points are weight * num // den, rounded once")
+        if self.normalised != self.num * 1000 // self.den:
+            raise ValueError("normalised is num * 1000 // den")
 
 
 @dataclass(frozen=True, slots=True)
