@@ -33,6 +33,9 @@
     'display',
   ] as const;
 
+  // Each role in the weight it ships in (CRITIQUE-1 finding 14): headings at 600 (base.css),
+  // the score in the soundings weight, display sizes at 600 (T01 "h3 and above").
+  const SEMIBOLD = new Set<string>(['h3', 'h2', 'h1', 'score', 'display-s', 'display']);
   const space = [2, 4, 8, 12, 16, 24, 32, 48, 64, 96] as const;
 </script>
 
@@ -83,6 +86,7 @@
       <li
         style:font-size={`var(--type-${role}-size)`}
         style:line-height={`var(--type-${role}-line)`}
+        style:font-weight={SEMIBOLD.has(role) ? 'var(--weight-semibold)' : 'var(--weight-regular)'}
       >
         <code>{role}</code> analysis/graph.py imports model/policy.py
       </li>

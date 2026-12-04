@@ -134,3 +134,13 @@ describe('finding 12: checkbox and switch targets are 24 px or more on every poi
     expect(css).toMatch(/@media \(pointer: coarse\)[\s\S]*\.track::before[^}]*--hit-target-touch/);
   });
 });
+
+describe('finding 14: the type specimen shows each role in its shipping weight', () => {
+  test('headings, the score and display sizes are set at 600 in the token sheet', () => {
+    const sheet = read('../../lab/TokenSheet.svelte');
+    expect(sheet).toMatch(
+      /SEMIBOLD = new Set<string>\(\['h3', 'h2', 'h1', 'score', 'display-s', 'display'\]\)/,
+    );
+    expect(sheet).toMatch(/style:font-weight=\{SEMIBOLD\.has\(role\)/);
+  });
+});
