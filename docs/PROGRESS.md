@@ -84,7 +84,7 @@ Gate: G5 (the score is bounded, monotone, deterministic and explainable): **G5: 
 - [x] C7.G gate G5. Score properties P1, P3–P7 over random policies (`tests/property/test_score.py`, 500 examples each under `prscope-ci`); end-to-end monotonicity, hash-seed determinism over all 37 fixtures, the wording scan and SPEC F4 (`tests/integration/test_gate_g5.py`). The first run failed: adding an importer of one changed module lowered the score from 35 to 30 when it tied a second changed module with the hub. Fixed in ee55b83 (ADR-0027: other changed modules count below a hub with fan-in above 0, `also_changed` disclosed); no worked example or golden score moved.
 
 ## C8 report and action
-Time: planned 10 / actual —
+Time: planned 10 (2.25 in the close brief) / actual 4.7 (about 4 h 40 min). Measured from git: the branch was created 05:42 +0600 (reflog), as the first step of the C8 plan; first commit 05:59; merge 77b0a83 at 10:18; close finished about 10:22. That is about 105% over the close brief's 2.25, past the 50% that requires a cut: see Cuts. CI: run 47264091199 green on ubuntu and windows × Python 3.11 and 3.15 at 5b21f80, after a 3.15-only fix (DEBUG_LOG). The dogfood analyze ran on PR 8 (run 47264091205, `Contents: read, Metadata: read`, 84/100 HIGH over 170 modules); no comment yet, since `dogfood-publish.yml` reaches main only with this merge.
 Gate: G6: **G6: PASS** (2026-12-04, docs/TEST_REPORT.md)
 
 **Spec MVP complete.**
@@ -180,13 +180,15 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 | D14 | Graph layout | Deterministic radial SVG, population-scaled rings, hierarchical aggregation | refined (layered columns as measured fallback) | ADR-0014 |
 
 ## Cuts
+- **C8 close: the site's scroll narrative** (safe-to-cut item 2; the site ships static). C8 ran about 105% over its close brief (4.7 h against 2.25 h): the sandbox and gate work (two sandbox rounds, forged-artifact and hijack cases, a T2 run) and a 3.15-only CI failure. Every C8 deliverable and G6 are done, so the cut is the next item on the list; no chunk has started it.
 - **C7 close: the README animation** (safe-to-cut item 1). C7 ran 54% over its close brief (2.7 h against 1.75 h), and every C7 deliverable was already built and gated, so the cut is taken from the first item on the list, which no chunk has started. The README keeps a static image instead.
 
 ## Follow-ups
 - **Publish log detail:** `no valid artifact` does not say which check refused it (schema or size); log the refusal kind (fixed words) in `publish-run`.
 - **ADR-0033 residual:** publish checks the PR's current base branch when it runs, not when the report was made (a fork could retarget it); add a check that the report's base matches the PR's base.
-- **`queue: max`:** ADR-0017 decision 8 and THREAT_MODEL §5.1 have it, but examples/fork-safe and the dogfood do not; settle it from the docs at C8.G.
-- **C8.7 dogfood first runs:** check the analyze run on the C8 pull request and the first comment on C9's.
+- **`queue: max`:** ADR-0017 decision 8 and THREAT_MODEL §5.1 have it, but examples/fork-safe and the dogfood do not. Not settled at C8.G; settle it from the docs before the release (C13).
+- **C8.7 dogfood first runs:** the analyze half ran on PR 8 and its report was right (the PR's 3 `[tool.prscope]` keys flagged; merge-base defaults gave `roots-suspect` and 7 `possibly-internal`, as A7 intends). Check the first comment on C9's pull request.
+- **Removed-import findings:** PR 8's report lists "`markdown.py` no longer imports `prscope.reporting.text`" while `text.py` still exists; accurate, but possibly noise on refactors. Judge it on C9's comments; if it recurs, decide with honest-impact whether a dropped import that still resolves is a finding.
 - ~~Before C8.1, decide with an ADR how report.json bounds why-path length: every path is kept in full, so a chain of n modules gives about n²/2 path entries (G4 scope note). `max_report_affected` bounds the count only.~~ Decided in C8.0: ADR-0028 (per-record bound K = 32 plus a whole-report byte budget); C8.1 implements it.
 - ~~Decide the basis of Python 3.15 explicit lazy imports (PEP 810) with an ADR before C7.1 (carried from C6; see the entry below).~~ Done in C7.0: ADR-0024.
 - ~~Add ADR-0007's bulk-added-files fixture (a PR cannot push real importers out of the parse budget with added files) before C7.G.~~ Done in C8.0 (`tests/integration/test_bulk_added_files.py`), with a fix to the parse order.
