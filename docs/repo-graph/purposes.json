@@ -557,7 +557,7 @@
   "tests/tools/test_dev_shots.py": "Tests that `dev.py shots` runs the harness with node from the web workspace, is listed, and fails with a reason without node",
   "docs/adr/ADR-0041-screenshot-harness.md": "ADR: the shots harness runs playwright-core 1.65.1 (Apache-2.0, exact pin) on the installed Chrome, recording its version; ADR-0037's three-engine keyboard checks stay a C10 suite",
   ".claude/skills/design-language/SKILL.md": "Skill: the Soundings design language for any UI, copy or motion work in web/: the one idea, mark grammar and its forbidden uses, lettering, focus and disabled, tokens, supporting devices, motion, copy words, the avoid list, lab then shots",
-  "docs/design/CRITIQUE-1.md": "Critique round 1 of the design system (C9.6): method, critique and audit scores, and 24 findings with severity and the fix commit or the reason each stands",
+  "docs/design/CRITIQUE-1.md": "Critique round 1 of the design system (C9.6): method, critique and audit scores, and 26 findings with severity and the fix commit (C9.6b–p) or the reason each stands",
   "web/lab/OverlaySheet.svelte": "Lab sheet: the floating surfaces open for shots (tooltip through its trigger's focus, popover through its trigger, toast with a message), or the modal dialog open on its own",
   "web/src/ui/critique1.test.ts": "Regression tests for the CRITIQUE-1 fixes (C9.6), read from component source where jsdom cannot render the state"
 }

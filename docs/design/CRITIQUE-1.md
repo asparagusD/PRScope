@@ -13,6 +13,8 @@ Status: done 2026-12-05 · Target: the component lab (`web/lab/`, every page, Da
 - **Own pass at 400 %:** element clips at 4x of every button state, node marks and type, with computed styles. The four line styles at 1x in both themes and in greyscale, with each one's rendered contrast measured against the ground.
 - **Second opinion:** the second-opinion subagent compared the contact sheet and shots with T01, C01, C02, C03, D01 and D02.
 
+Result: 26 findings. Three high and twelve medium, each fixed in its own commit (C9.6b–p); eleven low stand with their reasons.
+
 Severity:
 - **high:** breaks a rule in CLAUDE.md, the handoff or WCAG AA, or a brief requirement;
 - **medium:** misleads a reader or misrepresents a state;

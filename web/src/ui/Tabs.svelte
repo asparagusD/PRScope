@@ -97,6 +97,8 @@
     border-block-end: var(--border-hairline) solid var(--rule);
     overflow-x: auto;
     scrollbar-width: none;
+    /* Gives back the tabs' ring padding below, so the first label keeps the column edge. */
+    margin-inline: calc(-1 * (var(--focus-width) + var(--focus-offset)));
   }
 
   .list:focus {
@@ -109,6 +111,9 @@
     gap: var(--space-4);
     flex: none;
     padding: var(--space-8) 0 var(--control-gap);
+    /* Room for the inset focus ring plus its usual gap, so it never sits on the label
+       (CRITIQUE-1 finding 25). */
+    padding-inline: calc(var(--focus-width) + var(--focus-offset));
     margin-block-end: calc(-1 * var(--border-hairline));
     border: 0;
     border-block-end: var(--tab-indicator) solid transparent;

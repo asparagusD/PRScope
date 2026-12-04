@@ -1110,7 +1110,7 @@
     {
       "id": "docs/design/CRITIQUE-1.md",
       "layer": "docs",
-      "purpose": "Critique round 1 of the design system (C9.6): method, critique and audit scores, and 24 findings with severity and the fix commit or the reason each stands"
+      "purpose": "Critique round 1 of the design system (C9.6): method, critique and audit scores, and 26 findings with severity and the fix commit (C9.6b–p) or the reason each stands"
     },
     {
       "id": "docs/design/DIRECTION.md",

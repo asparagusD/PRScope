@@ -144,3 +144,17 @@ describe('finding 14: the type specimen shows each role in its shipping weight',
     expect(sheet).toMatch(/style:font-weight=\{SEMIBOLD\.has\(role\)/);
   });
 });
+
+describe('finding 25: a tab focus ring has room inside the scrolling tablist', () => {
+  const css = style('Tabs.svelte');
+  test('each tab is padded by the ring plus its gap, so the inset ring clears the label', () => {
+    expect(rule(css, '.tab')).toContain(
+      'padding-inline: calc(var(--focus-width) + var(--focus-offset))',
+    );
+  });
+  test('the list gives that padding back, so labels keep the column edge', () => {
+    expect(rule(css, '.list')).toContain(
+      'margin-inline: calc(-1 * (var(--focus-width) + var(--focus-offset)))',
+    );
+  });
+});

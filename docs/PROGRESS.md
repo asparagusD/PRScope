@@ -175,7 +175,32 @@ Time: planned 8 / actual —
     - CI shots job (Chrome on the runner).
     - The explorer and site screens join shots in C10 and C11.
     - 768 and 360 join the shot widths if C10's layouts need them.
-- [ ] C9.6 critique 1
+- [x] C9.6 critique 1.
+  - `docs/design/CRITIQUE-1.md`:
+    - critique 22/32 and audit 15/20, both Good;
+    - 26 findings: 15 high or medium, each fixed in its own commit (C9.6b–p), and 11 low that stand with reasons;
+    - Impeccable's critique ran in two isolated sub-agents, plus the detector, a 400 % pass with measured line contrast, and a second opinion on the contact sheet.
+  - **Fixes:**
+    - the not-analysed strip, from 1.76 to 3.48:1;
+    - heuristic underline and chip dots on whole pixels, from 3.2 to 15.4:1;
+    - tabs, rows and the floating surfaces in every state, in the lab and in shots (48 now);
+    - off filter chips look chosen, not disabled;
+    - test rows say "test" and changed rows say "changed";
+    - "4 · 1 changed";
+    - checked and on hover states;
+    - a loading checkbox keeps its tick;
+    - a disabled segmented control looks disabled;
+    - ellipsis on search fields;
+    - 24 px targets for the checkbox and switch (the switch's coarse 44 px had never reached its button);
+    - the skill's ring-tint wording;
+    - specimen weights;
+    - the Tab focus ring.
+  - Lab: `?zoom=4`; pages `overlays` and `dialog`.
+  - The dev server sometimes served stale component modules after an edit. Every clip was retaken after a restart, and shots always build fresh.
+  - **Follow-ups:**
+    - C10: neutral state fills against the plot's depth tints (finding 15); the basis of a changed module in the data contract (finding 7).
+    - C10.7: the styled scrollbar in a headed browser.
+    - C12.8: the 6 px gap and 1 px radius; the token sheet's basis swatches (finding 26).
 
 ## C10 explorer
 Time: planned 12 / actual —
