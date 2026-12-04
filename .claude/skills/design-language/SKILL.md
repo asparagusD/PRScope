@@ -33,7 +33,7 @@ No hard-coded colour, radius, space, size or duration in components (`tests/hard
 ## Supporting devices, and where they belong
 - **Double neatline**: frames the plot only.
 - **Title block**: the report's identity at the top of the explorer and in the site hero.
-- **Ring tints**: depth bands inside the plot; never behind text panels.
+- **Ring tints** (the depth scale): the bands inside the plot. Controls and rows reuse the same primitives as state fills (hover d2, press and selected d1, row hover d3; C01–C03); outside the plot a tint never stands for a hop count.
 - **Hop numerals** (outlined badges): on legs, ring labels and list rows.
 - **The Key**: the side column and its popover; the comment uses words instead.
 - **Limitations box**: printed in every report and at every width.
