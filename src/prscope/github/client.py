@@ -133,8 +133,10 @@ class Client:
                 body = reply.read(self.max_response_bytes + 1)
                 status, headers = reply.status, reply.headers
         except urllib.error.HTTPError as error:
-            body = error.read(self.max_response_bytes + 1)
-            status, headers = error.code, error.headers
+            # The error holds the open response; close it (CPython 3.14+ warns otherwise).
+            with error:
+                body = error.read(self.max_response_bytes + 1)
+                status, headers = error.code, error.headers
         if len(body) > self.max_response_bytes:
             raise GitHubError(status, "the response is larger than the client accepts")
         kept = {name: headers.get(name, "") for name in _KEPT_HEADERS if headers.get(name)}
@@ -209,6 +211,7 @@ class Client:
             with self._opener.open(request, timeout=self.timeout_seconds) as reply:
                 body: bytes = reply.read(max_bytes + 1)
         except urllib.error.HTTPError as error:
+            error.close()
             raise GitHubError(error.code, "the download failed") from None
         except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
             raise GitHubError(None, f"no response ({type(error).__name__})") from None

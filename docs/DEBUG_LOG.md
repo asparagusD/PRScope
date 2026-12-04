@@ -163,3 +163,11 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 - Hypotheses: (1) a ruleset rejects one commit: refuted (the only ruleset, "Protect main", targets main; `gh api repos/.../rules/branches/chunk/C8-report-action` returns `[]`); (2) a server-side fault in evaluating several commits at once: consistent, since pushing each commit on its own (`git push origin <sha>:refs/heads/chunk/C8-report-action`) succeeded three times.
 - Fix: none in the repository; push one commit at a time if it recurs. `git ls-remote` matched HEAD afterwards.
 - Recognize it next time: that exact message on a branch with no rules.
+
+## 2026-12-04 · C8 close · CI fails on Python 3.15 only: ResourceWarning from HTTPError
+- Reproduce: PR 8, CI run 47261310004: `verify (ubuntu|windows, 3.15)` 26 failed, 3.11 green; every failure in tests/publish is `ResourceWarning: Implicitly cleaning up <HTTPError 502: 'Bad Gateway'>` (or 403, 429, 503), raised as errors by `filterwarnings = ["error"]`. Locally: `uv run --python 3.14 pytest tests/publish`: 24 failed.
+- Layer: publisher (`github/client.py`).
+- Hypotheses: (1) `except HTTPError` reads the body but never closes the error, which holds the open response, and newer CPython warns at collection: confirmed (both `except` branches; fixed, 68 publish tests pass on 3.14); (2) the fake API leaves sockets open: refuted (the warning names HTTPError objects, and the 3.11 run is clean).
+- Root cause: local `verify` runs on 3.11 (`.python-version`), which does not warn; only CI ran 3.15.
+- Fix: `with error:` around the read in `_send`, `error.close()` before raising in `fetch_without_token`. Full suite on 3.14: 1923 passed.
+- Recognize it next time: a ResourceWarning on HTTPError in CI's newest Python leg only. Run `uv run --python 3.14` locally before a close when urllib code changed.
