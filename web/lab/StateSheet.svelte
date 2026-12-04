@@ -75,7 +75,12 @@
                     loading={busy ? 'list' : undefined}
                   />
                 {:else if row === 'Search field'}
-                  <SearchField label="Search modules, {state}" disabled={off} loading={busy} />
+                  <SearchField
+                    label="Search modules, {state}"
+                    shortcut
+                    disabled={off}
+                    loading={busy}
+                  />
                 {:else if row === 'Checkbox'}
                   <Checkbox checked disabled={off} loading={busy}>Show tests</Checkbox>
                 {:else if row === 'Switch'}

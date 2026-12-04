@@ -107,3 +107,12 @@ describe('finding 10: a disabled segmented control does not look enabled', () =>
     );
   });
 });
+
+describe('finding 11: a long search label ends in an ellipsis', () => {
+  test('the field truncates its text and placeholder with an ellipsis', () => {
+    expect(rule(style('SearchField.svelte'), 'input')).toContain('text-overflow: ellipsis');
+  });
+  test('the lab shows the "/" hint in every state', () => {
+    expect(read('../../lab/StateSheet.svelte')).toMatch(/<SearchField[\s\S]*?shortcut[\s\S]*?\/>/);
+  });
+});

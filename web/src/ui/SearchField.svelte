@@ -104,6 +104,8 @@
     font-family: var(--font-data);
     font-size: var(--type-micro-size);
     outline: none;
+    /* A long label or query ends in an ellipsis, never mid-glyph (CRITIQUE-1 finding 11). */
+    text-overflow: ellipsis;
   }
 
   input::placeholder {
