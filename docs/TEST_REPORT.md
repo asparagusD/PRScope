@@ -277,6 +277,29 @@ Scope notes:
 
 Verdict: **G5: PASS.**
 
+## C8.6 sandbox evidence (2026-12-04)
+
+`python tools/sandbox.py --sha c6f19ebaaf933e05f69299f73ce938b56e4937eb` created the private repository `asparagusD/prscope-sandbox` (SPEC §2 layout, `main.py`, a `billing` package whose `__init__` re-exports, four test files), committed `examples/fork-safe/` to its `main` with both actions pinned to c6f19eb, set its default workflow token to read-only, opened one pull request per case and waited for both workflows. Evidence: `build/sandbox/evidence.json` (not committed: the sandbox is private), cross-checked through the github MCP server (PR 1: one PRScope comment, id 7399064412, created 02:33:00Z, edited 02:35:44Z, head 29974f0). The pull requests are closed; the repository is kept. The sandbox is private, as the C8.6 brief asks; ADR-0012 and TEST_STRATEGY call for a public one because private-repository fork settings differ, which matters only once a fork run happens (see the fork paragraph).
+
+In every case: the analyze run concluded `success` with the token permissions `Contents: read, Metadata: read` (from the "Set up job" log); the publish run concluded `success` with `Actions: read, Metadata: read, PullRequests: write`, its log shows no checkout (no `actions/checkout`, no fetch) and the decision `report: every check holds`; the pull request has exactly one comment starting with the marker, by `github-actions[bot]` with `type == "Bot"`.
+
+| Case | PR | Expected | Seen | Status |
+|---|---|---|---|---|
+| a modify the hub `src/auth.py` | 1 | one comment; direct and transitive dependents | 37/100 MEDIUM; direct admin, payments, users; transitive invoice, main, `billing/__init__` (3 hops); 4 tests by import | pass |
+| b delete `src/notifications.py`, still imported by `admin.py` | 2 | the finding | finding: `src/admin.py` imports `notifications` (line 2), which reached `src/notifications.py` at the merge-base and no longer resolves; flag `import-no-longer-resolves`; factor total 20, floor note, headline 30/100 MEDIUM | pass |
+| c rename `users.py` to `accounts.py`, references updated | 3 | the rename, no false finding | changed: `src/users.py → src/accounts.py · renamed`, `main.py`, `tests/test_users.py`; 0 findings; 15/100 LOW | pass |
+| d README only | 4 | no Python source changes | "0/100 · LOW · no Python source module changed"; "No Python source module changed; no impact was scored." | pass |
+| e syntax error in `src/auth.py` | 5 | parse failure reported, dependents still listed | finding: `src/auth.py` changed and could not be parsed (`syntax-error`); direct 3 and transitive 3 still listed; flag `parse-failed-in-change`; 42/100 MEDIUM | pass |
+| f add ``src/odd name `tick` @asparagusD.py`` | 6 | inert rendering, no mention | GitHub's `body_html`: 0 `user-mention` elements; playwright on that HTML (served from 127.0.0.1): 0 links, the path shown literally in `<code>` 3 times | pass |
+| g add `[tool.prscope.risk] weights` (all 0 but structural flags 100) and change `auth.py` | 7 | base weights used, change flagged | weights 25/20/15/10/15/15 (the defaults); finding: "This pull request changes 1 key of `[tool.prscope]`; the merge-base's configuration applies until it is merged."; 41/100 = case a's 37 + 4 for `packaging-changed` | pass |
+| h second commit on PR 1 | 1 | the same comment edited, no new one | comment 7399064412 edited (updated 02:35:44Z, head 29974f0, +8 −0); still one PRScope comment | pass |
+| i re-run PR 4's analyze run (attempt 2) | 4 | publish uses attempt 2, the same comment edited | analyze run 47252429179 attempt 2 `success`; publish run 47252874947 edited comment 7399071238; still one comment | pass |
+| fork pull request | — | the same checks from a fork | **not verified with a real fork** (below) | not verified |
+
+**Fork path not verified with a real fork.** A fork needs a second GitHub owner, which is outside what CLAUDE.md lets this work change; the user decided on 2026-12-04 not to create one. Simulated instead: every analyze run above ran with a token that cannot write (`Contents: read, Metadata: read`, and the repository's default workflow permission set to read), and every comment still arrived through the separate `workflow_run` publish job, which checked out nothing. Not covered: GitHub's own fork handling (no secrets, the approval gate for first-time contributors, `head_repository` being another repository). Those remain covered only by the publisher's fake-API tests.
+
+Facts recorded from the runs: the analyze run's `path` is `.github/workflows/prscope-analyze.yml` (what `analyze-workflow-path` expects); the publish job reads `/pulls` without `contents: read` in a private repository; the comment identity is `github-actions[bot]` (id 41898282, `type` Bot). The brief's `.prscope.toml` is `[tool.prscope]` in pyproject.toml (SPEC §6).
+
 ## SPEC §11 test cases
 
 | # | Case | Test file | Status |
@@ -324,13 +347,14 @@ Verdict: **G5: PASS.**
 | What | Why it could not be verified | What would verify it |
 |---|---|---|
 | Whether `python -I` processes a venv `.pth` file | not run yet | C8.5 spike: create the venv, run `python -I -c "import prscope"` (ADR-0012) |
-| Whether `GET /pulls/{n}` and `/pulls/{n}/files` need Contents read | the REST pages do not state it | C8.6, a public sandbox run with the ADR-0012 permissions |
-| GitHub's comment body limit (65,536) and its unit | not in GitHub's docs | C8.6: post at and above the budget in the sandbox |
-| The exact `workflow_run.path` format | not documented in the pages read | C8.6: record the real payload values (ADR-0017) |
-| Whether a run's artifact list mixes attempts | not documented | C8.6, a re-run case |
+| Whether `GET /pulls/{n}` and `/pulls/{n}/files` need Contents read | the REST pages do not state it | done (C8.6): not needed; publish ran with `actions: read, pull-requests: write` only and published in all 9 sandbox cases (private repository; a public one not run) |
+| GitHub's comment body limit (65,536) and its unit | not in GitHub's docs; the C8.6 sandbox comments were all under 5 KB | a sandbox case with a report at and above the budget |
+| The exact `workflow_run.path` format | not documented in the pages read | done (C8.6): the runs API gives `.github/workflows/prscope-analyze.yml` |
+| Whether a run's artifact list mixes attempts | not documented | partly (C8.6 case i): after a re-run, publish found attempt 2's artifact and edited the comment; the list itself was not dumped |
+| Fork pull requests end to end (G6) | no second GitHub owner; the user declined one (2026-12-04) | a fork of prscope-sandbox under another account, PR a from it |
 | Whether Vite builds are byte-reproducible across operating systems | not tested | C10.8, a two-OS build comparison |
 | Whether GSAP's licence permits redistribution | the licence text is silent | not needed while GSAP stays in the site only (ADR-0013) |
 | Django's default `tests.py` layout | checked in C7.0 (context7 `/django/django`: startapp creates `tests.py`; discovery pattern `test*.py`) | done: ADR-0025 |
-| Whether `actions/checkout` needs `fetch-depth: 0` for the merge-base | asserted by SPEC §4 only | C8.6 fetch measurement (pre-mortem 6) |
+| Whether `actions/checkout` needs `fetch-depth: 0` for the merge-base | asserted by SPEC §4 only; not measured in C8.6 (the sandbox history is 1–3 commits) | a sandbox run with `fetch-depth: 1` on a longer history (pre-mortem 6) |
 | The runner's `safe.directory` retry after "dubious ownership" | cannot be reproduced on the development machine | a container job, or a repository owned by another user (ADR-0018) |
 | Whether killing Git for Windows' `cmd\git.exe` launcher leaves the real git running | the development machine resolves `mingw64\bin\git.exe` first | a run with only `cmd` on PATH (ADR-0019) |

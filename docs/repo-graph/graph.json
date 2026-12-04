@@ -2742,6 +2742,17 @@
       ]
     },
     {
+      "id": "tests/tools/test_sandbox.py",
+      "layer": "tests",
+      "purpose": "Tests tools/sandbox.py's pure parts: workflow pinning and the log, outcome and mention readers",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "pytest",
+        "sandbox"
+      ]
+    },
+    {
       "id": "tests/tools/test_workflow_rules.py",
       "layer": "tests",
       "purpose": "The workflow rules: the repository's files pass, each rule fires on a bad sample",
@@ -3735,6 +3746,29 @@
         "prscope.model.report_schema",
         "prscope.model.report_schema.emit_json_schema",
         "sys"
+      ]
+    },
+    {
+      "id": "tools/sandbox.py",
+      "layer": "tools",
+      "purpose": "Dev tool (C8.6): creates the private prscope-sandbox through gh, pins the fork-safe workflows, opens the end-to-end case PRs and collects comments, run logs and timings as evidence",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "argparse",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "dataclasses.field",
+        "datetime",
+        "datetime.datetime",
+        "json",
+        "pathlib",
+        "re",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "time",
+        "typing"
       ]
     },
     {
@@ -8907,6 +8941,16 @@
     {
       "from": "tools/report_schema.py",
       "to": "src/prscope/reporting/report.schema.json",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tools/sandbox.py",
+      "to": "README.md",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tools/sandbox.py",
+      "to": "pyproject.toml",
       "kind": "path-ref"
     }
   ]
