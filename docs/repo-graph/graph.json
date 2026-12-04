@@ -528,6 +528,36 @@
       "purpose": "CD1.3 export of the Soundings canvas artboard D02-Motion: eight motion storyboards with milliseconds, easing, what is not animated and reduced motion"
     },
     {
+      "id": "design/handoff/cd1.4-C03-States-completion.png",
+      "layer": "meta",
+      "purpose": "CD1.4 export of the Soundings canvas artboard C03: six states for the interactive parts the component sheets left out, Day and Night"
+    },
+    {
+      "id": "design/handoff/cd1.4-E10g-State-loading.png",
+      "layer": "meta",
+      "purpose": "CD1.4 export of the Soundings canvas artboard E10g: the explorer while it reads report.json, with no progress bar"
+    },
+    {
+      "id": "design/handoff/cd1.4-E11-Stress-150-1024-night.png",
+      "layer": "meta",
+      "purpose": "CD1.4 export of the Soundings canvas artboard E11 (Night): a real 150-module report plotted at 1024 x 700"
+    },
+    {
+      "id": "design/handoff/cd1.4-E11-Stress-150-1024.png",
+      "layer": "meta",
+      "purpose": "CD1.4 export of the Soundings canvas artboard E11 (Day): a real 150-module report plotted at 1024 x 700"
+    },
+    {
+      "id": "design/handoff/cd1.4-Q01-Legibility.png",
+      "layer": "meta",
+      "purpose": "CD1.4 export of the Soundings canvas artboard Q01: the four line styles in greyscale, computed WCAG contrast for text and marks, the plot with colour removed"
+    },
+    {
+      "id": "design/handoff/cd1.4-S04-Not-found-1440.png",
+      "layer": "meta",
+      "purpose": "CD1.4 export of the Soundings canvas artboard S04: the site's not-found error page"
+    },
+    {
       "id": "docs/BENCHMARKS.md",
       "layer": "docs",
       "purpose": "Benchmark tables (analysis time by size, memory, sandbox workflow duration, comment size, explorer size and render, animation frame times), filled only with measured numbers"
@@ -738,6 +768,11 @@
       "purpose": "ADR: Soundings tokens; impact levels in ink only (cells plus word), magenta only for changed files, two designed theme tables, line patterns only for basis"
     },
     {
+      "id": "docs/adr/ADR-0036-critique-zero-claims-and-costume.md",
+      "layer": "docs",
+      "purpose": "ADR: CD1.4 critique decisions; limitations printed at every width, basis chips count every drawn line, the first-paint sounding and neatline ticks retired, outlined hop badges"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -771,6 +806,11 @@
       "id": "docs/architecture/THREAT_MODEL.md",
       "layer": "docs",
       "purpose": "Threat model and GitHub Actions security model: assets, actors, trust boundaries, threat table with mitigations and proofs, the two workflows' permissions, PR verification, simple mode, out of scope and a README summary"
+    },
+    {
+      "id": "docs/design/CRITIQUE-0.md",
+      "layer": "docs",
+      "purpose": "CD1.4 design critique of the Soundings canvas: squint test, mark-grammar, sameness, costume, legibility, honesty and states audits, the second opinion with the response to each finding, what changed and what is open"
     },
     {
       "id": "docs/design/DIRECTION.md",

@@ -1,5 +1,5 @@
 {
- "$comment": "Soundings tokens, CD1.2 with the CD1.3 craft pass. Contrast is WCAG 2 relative luminance, computed.",
+ "$comment": "Soundings tokens, CD1.2 with the CD1.3 craft pass and the CD1.4 critique fixes. Contrast is WCAG 2 relative luminance, computed.",
  "colour": {
   "day": {
    "ground": {"value": "#F7F6F1", "job": "Sheet and page ground", "contrast_ground": null, "contrast_d1": null},
@@ -7,7 +7,7 @@
    "ink": {"value": "#1C1E21", "job": "Text, neatline, confirmed edges", "contrast_ground": 15.44, "contrast_d1": 13.17},
    "ink2": {"value": "#3A3E44", "job": "Secondary rules, control borders", "contrast_ground": 9.94, "contrast_d1": 8.48},
    "ink3": {"value": "#575C63", "job": "Secondary text (4.5:1 on ground and ring-1 tint)", "contrast_ground": 6.23, "contrast_d1": 5.31},
-   "ink4": {"value": "#767B82", "job": "Dimmed marks and ticks (3:1)", "contrast_ground": 3.94, "contrast_d1": 3.36},
+   "ink4": {"value": "#767B82", "job": "Dimmed marks (3:1); text only when disabled (below 4.5:1)", "contrast_ground": 3.94, "contrast_d1": 3.36},
    "rule": {"value": "#D5D7D7", "job": "Hairline dividers (decoration only, never text)", "contrast_ground": 1.34, "contrast_d1": 1.14},
    "d1": {"value": "#DCE6EA", "job": "Range band, 1 hop", "contrast_ground": 1.17, "contrast_d1": null},
    "d2": {"value": "#E6EDEE", "job": "Range band, 2 hops", "contrast_ground": 1.1, "contrast_d1": 1.07},
@@ -22,7 +22,7 @@
    "ink": {"value": "#D6CFC4", "job": "Text, neatline, confirmed edges", "contrast_ground": 11.45, "contrast_d1": 8.56},
    "ink2": {"value": "#C0B9AE", "job": "Secondary rules, control borders", "contrast_ground": 9.1, "contrast_d1": 6.8},
    "ink3": {"value": "#A59E93", "job": "Secondary text (4.5:1 on ground and ring-1 tint)", "contrast_ground": 6.67, "contrast_d1": 4.98},
-   "ink4": {"value": "#857E74", "job": "Dimmed marks and ticks (3:1)", "contrast_ground": 4.41, "contrast_d1": 3.3},
+   "ink4": {"value": "#857E74", "job": "Dimmed marks (3:1); text only when disabled (below 4.5:1)", "contrast_ground": 4.41, "contrast_d1": 3.3},
    "rule": {"value": "#3A3631", "job": "Hairline dividers (decoration only, never text)", "contrast_ground": 1.48, "contrast_d1": 1.1},
    "d1": {"value": "#28322F", "job": "Range band, 1 hop", "contrast_ground": 1.34, "contrast_d1": null},
    "d2": {"value": "#232A28", "job": "Range band, 2 hops", "contrast_ground": 1.21, "contrast_d1": 1.11},
@@ -75,7 +75,7 @@
   "rH": "sheet/2 - 10 - 0.075 x sheet",
   "rk": "r0 + (rH - r0) * sqrt(k/H)",
   "neatline": "1.5 outer at inset 0.75, 0.75 inner at inset 7",
-  "ticks": "0.75 px; 1 deg 1.5 px, 5 deg 3 px, 10 deg 4.5 px, 45 deg 6.25 px (spans the neatline gap)",
+  "ticks": "none (retired in CD1.4: bearings carry no data)",
   "north_gap_deg": 14,
   "label_halo_px": 3.5
  },
@@ -99,7 +99,7 @@
   "mark": "course line in the double neatline: magenta change, two legs out"
  },
  "motion_storyboards": {
-  "sounding": "<=1300 ms, once per load, skippable; by ring when >200 plotted",
+  "first_paint": "the plot paints complete; one 200 ms opacity fade on first load, none under reduced motion (the sounding is retired in CD1.4)",
   "course_leg_ms": 90,
   "course_cap_ms": 500,
   "deselect": "half the time",

@@ -67,3 +67,34 @@ What changed across the system:
 - The home hero copy sits in a chart-style title block.
 
 After a second opinion, the motion rules are stricter: a number never counts up, the Plot · List switch does not animate, a one-off Enter selection animates like a click while roving focus never does, and every interaction stays under 300 ms. The one exception is the first-paint sounding (1300 ms, once per load, skippable), which the brief asks for.
+
+## CD1.4: critique and fixes
+
+Same canvas. The critique, both reviews and every change are in [docs/design/CRITIQUE-0.md](../../docs/design/CRITIQUE-0.md). The fixes touched most artboards, so every `cd1.2-*.png` and `cd1.3-*.png` image was exported again from the current canvas. The new artboards are exported as `cd1.4-<artboard>.png`. All images were rendered from the artboard files in headless Chrome (playwright), at each artboard's own size, on 2026-12-04.
+
+| New artboard | What it shows |
+|---|---|
+| `E10g-State-loading` | The explorer while it reads report.json: an empty sheet and one sentence, no progress bar |
+| `E11-Stress-150-1024`, `-night` | A real 150-module report (`large_synthetic(150, 7)`: 157 modules, 149 affected over 5 hops, 58/100 Medium) at 1024 × 700, Day and Night |
+| `Q01-Legibility` | The four line styles in colour and greyscale, both themes; computed WCAG contrast for text and marks; the selected plot with colour removed |
+| `C03-States-completion` | The six states for tree row, plot node, ring label, sector label, text link and finding row, Day and Night |
+| `S04-Not-found-1440` | The site's error page |
+
+What changed across the system:
+- The neatline's degree ticks and the 1300 ms first-paint sounding are gone: they were nautical decoration.
+- The logo and the empty-state icon are ink-only, and the limits box lost its hatched icon: magenta and hatching mean only "this pull request" and "not analysed".
+- The score numeral is 32 px and the score segments use band tints, so the eye goes to the change at the centre, then ring 1, then the score.
+- Ring labels paint above the nodes, and bottom sector labels clear the neatline.
+- "Show tests" is a checkbox, not a pill switch.
+- With tests shown, the basis chips count test links too.
+
+After the second opinion (agree with changes; details in CRITIQUE-0.md):
+- Limitations are printed in full at 1024; the side column scrolls.
+- Hop badges are outlined, so they never read as changed marks.
+- The score method note now matches risk.py: log steps for two factors, linear for four.
+- E10a is redrawn from its golden report, and the E07 table fits.
+- The C01 banner claims nothing a static page cannot know.
+- Course legs are revealed with a clip, so a dashed leg is never drawn solid.
+- The Plot icon is no longer the RSS glyph.
+- "Related tests" replaces "Test impact".
+- Ten notes on the canvas record what is left for C9, C10 and C12.
