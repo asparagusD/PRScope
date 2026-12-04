@@ -1,0 +1,73 @@
+# Critique 1: the design system (C9.6)
+
+Status: done 2026-12-05 · Target: the component lab (`web/lab/`, every page, Day and Night, 1440, 1024 and 390) and `web/src/ui/` · Evidence: `python tools/dev.py shots` (Chrome 158.0.8127.89), the handoff images in `design/screens/`
+
+## Method
+
+- **Shots:** `python tools/dev.py shots`. 36 shots and a contact sheet; the motion contract passed with and without reduced motion.
+- **`/impeccable critique`** ran in two isolated sub-agents:
+  - **Assessment A, design review:** scored against `critique-rubric.md`.
+  - **Assessment B, evidence:** `impeccable detect --json --no-config web/src web/lab`, 18 URL scans (six pages, Day and Night at 1440, Day at 390), and browser checks for console output, overflow, text under 12 px, targets under 24 px and focus visibility.
+  - Impeccable's question step was skipped: CLAUDE.md forbids stopping to ask, and the brief fixes the scope (fix every high and medium finding).
+- **`/impeccable audit`:** scored below from the same evidence.
+- **Own pass at 400 %:** element clips at 4x of every button state, node marks and type, with computed styles. The four line styles at 1x in both themes and in greyscale, with each one's rendered contrast measured against the ground.
+- **Second opinion:** the second-opinion subagent compared the contact sheet and shots with T01, C01, C02, C03, D01 and D02.
+
+Severity:
+- **high:** breaks a rule in CLAUDE.md, the handoff or WCAG AA, or a brief requirement;
+- **medium:** misleads a reader or misrepresents a state;
+- **low:** polish, lab-only, or a deliberate choice.
+
+## Scores
+
+**Critique (Nielsen, Assessment A): 22/32, Good (69 %).** Visibility 3, match 3, control 3, consistency 2, error prevention 3, recognition 3, aesthetic 3, recovery 2. Flexibility and help are n/a for a component catalogue.
+
+Design-specificity verdict: **authored for PRScope.** The basis grammar, the warm paper ground, Plex Condensed and Plex Mono, the neatline and the hop badges belong to no other product. The plain controls are acceptable because the identity lives in the grammar.
+
+**Audit: 15/20, Good.**
+
+| Dimension | Score | Key finding |
+|---|---|---|
+| Accessibility | 2 | Hatch strip under 3:1 (1); 18 px checkbox and switch targets (12); test and changed rows told by slant and colour alone (5, 7) |
+| Performance | 4 | Transform and opacity only, compositor engine; no forced reflow from motion code (C9.4 trace) |
+| Theming | 4 | Tokens throughout; Night is its own table |
+| Responsive | 3 | No sideways scroll at 360–1440; under-sized targets (12) |
+| Implementation integrity | 2 | Several states read the same as others (4, 8, 10); coverage gaps in the lab (3) |
+
+## Findings
+
+| # | Finding | Severity | Fix or reason it stands |
+|---|---|---|---|
+| 1 | The not-analysed underline strip renders at 1.76:1 (Day) and 1.99:1 (Night) against the ground: its 0.75 px hatch lines antialias to grey. Principle 8 asks 3:1 for marks and hatch strokes (own measurement; second opinion) | high | C9.6b: the strip's lines become 1 px on the pixel grid, in the not-analysed stroke |
+| 2 | The heuristic underline and chip-border dots render at 3.20:1 (Day) and 3.77:1 (Night), against 15.4:1 and 11.5:1 for the other bases. Dots every 2.5 px put every other 1 px dot across a pixel boundary, so the weakest basis looks fainter, not just dotted (own measurement; second opinion) | high | C9.6c: 1 px square dots every 3 px on whole pixels (`1 2`, butt caps). This replaces the handoff's 2.5 px pitch, recorded here |
+| 3 | The lab shows Tabs, TreeRow and TableRow in only some states, and never shows a tooltip, popover or toast open, so shots cannot prove them against C01 and C03 (second opinion). The brief for C9.5 asked for every component in every state | high | C9.6d: States gets Tab, Tree row and Table row rows; Surfaces renders the floating surfaces open with `?open=1`, and shots capture it |
+| 4 | An off filter chip (a hidden basis) looks like a disabled one: both have a rule-colour border, no fill and grey text (A F5) | medium | C9.6e: off keeps the 3:1 chip border, and its count is struck through, so hiding is visibly a choice; disabled is unchanged |
+| 5 | Test paths in TreeRow and TableRow are slanted only. There is no square mark and no word "test", and assistive tech hears a bare path (A F2). DIRECTION.md: slant always travels with the square and the word | medium | C9.6f: a test row gets the 8 px test square before the path and a visually hidden "test" |
+| 6 | TreeRow's "4 1 changed" reads as "41 changed" (A F3) | medium | C9.6g: the count takes "modules" for assistive tech and a separator dot before "1 changed" |
+| 7 | A changed TableRow is told by its magenta wash alone: no word, and assistive tech hears nothing (A F4). "Magenta never alone" | medium | C9.6h: a changed row carries the word "changed" in magenta beside its path |
+| 8 | A checked checkbox and an on switch have no hover state: their hover rules apply only when unchecked (own check; second opinion) | medium | C9.6i: checked and on controls take the on-hover fill under the pointer |
+| 9 | A loading checkbox replaces its check with the spinner, so it no longer says whether it is checked (A F7) | medium | C9.6j: the check stays; the spinner follows the label |
+| 10 | A disabled segmented control keeps its selected segment in full ink, so it reads as enabled (A F8) | medium | C9.6k: the selected segment takes the disabled fill and text when the control is disabled |
+| 11 | SearchField uses its label as its placeholder: a long label clips mid-word with no ellipsis, and the lab's States row drops the "/" hint (A F6; second opinion) | medium | C9.6l: the placeholder ends in an ellipsis when clipped and the lab shows the hint in every state. The accessible name already stays (a visually hidden label), checked |
+| 12 | Checkbox and switch rows are 18 px tall at a fine pointer, under WCAG 2.5.8's 24 px (B) | medium | C9.6m: both take a 24 px minimum block size on every pointer (44 px on coarse pointers is unchanged) |
+| 13 | The design-language skill says ring tints are "never behind text panels". The handoff uses the depth tints as control and row state fills (C01–C03; tokens.css "Hover is d2, press d1; rows hover d3") | medium | C9.6n: the skill is corrected to say where tints appear and that they never encode hops outside the plot |
+| 14 | The token sheet's type specimen sets every role in 400, while headings and the score ship in 600 (second opinion) | medium | C9.6n: the specimen shows each role in the weight it ships in |
+| 15 | Control and row state fills borrow the plot's depth tints, so a selected row in the List view may read as "1 hop" (A F1) | low | Stands: C01–C03 specify d1, d2 and d3 for states. C10 checks the list beside the plot; a new state palette would need an ADR |
+| 16 | Token names differ from T01 (`--surface` against `--ground`) (second opinion) | low | Stands: the handoff names are the primitives, `--p-ground` and the rest (C9.2). Components use the semantic layer by rule |
+| 17 | The empty-state glyph is a small double-framed square, while the skill says the neatline frames the plot only (A F9) | low | Stands: drawn in the handoff (C01 "Empty state", ink-only after CD1.4) as the plot's frame shown empty |
+| 18 | The lab's dialog demo asks before a download (A F10) | low | Stands: lab demo content only. C10 decides which actions confirm |
+| 19 | Info and warning banners differ by icon only (A F11; second opinion: acceptable) | low | Stands: C01 draws them so, and each carries its own sentence |
+| 20 | `--control-gap: 6px` and `--radius-segment: 1px` sit off the space and radius scales (A F12) | low | Stands for now: added in C9.3 (6cbc7e4) for the segmented control and label gaps, not traced to a handoff value. Critique 2 (C12.8) brings them onto the scales or records why not |
+| 21 | The motion page is a harness: no change node, badges or dimming, and Interrupt is a ghost button (A F13; second opinion) | low | Stands: it proves the engine, not storyboard 2. C12.3 builds the real course line |
+| 22 | Surfaces: a TitleBlock h1 followed by section h3s skips a level (B) | low | Stands: lab structure; the TitleBlock is the report's h1 in the explorer |
+| 23 | cream-palette, flat-type-hierarchy, em-dash-overuse, straggler (B) | low | False positives: the ground is ADR-0034's; the scale is the handoff's; dashes and the digit row are samples, not prose |
+| 24 | No styled scrollbar visible in headless shots; Banners span the sheet; the 390 States table has no scroll cue (second opinion) | low | Stands, partly unverified: the styled scrollbar has not been seen in a headed browser yet, so C10.7 checks it with the explorer's scrolling side column. Banner width and the table cue are lab layout |
+
+The CLI detector returned `[]` over 69 files with regex rules only, which is an undercount, not a clean result. The parsed-page rules ran in the 18 URL scans.
+
+## What works (kept)
+
+- The basis grammar holds at every size: node outlines stay distinct at 8, 10 and 12 px.
+- Two real theme tables, with Night's own ink and magenta.
+- The focus ring matches §1 on every control: 2 px solid ink at a 2 px offset.
+- Honest small copy, with zero shown.
