@@ -116,3 +116,21 @@ describe('finding 11: a long search label ends in an ellipsis', () => {
     expect(read('../../lab/StateSheet.svelte')).toMatch(/<SearchField[\s\S]*?shortcut[\s\S]*?\/>/);
   });
 });
+
+describe('finding 12: checkbox and switch targets are 24 px or more on every pointer', () => {
+  test('the hit-target token is 24 px (WCAG 2.5.8) beside the 44 px touch one', () => {
+    const props = theme('day');
+    expect(resolve(props, '--hit-target')).toBe('24px');
+    expect(resolve(props, '--hit-target-touch')).toBe('44px');
+  });
+  test('a checkbox label is at least one hit target tall', () => {
+    expect(rule(style('Checkbox.svelte'), '.checkbox')).toContain(
+      'min-block-size: var(--hit-target)',
+    );
+  });
+  test('the switch button reaches the hit target through its ::before', () => {
+    const css = style('Switch.svelte');
+    expect(rule(css, '.track::before')).toMatch(/inset-block: calc\([^;]*var\(--hit-target\)/);
+    expect(css).toMatch(/@media \(pointer: coarse\)[\s\S]*\.track::before[^}]*--hit-target-touch/);
+  });
+});

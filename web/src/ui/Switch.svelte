@@ -71,6 +71,16 @@
       background-color var(--duration-hover) var(--easing-hover);
   }
 
+  /* The button is the only target (the text is a label by id, not a <label>): its hit area
+     reaches 24 px on every pointer and 44 px on a coarse one (WCAG 2.5.8). It is placed from
+     the padding box, inside the 1 px border, hence the extra hairline. */
+  .track::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block: calc((var(--switch-height) - var(--hit-target)) / 2 - var(--border-hairline));
+  }
+
   .thumb {
     position: absolute;
     inset-block-start: var(--switch-inset);
@@ -129,6 +139,12 @@
   @media (pointer: coarse) {
     .switch {
       min-block-size: var(--control-height-touch);
+    }
+
+    .track::before {
+      inset-block: calc(
+        (var(--switch-height) - var(--hit-target-touch)) / 2 - var(--border-hairline)
+      );
     }
   }
 

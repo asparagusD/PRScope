@@ -49,6 +49,8 @@
     line-height: var(--type-small-line);
     color: var(--text);
     cursor: pointer;
+    /* WCAG 2.5.8: the label is the target, at least 24 px tall on every pointer. */
+    min-block-size: var(--hit-target);
   }
 
   .box {
