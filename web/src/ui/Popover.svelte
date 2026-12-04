@@ -1,0 +1,104 @@
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+  import type { Attachment } from 'svelte/attachments';
+  import Button from './Button.svelte';
+  import type { IconName } from './Icon.svelte';
+  import { edgeGap, place } from './position';
+
+  interface Props {
+    /** The trigger's words; with `variant="icon"` its accessible name. */
+    label: string;
+    variant?: 'secondary' | 'ghost' | 'icon';
+    icon?: IconName;
+    /** The surface's heading, e.g. "Filter by basis". */
+    title: string;
+    open?: boolean;
+    children: Snippet;
+  }
+
+  let {
+    label,
+    variant = 'secondary',
+    icon,
+    title,
+    open = $bindable(false),
+    children,
+  }: Props = $props();
+
+  const id = $props.id();
+  let invoker: HTMLElement | null = null;
+
+  /** Native auto popover: Escape and a click outside close it, focus returns to the trigger. */
+  const surface: Attachment<HTMLElement> = (node) => {
+    invoker = document.querySelector<HTMLElement>(`[popovertarget="${CSS.escape(id)}"]`);
+    const ontoggle = (event: Event) => {
+      open = (event as ToggleEvent).newState === 'open';
+      if (!open || !invoker) return;
+      const spot = place(
+        invoker.getBoundingClientRect(),
+        node.getBoundingClientRect(),
+        { width: innerWidth, height: innerHeight },
+        'bottom',
+        'start',
+        edgeGap(),
+      );
+      node.style.top = `${spot.top}px`;
+      node.style.left = `${spot.left}px`;
+      node.dataset['side'] = spot.side;
+    };
+    node.addEventListener('toggle', ontoggle);
+    return () => node.removeEventListener('toggle', ontoggle);
+  };
+</script>
+
+<!-- popovertarget works without JavaScript; the script only places the surface. -->
+<Button
+  {variant}
+  {icon}
+  label={variant === 'icon' ? label : undefined}
+  popovertarget={id}
+  aria-expanded={open}
+>
+  {label}
+</Button>
+<div
+  {id}
+  class="popover"
+  popover="auto"
+  role="dialog"
+  aria-labelledby="{id}-title"
+  {@attach surface}
+>
+  <h2 class="title" id="{id}-title">{title}</h2>
+  {@render children()}
+</div>
+
+<style>
+  .popover {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    inline-size: min(var(--popover-width), calc(100vw - 2 * var(--space-8)));
+    max-block-size: calc(100vh - 2 * var(--space-8));
+    overflow: auto;
+    padding: var(--space-12) var(--popover-pad-inline);
+    border: var(--border-hairline) solid var(--border-control);
+    border-radius: var(--radius-surface);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow), var(--edge);
+    color: var(--text);
+  }
+
+  .title {
+    margin: 0 0 var(--control-gap);
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-line);
+    font-weight: var(--weight-semibold);
+  }
+
+  @media (forced-colors: active) {
+    .popover {
+      border-color: CanvasText;
+    }
+  }
+</style>

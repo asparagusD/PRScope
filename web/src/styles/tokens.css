@@ -201,6 +201,8 @@
   --surface-raised: var(--p-raised);
   --text: var(--p-ink);
   --text-secondary: var(--p-ink-3);
+  /* Running copy under a title (dialogs, empty states, banners): ink2 (C01). */
+  --text-body: var(--p-ink-2);
   --text-disabled: var(--p-ink-4);
   --rule: var(--p-rule);
   --border-control: var(--p-ink-2);
@@ -388,6 +390,7 @@
     --surface-raised: Canvas;
     --text: CanvasText;
     --text-secondary: CanvasText;
+    --text-body: CanvasText;
     --text-disabled: GrayText;
     --rule: CanvasText;
     --border-control: ButtonText;

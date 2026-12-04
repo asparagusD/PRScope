@@ -127,7 +127,7 @@ const MARK_GROUNDS = [
   '--ring-3',
   '--ring-4',
 ];
-const TEXT = ['--text', '--text-secondary', '--pull-request'];
+const TEXT = ['--text', '--text-secondary', '--text-body', '--pull-request'];
 const MARKS = [
   '--mark',
   '--mark-dimmed',

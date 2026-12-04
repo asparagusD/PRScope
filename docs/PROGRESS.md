@@ -138,7 +138,16 @@ Time: planned 8 / actual —
   - **b, fonts (ADR-0039):**
     - Six Plex faces, subset to 205 characters (Basic Latin and Latin-1, unhinted) and renamed (OFL Reserved Font Name). They come from hash-pinned npm tarballs that are never installed, because IBM's packages run telemetry on postinstall. `web/.npmrc` sets `ignore-scripts=true`.
     - 68,608 B raw, 91,484 B as base64 inlined; the OFL notice is an HTML comment in every page head; chrome-devtools shows no request but the file and its `data:` fonts.
-- [ ] C9.3 mark grammar + primitives
+- [x] C9.3 mark grammar + primitives.
+  - **a, marks (6cbc7e4):** LineStyle, Hatch, NodeMark, BasisChip, HopNumeral, LevelMark, PathLabel and the Key, built from the same marks. Node outlines follow D01's drawn values (whole dashes; dots = floor(perimeter / 4), at least 6), not the summary's round(perimeter / 3.2).
+  - **b, controls (a30aa1c):** Button, SegmentedControl, Tabs (APG, automatic activation), SearchField ("/" and Escape), Checkbox, Switch and FilterChip in six states, 44 px on coarse pointers, forced colours checked.
+  - **c, surfaces:** Tooltip, Popover (native, works without JS), Dialog (native modal), Toast, Banner, TableRow, TreeRow, CodeLine, CautionsBox (refuses an empty list), TitleBlock, EmptyState and scrollbar styling.
+  - Every component renders with svelte/server; report strings are text with visible escapes for control, bidi and zero-width characters.
+  - break-ui (lab `?data=worst`): fixed a path clipped before the webfont loaded, an empty path that vanished, two-digit hop badges, a disabled tab that looked unselected, forced-colours text lost on its backplate, a collapsed table path column, a wrapped "via" path, orphaned metadata separators and a right-to-left title that reversed its escapes.
+  - **Follow-ups:**
+    - C9.4: enter and exit motion for tooltip, popover, dialog and toast.
+    - C9.5: the C9.2 token sheet's Type rows overflow the lab at 360 px.
+    - C10: below about 480 px a four-column TableRow leaves the via column under the 5-character floor; the sub-1024 layout is the list, so the explorer never draws it there.
 - [ ] C9.4 motion language
 - [ ] C9.5 lab + shots + design-language skill
 - [ ] C9.6 critique 1

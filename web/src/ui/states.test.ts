@@ -19,6 +19,22 @@ const INTERACTIVE = [
   'FilterChip.svelte',
 ];
 
+/** Rows: hover, press and selection are fills; focus is the inset ring; no disabled state
+ *  exists for them (C03: "a filtered-out package is hidden, never greyed"). */
+const ROWS = ['TableRow.svelte', 'TreeRow.svelte'];
+
+describe.each(ROWS)('%s styles its row states', (file) => {
+  const css = style(read(`./${file}`));
+  test('hover (fine pointers), press, selected and an inset focus ring', () => {
+    expect(css).toMatch(/@media \(hover: hover\) and \(pointer: fine\)\s*\{[\s\S]*:hover/);
+    expect(css).toMatch(/:active[^{]*\{[^}]*var\(--row-press-fill\)/);
+    expect(css).toMatch(/\.selected\s*\{[^}]*var\(--row-selected-fill\)/);
+    expect(css).toMatch(
+      /:focus-visible\s*\{[^}]*outline-offset: calc\(-1 \* var\(--focus-width\)\)/,
+    );
+  });
+});
+
 describe.each(INTERACTIVE)('%s styles every state', (file) => {
   const css = style(read(`./${file}`));
 

@@ -99,7 +99,9 @@
       <li>
         <span class="note">{item.note}</span>
         <span class="cell"><PathLabel path={item.path} test={item.test} fit /></span>
-        <span class="cell narrow"><PathLabel path={item.path} test={item.test} max={24} /></span>
+        <span class="cell narrow">
+          <PathLabel path={item.path} test={item.test} max={24} fit />
+        </span>
       </li>
     {/each}
   </ul>

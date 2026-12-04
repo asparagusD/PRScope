@@ -90,3 +90,6 @@ export const titles: { demo: TitleItem; worst: TitleItem[] } = {
     { title: `${hebrew} ${arabic} ${cp(0x202e)}gnp.exe`, meta: ['right-to-left and bidi'] },
   ],
 };
+
+/** A source line with markup, a tab and a right-to-left override: shown as text and escapes. */
+export const code = `x = "<script>alert(1)</script>"	# ${cp(0x202e)}gnp.exe`;

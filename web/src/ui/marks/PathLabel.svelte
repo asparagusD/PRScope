@@ -33,19 +33,25 @@
   /** Mono type: every character has one advance, so the width gives the character budget. */
   const fitToWidth: Attachment<HTMLElement> = (node) => {
     if (typeof ResizeObserver === 'undefined') return;
-    const probe = node.querySelector<HTMLElement>('[data-probe]');
-    if (!probe) return;
-    const observer = new ResizeObserver(() => {
-      const advance = probe.getBoundingClientRect().width / 10;
+    const context = document.createElement('canvas').getContext('2d');
+    if (!context) return;
+    const measure = () => {
+      // The label's own face, read again after the webfont arrives.
+      context.font = getComputedStyle(node).font;
+      const advance = context.measureText('0000000000').width / 10;
       if (advance <= 0) return;
-      const chars = Math.floor(node.clientWidth / advance);
+      // clientWidth rounds down to whole pixels, which would cut a path that just fits.
+      const chars = Math.floor((node.getBoundingClientRect().width + 1) / advance);
       const total = graphemes(shown).length;
       measured = chars >= total ? undefined : Math.max(MIN_PATH_CHARS, chars);
-    });
-    // The probe changes size when the webfont arrives, so the budget is measured again then.
+    };
+    const observer = new ResizeObserver(measure);
     observer.observe(node);
-    observer.observe(probe);
-    return () => observer.disconnect();
+    document.fonts?.addEventListener('loadingdone', measure);
+    return () => {
+      observer.disconnect();
+      document.fonts?.removeEventListener('loadingdone', measure);
+    };
   };
 </script>
 
@@ -56,18 +62,12 @@
   {@attach fit && fitToWidth}
 >
   <span class="shown" aria-hidden={parts.truncated ? 'true' : undefined}>
-    {#each segments as segment, i (i)}<span class="dir"><bdi>{segment}</bdi>/</span>{/each}<span
-      class="base"
-    >
-      <bdi>{parts.base}</bdi>
+    {#each segments as segment, i (i)}<span class="dir">
+        <bdi dir="ltr">{segment}</bdi>/
+      </span>{/each}<span class="base">
+      <bdi dir="ltr">{parts.base}</bdi>
     </span>
-  </span>{#if parts.truncated}<VisuallyHidden>{shown}</VisuallyHidden>{/if}{#if fit}<span
-      class="probe"
-      data-probe
-      aria-hidden="true"
-    >
-      0000000000
-    </span>{/if}
+  </span>{#if parts.truncated}<VisuallyHidden>{shown}</VisuallyHidden>{/if}
 </span>
 
 <style>
@@ -86,7 +86,6 @@
 
   .fit {
     display: block;
-    position: relative;
   }
 
   .test {
@@ -104,13 +103,5 @@
 
   .strong .base {
     font-weight: var(--weight-medium);
-  }
-
-  /* Measures one character advance in the label's own face; never visible. */
-  .probe {
-    position: absolute;
-    visibility: hidden;
-    white-space: pre;
-    inset-inline-start: 0;
   }
 </style>

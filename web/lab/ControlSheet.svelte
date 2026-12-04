@@ -187,7 +187,7 @@
     color: var(--text-secondary);
   }
 
-  @media (max-width: 767px) {
+  @media (max-width: 1023px) {
     table {
       display: block;
       overflow-x: auto;

@@ -4544,6 +4544,11 @@
       "purpose": "Lab sheet for the mark grammar: line styles at 1x and 2x, node marks in every state, chips, numerals, levels, path labels (demo or worst case) and the Key"
     },
     {
+      "id": "web/lab/SurfaceSheet.svelte",
+      "layer": "web",
+      "purpose": "Lab sheet for surfaces and feedback: title blocks and table rows (demo or worst case), tree rows, code lines, tooltip, popover, dialog, toast, banners, cautions box, empty state and a scrolling region"
+    },
+    {
       "id": "web/lab/TokenSheet.svelte",
       "layer": "web",
       "purpose": "Lab token sheet: every semantic colour, the four basis patterns, the type scale and the space scale, drawn from tokens only"
@@ -4551,7 +4556,7 @@
     {
       "id": "web/lab/fixtures.ts",
       "layer": "web",
-      "purpose": "Lab data: demo paths and titles from the 3541022 report, and break-ui worst cases (765-character path, dots, right-to-left, control characters, markup, empty, emoji)"
+      "purpose": "Lab data: demo paths and titles from the 3541022 report, and break-ui worst cases (765-character path, dots, right-to-left, control characters, markup, empty title, emoji title, a source line with markup and bidi)"
     },
     {
       "id": "web/lab/index.html",
@@ -4708,6 +4713,14 @@
       ]
     },
     {
+      "id": "web/src/ui/Banner.svelte",
+      "layer": "web",
+      "purpose": "Info or warning banner, icon and words only, claiming only what the page knows",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
       "id": "web/src/ui/Button.svelte",
       "layer": "web",
       "purpose": "Button primitive: primary, secondary, ghost and icon, with hover, press, focus, disabled and loading (presses ignored while busy)",
@@ -4716,9 +4729,35 @@
       ]
     },
     {
+      "id": "web/src/ui/CautionsBox.svelte",
+      "layer": "web",
+      "purpose": "The limits box: every limitation printed in full, never collapsed; refuses an empty list"
+    },
+    {
       "id": "web/src/ui/Checkbox.svelte",
       "layer": "web",
       "purpose": "Native checkbox drawn to the handoff, with hover, press, focus, disabled and loading",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/CodeLine.svelte",
+      "layer": "web",
+      "purpose": "A source line with its number, as text with visible escapes, plain or highlighted"
+    },
+    {
+      "id": "web/src/ui/Dialog.svelte",
+      "layer": "web",
+      "purpose": "Native modal dialog: named and described, scrim backdrop, Escape and focus return from the browser",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/EmptyState.svelte",
+      "layer": "web",
+      "purpose": "Empty-state block: an ink-only empty sheet, a heading and one sentence",
       "modules": [
         "svelte"
       ]
@@ -4732,6 +4771,14 @@
       "id": "web/src/ui/Icon.svelte",
       "layer": "web",
       "purpose": "The 1 px icon family on a 16 px grid (copy, close, plot, list, search, check, chevrons, info, warning), ink only"
+    },
+    {
+      "id": "web/src/ui/Popover.svelte",
+      "layer": "web",
+      "purpose": "Native auto popover with its trigger button (works without JS); placed below or above the trigger; Escape and outside clicks close it",
+      "modules": [
+        "svelte"
+      ]
     },
     {
       "id": "web/src/ui/SearchField.svelte",
@@ -4760,12 +4807,46 @@
       ]
     },
     {
+      "id": "web/src/ui/TableRow.svelte",
+      "layer": "web",
+      "purpose": "Dependent row: path, hops, basis chip and via file:line; hover, press, selected, changed (magenta wash) and focus; Enter and Space select"
+    },
+    {
       "id": "web/src/ui/Tabs.svelte",
       "layer": "web",
       "purpose": "APG tabs with automatic activation: roving tabindex, wrapping arrows, Home and End, disabled tabs skipped, counts and loading",
       "modules": [
         "svelte"
       ]
+    },
+    {
+      "id": "web/src/ui/TitleBlock.svelte",
+      "layer": "web",
+      "purpose": "The page's title block: mark, title (two lines at most, LTR, escaped), metadata that wraps and is never cut, and actions",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/Toast.svelte",
+      "layer": "web",
+      "purpose": "A polite status region with one toast that leaves after the hold time, paused while hovered, focused or the page is hidden",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/Tooltip.svelte",
+      "layer": "web",
+      "purpose": "Tooltip on a manual popover: shown after the token delay on hover (at once for neighbours) and on focus, hidden on leave, blur and Escape; text only",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/TreeRow.svelte",
+      "layer": "web",
+      "purpose": "Treeitem row for the List view: level, expanded state, counts, changed count in magenta; arrows open and close"
     },
     {
       "id": "web/src/ui/VisuallyHidden.svelte",
@@ -4899,12 +4980,45 @@
       ]
     },
     {
+      "id": "web/src/ui/position.test.ts",
+      "layer": "web",
+      "purpose": "Unit tests: tooltip centring, flipping below, clamping, and popover alignment near the viewport edge",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/ui/position.ts",
+      "layer": "web",
+      "purpose": "Places a floating surface beside its trigger inside the viewport (flip and clamp), and reads px and ms tokens for JS"
+    },
+    {
       "id": "web/src/ui/states.test.ts",
       "layer": "web",
-      "purpose": "Source scan: every interactive component styles hover (fine pointers), press, disabled, loading and a 44 px touch size; base.css draws focus and reduced motion",
+      "purpose": "Source scan: every control styles hover (fine pointers), press, disabled, loading and a 44 px touch size; rows style hover, press, selected and an inset focus ring; base.css draws focus and reduced motion",
       "modules": [
         "node:fs",
         "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/ui/surfaces.ssr.test.ts",
+      "layer": "web",
+      "purpose": "Server render test: every surface renders with svelte/server and escapes report strings",
+      "modules": [
+        "svelte",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/ui/surfaces.test.ts",
+      "layer": "web",
+      "purpose": "Component tests: tooltip, popover, dialog, toast, banners, table and tree rows, code lines, cautions, title block and empty state; roles, keyboard and escaping",
+      "modules": [
+        "@testing-library/svelte",
+        "@testing-library/user-event",
+        "svelte",
         "vitest"
       ]
     },
@@ -10288,6 +10402,11 @@
     },
     {
       "from": "web/lab/Lab.svelte",
+      "to": "web/lab/SurfaceSheet.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
       "to": "web/lab/TokenSheet.svelte",
       "kind": "js"
     },
@@ -10347,6 +10466,81 @@
       "kind": "js"
     },
     {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/lab/fixtures.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/Banner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/CautionsBox.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/Checkbox.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/CodeLine.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/Dialog.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/EmptyState.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/Popover.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/SegmentedControl.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/TableRow.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/TitleBlock.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/Toast.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/Tooltip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/TreeRow.svelte",
+      "kind": "js"
+    },
+    {
       "from": "web/lab/main.ts",
       "to": "web/lab/Lab.svelte",
       "kind": "js"
@@ -10392,6 +10586,11 @@
       "kind": "js"
     },
     {
+      "from": "web/src/ui/Banner.svelte",
+      "to": "web/src/ui/Icon.svelte",
+      "kind": "js"
+    },
+    {
       "from": "web/src/ui/Button.svelte",
       "to": "web/src/ui/Icon.svelte",
       "kind": "js"
@@ -10402,6 +10601,11 @@
       "kind": "js"
     },
     {
+      "from": "web/src/ui/CautionsBox.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/ui/Checkbox.svelte",
       "to": "web/src/ui/Icon.svelte",
       "kind": "js"
@@ -10409,6 +10613,16 @@
     {
       "from": "web/src/ui/Checkbox.svelte",
       "to": "web/src/ui/Spinner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/CodeLine.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/EmptyState.svelte",
+      "to": "web/src/ui/text.ts",
       "kind": "js"
     },
     {
@@ -10424,6 +10638,21 @@
     {
       "from": "web/src/ui/FilterChip.svelte",
       "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Popover.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Popover.svelte",
+      "to": "web/src/ui/Icon.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Popover.svelte",
+      "to": "web/src/ui/position.ts",
       "kind": "js"
     },
     {
@@ -10457,8 +10686,68 @@
       "kind": "js"
     },
     {
+      "from": "web/src/ui/TableRow.svelte",
+      "to": "web/src/ui/marks/BasisChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/TableRow.svelte",
+      "to": "web/src/ui/marks/HopNumeral.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/TableRow.svelte",
+      "to": "web/src/ui/marks/PathLabel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/TableRow.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/ui/Tabs.svelte",
       "to": "web/src/ui/Spinner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/TitleBlock.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Toast.svelte",
+      "to": "web/src/ui/Icon.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Toast.svelte",
+      "to": "web/src/ui/position.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Toast.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Tooltip.svelte",
+      "to": "web/src/ui/position.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Tooltip.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/TreeRow.svelte",
+      "to": "web/src/ui/Icon.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/TreeRow.svelte",
+      "to": "web/src/ui/marks/PathLabel.svelte",
       "kind": "js"
     },
     {
@@ -10749,6 +11038,121 @@
     {
       "from": "web/src/ui/marks/marks.test.ts",
       "to": "web/src/ui/marks/geometry.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/position.test.ts",
+      "to": "web/src/ui/position.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.ssr.test.ts",
+      "to": "web/src/ui/Banner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.ssr.test.ts",
+      "to": "web/src/ui/CautionsBox.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.ssr.test.ts",
+      "to": "web/src/ui/CodeLine.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.ssr.test.ts",
+      "to": "web/src/ui/Dialog.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.ssr.test.ts",
+      "to": "web/src/ui/EmptyState.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.ssr.test.ts",
+      "to": "web/src/ui/Popover.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.ssr.test.ts",
+      "to": "web/src/ui/TableRow.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.ssr.test.ts",
+      "to": "web/src/ui/TitleBlock.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.ssr.test.ts",
+      "to": "web/src/ui/Toast.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.ssr.test.ts",
+      "to": "web/src/ui/Tooltip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.ssr.test.ts",
+      "to": "web/src/ui/TreeRow.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.test.ts",
+      "to": "web/src/ui/Banner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.test.ts",
+      "to": "web/src/ui/CautionsBox.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.test.ts",
+      "to": "web/src/ui/CodeLine.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.test.ts",
+      "to": "web/src/ui/Dialog.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.test.ts",
+      "to": "web/src/ui/EmptyState.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.test.ts",
+      "to": "web/src/ui/Popover.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.test.ts",
+      "to": "web/src/ui/TableRow.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.test.ts",
+      "to": "web/src/ui/TitleBlock.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.test.ts",
+      "to": "web/src/ui/Toast.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.test.ts",
+      "to": "web/src/ui/Tooltip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.test.ts",
+      "to": "web/src/ui/TreeRow.svelte",
       "kind": "js"
     },
     {
