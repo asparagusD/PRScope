@@ -843,6 +843,9 @@
         "prscope.reporting.imports",
         "prscope.reporting.markdown",
         "prscope.reporting.report_json",
+        "prscope.reporting.text",
+        "prscope.reporting.text.terminal",
+        "prscope.reporting.validate",
         "prscope.reporting.why",
         "re",
         "sys",
@@ -1367,6 +1370,27 @@
         "__future__",
         "__future__.annotations",
         "string"
+      ]
+    },
+    {
+      "id": "src/prscope/reporting/validate.py",
+      "layer": "reporting",
+      "purpose": "Strict report.json validator for the privileged publisher: size and depth before parsing, strict JSON, the field table, cross-field rules; typed problems with JSON pointers, never raises",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "json",
+        "prscope.model.basis",
+        "prscope.model.paths",
+        "prscope.model.policy",
+        "prscope.model.report_schema",
+        "prscope.model.report_schema.pattern",
+        "prscope.model.risk",
+        "re",
+        "typing"
       ]
     },
     {
@@ -1915,6 +1939,25 @@
       ]
     },
     {
+      "id": "tests/integration/test_report_contract.py",
+      "layer": "tests",
+      "purpose": "Every catalogue fixture's report.json, as written, passes the strict validator",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "prscope.pipeline",
+        "prscope.pipeline.analyze",
+        "prscope.reporting",
+        "prscope.reporting.report_json",
+        "prscope.reporting.validate",
+        "prscope.reporting.validate.check",
+        "pytest",
+        "support.catalogue",
+        "support.repo_builder"
+      ]
+    },
+    {
       "id": "tests/integration/test_resolution_fixtures.py",
       "layer": "tests",
       "purpose": "Tests that every record of the absolute, external-lookalike, missing-module and relative fixtures, parsed from git, resolves to exactly the catalogue's rows",
@@ -2200,6 +2243,19 @@
         "support.goldens",
         "support.goldens.cli",
         "support.repo_builder"
+      ]
+    },
+    {
+      "id": "tests/test_cli_validate.py",
+      "layer": "tests",
+      "purpose": "prscope validate: exit 0 when valid, 2 with one escaped line per problem, usage error on an unreadable file",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "json",
+        "pathlib",
+        "subprocess",
+        "sys"
       ]
     },
     {
@@ -2901,6 +2957,27 @@
         "prscope.reporting.text.markdown_code",
         "prscope.reporting.text.terminal",
         "pytest"
+      ]
+    },
+    {
+      "id": "tests/unit/reporting/test_validate.py",
+      "layer": "tests",
+      "purpose": "Validator tests: the brief's hostile reports, hostile JSON, a never-raises property and a mutation corpus over the worked-example golden",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "copy",
+        "hypothesis",
+        "hypothesis.given",
+        "hypothesis.strategies",
+        "json",
+        "pathlib",
+        "prscope.model.policy",
+        "prscope.reporting.validate",
+        "prscope.reporting.validate.check",
+        "pytest",
+        "typing"
       ]
     },
     {
@@ -3908,6 +3985,16 @@
     },
     {
       "from": "src/prscope/cli.py",
+      "to": "src/prscope/reporting/text.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/reporting/validate.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
       "to": "src/prscope/reporting/why.py",
       "kind": "python"
     },
@@ -4787,6 +4874,41 @@
       "kind": "python"
     },
     {
+      "from": "src/prscope/reporting/validate.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/validate.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/validate.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/validate.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/validate.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/validate.py",
+      "to": "src/prscope/model/report_schema.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/validate.py",
+      "to": "src/prscope/model/risk.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/reporting/why.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -5613,6 +5735,36 @@
     },
     {
       "from": "tests/integration/test_removed_modules.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
+      "from": "tests/integration/test_report_contract.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_report_contract.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_report_contract.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_report_contract.py",
+      "to": "src/prscope/reporting/report_json.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_report_contract.py",
+      "to": "src/prscope/reporting/validate.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_report_contract.py",
       "to": "tests/conftest.py",
       "kind": "fixture"
     },
@@ -7334,6 +7486,31 @@
     {
       "from": "tests/unit/reporting/test_text.py",
       "to": "src/prscope/reporting/text.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_validate.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_validate.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_validate.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_validate.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_validate.py",
+      "to": "src/prscope/reporting/validate.py",
       "kind": "python"
     },
     {

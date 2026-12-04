@@ -21,8 +21,8 @@ from typing import NoReturn
 from prscope import __version__
 from prscope.git import runner
 from prscope.model.paths import RepoPath
-from prscope.model.policy import DEFAULT_INGEST
-from prscope.model.report_schema import REPOSITORY_CAP, REPOSITORY_PATTERN
+from prscope.model.policy import DEFAULT_INGEST, DEFAULT_REPORT
+from prscope.model.report_schema import REPOSITORY_CAP, REPOSITORY_PATTERN, SCHEMA_VERSION
 from prscope.pipeline import (
     AnalyzeRequest,
     NotAPythonFile,
@@ -38,8 +38,9 @@ from prscope.reporting import changes as changes_output
 from prscope.reporting import explain_risk as explain_output
 from prscope.reporting import graph as graph_output
 from prscope.reporting import imports as imports_output
-from prscope.reporting import markdown, report_json
+from prscope.reporting import markdown, report_json, validate
 from prscope.reporting import why as why_output
+from prscope.reporting.text import terminal
 
 EXIT_OK, EXIT_INTERNAL_ERROR, EXIT_USAGE = 0, 1, 2
 OBJECT_ID = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
@@ -131,7 +132,29 @@ def _parser() -> _Parser:
     explain.add_argument("--head", type=_object_id, required=True, help="head commit id")
     explain.add_argument("--config", type=Path, help="local use: [tool.prscope] from this file")
     explain.add_argument("--debug", action="store_true", help="print a traceback on failure")
+    check = commands.add_parser("validate", help="check a report.json against schema 1.0")
+    check.add_argument("file", type=Path, help="the report.json to check")
     return parser
+
+
+def _validate(args: argparse.Namespace) -> int:
+    """Exit 0 when the report is valid, 2 when it is not (invalid input, A17)."""
+    limit = DEFAULT_REPORT.max_report_read_bytes
+    try:
+        with args.file.open("rb") as handle:
+            raw = handle.read(limit + 1)  # one byte over is enough to refuse the size
+    except OSError:
+        sys.stderr.write("prscope: error: the report file cannot be read\n")
+        return EXIT_USAGE
+    result = validate.check(raw)
+    if result.valid:
+        sys.stdout.write(f"valid: report.json schema {SCHEMA_VERSION}\n")
+        return EXIT_OK
+    for problem in result.problems:
+        where = terminal(problem.pointer) or "(document)"
+        sys.stdout.write(f"{where}: {problem.code}: {problem.message}\n")
+    sys.stdout.write(f"invalid: {len(result.problems)} problem(s)\n")
+    return EXIT_USAGE
 
 
 def _explain_risk(args: argparse.Namespace) -> int:
@@ -258,6 +281,8 @@ def _why(args: argparse.Namespace) -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
+    if args.command == "validate":  # reads one file; no repository, no git
+        return _validate(args)
     if not args.repo.is_dir():
         parser.error("--repo: not a directory")
     # The only environment read for git: PATH and SYSTEMROOT, nothing else (ADR-0018).

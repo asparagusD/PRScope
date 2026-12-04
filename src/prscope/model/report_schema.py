@@ -73,10 +73,11 @@ REPOSITORY_PATTERN = "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$"
 # A repo-relative POSIX path: no leading "/", no "\", no control character, no empty, "."
 # or ".." segment (model/paths.py). The validator applies RepoPath's own rule as well.
 PATH_PATTERN = r"^(?!\.\.?(/|$))(?!.*/\.\.?(/|$))[^/\\\x00-\x1f]+(/[^/\\\x00-\x1f]+)*$"
+ROOT_PATTERN = r"^(\.|" + PATH_PATTERN[1:-1] + ")$"  # a source root: a path, or "."
 WORD_PATTERN = "^[a-z0-9_-]+$"
 DIGITS_PATTERN = "^(0|[1-9][0-9]{0,15})$"
 
-TextKind = Literal["text", "path", "sha", "repository", "word", "digits"]
+TextKind = Literal["text", "path", "root", "sha", "repository", "word", "digits"]
 Order = Literal["none", "sorted-unique"]
 
 
@@ -353,7 +354,7 @@ REPORT = Record(
                     ("changed_in_pr", Flag()),
                     ("changed_keys", Seq(Text(KEY_CAP), 64, "sorted-unique")),
                     ("projects", Seq(Text(KEY_CAP), 64, "sorted-unique")),
-                    ("roots", Seq(PATH, 64)),
+                    ("roots", Seq(Text(PATH_CAP, "root"), 64)),
                     (
                         "source",
                         Text(WORD_CAP, enum=("cli", "defaults", "merge-base:pyproject.toml")),
@@ -458,6 +459,7 @@ SCHEMA_GAPS = (
 
 _PATTERNS: dict[TextKind, str] = {
     "path": PATH_PATTERN,
+    "root": ROOT_PATTERN,
     "sha": SHA_PATTERN,
     "repository": REPOSITORY_PATTERN,
     "word": WORD_PATTERN,
