@@ -2188,6 +2188,25 @@
       ]
     },
     {
+      "id": "tests/integration/test_large.py",
+      "layer": "tests",
+      "purpose": "SPEC §11 case 16: a 2,000-module synthetic repository analyses in under 20 s, and two runs give byte-identical report.json",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "json",
+        "pathlib",
+        "prscope.pipeline",
+        "prscope.pipeline.analyze",
+        "prscope.reporting",
+        "prscope.reporting.report_json",
+        "support.repo_builder",
+        "support.repo_builder.build",
+        "support.repo_builder.large_synthetic",
+        "time"
+      ]
+    },
+    {
       "id": "tests/integration/test_parse_stage.py",
       "layer": "tests",
       "purpose": "Tests the parse stage over git snapshots: each distinct blob parsed once across base and head, a syntax error leaves other outcomes intact, refused files skipped, byte budget, only",
@@ -6473,6 +6492,26 @@
       "from": "tests/integration/test_index_fixtures.py",
       "to": "tests/conftest.py",
       "kind": "fixture"
+    },
+    {
+      "from": "tests/integration/test_large.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_large.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_large.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_large.py",
+      "to": "src/prscope/reporting/report_json.py",
+      "kind": "python"
     },
     {
       "from": "tests/integration/test_parse_stage.py",

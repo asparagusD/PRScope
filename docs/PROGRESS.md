@@ -188,7 +188,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 - ~~Decide the basis of Python 3.15 explicit lazy imports (PEP 810) with an ADR before C7.1 (carried from C6; see the entry below).~~ Done in C7.0: ADR-0024.
 - ~~Add ADR-0007's bulk-added-files fixture (a PR cannot push real importers out of the parse budget with added files) before C7.G.~~ Done in C8.0 (`tests/integration/test_bulk_added_files.py`), with a fix to the parse order.
 - `test_builder_leaves_nothing_outside_its_directory` compares the whole system temp directory, so another application's file can fail it (DEBUG_LOG, C7.G). Narrow it to what git or the builder could write, by an explicit rule, not by loosening.
-- Write `tests/integration/test_large.py` (SPEC §11 case 16, marker `slow`) before C13.2; G4 measured it with a scratch script.
+- ~~Write `tests/integration/test_large.py`~~ done in C8.G (no `slow` marker: about 13 s with the build).
 - Optional: `prscope why --trace` for the C6 debug ladder (frontier hop by hop, chosen predecessor).
 - ~~`bad-root` for a configured root missing from both snapshots.~~ Done in C7.5a.
 - ~~Emit `roots-suspect` (ADR-0015, IR §2) before C7.4.~~ Done between C7.3 and C7.4: `build_graph` emits one per reason (`no-internal-edges`, `nested-src`, `possibly-internal`); thresholds are fixed `GraphPolicy` values; a match is a file importing a strongly matched name (IR §2). Still open from C5.2: `bad-root` for a configured root missing from both snapshots (needs C7.5's configured roots), `excluded-target`, and the symlink or submodule note on imports.

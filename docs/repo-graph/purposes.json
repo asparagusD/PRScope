@@ -223,6 +223,7 @@
   "tests/integration/test_gate_g5.py": "Gate G5: adding an importer of a changed module never lowers the score on generated repositories; byte-identical report.json across runs and hash seeds; forbidden-wording scan of src and rendered outputs; SPEC F4 relation and basis on every test entry",
   "tests/integration/test_graph_fixtures.py": "Tests that the cycle fixture's head graph, built from git, has exactly the catalogue's edges and components",
   "tests/integration/test_index_fixtures.py": "Tests that the head module index of each resolution fixture (src-layout, init-packages, namespace-packages, monorepo-two-projects), read from git, equals its catalogue table",
+  "tests/integration/test_large.py": "SPEC §11 case 16: a 2,000-module synthetic repository analyses in under 20 s, and two runs give byte-identical report.json",
   "tests/integration/test_parse_stage.py": "Tests the parse stage over git snapshots: each distinct blob parsed once across base and head, a syntax error leaves other outcomes intact, refused files skipped, byte budget, only",
   "tests/integration/test_removed_modules.py": "Tests deleted, renamed and type-changed modules and dropped imports through the pipeline: dependents, import-no-longer-resolves and import-dropped-in-change findings equal the catalogue, stale importers lead back to the ghost, a same-name move is an ordinary dependent, two runs agree",
   "tests/integration/test_report_contract.py": "Every catalogue fixture's report.json, as written, passes the strict validator",
