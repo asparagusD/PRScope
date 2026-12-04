@@ -211,6 +211,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **98d0f0b message:** "299 mutations of the worked-example golden" was not counted; the corpus is 276 keys, each dropped, duplicated under a new name and retyped, so 828 refused mutations (`pytest -k mutation`: 276 passed).
 - **C8.1b over the ~200-line rule:** about 750 hand-written lines (validator 400, cli 30, schema root kind 10, validator tests 230, contract and cli tests 70, docs 10).
 - **C8.1a over the ~200-line rule:** about 1,100 hand-written lines (field table and emitter 420, writer 210, report model 60, config and policy 40, pipeline and cli 45, tests 280, ADR-0029 and docs 60), plus the generated schema, reviewed goldens and the graph. The brief allowed one a/b split; the writer, the table and the schema it emits are one contract.
 - **5c87436 message:** its How verified line calls the fault fixed in ee55b83 a "bug", a word honest-impact 6 keeps out of commit messages; "fault" was meant.
