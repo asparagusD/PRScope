@@ -107,7 +107,7 @@ Changes to docs/SPEC.md §1–§7 and §9–§14. CLAUDE.md makes SPEC "as amend
 - **Spec says:** SPEC §6 defines `prscope analyze … [--publish]`.
 - **Proposed:** `analyze` writes `report.json`; `render` writes Markdown or HTML from a report; `validate` checks a report; `publish` posts a validated report. The inspection commands are `changes`, `imports`, `graph`, `why` and `explain-risk`. Exit codes stay 0, 1 and 2 as in SPEC §6.
 - **Why:** it separates the unprivileged job from the privileged one (A2) and lets each stage be inspected locally.
-- **Status:** accepted (ADR-0011, ADR-0012).
+- **Status:** accepted (ADR-0011, ADR-0012); extended by ADR-0030: `gate` joins the commands, and exit 3 (invalid report: `render`, `validate`, `gate`) and 4 (`gate` threshold reached) are added.
 
 ## A18 Snapshots come from git objects, not the checkout
 - **Spec says:** SPEC §4 steps 2 and 6 parse "every Python file in the head checkout".
@@ -143,7 +143,7 @@ Changes to docs/SPEC.md §1–§7 and §9–§14. CLAUDE.md makes SPEC "as amend
 - **Spec says:** SPEC §12 says no merge blocking; SPEC §6 exit codes are 0, 1 and 2.
 - **Proposed:** confirm this. The "policy exit" in C8.3 means exit codes defined in the policy module for usage, validation and internal errors only. A score threshold that fails the job is not built.
 - **Why:** SPEC §12. A failing check would turn a potential-impact signal into a gate it cannot justify.
-- **Status:** accepted (ADR-0009).
+- **Status:** accepted (ADR-0009); narrowed by ADR-0030 to "`analyze`'s exit code never depends on the score": an opt-in `prscope gate --fail-on` exists for owners who choose that policy, outside the shipped workflows.
 
 ## A24 Limits beyond file size
 - **Spec says:** SPEC §10.10 bounds file size, comment size and the job timeout.

@@ -1,0 +1,41 @@
+# PRScope, fork-safe set: the privileged half (ADR-0012, ADR-0017).
+#
+# GitHub runs `workflow_run` workflows from the default branch only, so a pull request
+# cannot change this file, only what it is fed. This job checks nothing out and runs only
+# PRScope's own pinned code: it downloads the analyze run's report.json through the API,
+# validates it, verifies through the API that the run is the configured analyze workflow
+# and matches the pull request's current head commit, repository and branch, and then
+# creates or edits the one PRScope comment. A pull request that changes .github/ gets only
+# a notice, and a run without a usable report gets a "no analysis" notice. Comments start
+# once this file is on the default branch; until then the job summary is the report.
+#
+# Keep `workflows:` equal to the analyze workflow's `name:`, and analyze-workflow-path
+# equal to its file path. Do not add steps: the zizmor ignore on the trigger below was
+# reviewed for exactly this job (no checkout, one pinned PRScope action, two permissions);
+# anything more needs its own review.
+name: PRScope publish
+
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] https://github.com/asparagusD/PRScope/blob/main/docs/adr/ADR-0032-workflow-run-is-the-reviewed-trigger.md
+    workflows: [PRScope analyze]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  # A numeric repository id and a commit id: never case-folded text (ADR-0017).
+  group: prscope-publish-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      pull-requests: write
+    steps:
+      - uses: asparagusD/PRScope/actions/publish@e72edc2e1b9c755f359ba46c25d188d4767f1e7a # C8 pre-release
+        with:
+          analyze-workflow-path: .github/workflows/prscope-analyze.yml

@@ -33,6 +33,7 @@ dev = [
     "mypy>=2.4.1",
     "pytest>=9.2.0",
     "ruff>=0.17.5",
+    "zizmor>=1.32.0",
 ]
 
 [build-system]
@@ -43,6 +44,12 @@ build-backend = "uv_build"
 # Development dependencies must be at least two weeks old (CLAUDE.md HC8).
 # uv records the resolved cutoff timestamp in uv.lock.
 exclude-newer = "14 days"
+
+[tool.prscope]
+# PRScope on its own pull requests (C8.7, dogfood.yml). Read from the merge-base.
+source_roots = ["src", "tests"]
+test_patterns = ["tests/**"]
+exclude = ["tools/**", "web/**"]
 
 [tool.ruff]
 line-length = 100

@@ -3,7 +3,7 @@
 
 Text: tab-separated lines, every repository path, root and name through ``text.terminal``,
 so one fact is always one line. JSON: the same facts. Mermaid: a flowchart whose labels go
-through ``text.mermaid_label``; confirmed edges are solid, conditional edges dotted with
+through ``escape.mermaid_label``; confirmed edges are solid, conditional edges dotted with
 their reasons, package-init edges labelled. Nothing here reads a file's text: records hold
 names only. An empty field is ``-``.
 """
@@ -20,7 +20,8 @@ from prscope.model.ids import Sha
 from prscope.model.imports import ImportRecord
 from prscope.model.report import diagnostic_dict
 from prscope.model.resolution import EdgeKind, Resolution, Status
-from prscope.reporting.text import mermaid_label, terminal
+from prscope.reporting.escape import mermaid_label
+from prscope.reporting.text import terminal
 
 NONE = "-"
 

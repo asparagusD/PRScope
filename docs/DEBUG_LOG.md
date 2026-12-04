@@ -2,6 +2,14 @@
 
 One entry per failure that needed the debug-protocol skill, newest first. Copy the template, fill every line, and keep entries short.
 
+## 2026-12-04 · C8.0 · added files could push merge-base importers out of the parse budget
+- Reproduce: `uv run --locked pytest -q tests/integration/test_bulk_added_files.py` with the new `bulk-added-files` fixture (20 added files that sort before the importers). Under `max_total_parse_bytes` sized for the changed file, both importers and one added file, and under `max_files=4`, `affected` was empty; expected `src/zz_user.py` direct and `src/zz_far.py` transitive.
+- Layer: pipeline parse stage (`_parse_head`), below the fixture and git layers, which listed the 21 changes correctly.
+- Hypotheses: (1) the first priority group holds added files: confirmed, it took every changed Python file present at head, added ones included, so they were read before files present at the merge-base. (2) `Snapshot.python_files` ignores the priority groups: refuted, `test_the_byte_budget_stops_parsing_in_adr_0007_order` passes and the plain-order check in the new test shows the groups are honoured. (3) The fixture's roots resolve nothing: refuted, without a limit `src/zz_user.py` is direct.
+- Root cause: ADR-0007's order is changed files, then files present at the merge-base, then added files; the code put added files in the first group.
+- Fix: the first group excludes added (and deleted) files; added files fall into the last group, by path. The fixture's first `expected` also listed the added files as direct dependents; they are changed files, so they are origins (fixed in the same commit).
+- Recognize it next time: a limit test whose fixture adds files that sort before the importers.
+
 ## Template
 
 ```markdown
@@ -132,3 +140,34 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 - Root cause: not isolated. The tool's command parsing rejected the quoted heredoc. Each attempt failed before running, so no file changed (checked with `git status` and `wc -l`).
 - Fix: long scripts are written to the scratchpad with the Write tool and run as `python -I <script> <file>`.
 - Recognize it next time: that exact error, with no output from earlier commands in the same call.
+
+## 2026-12-04 · C8.7 · test_self_graph failed after adding `[tool.prscope]` to pyproject.toml
+- Reproduce: `python tools/dev.py verify`, `tests/integration/test_self_graph.py`: 116 pairs PRScope finds that repo_graph does not, all `tests/...` importing `tests/support/...` or `tests/publish/...`.
+- Layer: resolver configuration (roots), not the engine.
+- Hypotheses: (1) the new `tests` root makes PRScope resolve the test helpers that repo_graph records only as `python-sibling` (18 pairs) or not at all: confirmed (every extra pair has a `tests/` target; `graph_at` reads the commit's own `[tool.prscope]`); (2) an engine change since C8.6: refuted (the test passed at efaf5ae with no config).
+- Root cause: the differential check compares under repo_graph's model (`src` the only root, IMPORT_RESOLUTION §1), and it silently inherited whatever roots this repository configures.
+- Fix: the test's temporary commit pins `source_roots = ["src"]` (its own pyproject blob in the scratch repository) and fails loudly if the dogfood line moves. Same commit as the configuration, since the configuration causes it. The dogfood keeps `tests`: with `src` alone, PRScope reports `roots-suspect` on this repository.
+- Recognize it next time: a self-graph failure confined to `tests/` targets right after a `[tool.prscope]` change.
+
+## 2026-12-04 · C8.G · sandbox pull requests changed every file
+- Reproduce: the G6 marker-hijack PR (prscope-sandbox #8) changed one line of `src/payments.py`, but `GET /pulls/8/files` listed all 16 files, `.github/` included, so publish posted the protected-paths notice.
+- Layer: tooling (the sandbox scripts), not PRScope.
+- Hypotheses: (1) line endings: the clone ran with the machine's `core.autocrlf=true`, `core.autocrlf=false` was set afterwards, so every checked-out file differed from its LF blob and `git add -A` committed CRLF copies: confirmed (all files listed; C8.6 never hit it because the repository was created empty and written by the script); (2) the branch was cut from a stale main: refuted (`origin/main`, and the C8.6 PRs listed only their own files).
+- Fix: `tools/sandbox.py` clones with `-- -c core.autocrlf=false`; the G6 extra cases used the same clone and PR 12 listed only its 4 intended files.
+- Effect on evidence: none on the verdict. The hijack check holds for the notice comment as for a report (the user's comment untouched, the bot's own created then edited), determinism compares two attempts of the same run, and the forged PRs change `.github/` by design.
+- Recognize it next time: a PR file list that includes files the change never touched, on Windows.
+
+## 2026-12-04 · C8.G · push rejected with "fatal error in commit_refs_rules"
+- Reproduce: `git push origin chunk/C8-report-action` with three new commits (5377927, fd2c2fa, eac7ace): `! [remote rejected] ... (fatal error in commit_refs_rules)`, twice.
+- Layer: GitHub (remote), not the repository.
+- Hypotheses: (1) a ruleset rejects one commit: refuted (the only ruleset, "Protect main", targets main; `gh api repos/.../rules/branches/chunk/C8-report-action` returns `[]`); (2) a server-side fault in evaluating several commits at once: consistent, since pushing each commit on its own (`git push origin <sha>:refs/heads/chunk/C8-report-action`) succeeded three times.
+- Fix: none in the repository; push one commit at a time if it recurs. `git ls-remote` matched HEAD afterwards.
+- Recognize it next time: that exact message on a branch with no rules.
+
+## 2026-12-04 · C8 close · CI fails on Python 3.15 only: ResourceWarning from HTTPError
+- Reproduce: PR 8, CI run 47261310004: `verify (ubuntu|windows, 3.15)` 26 failed, 3.11 green; every failure in tests/publish is `ResourceWarning: Implicitly cleaning up <HTTPError 502: 'Bad Gateway'>` (or 403, 429, 503), raised as errors by `filterwarnings = ["error"]`. Locally: `uv run --python 3.14 pytest tests/publish`: 24 failed.
+- Layer: publisher (`github/client.py`).
+- Hypotheses: (1) `except HTTPError` reads the body but never closes the error, which holds the open response, and newer CPython warns at collection: confirmed (both `except` branches; fixed, 68 publish tests pass on 3.14); (2) the fake API leaves sockets open: refuted (the warning names HTTPError objects, and the 3.11 run is clean).
+- Root cause: local `verify` runs on 3.11 (`.python-version`), which does not warn; only CI ran 3.15.
+- Fix: `with error:` around the read in `_send`, `error.close()` before raising in `fetch_without_token`. Full suite on 3.14: 1923 passed.
+- Recognize it next time: a ResourceWarning on HTTPError in CI's newest Python leg only. Run `uv run --python 3.14` locally before a close when urllib code changed.

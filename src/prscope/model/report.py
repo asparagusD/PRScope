@@ -1,54 +1,49 @@
-"""The report, reduced to what the pipeline computes so far (C3.5, C4.5, C5.5, C6.5).
+"""The report: report.json schema 1.1 (DATA_MODEL §8, ADR-0011, ADR-0028, ADR-0029).
 
-The full contract (DATA_MODEL.md §8, ADR-0011) replaces this in C8.1: its field table,
-validator and schema 1.0. Until then the report carries the commits, the merge-base, the
-changed files, the stats so far, the blast radius (affected source modules with hops,
-why-path, basis and origins; changed files that depend on others), the findings, the
-graph induced on the changed and affected files, and the diagnostics. ``status`` stays
-``incomplete``: test impact is empty and the score is 0 with the reason
-``not-yet-computed`` and no level.
+``Report.to_dict`` gives the full, ordered content. Per-record path lists are bounded here
+(ADR-0028: at most 32 entries, a longer path keeps its first and last 16, with the full
+length or a count beside it). Count caps, the byte budget and the bytes themselves belong
+to the writer, ``reporting/report_json.py``; the field table and its JSON Schema are
+``model/report_schema.py``.
 """
 
 from __future__ import annotations
 
-import json
-from dataclasses import dataclass
+from collections.abc import Sequence
+from dataclasses import dataclass, field
 from typing import Literal
 
 from prscope.model.basis import Basis, Reason
 from prscope.model.changes import ChangedFile
 from prscope.model.diagnostics import Diagnostic
-from prscope.model.graph import NodeInfo
+from prscope.model.graph import Edge, NodeInfo
 from prscope.model.impact import Affected, ChangedDependency, Finding, TestImpact, TestMapping
+from prscope.model.report_schema import (
+    HALF,
+    PATH_LIST_CAP,
+    PERMANENT_LIMITATIONS,
+    SCHEMA_VERSION,
+)
 from prscope.model.resolution import EdgeKind
 from prscope.model.risk import Risk
 
-# Not "1.0": this skeleton does not meet the 1.0 contract, so it must not claim it.
-# 0.2 adds the merge-base, changed files, stats and diagnostics (C3.5).
-# 0.3 adds parsed, not_analysed and diagnostics_by_code to the stats (C4.5), named as in
-# DATA_MODEL §8.
-# 0.4 adds the head graph's modules, edges_by_basis, unresolved_imports and cycles (C5.5).
-# 0.5 adds affected records, changed_dependencies, findings, the report graph, and the
-# stats edges, direct, transitive and package_init_only (C6.5).
-# 0.6 adds the test mapping (tests as relation records, no_importing_test, no_related_test,
-# ambiguous_name_matches, conftest_scopes), the stats related_tests, no_importing_test and
-# no_related_test, the full potential change impact record, and the edge reason `lazy`
-# (ADR-0024) (C7.1-C7.4).
-# 0.7 adds the `config` section: where the configuration came from, whether the PR changes
-# it and which keys, and the roots and projects resolved against (C7.5, A7, ADR-0010).
-SKELETON_SCHEMA_VERSION = "0.7"
+__all__ = ["PERMANENT_LIMITATIONS", "SCHEMA_VERSION"]
 
 # At most this many changed configuration keys are listed (DATA_MODEL §8).
 MAX_CHANGED_KEYS = 64
 
-# Always printed (honest-impact 8, DATA_MODEL §8); the renderers own the sentences.
-PERMANENT_LIMITATIONS = (
-    "dynamic-not-traced",
-    "merge-base-only",
-    "python-version",
-    "static-only",
-    "unsupported-imports",
-)
+
+def bounded(items: Sequence[str]) -> list[str]:
+    """ADR-0028: the whole list when it fits, else its first and last half."""
+    values = list(items)
+    if len(values) <= PATH_LIST_CAP:
+        return values
+    return values[:HALF] + values[-HALF:]
+
+
+def capped(items: Sequence[str]) -> list[str]:
+    """ADR-0028/0029: the first PATH_LIST_CAP entries of a list whose total is beside it."""
+    return list(items)[:PATH_LIST_CAP]
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,6 +60,8 @@ class PullRequestRefs:
     head: str
     merge_base: str | None  # None when base and head share no history here
     behind_base: int | None  # commits on base not in head (ADR-0003); None as above
+    repository: str | None = None  # owner/name from the workflow; None in local runs
+    number: int | None = None  # the pull request number from the workflow; untrusted (T8)
 
 
 @dataclass(frozen=True, slots=True)
@@ -144,7 +141,7 @@ def test_impact_dict(impact: TestImpact) -> dict[str, object]:
         "subject": impact.subject.value,
         "via": impact.via.value if impact.via is not None else None,
         "hops": impact.hops,
-        "why": [p.value for p in impact.why],
+        "why": bounded([p.value for p in impact.why]),
     }
 
 
@@ -153,12 +150,20 @@ def tests_dicts(mapping: TestMapping) -> dict[str, object]:
     return {
         "tests": [test_impact_dict(t) for t in sorted(mapping.relations, key=lambda t: t.sort_key)],
         "no_importing_test": [
-            {"path": u.path.value, "name_matches": [p.value for p in u.name_matches]}
+            {
+                "path": u.path.value,
+                "name_matches": capped([p.value for p in u.name_matches]),
+                "name_match_count": len(u.name_matches),
+            }
             for u in sorted(mapping.no_importing_test, key=lambda u: u.path)
         ],
         "no_related_test": sorted(p.value for p in mapping.no_related_test),
         "ambiguous_name_matches": [
-            {"subject": a.subject.value, "candidates": [p.value for p in a.candidates]}
+            {
+                "subject": a.subject.value,
+                "candidates": capped([p.value for p in a.candidates]),
+                "candidate_count": len(a.candidates),
+            }
             for a in sorted(mapping.ambiguous, key=lambda a: a.subject)
         ],
         "conftest_scopes": [
@@ -193,7 +198,8 @@ def risk_dict(risk: Risk | None) -> dict[str, object] | None:
                 "saturation": f.saturation,
                 "reason": f.reason,
                 "detail": dict(f.detail),
-                "subjects": list(f.subjects),
+                "subjects": capped(list(f.subjects)),
+                "subject_count": len(f.subjects),
             }
             for f in risk.factors
         ],
@@ -231,17 +237,33 @@ def diagnostic_dict(diagnostic: Diagnostic) -> dict[str, object]:
     }
 
 
+def limiting_edge_dict(edge: Edge | None) -> dict[str, object] | None:
+    """ADR-0028: the edge that makes ``why`` weaker than confirmed, named even when it falls
+    in the elided middle of a long path."""
+    if edge is None:
+        return None
+    return {
+        "src": edge.src.value,
+        "dst": edge.dst.value,
+        "line": edge.lines[0],
+        "basis": edge.basis.label,
+    }
+
+
 def affected_dict(affected: Affected) -> dict[str, object]:
+    strongest = affected.strongest_why
     return {
         "path": affected.path.value,
         "hops": affected.hops,
-        "why": [p.value for p in affected.why],
+        "why": bounded([p.value for p in affected.why]),
         "basis": affected.basis.label,
         "why_basis": affected.why_basis.label,
-        "strongest_why": (
-            None if affected.strongest_why is None else [p.value for p in affected.strongest_why]
-        ),
-        "origins": [p.value for p in affected.origins],
+        "why_notes": list(affected.why_notes),
+        "limiting_edge": limiting_edge_dict(affected.limiting_edge),
+        "strongest_why": None if strongest is None else bounded([p.value for p in strongest]),
+        "strongest_hops": None if strongest is None else len(strongest) - 1,
+        "origins": capped([p.value for p in affected.origins]),
+        "origin_count": len(affected.origins),
         "package_init_only": affected.package_init_only,
         "type_checking_only": affected.type_checking_only,
     }
@@ -261,11 +283,13 @@ def graph_dict(graph: ReportGraph) -> dict[str, object]:
         "nodes": [
             {
                 "path": node.path.value,
-                "modules": list(node.modules),
+                "modules": capped(list(node.modules)),
+                "module_count": len(node.modules),
                 "role": node.role.value,
                 "is_init": node.is_init,
                 "status": node.status,
-                "dynamic_sites": list(node.flags.dynamic_sites),
+                "dynamic_sites": list(node.flags.dynamic_sites)[:PATH_LIST_CAP],
+                "dynamic_site_count": len(node.flags.dynamic_sites),
             }
             for node in graph.nodes
         ],
@@ -302,6 +326,8 @@ class Report:
     changed_dependencies: tuple[ChangedDependency, ...] = ()  # by path
     graph: ReportGraph = EMPTY_GRAPH
     config: ReportConfig = DEFAULT_REPORT_CONFIG
+    # ADR-0029: each list the writer cut, with its true total; sorted by name.
+    truncation: tuple[tuple[str, int], ...] = field(default=())
 
     def to_dict(self) -> dict[str, object]:
         refs, stats = self.pull_request, self.stats
@@ -319,6 +345,8 @@ class Report:
                 "head": refs.head,
                 "merge_base": refs.merge_base,
                 "behind_base": refs.behind_base,
+                "repository": refs.repository,
+                "number": refs.number,
             },
             "stats": {
                 "python_files": stats.python_files,
@@ -350,7 +378,11 @@ class Report:
             "changed": [changed_file_dict(c) for c in sorted(self.changed, key=lambda c: c.path)],
             "affected": [affected_dict(a) for a in sorted(self.affected, key=lambda a: a.sort_key)],
             "changed_dependencies": [
-                {"path": d.path.value, "depends_on": [p.value for p in d.depends_on]}
+                {
+                    "path": d.path.value,
+                    "depends_on": capped([p.value for p in d.depends_on]),
+                    "depends_on_count": len(d.depends_on),
+                }
                 for d in sorted(self.changed_dependencies, key=lambda d: d.path)
             ],
             "graph": graph_dict(self.graph),
@@ -360,12 +392,14 @@ class Report:
                 diagnostic_dict(d) for d in sorted(self.diagnostics, key=Diagnostic.sort_key)
             ],
             "risk": risk_dict(self.risk),
-            "limitations": sorted(self.limitations),
+            "limitations": self.limitation_counts(),
+            "truncation": dict(self.truncation),
         }
 
-    def to_json(self) -> str:
-        """Sorted keys and lists, two-space indent, one final newline; no clock, no paths."""
-        text = json.dumps(
-            self.to_dict(), sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False
-        )
-        return text + "\n"
+    def limitation_counts(self) -> list[dict[str, object]]:
+        """Every permanent limitation and every diagnostic code present, with a count
+        (DATA_MODEL §8): `merge-base-only` counts the commits behind base, the others 1."""
+        counts = dict.fromkeys(self.limitations, 1)
+        counts["merge-base-only"] = self.pull_request.behind_base or 0
+        counts.update(self.stats.diagnostics_by_code)
+        return [{"code": code, "count": counts[code]} for code in sorted(counts)]

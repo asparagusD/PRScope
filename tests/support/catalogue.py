@@ -100,6 +100,31 @@ MULTI_CHANGE = Fixture(
     expected={"changed": [("src/auth.py", "modified"), ("src/billing.py", "modified")]},
 )
 
+# ADR-0007: a PR cannot push real importers out of the parse budget with added files. The
+# added files sort before the importers by path, so only ADR-0007's order (changed, then
+# present at the merge-base, then added) keeps the importers parsed when a limit cuts.
+BULK_ADDED = [f"src/aa_bulk_{i:02}.py".encode() for i in range(20)]
+BULK_ADDED_FILES = Fixture(
+    "bulk-added-files",
+    base={
+        b"src/core.py": b"def value():\n    return 1\n",
+        b"src/zz_user.py": b"import core\n",
+        b"src/zz_far.py": b"import zz_user\n",
+    },
+    head=[
+        Modify(b"src/core.py", b"def value():\n    return 2\n"),
+        *(Add(path, b"import core\nVALUE = " + b"1" * 80 + b"\n") for path in BULK_ADDED),
+    ],
+    expected={
+        "changed": [
+            *((p.decode(), "added") for p in BULK_ADDED),
+            ("src/core.py", "modified"),
+        ],
+        "direct": ["src/zz_user.py"],  # the added files are changed, so never dependents
+        "transitive": ["src/zz_far.py"],
+    },
+)
+
 # SPEC §11 case 15 and ADR-0008: tests that import changed modules directly, through a
 # package's public API (an `__init__` re-export), inside a test function, only under
 # TYPE_CHECKING, and through a helper module in tests/; a test file with no import (a name
@@ -1320,6 +1345,7 @@ CATALOGUE: dict[str, Fixture] = {
         NO_PYTHON_CHANGE,
         WORKED_EXAMPLE,
         MULTI_CHANGE,
+        BULK_ADDED_FILES,
         TESTS_IMPORTING,
         CONFTEST_SCOPE,
         CONFIG_CHANGED,

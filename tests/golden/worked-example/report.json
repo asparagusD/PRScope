@@ -3,60 +3,75 @@
     {
       "basis": "confirmed",
       "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 2,
       "origins": [
         "src/auth.py",
         "src/notifications.py"
       ],
       "package_init_only": false,
       "path": "src/admin.py",
+      "strongest_hops": null,
       "strongest_why": null,
       "type_checking_only": false,
       "why": [
         "src/admin.py",
         "src/auth.py"
       ],
-      "why_basis": "confirmed"
+      "why_basis": "confirmed",
+      "why_notes": []
     },
     {
       "basis": "confirmed",
       "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 1,
       "origins": [
         "src/auth.py"
       ],
       "package_init_only": false,
       "path": "src/payments.py",
+      "strongest_hops": null,
       "strongest_why": null,
       "type_checking_only": false,
       "why": [
         "src/payments.py",
         "src/auth.py"
       ],
-      "why_basis": "confirmed"
+      "why_basis": "confirmed",
+      "why_notes": []
     },
     {
       "basis": "confirmed",
       "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 1,
       "origins": [
         "src/auth.py"
       ],
       "package_init_only": false,
       "path": "src/users.py",
+      "strongest_hops": null,
       "strongest_why": null,
       "type_checking_only": false,
       "why": [
         "src/users.py",
         "src/auth.py"
       ],
-      "why_basis": "confirmed"
+      "why_basis": "confirmed",
+      "why_notes": []
     },
     {
       "basis": "confirmed",
       "hops": 2,
+      "limiting_edge": null,
+      "origin_count": 1,
       "origins": [
         "src/auth.py"
       ],
       "package_init_only": false,
       "path": "src/main.py",
+      "strongest_hops": null,
       "strongest_why": null,
       "type_checking_only": false,
       "why": [
@@ -64,7 +79,8 @@
         "src/users.py",
         "src/auth.py"
       ],
-      "why_basis": "confirmed"
+      "why_basis": "confirmed",
+      "why_notes": []
     }
   ],
   "ambiguous_name_matches": [],
@@ -182,8 +198,10 @@
     ],
     "nodes": [
       {
+        "dynamic_site_count": 0,
         "dynamic_sites": [],
         "is_init": false,
+        "module_count": 2,
         "modules": [
           "admin",
           "src.admin"
@@ -193,8 +211,10 @@
         "status": "parsed"
       },
       {
+        "dynamic_site_count": 0,
         "dynamic_sites": [],
         "is_init": false,
+        "module_count": 2,
         "modules": [
           "auth",
           "src.auth"
@@ -204,8 +224,10 @@
         "status": "parsed"
       },
       {
+        "dynamic_site_count": 0,
         "dynamic_sites": [],
         "is_init": false,
+        "module_count": 2,
         "modules": [
           "main",
           "src.main"
@@ -215,8 +237,10 @@
         "status": "parsed"
       },
       {
+        "dynamic_site_count": 0,
         "dynamic_sites": [],
         "is_init": false,
+        "module_count": 2,
         "modules": [
           "notifications",
           "src.notifications"
@@ -226,8 +250,10 @@
         "status": "ghost"
       },
       {
+        "dynamic_site_count": 0,
         "dynamic_sites": [],
         "is_init": false,
+        "module_count": 2,
         "modules": [
           "payments",
           "src.payments"
@@ -237,8 +263,10 @@
         "status": "parsed"
       },
       {
+        "dynamic_site_count": 0,
         "dynamic_sites": [],
         "is_init": false,
+        "module_count": 2,
         "modules": [
           "src.users",
           "users"
@@ -251,11 +279,26 @@
     "truncated": false
   },
   "limitations": [
-    "dynamic-not-traced",
-    "merge-base-only",
-    "python-version",
-    "static-only",
-    "unsupported-imports"
+    {
+      "code": "dynamic-not-traced",
+      "count": 1
+    },
+    {
+      "code": "merge-base-only",
+      "count": 0
+    },
+    {
+      "code": "python-version",
+      "count": 1
+    },
+    {
+      "code": "static-only",
+      "count": 1
+    },
+    {
+      "code": "unsupported-imports",
+      "count": 1
+    }
   ],
   "no_importing_test": [],
   "no_related_test": [
@@ -266,7 +309,9 @@
     "base": "57e437469eafac1ad71a599725750ab699cd1871",
     "behind_base": 0,
     "head": "ca32d66975aba61bb746266bb0fc5529c33ad999",
-    "merge_base": "57e437469eafac1ad71a599725750ab699cd1871"
+    "merge_base": "57e437469eafac1ad71a599725750ab699cd1871",
+    "number": null,
+    "repository": null
   },
   "risk": {
     "factors": [
@@ -283,6 +328,7 @@
         "raw": 3,
         "reason": "direct-reach",
         "saturation": 32,
+        "subject_count": 0,
         "subjects": [],
         "weight": 25
       },
@@ -301,6 +347,7 @@
         "raw": 4,
         "reason": "transitive-reach",
         "saturation": 10,
+        "subject_count": 0,
         "subjects": [],
         "weight": 20
       },
@@ -318,6 +365,7 @@
         "raw": 5,
         "reason": "hub-position",
         "saturation": 5,
+        "subject_count": 1,
         "subjects": [
           "src/auth.py"
         ],
@@ -335,6 +383,7 @@
         "raw": 2,
         "reason": "change-breadth",
         "saturation": 16,
+        "subject_count": 0,
         "subjects": [],
         "weight": 10
       },
@@ -349,6 +398,7 @@
         "raw": 0,
         "reason": "test-gap",
         "saturation": 3,
+        "subject_count": 0,
         "subjects": [],
         "weight": 15
       },
@@ -362,6 +412,7 @@
         "raw": 8,
         "reason": "structural-flags",
         "saturation": 15,
+        "subject_count": 1,
         "subjects": [
           "import_no_longer_resolves"
         ],
@@ -388,7 +439,7 @@
     "pre_floor": 43,
     "score": 43
   },
-  "schema_version": "0.7",
+  "schema_version": "1.1",
   "stats": {
     "changed_other": 0,
     "changed_python": 2,
@@ -412,7 +463,7 @@
     "transitive": 1,
     "unresolved_imports": 0
   },
-  "status": "incomplete",
+  "status": "complete",
   "tests": [
     {
       "basis": "confirmed",
@@ -458,5 +509,6 @@
     "name": "prscope",
     "python": "<normalised>",
     "version": "<normalised>"
-  }
+  },
+  "truncation": {}
 }

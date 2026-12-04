@@ -1,0 +1,42 @@
+# PRScope, simple set: ONE workflow, for repositories that never take fork pull requests.
+#
+# The tradeoff (THREAT_MODEL §5.5): this job reads the pull request AND holds a write token.
+# - Fork pull requests get no comment: their token is read-only, so publishing is skipped
+#   with a notice and the report stays in the job summary.
+# - For pull requests from branches of this repository, hostile files and a write token
+#   share one job. PRScope never runs pull-request code, but any future flaw in the
+#   analysis would hold that token.
+# Prefer the fork-safe set unless pull requests from forks cannot run in this repository.
+name: PRScope
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: prscope-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  impact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - id: analyze
+        uses: asparagusD/PRScope/actions/analyze@e72edc2e1b9c755f359ba46c25d188d4767f1e7a # C8 pre-release
+        with:
+          upload: "false"
+
+      - name: Create or edit the comment
+        working-directory: ${{ runner.temp }}
+        env:
+          PRSCOPE_PYTHON: ${{ steps.analyze.outputs.python }}
+          REPORT: ${{ steps.analyze.outputs.report }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: '"$PRSCOPE_PYTHON" -I -m prscope publish "$REPORT" --pr "$PR_NUMBER"'

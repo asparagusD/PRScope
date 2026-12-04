@@ -1,0 +1,30 @@
+# PRScope, fork-safe set (recommended): copy both files into .github/workflows/.
+#
+# This half reads the pull request and holds no write permission (ADR-0012). It runs on
+# `pull_request`, so a fork's run gets a read-only token and no secrets. The analyze action
+# checks the pull request out itself, as data only, with full history and without keeping
+# the token in .git (persist-credentials: false); it never installs or runs anything from
+# the pull request. It writes the report to the job summary and uploads report.json for
+# prscope-publish.yml, which posts the comment.
+#
+# Pin the action by full commit SHA, never by tag or branch.
+name: PRScope analyze
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: prscope-analyze-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: asparagusD/PRScope/actions/analyze@e72edc2e1b9c755f359ba46c25d188d4767f1e7a # C8 pre-release

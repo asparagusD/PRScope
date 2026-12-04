@@ -28,6 +28,7 @@ from prscope.model.diagnostics import Code
 from prscope.model.ids import Sha
 from prscope.model.policy import DEFAULT_INGEST
 from prscope.pipeline import AnalyzeRequest, analyze, detect_changes
+from prscope.reporting import report_json
 from support.catalogue import CATALOGUE, HOSTILE_NAMES
 from support.goldens import cli
 from support.repo_builder import (
@@ -123,7 +124,8 @@ def test_hostile_paths_round_trip_byte_for_byte(
         assert {e.path.value.encode("utf-8") for e in snapshot.entries} == kept
         assert all(snapshot.read(e) == b"x = 2\n" for e in snapshot.entries)
     refs = ["--repo", str(built.path), "--base", built.base, "--head", built.head]
-    report = json.loads(cli(tmp_path, "analyze", *refs).stdout)
+    assert cli(tmp_path, "analyze", *refs, "--json", "report.json").returncode == 0
+    report = json.loads((tmp_path / "report.json").read_bytes())
     assert {c["path"].encode("utf-8") for c in report["changed"]} == kept
     listing = cli(tmp_path, "changes", *refs).stdout.split(b"\n")
     assert {line.split(b"\t")[2] for line in listing if line[:8] == b"modified"} == kept
@@ -197,7 +199,9 @@ def test_a_blob_id_is_rejected_before_any_other_git_command(
 
 
 def _report(repo: Path, built: BuiltRepo) -> str:
-    return analyze(AnalyzeRequest(repo=repo, base=built.base, head=built.head)).to_json()
+    return report_json.write(
+        analyze(AnalyzeRequest(repo=repo, base=built.base, head=built.head))
+    ).decode()
 
 
 def test_no_content_is_read_from_the_working_tree(

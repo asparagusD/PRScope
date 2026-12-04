@@ -14,7 +14,9 @@ HYPOTHESIS_PROFILE overrides the choice. No example database is ever written.
 from __future__ import annotations
 
 import os
+import socket
 from collections.abc import Callable, Iterator, Mapping
+from typing import Any
 
 import pytest
 from hypothesis import settings
@@ -62,3 +64,23 @@ def git_host() -> Iterator[None]:
     runner.set_host(runner.Host.from_environment(os.environ))
     yield
     runner.set_host(runner.Host.from_environment(os.environ))
+
+
+_LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
+
+
+@pytest.fixture(autouse=True)
+def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No test reaches the network (TEST_STRATEGY §1): a socket may connect only to this
+    machine, where the publisher tests run their fake GitHub API."""
+    original = socket.socket.connect
+
+    def guarded(self: socket.socket, address: tuple[Any, ...] | str | bytes) -> None:
+        host = address[0] if isinstance(address, tuple) else address
+        if self.family == getattr(socket, "AF_UNIX", None):
+            return original(self, address)
+        if host not in _LOOPBACK_HOSTS:
+            raise ConnectionRefusedError("tests may only connect to 127.0.0.1")
+        return original(self, address)
+
+    monkeypatch.setattr(socket.socket, "connect", guarded)

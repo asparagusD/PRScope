@@ -223,6 +223,16 @@
       "purpose": "CI: tools/dev.py verify on ubuntu and windows with Python 3.11 and 3.15; read-only token, SHA-pinned actions, uv cache saved only on push"
     },
     {
+      "id": ".github/workflows/dogfood-publish.yml",
+      "layer": "actions",
+      "purpose": "Dogfood publish (workflow_run): ADR-0032's shape, PRScope's publish action pinned to the same SHA as dogfood.yml; posts the comment on PRScope's own PRs"
+    },
+    {
+      "id": ".github/workflows/dogfood.yml",
+      "layer": "actions",
+      "purpose": "Dogfood analyze (pull_request): PRScope's analyze action pinned by SHA, read-only token; runs PRScope on its own PRs without running their code (ADR-0033)"
+    },
+    {
       "id": ".gitignore",
       "layer": "meta",
       "purpose": "Git ignore rules: Python and Node build output, env files, editor/OS files, local-only third-party skill files and tool state"
@@ -251,6 +261,16 @@
       "id": "README.md",
       "layer": "meta",
       "purpose": "Project front page: one-sentence description, pre-release warning, what exists so far (design, scaffold, verify, walking skeleton), and links to the spec, progress and licence"
+    },
+    {
+      "id": "actions/analyze/action.yml",
+      "layer": "actions",
+      "purpose": "Composite action, unprivileged: checks out the PR as data only, installs PRScope from its own source with no pip, runs analyze with -I from RUNNER_TEMP, uploads prscope-report-<attempt> even on failure"
+    },
+    {
+      "id": "actions/publish/action.yml",
+      "layer": "actions",
+      "purpose": "Composite action, privileged: no checkout, PRScope from its own source, runs publish-run (verify the workflow_run, then report, notice or nothing)"
     },
     {
       "id": "docs/BENCHMARKS.md",
@@ -423,6 +443,36 @@
       "purpose": "ADR: when the hub's fan-in is above 0, other changed modules count below it (detail also_changed), so adding an importer never lowers the score (RISK_MODEL P3)"
     },
     {
+      "id": "docs/adr/ADR-0028-bounded-path-lists-in-the-report.md",
+      "layer": "docs",
+      "purpose": "ADR: why, strongest_why and origins hold at most 32 entries per report record (head and tail kept, with totals and limiting_edge), and report.json gets a whole-report byte budget"
+    },
+    {
+      "id": "docs/adr/ADR-0029-report-caps-and-byte-budget.md",
+      "layer": "docs",
+      "purpose": "ADR: fixed caps on every list and string in report.json, a truncation map with true totals, a 16 MB writer budget cut by binary search in a fixed order, and a 20 MB read cap"
+    },
+    {
+      "id": "docs/adr/ADR-0030-optional-gate-command.md",
+      "layer": "docs",
+      "purpose": "ADR: the opt-in score threshold is a separate prscope gate command (exit 4), not an analyze flag, so publish checks stay intact; exit 3 is an invalid report"
+    },
+    {
+      "id": "docs/adr/ADR-0031-workflow-lint-tools.md",
+      "layer": "docs",
+      "purpose": "ADR: zizmor locked in the dev group and run offline; actionlint fetched from rhysd's release and verified by SHA-256; both run by dev.py workflows in verify"
+    },
+    {
+      "id": "docs/adr/ADR-0032-workflow-run-is-the-reviewed-trigger.md",
+      "layer": "docs",
+      "purpose": "ADR: workflow_run stays the publish trigger; one zizmor dangerous-triggers ignore, allowed only on a publish-only workflow_run job in the shape workflow_rules.py enforces"
+    },
+    {
+      "id": "docs/adr/ADR-0033-dogfood-runs-pinned-actions.md",
+      "layer": "docs",
+      "purpose": "ADR: the dogfood pair runs PRScope's actions pinned to one SHA, never the PR's own code; protected paths stay .github/; supersedes ADR-0017's dogfood clause"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -476,6 +526,26 @@
       "id": "docs/repo-graph/purposes.json",
       "layer": "docs",
       "purpose": "Hand-written one-line purpose for every file, with /** keys covering vendored folders"
+    },
+    {
+      "id": "examples/fork-safe/prscope-analyze.yml",
+      "layer": "meta",
+      "purpose": "Example workflow (recommended set, unprivileged): pull_request, contents: read, runs the pinned analyze action"
+    },
+    {
+      "id": "examples/fork-safe/prscope-publish.yml",
+      "layer": "meta",
+      "purpose": "Example workflow (recommended set, privileged): workflow_run of analyze, actions: read and pull-requests: write, only the pinned publish action; ADR-0032's single zizmor ignore"
+    },
+    {
+      "id": "examples/gate/prscope-gate.yml",
+      "layer": "meta",
+      "purpose": "Optional example (ADR-0030): a separate pull_request workflow that fails at a chosen impact level with prscope gate"
+    },
+    {
+      "id": "examples/simple/prscope.yml",
+      "layer": "meta",
+      "purpose": "Example single workflow for repositories without fork pull requests, with the tradeoff stated (THREAT_MODEL 5.5)"
     },
     {
       "id": "pyproject.toml",
@@ -815,13 +885,24 @@
         "prscope",
         "prscope.git",
         "prscope.git.runner",
+        "prscope.github",
+        "prscope.github.client",
+        "prscope.github.context",
+        "prscope.github.context.event_path",
+        "prscope.github.context.from_environment",
+        "prscope.github.publisher",
+        "prscope.github.run",
+        "prscope.github.run.decide",
+        "prscope.github.run.parse_event",
         "prscope.model.paths",
         "prscope.model.policy",
+        "prscope.model.report_schema",
         "prscope.pipeline",
         "prscope.pipeline.analyze",
         "prscope.pipeline.detect_changes",
         "prscope.pipeline.explain_file",
         "prscope.pipeline.graph_at",
+        "prscope.pipeline.incomplete_report",
         "prscope.pipeline.inspect_file",
         "prscope.pipeline.risk_at",
         "prscope.pipeline.why_at",
@@ -831,6 +912,14 @@
         "prscope.reporting.graph",
         "prscope.reporting.imports",
         "prscope.reporting.markdown",
+        "prscope.reporting.notices",
+        "prscope.reporting.report_json",
+        "prscope.reporting.summary",
+        "prscope.reporting.text",
+        "prscope.reporting.text.terminal",
+        "prscope.reporting.validate",
+        "prscope.reporting.view",
+        "prscope.reporting.view.from_json",
         "prscope.reporting.why",
         "re",
         "sys",
@@ -933,6 +1022,96 @@
       "id": "src/prscope/github/__init__.py",
       "layer": "github",
       "purpose": "Layer docstring: the only network user, the GitHub REST client and publisher"
+    },
+    {
+      "id": "src/prscope/github/artifacts.py",
+      "layer": "github",
+      "purpose": "Reads report.json from the triggering attempt's artifact: one match only, downloaded through the 302 without the token, zip entries and sizes capped, never extracted",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "io",
+        "prscope.github.client",
+        "prscope.model.policy",
+        "urllib.parse",
+        "urllib.parse.quote",
+        "zipfile",
+        "zlib"
+      ]
+    },
+    {
+      "id": "src/prscope/github/client.py",
+      "layer": "github",
+      "purpose": "Minimal urllib GitHub REST client: https only, token only in an unredirected Authorization header, no redirects, timeouts, capped responses, bounded retries on 5xx and rate limits, same-origin pagination",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "dataclasses.field",
+        "json",
+        "prscope",
+        "prscope.github.context",
+        "re",
+        "time",
+        "typing",
+        "urllib.error",
+        "urllib.parse",
+        "urllib.parse.urlsplit",
+        "urllib.request"
+      ]
+    },
+    {
+      "id": "src/prscope/github/context.py",
+      "layer": "github",
+      "purpose": "Reads GITHUB_REPOSITORY, GITHUB_API_URL (https) and GITHUB_TOKEN from the environment and nothing else; the token never shows itself",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "os",
+        "re",
+        "urllib.parse",
+        "urllib.parse.urlsplit"
+      ]
+    },
+    {
+      "id": "src/prscope/github/publisher.py",
+      "layer": "github",
+      "purpose": "Creates or edits the one PRScope comment: marker plus bot login plus type Bot, oldest edited, 403 or 404 on the write is a notice, body checked before any request",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "prscope.github.client",
+        "typing"
+      ]
+    },
+    {
+      "id": "src/prscope/github/run.py",
+      "layer": "github",
+      "purpose": "The publish job's decision for one workflow_run: workflow path, base branch, conclusion, PR head, repository and branch, report head, protected paths; report, trusted notice or nothing",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "json",
+        "prscope.github.artifacts",
+        "prscope.github.artifacts.download_report",
+        "prscope.github.artifacts.find",
+        "prscope.github.client",
+        "prscope.model.policy",
+        "re",
+        "typing",
+        "urllib.parse",
+        "urllib.parse.quote"
+      ]
     },
     {
       "id": "src/prscope/model/__init__.py",
@@ -1063,6 +1242,7 @@
         "dataclasses",
         "dataclasses.dataclass",
         "dataclasses.fields",
+        "enum",
         "fnmatch",
         "fnmatch.fnmatchcase",
         "prscope.model.basis"
@@ -1075,14 +1255,35 @@
       "modules": [
         "__future__",
         "__future__.annotations",
+        "collections.abc",
         "dataclasses",
         "dataclasses.dataclass",
-        "json",
+        "dataclasses.field",
         "prscope.model.basis",
         "prscope.model.changes",
         "prscope.model.diagnostics",
         "prscope.model.graph",
         "prscope.model.impact",
+        "prscope.model.report_schema",
+        "prscope.model.resolution",
+        "prscope.model.risk",
+        "typing"
+      ]
+    },
+    {
+      "id": "src/prscope/model/report_schema.py",
+      "layer": "model",
+      "purpose": "report.json schema 1.0 as one field table (types, enums, caps, patterns, closed keys) plus the JSON Schema emitter and the named gaps the validator checks by hand",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "prscope.model.basis",
+        "prscope.model.changes",
+        "prscope.model.diagnostics",
+        "prscope.model.impact",
+        "prscope.model.policy",
         "prscope.model.resolution",
         "prscope.model.risk",
         "typing"
@@ -1216,6 +1417,18 @@
       ]
     },
     {
+      "id": "src/prscope/reporting/escape.py",
+      "layer": "reporting",
+      "purpose": "The only place untrusted text becomes Markdown: <code> with numeric references for punctuation, visible escapes for invisible characters, middle truncation; plain running text; Mermaid labels",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "prscope.reporting.text",
+        "prscope.reporting.text.visible",
+        "string"
+      ]
+    },
+    {
       "id": "src/prscope/reporting/explain_risk.py",
       "layer": "reporting",
       "purpose": "Text for prscope explain-risk: the C7 debug ladder from configuration and roots through raw values and inputs, exact fractions, points, the pre-floor sum, floors and the band, then the reason sentences and the score statement; paths escaped for the terminal",
@@ -1248,8 +1461,9 @@
         "prscope.model.report",
         "prscope.model.report.diagnostic_dict",
         "prscope.model.resolution",
+        "prscope.reporting.escape",
+        "prscope.reporting.escape.mermaid_label",
         "prscope.reporting.text",
-        "prscope.reporting.text.mermaid_label",
         "prscope.reporting.text.terminal"
       ]
     },
@@ -1278,17 +1492,60 @@
       "modules": [
         "__future__",
         "__future__.annotations",
-        "collections",
-        "collections.abc",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "dataclasses.field",
+        "prscope.model.basis",
         "prscope.model.changes",
         "prscope.model.diagnostics",
         "prscope.model.impact",
+        "prscope.model.policy",
         "prscope.model.report",
+        "prscope.reporting.escape",
+        "prscope.reporting.escape.code",
+        "prscope.reporting.escape.mermaid_label",
+        "prscope.reporting.escape.middle",
         "prscope.reporting.risk",
         "prscope.reporting.risk.floor_sentences",
         "prscope.reporting.risk.reason_sentence",
-        "prscope.reporting.text",
-        "prscope.reporting.text.markdown_code"
+        "prscope.reporting.view",
+        "prscope.reporting.view.of_report"
+      ]
+    },
+    {
+      "id": "src/prscope/reporting/notices.py",
+      "layer": "reporting",
+      "purpose": "Trusted notices (protected paths changed, no analysis available) built only from verified fields",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "prscope.reporting.escape",
+        "prscope.reporting.escape.code",
+        "prscope.reporting.markdown"
+      ]
+    },
+    {
+      "id": "src/prscope/reporting/report.schema.json",
+      "layer": "reporting",
+      "purpose": "Generated JSON Schema (draft 2020-12) of report.json 1.0, written by tools/report_schema.py from the field table; drift-checked by a test"
+    },
+    {
+      "id": "src/prscope/reporting/report_json.py",
+      "layer": "reporting",
+      "purpose": "report.json writer: canonical UTF-8 bytes, count caps and the ADR-0029 byte budget, each cut recorded in truncation with a limit-hit",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "dataclasses.replace",
+        "json",
+        "prscope.model.diagnostics",
+        "prscope.model.policy",
+        "prscope.model.report",
+        "typing"
       ]
     },
     {
@@ -1299,7 +1556,23 @@
         "__future__",
         "__future__.annotations",
         "collections.abc",
-        "prscope.model.risk"
+        "prscope.model.risk",
+        "typing"
+      ]
+    },
+    {
+      "id": "src/prscope/reporting/summary.py",
+      "layer": "reporting",
+      "purpose": "The job summary (the comment within 1 MiB plus a 'Where is the comment?' note) and the one line prscope analyze prints",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "dataclasses",
+        "dataclasses.replace",
+        "prscope.model.policy",
+        "prscope.reporting",
+        "prscope.reporting.markdown",
+        "prscope.reporting.view"
       ]
     },
     {
@@ -1308,8 +1581,51 @@
       "purpose": "Escapers for untrusted strings: terminal() makes non-printable characters visible, markdown_code() wraps a path in a <code> element with punctuation as character references, mermaid_label() turns all but a safe set into Mermaid entity codes",
       "modules": [
         "__future__",
+        "__future__.annotations"
+      ]
+    },
+    {
+      "id": "src/prscope/reporting/validate.py",
+      "layer": "reporting",
+      "purpose": "Strict report.json validator for the privileged publisher: size and depth before parsing, strict JSON, the field table, cross-field rules; typed problems with JSON pointers, never raises",
+      "modules": [
+        "__future__",
         "__future__.annotations",
-        "string"
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "json",
+        "prscope.model.basis",
+        "prscope.model.paths",
+        "prscope.model.policy",
+        "prscope.model.report_schema",
+        "prscope.model.report_schema.pattern",
+        "prscope.model.risk",
+        "re",
+        "typing"
+      ]
+    },
+    {
+      "id": "src/prscope/reporting/view.py",
+      "layer": "reporting",
+      "purpose": "Typed read-only view of a validated report.json: what the comment and summary renderers read, so analyze and render cannot disagree",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "json",
+        "prscope.model.basis",
+        "prscope.model.changes",
+        "prscope.model.diagnostics",
+        "prscope.model.impact",
+        "prscope.model.policy",
+        "prscope.model.report",
+        "prscope.model.risk",
+        "prscope.reporting",
+        "prscope.reporting.report_json",
+        "typing"
       ]
     },
     {
@@ -1341,9 +1657,11 @@
         "prscope.git",
         "prscope.git.runner",
         "pytest",
+        "socket",
         "support.catalogue",
         "support.repo_builder",
-        "support.repo_builder.build"
+        "support.repo_builder.build",
+        "typing"
       ]
     },
     {
@@ -1447,6 +1765,26 @@
       "purpose": "Golden report.json for the fan-in fixture (versions normalised)"
     },
     {
+      "id": "tests/golden/hostile-paths/changes.txt",
+      "layer": "tests",
+      "purpose": "Golden prscope changes output for the hostile-paths fixture"
+    },
+    {
+      "id": "tests/golden/hostile-paths/comment.md",
+      "layer": "tests",
+      "purpose": "Golden Markdown comment for the hostile-paths fixture"
+    },
+    {
+      "id": "tests/golden/hostile-paths/report.json",
+      "layer": "tests",
+      "purpose": "Golden report.json for the hostile-paths fixture (versions normalised)"
+    },
+    {
+      "id": "tests/golden/large-synthetic/comment.md",
+      "layer": "tests",
+      "purpose": "Golden Markdown comment for a 600-module synthetic repository: collapsed lists, '… and N more' and the byte budget"
+    },
+    {
       "id": "tests/golden/multi-change/changes.txt",
       "layer": "tests",
       "purpose": "Golden prscope changes output for the multi-change fixture"
@@ -1460,6 +1798,36 @@
       "id": "tests/golden/multi-change/report.json",
       "layer": "tests",
       "purpose": "Golden report.json for the multi-change fixture (versions normalised)"
+    },
+    {
+      "id": "tests/golden/no-python-change/changes.txt",
+      "layer": "tests",
+      "purpose": "Golden prscope changes output for the no-python-change fixture"
+    },
+    {
+      "id": "tests/golden/no-python-change/comment.md",
+      "layer": "tests",
+      "purpose": "Golden Markdown comment for the no-python-change fixture"
+    },
+    {
+      "id": "tests/golden/no-python-change/report.json",
+      "layer": "tests",
+      "purpose": "Golden report.json for the no-python-change fixture (versions normalised)"
+    },
+    {
+      "id": "tests/golden/pair/changes.txt",
+      "layer": "tests",
+      "purpose": "Golden prscope changes output for the pair fixture"
+    },
+    {
+      "id": "tests/golden/pair/comment.md",
+      "layer": "tests",
+      "purpose": "Golden Markdown comment for the pair fixture"
+    },
+    {
+      "id": "tests/golden/pair/report.json",
+      "layer": "tests",
+      "purpose": "Golden report.json for the pair fixture (versions normalised)"
     },
     {
       "id": "tests/golden/renamed-module/changes.txt",
@@ -1523,6 +1891,34 @@
         "prscope.model.imports",
         "prscope.model.paths",
         "pytest",
+        "support.catalogue",
+        "support.repo_builder"
+      ]
+    },
+    {
+      "id": "tests/integration/test_bulk_added_files.py",
+      "layer": "tests",
+      "purpose": "ADR-0007 check: under the parse budget or the file cap, files added by the PR are cut before the merge-base importers, which stay parsed and affected",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.replace",
+        "prscope.analysis.blast_radius",
+        "prscope.analysis.blast_radius.direct",
+        "prscope.analysis.blast_radius.transitive",
+        "prscope.analysis.parse_cache",
+        "prscope.git.snapshot",
+        "prscope.model.diagnostics",
+        "prscope.model.ids",
+        "prscope.model.impact",
+        "prscope.model.paths",
+        "prscope.model.policy",
+        "prscope.model.risk",
+        "prscope.pipeline",
+        "prscope.pipeline.detect_changes",
+        "prscope.pipeline.parse_snapshot",
         "support.catalogue",
         "support.repo_builder"
       ]
@@ -1595,6 +1991,8 @@
         "prscope.pipeline",
         "prscope.pipeline.analyze",
         "prscope.pipeline.detect_changes",
+        "prscope.reporting",
+        "prscope.reporting.report_json",
         "pytest",
         "shutil",
         "subprocess",
@@ -1710,6 +2108,8 @@
         "prscope.pipeline",
         "prscope.pipeline.analyze",
         "prscope.pipeline.blast_at",
+        "prscope.reporting",
+        "prscope.reporting.report_json",
         "pytest",
         "support.catalogue",
         "support.repo_builder"
@@ -1738,6 +2138,7 @@
         "prscope.reporting",
         "prscope.reporting.explain_risk",
         "prscope.reporting.markdown",
+        "prscope.reporting.report_json",
         "pytest",
         "re",
         "subprocess",
@@ -1787,6 +2188,25 @@
       ]
     },
     {
+      "id": "tests/integration/test_large.py",
+      "layer": "tests",
+      "purpose": "SPEC §11 case 16: a 2,000-module synthetic repository analyses in under 20 s, and two runs give byte-identical report.json",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "json",
+        "pathlib",
+        "prscope.pipeline",
+        "prscope.pipeline.analyze",
+        "prscope.reporting",
+        "prscope.reporting.report_json",
+        "support.repo_builder",
+        "support.repo_builder.build",
+        "support.repo_builder.large_synthetic",
+        "time"
+      ]
+    },
+    {
       "id": "tests/integration/test_parse_stage.py",
       "layer": "tests",
       "purpose": "Tests the parse stage over git snapshots: each distinct blob parsed once across base and head, a syntax error leaves other outcomes intact, refused files skipped, byte budget, only",
@@ -1819,6 +2239,25 @@
         "prscope.model.impact",
         "prscope.pipeline",
         "prscope.pipeline.blast_at",
+        "pytest",
+        "support.catalogue",
+        "support.repo_builder"
+      ]
+    },
+    {
+      "id": "tests/integration/test_report_contract.py",
+      "layer": "tests",
+      "purpose": "Every catalogue fixture's report.json, as written, passes the strict validator",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "prscope.pipeline",
+        "prscope.pipeline.analyze",
+        "prscope.reporting",
+        "prscope.reporting.report_json",
+        "prscope.reporting.validate",
+        "prscope.reporting.validate.check",
         "pytest",
         "support.catalogue",
         "support.repo_builder"
@@ -1874,6 +2313,8 @@
         "prscope.pipeline",
         "prscope.pipeline.analyze",
         "prscope.pipeline.blast_at",
+        "prscope.reporting",
+        "prscope.reporting.report_json",
         "support.repo_builder"
       ]
     },
@@ -1951,6 +2392,81 @@
       ]
     },
     {
+      "id": "tests/publish/__init__.py",
+      "layer": "tests",
+      "purpose": "Package marker for the publisher tests"
+    },
+    {
+      "id": "tests/publish/fake_github.py",
+      "layer": "tests",
+      "purpose": "Local fake GitHub REST API (stdlib HTTP server on 127.0.0.1): comments, pagination, scripted failures, recorded requests",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "dataclasses.field",
+        "http.server",
+        "json",
+        "threading",
+        "typing",
+        "urllib.parse",
+        "urllib.parse.parse_qs",
+        "urllib.parse.urlsplit"
+      ]
+    },
+    {
+      "id": "tests/publish/test_publisher.py",
+      "layer": "tests",
+      "purpose": "Publisher and client against the fake API: create, edit oldest, strangers ignored, pagination, 5xx and rate-limit retries, 403 notice, redirects refused, the token never leaks",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "json",
+        "logging",
+        "prscope.github.client",
+        "prscope.github.context",
+        "prscope.github.context.from_environment",
+        "prscope.github.publisher",
+        "prscope.github.publisher.publish",
+        "publish.fake_github",
+        "pytest",
+        "socket"
+      ]
+    },
+    {
+      "id": "tests/publish/test_run.py",
+      "layer": "tests",
+      "purpose": "publish-run end to end against the fake API and a fake storage host: every check of THREAT_MODEL 5.4 and ADR-0017, hostile zips, notices",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "copy",
+        "io",
+        "json",
+        "pathlib",
+        "prscope",
+        "prscope.cli",
+        "prscope.github.artifacts",
+        "prscope.github.artifacts.report_from_zip",
+        "prscope.github.client",
+        "prscope.github.run",
+        "prscope.github.run.parse_event",
+        "prscope.model.policy",
+        "prscope.pipeline",
+        "prscope.pipeline.incomplete_report",
+        "prscope.reporting",
+        "prscope.reporting.markdown",
+        "prscope.reporting.report_json",
+        "publish.fake_github",
+        "pytest",
+        "typing",
+        "zipfile"
+      ]
+    },
+    {
       "id": "tests/support/__init__.py",
       "layer": "tests",
       "purpose": "Marks tests/support as a package of shared test helpers"
@@ -1974,10 +2490,12 @@
         "__future__.annotations",
         "json",
         "pathlib",
+        "re",
         "subprocess",
         "support.catalogue",
         "support.repo_builder",
         "support.repo_builder.build",
+        "support.repo_builder.large_synthetic",
         "sys"
       ]
     },
@@ -2111,6 +2629,59 @@
       ]
     },
     {
+      "id": "tests/test_cli_publish.py",
+      "layer": "tests",
+      "purpose": "prscope publish end to end against the fake API: create then edit, dry run, notices, refused reports and identities, no token in output",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "json",
+        "pathlib",
+        "prscope",
+        "prscope.cli",
+        "prscope.github.client",
+        "prscope.github.context",
+        "prscope.model.policy",
+        "prscope.reporting.markdown",
+        "publish.fake_github",
+        "pytest",
+        "support.repo_builder"
+      ]
+    },
+    {
+      "id": "tests/test_cli_render.py",
+      "layer": "tests",
+      "purpose": "C8.3 CLI tests: render of the JSON equals analyze's Markdown for every fixture, tampered reports refused with exit 3, gate thresholds, the job summary appended",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "json",
+        "pathlib",
+        "prscope",
+        "prscope.cli",
+        "prscope.model.policy",
+        "prscope.reporting.summary",
+        "pytest",
+        "support.catalogue",
+        "support.repo_builder"
+      ]
+    },
+    {
+      "id": "tests/test_cli_validate.py",
+      "layer": "tests",
+      "purpose": "prscope validate: exit 0 when valid, 2 with one escaped line per problem, usage error on an unreadable file",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "json",
+        "pathlib",
+        "subprocess",
+        "sys"
+      ]
+    },
+    {
       "id": "tests/test_cli_why.py",
       "layer": "tests",
       "purpose": "Tests prscope why: a transitive dependent's chain, an unaffected file, a changed file noted with what it depends on, a stale importer leading to the deleted path, a test dependent, and a non-Python path as a usage error",
@@ -2153,6 +2724,19 @@
       ]
     },
     {
+      "id": "tests/test_install.py",
+      "layer": "tests",
+      "purpose": "The actions' pip-less install: python -I imports prscope through a .pth in a venv without pip (ADR-0012's unchecked fact)",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "pathlib",
+        "prscope",
+        "subprocess",
+        "sys"
+      ]
+    },
+    {
       "id": "tests/test_package.py",
       "layer": "tests",
       "purpose": "Package tests: imports, version matches pyproject and metadata, no runtime requirement, console script target",
@@ -2189,6 +2773,29 @@
         "pathlib",
         "sys",
         "types"
+      ]
+    },
+    {
+      "id": "tests/tools/test_sandbox.py",
+      "layer": "tests",
+      "purpose": "Tests tools/sandbox.py's pure parts: workflow pinning and the log, outcome and mention readers",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "pytest",
+        "sandbox"
+      ]
+    },
+    {
+      "id": "tests/tools/test_workflow_rules.py",
+      "layer": "tests",
+      "purpose": "The workflow rules: the repository's files pass, each rule fires on a bad sample",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "pathlib",
+        "pytest",
+        "workflow_rules"
       ]
     },
     {
@@ -2735,6 +3342,94 @@
       "purpose": "Package marker for the reporting unit tests"
     },
     {
+      "id": "tests/unit/reporting/test_escape.py",
+      "layer": "tests",
+      "purpose": "Markdown escaping tests: markup, mentions, links, the marker and invisible characters neutralised; middle truncation; Hypothesis properties",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "html",
+        "hypothesis",
+        "hypothesis.given",
+        "hypothesis.strategies",
+        "prscope.reporting.escape",
+        "prscope.reporting.escape.code",
+        "prscope.reporting.escape.mermaid_label",
+        "prscope.reporting.escape.middle",
+        "prscope.reporting.escape.plain",
+        "pytest",
+        "re",
+        "string"
+      ]
+    },
+    {
+      "id": "tests/unit/reporting/test_markdown.py",
+      "layer": "tests",
+      "purpose": "Comment tests: marker and verdict, every fixture renders with limitations under budget, hostile paths form no markup, zero and no-Python cases, collapse and budget trimming",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.replace",
+        "prscope.model.policy",
+        "prscope.model.report",
+        "prscope.pipeline",
+        "prscope.pipeline.analyze",
+        "prscope.reporting",
+        "prscope.reporting.escape",
+        "prscope.reporting.escape.code",
+        "prscope.reporting.escape.middle",
+        "prscope.reporting.markdown",
+        "prscope.reporting.risk",
+        "pytest",
+        "re",
+        "support.catalogue",
+        "support.goldens",
+        "support.repo_builder"
+      ]
+    },
+    {
+      "id": "tests/unit/reporting/test_report_json.py",
+      "layer": "tests",
+      "purpose": "Writer tests: canonical stable bytes, no absolute paths, counted limitations, ADR-0028 path bounds, count caps and the ADR-0029 byte budget with truncation",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.replace",
+        "json",
+        "pathlib",
+        "prscope.model.changes",
+        "prscope.model.diagnostics",
+        "prscope.model.paths",
+        "prscope.model.policy",
+        "prscope.model.report",
+        "prscope.model.report.bounded",
+        "prscope.model.report_schema",
+        "prscope.pipeline",
+        "prscope.pipeline.analyze",
+        "prscope.reporting",
+        "prscope.reporting.report_json",
+        "pytest",
+        "support.repo_builder"
+      ]
+    },
+    {
+      "id": "tests/unit/reporting/test_report_schema.py",
+      "layer": "tests",
+      "purpose": "Drift check: report.schema.json equals what the field table emits; every object closed, every array and string capped",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "json",
+        "pathlib",
+        "prscope.model.report_schema",
+        "prscope.model.report_schema.emit_json_schema"
+      ]
+    },
+    {
       "id": "tests/unit/reporting/test_risk_text.py",
       "layer": "tests",
       "purpose": "Tests the reason sentences: R0 wording, conditional and package-init disclosure, singular forms, flag names, the no-source statement, floor sentences, no forbidden words",
@@ -2745,12 +3440,12 @@
         "prscope.analysis.risk",
         "prscope.analysis.risk.score",
         "prscope.model.risk",
+        "prscope.reporting.escape",
+        "prscope.reporting.escape.code",
         "prscope.reporting.risk",
         "prscope.reporting.risk.floor_sentences",
         "prscope.reporting.risk.reason_sentence",
         "prscope.reporting.risk.risk_sentences",
-        "prscope.reporting.text",
-        "prscope.reporting.text.markdown_code",
         "re"
       ]
     },
@@ -2761,14 +3456,33 @@
       "modules": [
         "__future__",
         "__future__.annotations",
-        "html",
         "hypothesis",
         "hypothesis.given",
         "hypothesis.strategies",
         "prscope.reporting.text",
-        "prscope.reporting.text.markdown_code",
         "prscope.reporting.text.terminal",
         "pytest"
+      ]
+    },
+    {
+      "id": "tests/unit/reporting/test_validate.py",
+      "layer": "tests",
+      "purpose": "Validator tests: the brief's hostile reports, hostile JSON, a never-raises property and a mutation corpus over the worked-example golden",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "copy",
+        "hypothesis",
+        "hypothesis.given",
+        "hypothesis.strategies",
+        "json",
+        "pathlib",
+        "prscope.model.policy",
+        "prscope.reporting.validate",
+        "prscope.reporting.validate.check",
+        "pytest",
+        "typing"
       ]
     },
     {
@@ -2784,6 +3498,26 @@
         "prscope.model.diagnostics",
         "prscope.model.policy",
         "pytest"
+      ]
+    },
+    {
+      "id": "tools/actionlint.py",
+      "layer": "tools",
+      "purpose": "Dev tool: downloads actionlint 1.7.12 from its official release, checks the SHA-256 before extracting only the binary, caches and runs it",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "hashlib",
+        "io",
+        "pathlib",
+        "platform",
+        "shutil",
+        "stat",
+        "subprocess",
+        "sys",
+        "tarfile",
+        "urllib.request",
+        "zipfile"
       ]
     },
     {
@@ -2940,10 +3674,12 @@
       "modules": [
         "__future__",
         "__future__.annotations",
+        "os",
         "pathlib",
         "shutil",
         "subprocess",
-        "sys"
+        "sys",
+        "workflow_rules"
       ]
     },
     {
@@ -3034,6 +3770,58 @@
       "purpose": "Forbidden-edge rules for layers and packages, evaluated by check.py; includes the rule that tools/repo_graph never imports prscope"
     },
     {
+      "id": "tools/report_schema.py",
+      "layer": "tools",
+      "purpose": "Dev tool: writes src/prscope/reporting/report.schema.json from the report field table (or --check)",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "json",
+        "pathlib",
+        "prscope.model.report_schema",
+        "prscope.model.report_schema.emit_json_schema",
+        "sys"
+      ]
+    },
+    {
+      "id": "tools/sandbox.py",
+      "layer": "tools",
+      "purpose": "Dev tool (C8.6): creates the private prscope-sandbox through gh, pins the fork-safe workflows, opens the end-to-end case PRs and collects comments, run logs and timings as evidence",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "argparse",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "dataclasses.field",
+        "datetime",
+        "datetime.datetime",
+        "json",
+        "pathlib",
+        "re",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "time",
+        "typing"
+      ]
+    },
+    {
+      "id": "tools/workflow_rules.py",
+      "layer": "tools",
+      "purpose": "Dev tool: workflow and action rules the linters do not check (no pull_request_target, no ${{ in run:, SHA pins, no checkout in workflow_run, persist-credentials false, permissions, no pip in actions)",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "argparse",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "pathlib",
+        "re",
+        "sys"
+      ]
+    },
+    {
       "id": "uv.lock",
       "layer": "meta",
       "purpose": "Generated uv lockfile pinning the dev dependency group with hashes and the exclude-newer cutoff"
@@ -3046,8 +3834,23 @@
       "kind": "command"
     },
     {
+      "from": ".github/workflows/dogfood.yml",
+      "to": "tools/workflow_rules.py",
+      "kind": "command"
+    },
+    {
       "from": ".mcp.json",
       "to": "tools/mcp/github-headers.mjs",
+      "kind": "command"
+    },
+    {
+      "from": "actions/analyze/action.yml",
+      "to": "src/prscope/cli.py",
+      "kind": "command"
+    },
+    {
+      "from": "actions/publish/action.yml",
+      "to": "src/prscope/cli.py",
       "kind": "command"
     },
     {
@@ -3702,6 +4505,31 @@
     },
     {
       "from": "src/prscope/cli.py",
+      "to": "src/prscope/github/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/github/client.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/github/context.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/github/publisher.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/github/run.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
       "to": "src/prscope/model/__init__.py",
       "kind": "python-init"
     },
@@ -3713,6 +4541,11 @@
     {
       "from": "src/prscope/cli.py",
       "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/model/report_schema.py",
       "kind": "python"
     },
     {
@@ -3748,6 +4581,36 @@
     {
       "from": "src/prscope/cli.py",
       "to": "src/prscope/reporting/markdown.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/reporting/notices.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/reporting/report_json.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/reporting/summary.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/reporting/text.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/reporting/validate.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/reporting/view.py",
       "kind": "python"
     },
     {
@@ -3892,6 +4755,96 @@
     },
     {
       "from": "src/prscope/git/snapshot.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/github/artifacts.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/github/artifacts.py",
+      "to": "src/prscope/github/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/github/artifacts.py",
+      "to": "src/prscope/github/client.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/github/artifacts.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/github/artifacts.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/github/client.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/github/client.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/github/client.py",
+      "to": "src/prscope/github/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/github/client.py",
+      "to": "src/prscope/github/context.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/github/publisher.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/github/publisher.py",
+      "to": "src/prscope/github/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/github/publisher.py",
+      "to": "src/prscope/github/client.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/github/run.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/github/run.py",
+      "to": "src/prscope/github/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/github/run.py",
+      "to": "src/prscope/github/artifacts.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/github/run.py",
+      "to": "src/prscope/github/client.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/github/run.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/github/run.py",
       "to": "src/prscope/model/policy.py",
       "kind": "python"
     },
@@ -4092,11 +5045,61 @@
     },
     {
       "from": "src/prscope/model/report.py",
+      "to": "src/prscope/model/report_schema.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report.py",
       "to": "src/prscope/model/resolution.py",
       "kind": "python"
     },
     {
       "from": "src/prscope/model/report.py",
+      "to": "src/prscope/model/risk.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report_schema.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/model/report_schema.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/model/report_schema.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report_schema.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report_schema.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report_schema.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report_schema.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report_schema.py",
+      "to": "src/prscope/model/resolution.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report_schema.py",
       "to": "src/prscope/model/risk.py",
       "kind": "python"
     },
@@ -4361,6 +5364,21 @@
       "kind": "python"
     },
     {
+      "from": "src/prscope/reporting/escape.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/escape.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/escape.py",
+      "to": "src/prscope/reporting/text.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/reporting/explain_risk.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -4447,6 +5465,11 @@
     },
     {
       "from": "src/prscope/reporting/graph.py",
+      "to": "src/prscope/reporting/escape.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/graph.py",
       "to": "src/prscope/reporting/text.py",
       "kind": "python"
     },
@@ -4507,6 +5530,11 @@
     },
     {
       "from": "src/prscope/reporting/markdown.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/markdown.py",
       "to": "src/prscope/model/changes.py",
       "kind": "python"
     },
@@ -4522,6 +5550,11 @@
     },
     {
       "from": "src/prscope/reporting/markdown.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/markdown.py",
       "to": "src/prscope/model/report.py",
       "kind": "python"
     },
@@ -4532,12 +5565,62 @@
     },
     {
       "from": "src/prscope/reporting/markdown.py",
+      "to": "src/prscope/reporting/escape.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/markdown.py",
       "to": "src/prscope/reporting/risk.py",
       "kind": "python"
     },
     {
       "from": "src/prscope/reporting/markdown.py",
-      "to": "src/prscope/reporting/text.py",
+      "to": "src/prscope/reporting/view.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/notices.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/notices.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/notices.py",
+      "to": "src/prscope/reporting/escape.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/notices.py",
+      "to": "src/prscope/reporting/markdown.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/report_json.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/report_json.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/report_json.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/report_json.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/report_json.py",
+      "to": "src/prscope/model/report.py",
       "kind": "python"
     },
     {
@@ -4553,6 +5636,126 @@
     {
       "from": "src/prscope/reporting/risk.py",
       "to": "src/prscope/model/risk.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/summary.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/summary.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/summary.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/summary.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/summary.py",
+      "to": "src/prscope/reporting/markdown.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/summary.py",
+      "to": "src/prscope/reporting/view.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/validate.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/validate.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/validate.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/validate.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/validate.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/validate.py",
+      "to": "src/prscope/model/report_schema.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/validate.py",
+      "to": "src/prscope/model/risk.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/view.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/view.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/view.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/view.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/view.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/view.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/view.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/view.py",
+      "to": "src/prscope/model/report.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/view.py",
+      "to": "src/prscope/model/risk.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/view.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/view.py",
+      "to": "src/prscope/reporting/report_json.py",
       "kind": "python"
     },
     {
@@ -4682,6 +5885,81 @@
     },
     {
       "from": "tests/integration/test_blast_fixtures.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
+      "from": "tests/integration/test_bulk_added_files.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_bulk_added_files.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_bulk_added_files.py",
+      "to": "src/prscope/analysis/blast_radius.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_bulk_added_files.py",
+      "to": "src/prscope/analysis/parse_cache.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_bulk_added_files.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_bulk_added_files.py",
+      "to": "src/prscope/git/snapshot.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_bulk_added_files.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_bulk_added_files.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_bulk_added_files.py",
+      "to": "src/prscope/model/ids.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_bulk_added_files.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_bulk_added_files.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_bulk_added_files.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_bulk_added_files.py",
+      "to": "src/prscope/model/risk.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_bulk_added_files.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_bulk_added_files.py",
       "to": "tests/conftest.py",
       "kind": "fixture"
     },
@@ -4828,6 +6106,16 @@
     {
       "from": "tests/integration/test_gate_g1.py",
       "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g1.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g1.py",
+      "to": "src/prscope/reporting/report_json.py",
       "kind": "python"
     },
     {
@@ -5052,6 +6340,16 @@
     },
     {
       "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/reporting/report_json.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
       "to": "tests/conftest.py",
       "kind": "fixture"
     },
@@ -5078,6 +6376,11 @@
     {
       "from": "tests/integration/test_gate_g5.py",
       "to": "src/prscope/reporting/markdown.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g5.py",
+      "to": "src/prscope/reporting/report_json.py",
       "kind": "python"
     },
     {
@@ -5191,6 +6494,26 @@
       "kind": "fixture"
     },
     {
+      "from": "tests/integration/test_large.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_large.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_large.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_large.py",
+      "to": "src/prscope/reporting/report_json.py",
+      "kind": "python"
+    },
+    {
       "from": "tests/integration/test_parse_stage.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -5286,6 +6609,36 @@
       "kind": "fixture"
     },
     {
+      "from": "tests/integration/test_report_contract.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_report_contract.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_report_contract.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_report_contract.py",
+      "to": "src/prscope/reporting/report_json.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_report_contract.py",
+      "to": "src/prscope/reporting/validate.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_report_contract.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
       "from": "tests/integration/test_resolution_fixtures.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -5347,6 +6700,11 @@
     },
     {
       "from": "tests/integration/test_self_graph.py",
+      "to": "pyproject.toml",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/integration/test_self_graph.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
     },
@@ -5363,6 +6721,16 @@
     {
       "from": "tests/integration/test_worked_example.py",
       "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_worked_example.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_worked_example.py",
+      "to": "src/prscope/reporting/report_json.py",
       "kind": "python"
     },
     {
@@ -5501,6 +6869,96 @@
       "kind": "python"
     },
     {
+      "from": "tests/publish/test_publisher.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/publish/test_publisher.py",
+      "to": "src/prscope/github/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/publish/test_publisher.py",
+      "to": "src/prscope/github/client.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/publish/test_publisher.py",
+      "to": "src/prscope/github/context.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/publish/test_publisher.py",
+      "to": "src/prscope/github/publisher.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/publish/test_run.py",
+      "to": "actions/analyze/action.yml",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/publish/test_run.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/publish/test_run.py",
+      "to": "src/prscope/cli.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/publish/test_run.py",
+      "to": "src/prscope/github/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/publish/test_run.py",
+      "to": "src/prscope/github/artifacts.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/publish/test_run.py",
+      "to": "src/prscope/github/client.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/publish/test_run.py",
+      "to": "src/prscope/github/run.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/publish/test_run.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/publish/test_run.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/publish/test_run.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/publish/test_run.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/publish/test_run.py",
+      "to": "src/prscope/reporting/markdown.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/publish/test_run.py",
+      "to": "src/prscope/reporting/report_json.py",
+      "kind": "python"
+    },
+    {
       "from": "tests/support/catalogue.py",
       "to": "README.md",
       "kind": "path-ref"
@@ -5601,6 +7059,106 @@
       "kind": "python-sibling"
     },
     {
+      "from": "tests/test_cli_publish.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/test_cli_publish.py",
+      "to": "src/prscope/cli.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/test_cli_publish.py",
+      "to": "src/prscope/github/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/test_cli_publish.py",
+      "to": "src/prscope/github/client.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/test_cli_publish.py",
+      "to": "src/prscope/github/context.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/test_cli_publish.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/test_cli_publish.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/test_cli_publish.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/test_cli_publish.py",
+      "to": "src/prscope/reporting/markdown.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/test_cli_publish.py",
+      "to": "tests/publish/fake_github.py",
+      "kind": "python-sibling"
+    },
+    {
+      "from": "tests/test_cli_publish.py",
+      "to": "tests/support/repo_builder.py",
+      "kind": "python-sibling"
+    },
+    {
+      "from": "tests/test_cli_render.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/test_cli_render.py",
+      "to": "src/prscope/cli.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/test_cli_render.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/test_cli_render.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/test_cli_render.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/test_cli_render.py",
+      "to": "src/prscope/reporting/summary.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/test_cli_render.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
+      "from": "tests/test_cli_render.py",
+      "to": "tests/support/catalogue.py",
+      "kind": "python-sibling"
+    },
+    {
+      "from": "tests/test_cli_render.py",
+      "to": "tests/support/repo_builder.py",
+      "kind": "python-sibling"
+    },
+    {
       "from": "tests/test_cli_why.py",
       "to": "README.md",
       "kind": "path-ref"
@@ -5631,6 +7189,11 @@
       "kind": "python-sibling"
     },
     {
+      "from": "tests/test_install.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python"
+    },
+    {
       "from": "tests/test_package.py",
       "to": "pyproject.toml",
       "kind": "path-ref"
@@ -5653,6 +7216,21 @@
     {
       "from": "tests/tools/test_repo_graph_check.py",
       "to": "src/prscope/model/__init__.py",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/tools/test_workflow_rules.py",
+      "to": "actions/analyze/action.yml",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/tools/test_workflow_rules.py",
+      "to": "actions/publish/action.yml",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/tools/test_workflow_rules.py",
+      "to": "examples/fork-safe/prscope-publish.yml",
       "kind": "path-ref"
     },
     {
@@ -6856,6 +8434,151 @@
       "kind": "python"
     },
     {
+      "from": "tests/unit/reporting/test_escape.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_escape.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_escape.py",
+      "to": "src/prscope/reporting/escape.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_markdown.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_markdown.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_markdown.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_markdown.py",
+      "to": "src/prscope/model/report.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_markdown.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_markdown.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_markdown.py",
+      "to": "src/prscope/reporting/escape.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_markdown.py",
+      "to": "src/prscope/reporting/markdown.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_markdown.py",
+      "to": "src/prscope/reporting/risk.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_markdown.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_json.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_json.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_json.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_json.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_json.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_json.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_json.py",
+      "to": "src/prscope/model/report.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_json.py",
+      "to": "src/prscope/model/report_schema.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_json.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_json.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_json.py",
+      "to": "src/prscope/reporting/report_json.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_json.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_schema.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_schema.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_schema.py",
+      "to": "src/prscope/model/report_schema.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_schema.py",
+      "to": "src/prscope/reporting/report.schema.json",
+      "kind": "path-ref"
+    },
+    {
       "from": "tests/unit/reporting/test_risk_text.py",
       "to": "docs/architecture/RISK_MODEL.md",
       "kind": "path-ref"
@@ -6892,12 +8615,12 @@
     },
     {
       "from": "tests/unit/reporting/test_risk_text.py",
-      "to": "src/prscope/reporting/risk.py",
+      "to": "src/prscope/reporting/escape.py",
       "kind": "python"
     },
     {
       "from": "tests/unit/reporting/test_risk_text.py",
-      "to": "src/prscope/reporting/text.py",
+      "to": "src/prscope/reporting/risk.py",
       "kind": "python"
     },
     {
@@ -6913,6 +8636,31 @@
     {
       "from": "tests/unit/reporting/test_text.py",
       "to": "src/prscope/reporting/text.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_validate.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_validate.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_validate.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_validate.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_validate.py",
+      "to": "src/prscope/reporting/validate.py",
       "kind": "python"
     },
     {
@@ -7196,6 +8944,11 @@
       "kind": "path-ref"
     },
     {
+      "from": "tools/dev.py",
+      "to": "tools/workflow_rules.py",
+      "kind": "python-sibling"
+    },
+    {
       "from": "tools/repo_graph/build.py",
       "to": ".claude/settings.json",
       "kind": "path-ref"
@@ -7234,6 +8987,46 @@
       "from": "tools/repo_graph/query.py",
       "to": "tools/repo_graph/build.py",
       "kind": "python-sibling"
+    },
+    {
+      "from": "tools/report_schema.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/report_schema.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/report_schema.py",
+      "to": "src/prscope/model/report_schema.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/report_schema.py",
+      "to": "src/prscope/reporting/report.schema.json",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tools/sandbox.py",
+      "to": "README.md",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tools/sandbox.py",
+      "to": "pyproject.toml",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tools/workflow_rules.py",
+      "to": ".github/workflows/dogfood-publish.yml",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tools/workflow_rules.py",
+      "to": ".github/workflows/dogfood.yml",
+      "kind": "path-ref"
     }
   ]
 }

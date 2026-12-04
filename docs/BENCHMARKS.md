@@ -75,8 +75,11 @@ SPEC §11 case 16 (2,000 modules, two runs): `large_synthetic(2000, 1)` through 
 
 | Scenario | Analyze job | Publish job | PR event to comment updated | Run link | Commit |
 |---|---|---|---|---|---|
-| Small PR | | | | | |
-| Large PR | | | | | |
+| Small PR (sandbox cases a–h, 8 runs; median and range) | 9.5 (8–12) | 10.5 (9–12) | 27 (25–29) | private sandbox; analyze run 47252389097 (case a) | c6f19eb |
+| Re-run (case i, attempt 2) | 14 | 14 | not comparable (measured from the first attempt) | private sandbox; analyze run 47252429179 | c6f19eb |
+| Large PR | not run | | | | |
+
+Job times are the jobs API's `started_at` to `completed_at` (whole seconds); "PR event to comment updated" is the analyze run's `created_at` to the comment's `updated_at`. GitHub-hosted ubuntu-latest, Python 3.15, 2026-12-04. Source: `python tools/sandbox.py` (`build/sandbox/evidence.json`).
 
 ## Comment size
 

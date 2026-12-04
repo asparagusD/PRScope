@@ -8,13 +8,13 @@ from pathlib import Path
 
 from prscope.analysis.risk import score
 from prscope.model.risk import FactorId, FloorId, RawFactor, RawFactors
+from prscope.reporting.escape import code
 from prscope.reporting.risk import (
     SCORE_STATEMENT,
     floor_sentences,
     reason_sentence,
     risk_sentences,
 )
-from prscope.reporting.text import markdown_code
 
 FORBIDDEN = re.compile(
     r"will break|broken by|\bbug|probability|likelihood|safe to merge|covered by|\bcovers?\b",
@@ -113,8 +113,10 @@ def test_paths_in_sentences_go_through_the_output_escaper() -> None:
     raw = _raw(below=5, fan_in=3)
     hub = RawFactor(FactorId.HUB_POSITION, 5, raw.factors[2].inputs, ("a</code>@b.py",))
     factor = score(RawFactors((*raw.factors[:2], hub, *raw.factors[3:]), True, ())).factors[2]
-    sentence = reason_sentence(factor, name=markdown_code)
-    assert sentence.startswith("<code>a&#60;/code&#62;&#64;b.py</code> is imported by 3 modules")
+    sentence = reason_sentence(factor, name=code)
+    assert sentence.startswith(
+        "<code>a&#60;/code&#62;&#64;b&#46;py</code> is imported by 3 modules"
+    )
 
 
 def test_the_score_statement_is_risk_model_section_1_verbatim() -> None:

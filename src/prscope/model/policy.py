@@ -9,6 +9,7 @@ Values marked "fixed" change only through an ADR; "configurable" values are over
 from __future__ import annotations
 
 from dataclasses import dataclass, fields
+from enum import IntEnum
 from fnmatch import fnmatchcase
 
 from prscope.model.basis import Basis
@@ -106,6 +107,11 @@ class RolePolicy:
 DEFAULT_ROLES = RolePolicy()
 
 
+# The most test files one changed conftest.py may list, in configuration and in report.json
+# (ADR-0029); fixed.
+MAX_CONFTEST_TESTS = 1_000
+
+
 @dataclass(frozen=True, slots=True)
 class RelatedTestPolicy:
     """Caps on the test mapping (DATA_MODEL §10, A12, ADR-0008)."""
@@ -115,10 +121,11 @@ class RelatedTestPolicy:
     max_conftest_tests: int = 200
 
     def __post_init__(self) -> None:
-        for field in fields(self):
-            value = getattr(self, field.name)
-            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-                raise ValueError(f"{field.name} must be a positive integer")
+        value = self.max_conftest_tests
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise ValueError("max_conftest_tests must be an integer")
+        if not 1 <= value <= MAX_CONFTEST_TESTS:
+            raise ValueError("max_conftest_tests is 1 to MAX_CONFTEST_TESTS (ADR-0029)")
 
 
 DEFAULT_RELATED = RelatedTestPolicy()
@@ -338,6 +345,18 @@ class ReportPolicy:
     report_graph_edge_cap: int = 10_000
     # Source lines kept per edge in report.json; `line_count` keeps the total. ADR-0011.
     max_lines_per_edge: int = 20
+    # Test relations and diagnostics kept in report.json, in their order (DATA_MODEL §10).
+    max_report_tests: int = 5_000
+    max_report_diagnostics: int = 2_000
+    # Every other top-level list of report.json (ADR-0029). Each cut is recorded in the
+    # report's `truncation` with the true total, and a `limit-hit` names the list.
+    max_report_list: int = 5_000
+    # The writer's budget, measured on the exact bytes it writes; past it, lists are cut in
+    # ADR-0029's order. Fixed.
+    max_report_bytes: int = 16_000_000
+    # What a reader of report.json accepts, checked before parsing (the artifact's
+    # decompressed cap, DATA_MODEL §10). Fixed.
+    max_report_read_bytes: int = 20_000_000
 
     def __post_init__(self) -> None:
         for field in fields(self):
@@ -347,3 +366,69 @@ class ReportPolicy:
 
 
 DEFAULT_REPORT = ReportPolicy()
+
+
+@dataclass(frozen=True, slots=True)
+class CommentPolicy:
+    """The Markdown comment's caps (SPEC §5 F6, DATA_MODEL §10, ADR-0011). Fixed."""
+
+    # UTF-8 bytes of the whole comment; past it, rows leave the longest list first (by
+    # rendered bytes, ties by section order). The never-trimmed parts stay. ADR-0011 (D11).
+    comment_byte_budget: int = 60_000
+    # Rows shown before a list collapses into <details>. SPEC §5 F6.
+    max_items_inline: int = 10
+    # Rows inside one list's <details>; then "… and N more". DATA_MODEL §10 (D11).
+    max_items_listed: int = 500
+    # The Mermaid mini-graph is drawn only when the report graph has 1 to this many nodes.
+    # Safe-to-cut item 4. DATA_MODEL §10 (D13).
+    mermaid_node_cap: int = 25
+    # Code points of a path shown in the comment; a longer path keeps its start and end
+    # around "…" (report.json keeps it whole).
+    max_path_display: int = 120
+    # Bytes PRScope appends to the job summary in one step; checked: "each step is
+    # restricted to a maximum size of 1MiB" (workflow commands page). DATA_MODEL §10 (D12).
+    summary_byte_budget: int = 1_000_000
+
+    def __post_init__(self) -> None:
+        for field in fields(self):
+            value = getattr(self, field.name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{field.name} must be a positive integer")
+
+
+DEFAULT_COMMENT = CommentPolicy()
+
+
+@dataclass(frozen=True, slots=True)
+class PublishPolicy:
+    """What the publish job accepts from another run (DATA_MODEL §10, ADR-0012, ADR-0017).
+    Fixed."""
+
+    # The artifact zip as downloaded, at most this many bytes (declared sizes ignored).
+    artifact_max_bytes: int = 25_000_000
+    # Entries in that zip; more is refused.
+    artifact_max_entries: int = 4
+    # GitHub returns at most 3,000 files for a pull request (checked, REST pulls page); a
+    # list that reaches it cannot prove the protected paths are untouched (ADR-0017).
+    max_pr_files: int = 3_000
+    # The triggering event's JSON (GITHUB_EVENT_PATH), read at most this many bytes.
+    max_event_bytes: int = 10_000_000
+
+    def __post_init__(self) -> None:
+        for field in fields(self):
+            value = getattr(self, field.name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{field.name} must be a positive integer")
+
+
+DEFAULT_PUBLISH = PublishPolicy()
+
+
+class ExitCode(IntEnum):
+    """Every exit code of the CLI (SPEC §6, A17, A23, ADR-0030). Only `gate` reads the score."""
+
+    OK = 0
+    INTERNAL_ERROR = 1  # unexpected failure; analyze first writes an incomplete report (A21)
+    USAGE = 2  # invalid arguments, commit ids or files
+    INVALID_REPORT = 3  # render, validate and gate refuse a report.json the validator rejects
+    THRESHOLD_REACHED = 4  # gate only: the owner's --fail-on level was reached (ADR-0030)

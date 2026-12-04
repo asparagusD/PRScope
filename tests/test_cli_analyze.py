@@ -66,12 +66,14 @@ def test_analyze_writes_a_deterministic_report(cwd: Path, pair: BuiltRepo) -> No
 
     report = json.loads(raw)
     assert raw.decode() == json.dumps(report, sort_keys=True, indent=2, ensure_ascii=False) + "\n"
-    assert report["status"] == "incomplete"
+    assert report["status"] == "complete"
     assert report["pull_request"] == {
         "base": pair.base,
         "head": pair.head,
         "merge_base": pair.base,
         "behind_base": 0,
+        "repository": None,
+        "number": None,
     }
     assert report["tool"]["name"] == "prscope"
     assert report["tool"]["version"] == prscope.__version__
@@ -99,7 +101,8 @@ def test_analyze_writes_a_deterministic_report(cwd: Path, pair: BuiltRepo) -> No
         ("analysis-truncated", False, 30),
         ("import-no-longer-resolves", False, 30),
     ]
-    assert report["no_importing_test"] == [{"path": "a.py", "name_matches": []}]
+    unmapped = [{"path": "a.py", "name_matches": [], "name_match_count": 0}]
+    assert report["no_importing_test"] == unmapped
     assert report["no_related_test"] == ["a.py", "b.py"]
     assert [(c["path"], c["kind"], c["role"]) for c in report["changed"]] == [
         ("a.py", "modified", "source")
@@ -136,7 +139,7 @@ def test_analyze_writes_a_deterministic_report(cwd: Path, pair: BuiltRepo) -> No
         "conftest_scopes",
     ):
         assert report[key] == []
-    assert "static-only" in report["limitations"]
+    assert {"code": "static-only", "count": 1} in report["limitations"]
 
     text = raw.decode()
     for absolute in (str(pair.path), str(cwd), str(Path.home())):
@@ -147,23 +150,27 @@ def test_markdown_comment(cwd: Path, pair: BuiltRepo) -> None:
     assert _analyze(cwd, pair, "--markdown", "comment.md").returncode == 0
     markdown = (cwd / "comment.md").read_text(encoding="utf-8")
     assert markdown.startswith("<!-- PRSCOPE_REPORT -->\n")
-    assert pair.base in markdown and pair.head in markdown
-    assert "not computed yet" not in markdown
-    assert "### Potential change impact: LOW (28/100)" in markdown
+    lines = markdown.splitlines()
+    assert (
+        lines[1] == f"**Potential change impact: 28/100 · LOW** · head <code>{pair.head[:7]}</code>"
+    )
+    assert f"base <code>{pair.base[:7]}</code>" in lines[-1]
     assert SCORE_STATEMENT in markdown  # RISK_MODEL §1, verbatim, in every report
-    assert "| Direct reach | 1 | 25 | 32 | 4 |" in markdown
-    assert "| Structural flags | 0 | 15 | 15 | 0 | No structural flags. |" in markdown
-    assert "No test file imports these changed source modules: <code>a.py</code>" in markdown
-    assert "- <code>a.py</code> modified" in markdown
-    assert "### Directly affected (1)\n\n- <code>b.py</code> · confirmed\n" in markdown
-    assert "## Limitations" in markdown
+    assert "| Direct reach | 1 (full at 32) | 25 | 4 |" in markdown
+    assert "| Structural flags | 0 (full at 15) | 15 | 0 | No structural flags. |" in markdown
+    assert "#### Changed modules no test imports (1)\n\n- <code>a&#46;py</code>\n" in markdown
+    assert "- <code>a&#46;py</code> · modified · +1 −1" in markdown
+    direct = "### Directly affected (1)\n\n- <code>b&#46;py</code> imports <code>a&#46;py</code>"
+    assert direct in markdown
+    assert "### Limitations" in markdown
     assert list(cwd.iterdir()) == [cwd / "comment.md"]
 
 
-def test_without_output_files_the_report_goes_to_stdout(cwd: Path, pair: BuiltRepo) -> None:
+def test_stdout_is_one_human_line(cwd: Path, pair: BuiltRepo) -> None:
     result = _analyze(cwd, pair)
     assert result.returncode == 0
-    assert json.loads(result.stdout)["pull_request"]["head"] == pair.head
+    assert result.stdout == "analysed 2 modules, 1 potentially affected, impact 28/100 LOW\n"
+    assert list(cwd.iterdir()) == []  # no report unless --json asks for one
 
 
 def test_missing_head_is_a_usage_error(cwd: Path, pair: BuiltRepo) -> None:
@@ -224,3 +231,29 @@ def test_a_missing_config_file_is_a_usage_error(cwd: Path, pair: BuiltRepo) -> N
     result = _analyze(cwd, pair, "--config", "absent.toml")
     assert result.returncode == 2
     assert result.stderr == "prscope: error: the --config file cannot be read\n"
+
+
+def test_analyze_carries_the_repository_and_number(cwd: Path, pair: BuiltRepo) -> None:
+    done = _analyze(cwd, pair, "--json", "r.json", "--repository", "octo/demo", "--pr-number", "42")
+    assert (done.returncode, done.stderr) == (0, "")
+    refs = json.loads((cwd / "r.json").read_bytes())["pull_request"]
+    assert (refs["repository"], refs["number"]) == ("octo/demo", 42)
+
+
+@pytest.mark.parametrize(
+    "flags",
+    [
+        ("--repository", "no-slash"),
+        ("--repository", "a/b/c"),
+        ("--repository", "$(x)/y"),
+        ("--pr-number", "0"),
+        ("--pr-number", "-3"),
+        ("--pr-number", "1e3"),
+        ("--pr-number", "١٢"),  # non-ASCII digits
+        ("--pr-number", "9" * 16),
+    ],
+)
+def test_analyze_refuses_a_bad_repository_or_number(
+    cwd: Path, pair: BuiltRepo, flags: tuple[str, str]
+) -> None:
+    assert _analyze(cwd, pair, "--json", "r.json", *flags).returncode == 2

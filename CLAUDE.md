@@ -112,8 +112,10 @@ Notes:
   2. Self-review.
   3. `gh pr create`.
   4. `gh pr checks --watch`.
-  5. `gh pr merge --merge --delete-branch`, with the subject `merge(C<n>): <title>`.
-  6. `git switch main && git pull`.
+  5. Read the pull request's PRScope comment (from C9 on); record anything surprising in docs/PROGRESS.md as a bug or a follow-up.
+  6. `gh pr merge --merge --delete-branch`, with the subject `merge(C<n>): <title>`.
+  7. `git switch main && git pull`.
+  8. If the merge changed src/, actions/ or the report schema, bump the dogfood pin to the merged commit (ADR-0033).
 - **Never rewrite pushed history.**
 - **All GitHub writes go through gh;** the GitHub MCP server is read-only.
 

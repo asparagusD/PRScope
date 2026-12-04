@@ -9,15 +9,21 @@ are normalised so the goldens hold across machines (ADR-0001, A16).
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 from support.catalogue import CATALOGUE
-from support.repo_builder import build
+from support.repo_builder import Fixture, build, large_synthetic
 
 GOLDEN_DIR = Path(__file__).resolve().parents[1] / "golden"
+# The C8.2 brief's comment cases first, then the earlier ones.
 CASES = (
+    "pair",
+    "no-python-change",
+    "hostile-paths",
+    "large-synthetic",
     "multi-change",
     "renamed-module",
     "conditional-imports",
@@ -36,7 +42,12 @@ WHY_CASES = {"chain": "src/main.py", "deleted-module": "src/admin.py"}
 # Cases that also hold `prscope explain-risk` output (C7.5): RISK_MODEL R0 (fan-in), the
 # DATA_MODEL §11 cross-check (worked-example), a chain, and an applied floor.
 EXPLAIN_CASES = frozenset({"chain", "deleted-module", "fan-in", "worked-example"})
+# Cases whose report.json is too large to review: only comment.md is kept.
+COMMENT_ONLY = frozenset({"large-synthetic"})
+# 600 modules: enough for collapsed lists, "… and N more" and the byte budget.
+FIXTURES: dict[str, Fixture] = {**CATALOGUE, "large-synthetic": large_synthetic(600, 7)}
 VERSION_FIELDS = ("version", "python", "git")
+_FOOTER_VERSION = re.compile(rb"PRScope <code>[^<]*</code>")
 NORMALISED = "<normalised>"
 TIMEOUT_SECONDS = 120
 
@@ -61,7 +72,7 @@ def normalise_report(raw: bytes) -> bytes:
 
 def produce(case: str, workdir: Path) -> dict[str, bytes]:
     """The golden files for ``case``, made in the empty directory ``workdir``."""
-    built = build(CATALOGUE[case], workdir / "repo")
+    built = build(FIXTURES[case], workdir / "repo")
     cwd = workdir / "cwd"
     cwd.mkdir()
     if case in IMPORTS_CASES:
@@ -80,9 +91,13 @@ def produce(case: str, workdir: Path) -> dict[str, bytes]:
     for result in (analyze, changes):
         if result.returncode != 0:
             raise RuntimeError(f"prscope failed: {result.stderr.decode(errors='replace')}")
+    raw_comment = (cwd / "comment.md").read_bytes()
+    comment = _FOOTER_VERSION.sub(b"PRScope <code>normalised</code>", raw_comment)
+    if case in COMMENT_ONLY:
+        return {"comment.md": comment}
     files = {
         "report.json": normalise_report((cwd / "report.json").read_bytes()),
-        "comment.md": (cwd / "comment.md").read_bytes(),
+        "comment.md": comment,
         "changes.txt": changes.stdout.replace(b"\r\n", b"\n"),
     }
     extra: dict[str, list[str]] = {}

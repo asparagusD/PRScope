@@ -9,9 +9,44 @@ given; each output escapes them (A14).
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+from typing import Protocol
 
-from prscope.model.risk import FactorId, Floor, FloorId, Risk, RiskFactor
+from prscope.model.risk import FactorId, FloorId
+
+
+class FactorLike(Protocol):
+    """A factor row: the model's RiskFactor or the report view's FactorView."""
+
+    @property
+    def id(self) -> FactorId: ...
+    @property
+    def raw(self) -> int: ...
+    @property
+    def detail(self) -> tuple[tuple[str, str], ...]: ...
+    @property
+    def subjects(self) -> tuple[str, ...]: ...
+
+
+class FloorLike(Protocol):
+    @property
+    def id(self) -> FloorId: ...
+    @property
+    def applied(self) -> bool: ...
+    @property
+    def minimum(self) -> int: ...
+    @property
+    def minimum_level(self) -> str: ...
+
+
+class RiskLike(Protocol):
+    @property
+    def note(self) -> str | None: ...
+    @property
+    def factors(self) -> Sequence[FactorLike]: ...
+    @property
+    def floors(self) -> Sequence[FloorLike]: ...
+
 
 NO_SOURCE_CHANGE = "No Python source module changed; no impact was scored."
 
@@ -44,7 +79,7 @@ def _n(count: int, one: str, many: str) -> str:
     return f"{count} {one if count == 1 else many}"
 
 
-def reason_sentence(factor: RiskFactor, name: Callable[[str], str] = _plain) -> str:
+def reason_sentence(factor: FactorLike, name: Callable[[str], str] = _plain) -> str:
     """One sentence for one factor, from its template id and details; ``name`` escapes
     the repository paths it mentions for the output at hand (A14)."""
     d = {key: int(value) for key, value in factor.detail if value.isdigit()}
@@ -88,20 +123,20 @@ def reason_sentence(factor: RiskFactor, name: Callable[[str], str] = _plain) -> 
     return "Flags: " + ", ".join(s.replace("_", "-") for s in factor.subjects) + "."
 
 
-def risk_sentences(risk: Risk, name: Callable[[str], str] = _plain) -> list[str]:
+def risk_sentences(risk: RiskLike, name: Callable[[str], str] = _plain) -> list[str]:
     """One sentence per factor in order, or the single no-source statement."""
     if risk.note == "no-python-source-change":
         return [NO_SOURCE_CHANGE]
     return [reason_sentence(factor, name) for factor in risk.factors]
 
 
-def _floor_sentence(floor: Floor) -> str:
+def _floor_sentence(floor: FloorLike) -> str:
     at_least = f"at least {floor.minimum} ({floor.minimum_level})"
     if floor.id is FloorId.ANALYSIS_TRUNCATED:
         return f"Analysis truncated: the score is a lower bound, and {at_least}."
     return f"An import no longer resolves, so the score is {at_least}."
 
 
-def floor_sentences(risk: Risk) -> list[str]:
+def floor_sentences(risk: RiskLike) -> list[str]:
     """A sentence for each floor that applied, by id."""
     return [_floor_sentence(floor) for floor in risk.floors if floor.applied]

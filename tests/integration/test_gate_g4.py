@@ -31,6 +31,7 @@ from prscope.model.impact import Affected, FindingCode
 from prscope.model.paths import RepoPath
 from prscope.model.resolution import EdgeKind
 from prscope.pipeline import AnalyzeRequest, analyze, blast_at
+from prscope.reporting import report_json
 from support.catalogue import CATALOGUE
 from support.repo_builder import BuiltRepo
 
@@ -202,7 +203,9 @@ def test_spec_f3_example(repo: Callable[[str], BuiltRepo]) -> None:
 
 def test_data_model_worked_example(repo: Callable[[str], BuiltRepo]) -> None:
     built = repo("worked-example")
-    report = json.loads(analyze(AnalyzeRequest(built.path, built.base, built.head)).to_json())
+    report = json.loads(
+        report_json.write(analyze(AnalyzeRequest(built.path, built.base, built.head)))
+    )
     rows = [(a["path"], a["hops"], a["why"], a["basis"], a["origins"]) for a in report["affected"]]
     assert rows == [
         ("src/admin.py", 1, ["src/admin.py", "src/auth.py"], "confirmed",
