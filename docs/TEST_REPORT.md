@@ -330,6 +330,10 @@ Read from the real state with `gh api`, `gh run view --log` and the github MCP s
 9. **Level distribution and comment size** (pre-mortem 5) over the 8 report PRs (1–7, 12): LOW 3, MEDIUM 5, HIGH 0, so ADR-0009's revisit trigger does not fire. Comment sizes: 1,623 to 4,440 bytes.
 10. **Checks.** `python tools/dev.py verify` at fd2c2fa: 1922 passed, 2 skipped; "verify OK: 7 steps"; graph-check OK, 801 files, 1040 edges.
 
+Added at the C8 close (THREAT_MODEL T2 and actions-security 10):
+- **T2, PR files on the import path.** Sandbox PR 13 added `prscope/__init__.py` and `sitecustomize.py` at the root, both `raise SystemExit("T2: PR code was imported")`, plus a change to `src/auth.py`. Analyze run 47260813374 concluded `success` (`Contents: read, Metadata: read`), the planted message is not in its log, and publish posted a report (49/100 MEDIUM, `report: every check holds`).
+- **docs.github.com, read verbatim** (events-that-trigger-workflows, via the article-body endpoint): under `workflow_run`, "This event will only trigger a workflow run if the workflow file exists on the default branch." Under `pull_request`, "Workflows in forked repositories": "The `GITHUB_TOKEN` has read-only permissions in pull requests from forked repositories." and "With the exception of `GITHUB_TOKEN`, secrets are not passed to the runner when a workflow is triggered from a forked repository."
+
 Not verified at G6, from TEST_STRATEGY's G6 list (no fork; see "C8.6 sandbox evidence"):
 - fork PRs end to end, a fork editing the analyze workflow or a protected local action, and a second fork sharing a victim's head SHA;
 - a stale publish refused on GitHub (fake-API tested only);

@@ -156,3 +156,10 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 - Fix: `tools/sandbox.py` clones with `-- -c core.autocrlf=false`; the G6 extra cases used the same clone and PR 12 listed only its 4 intended files.
 - Effect on evidence: none on the verdict. The hijack check holds for the notice comment as for a report (the user's comment untouched, the bot's own created then edited), determinism compares two attempts of the same run, and the forged PRs change `.github/` by design.
 - Recognize it next time: a PR file list that includes files the change never touched, on Windows.
+
+## 2026-12-04 · C8.G · push rejected with "fatal error in commit_refs_rules"
+- Reproduce: `git push origin chunk/C8-report-action` with three new commits (5377927, fd2c2fa, eac7ace): `! [remote rejected] ... (fatal error in commit_refs_rules)`, twice.
+- Layer: GitHub (remote), not the repository.
+- Hypotheses: (1) a ruleset rejects one commit: refuted (the only ruleset, "Protect main", targets main; `gh api repos/.../rules/branches/chunk/C8-report-action` returns `[]`); (2) a server-side fault in evaluating several commits at once: consistent, since pushing each commit on its own (`git push origin <sha>:refs/heads/chunk/C8-report-action`) succeeded three times.
+- Fix: none in the repository; push one commit at a time if it recurs. `git ls-remote` matched HEAD afterwards.
+- Recognize it next time: that exact message on a branch with no rules.
