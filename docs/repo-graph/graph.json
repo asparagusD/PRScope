@@ -1053,6 +1053,11 @@
       "purpose": "ADR: one sequencer over an engine interface; the Web Animations engine in the explorer and a GSAP timeline engine on the site, both held to one contract, so GSAP stays out of the explorer"
     },
     {
+      "id": "docs/adr/ADR-0041-screenshot-harness.md",
+      "layer": "docs",
+      "purpose": "ADR: the shots harness runs playwright-core 1.65.1 (Apache-2.0, exact pin) on the installed Chrome, recording its version; ADR-0037's three-engine keyboard checks stay a C10 suite"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -3367,6 +3372,20 @@
       ]
     },
     {
+      "id": "tests/tools/test_dev_shots.py",
+      "layer": "tests",
+      "purpose": "Tests that `dev.py shots` runs the harness with node from the web workspace, is listed, and fails with a reason without node",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "importlib.util",
+        "pathlib",
+        "pytest",
+        "sys",
+        "types"
+      ]
+    },
+    {
       "id": "tests/tools/test_dev_web_step.py",
       "layer": "tests",
       "purpose": "Tests that dev.py verify runs the web workspace verify unless PRSCOPE_SKIP_WEB=1 exactly",
@@ -4322,7 +4341,7 @@
     {
       "id": "tools/dev.py",
       "layer": "tools",
-      "purpose": "Standard-library task runner: graph, graph-query, graph-check, static-only, workflows and verify (ruff, format, mypy, pytest, static-only, graph-check, workflows, then the web workspace verify unless PRSCOPE_SKIP_WEB=1); goldens --update through uv run",
+      "purpose": "Standard-library task runner: graph, graph-query, graph-check, static-only, workflows, shots (node web/scripts/shots.mjs) and verify (ruff, format, mypy, pytest, static-only, graph-check, workflows, then the web workspace verify unless PRSCOPE_SKIP_WEB=1); goldens --update through uv run",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -4546,7 +4565,7 @@
     {
       "id": "web/lab/Lab.svelte",
       "layer": "web",
-      "purpose": "Soundings lab page: System, Day and Night theme switch, the token sheet, the component and motion sheets and a dev-only Demo data / Worst case toggle"
+      "purpose": "Soundings lab shell: page navigation, each page's sheet in Day and Night at 1x and 2x (bare frames) beside its handoff artboard, and the Demo data / Worst case toggle"
     },
     {
       "id": "web/lab/MarkSheet.svelte",
@@ -4560,6 +4579,11 @@
       "modules": [
         "svelte"
       ]
+    },
+    {
+      "id": "web/lab/StateSheet.svelte",
+      "layer": "web",
+      "purpose": "Lab sheet: each control in all six states; hover, active and focus-visible cells are marked for the shots harness to force"
     },
     {
       "id": "web/lab/SurfaceSheet.svelte",
@@ -4584,10 +4608,15 @@
     {
       "id": "web/lab/main.ts",
       "layer": "web",
-      "purpose": "Mounts the Soundings lab; ?theme=day|night picks the theme and ?data=worst swaps in the worst-case fixtures",
+      "purpose": "Mounts the Soundings lab: ?page picks the page, ?bare=1 renders one sheet alone with ?theme and ?zoom=2, ?data=worst swaps in the worst cases; exposes the page ids to the shots harness",
       "modules": [
         "svelte"
       ]
+    },
+    {
+      "id": "web/lab/pages.ts",
+      "layer": "web",
+      "purpose": "The lab's pages and the design/screens handoff artboard each is checked against"
     },
     {
       "id": "web/package-lock.json",
@@ -4615,6 +4644,19 @@
       "modules": [
         "node:fs",
         "node:url"
+      ]
+    },
+    {
+      "id": "web/scripts/shots.mjs",
+      "layer": "web",
+      "purpose": "The shots harness (ADR-0041): builds and serves the lab, screenshots every page at 1440/1024/390 in Day and Night with reduced motion, forces control states, runs the motion contract, writes design/shots and a contact sheet; fails on console output, requests, sideways scroll",
+      "modules": [
+        "node:fs",
+        "node:http",
+        "node:path",
+        "node:url",
+        "playwright-core",
+        "vite"
       ]
     },
     {
@@ -5229,6 +5271,16 @@
         "node:url",
         "vite",
         "vite-plugin-singlefile"
+      ]
+    },
+    {
+      "id": "web/vite.lab.config.ts",
+      "layer": "web",
+      "purpose": "Builds the lab as static files in development mode for the shots harness (dev warnings kept, no dev-server socket)",
+      "modules": [
+        "@sveltejs/vite-plugin-svelte",
+        "node:url",
+        "vite"
       ]
     }
   ],
@@ -10525,12 +10577,22 @@
     },
     {
       "from": "web/lab/Lab.svelte",
+      "to": "web/lab/StateSheet.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
       "to": "web/lab/SurfaceSheet.svelte",
       "kind": "js"
     },
     {
       "from": "web/lab/Lab.svelte",
       "to": "web/lab/TokenSheet.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
+      "to": "web/lab/pages.ts",
       "kind": "js"
     },
     {
@@ -10606,6 +10668,36 @@
     {
       "from": "web/lab/MotionSheet.svelte",
       "to": "web/src/ui/marks/geometry.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/StateSheet.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/StateSheet.svelte",
+      "to": "web/src/ui/Checkbox.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/StateSheet.svelte",
+      "to": "web/src/ui/FilterChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/StateSheet.svelte",
+      "to": "web/src/ui/SearchField.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/StateSheet.svelte",
+      "to": "web/src/ui/SegmentedControl.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/StateSheet.svelte",
+      "to": "web/src/ui/Switch.svelte",
       "kind": "js"
     },
     {
@@ -10690,7 +10782,47 @@
     },
     {
       "from": "web/lab/main.ts",
+      "to": "web/lab/pages.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/main.ts",
       "to": "web/src/styles/base.css",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/craft-details-both-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/craft-motion-both-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/system-components-day-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/system-components-night-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/system-legibility-both-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/system-states-both-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/system-tokens-both-1440.png",
       "kind": "js"
     },
     {

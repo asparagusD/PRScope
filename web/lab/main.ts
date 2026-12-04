@@ -1,13 +1,25 @@
-// Dev-only design lab (`npm run dev`). ?theme=day|night|system picks the theme, so shots can
-// render both. C9.5 adds a page per token group, mark and primitive.
+// Dev-only design lab (`npm run dev`, built for shots by vite.lab.config.ts).
+// ?page=<id> picks a page (lab/pages.ts). ?bare=1 renders that page's sheet alone, with
+// ?theme=day|night and ?zoom=2; ?data=worst swaps in break-ui's worst-case fixtures.
 import { mount } from 'svelte';
 import '$web/styles/base.css';
 import Lab from './Lab.svelte';
+import { PAGES, pageById } from './pages';
 
 const target = document.getElementById('lab');
 if (!target) throw new Error('lab: #lab is missing from lab/index.html');
-const asked = new URLSearchParams(location.search).get('theme');
-const initialTheme = asked === 'day' || asked === 'night' ? asked : 'system';
-// ?data=worst swaps in break-ui's worst-case fixtures (lab/fixtures.ts); dev-only.
-const worst = new URLSearchParams(location.search).get('data') === 'worst';
-mount(Lab, { target, props: { initialTheme, worst } });
+const params = new URLSearchParams(location.search);
+const theme = params.get('theme');
+if (theme === 'day' || theme === 'night') document.documentElement.dataset['theme'] = theme;
+// Layout zoom renders the sheet at twice the size, crisply, for the 2x frames.
+if (params.get('zoom') === '2') document.documentElement.style.setProperty('zoom', '2');
+// For the shots harness: the page ids, so its list never drifts from this one.
+Object.assign(window, { __labPages: PAGES.map((p) => p.id) });
+mount(Lab, {
+  target,
+  props: {
+    page: pageById(params.get('page')),
+    bare: params.get('bare') === '1',
+    worst: params.get('data') === 'worst',
+  },
+});

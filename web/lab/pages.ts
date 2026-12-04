@@ -1,0 +1,75 @@
+// The lab's pages and the handoff image each one is checked against (design/screens/, CD1.5).
+// `python tools/dev.py shots` reads the same list from the built lab (window.__labPages).
+import components from '../../design/screens/system-components-day-1440.png';
+import componentsNight from '../../design/screens/system-components-night-1440.png';
+import details from '../../design/screens/craft-details-both-1440.png';
+import legibility from '../../design/screens/system-legibility-both-1440.png';
+import motion from '../../design/screens/craft-motion-both-1440.png';
+import states from '../../design/screens/system-states-both-1440.png';
+import tokens from '../../design/screens/system-tokens-both-1440.png';
+
+export interface Reference {
+  src: string;
+  /** The artboard, as named in design/handoff/README.md. */
+  caption: string;
+}
+
+export interface LabPage {
+  id: 'tokens' | 'marks' | 'controls' | 'states' | 'surfaces' | 'motion';
+  title: string;
+  about: string;
+  references: Reference[];
+}
+
+export const PAGES: readonly LabPage[] = [
+  {
+    id: 'tokens',
+    title: 'Tokens',
+    about: 'Every semantic colour, the basis patterns, the type and space scales.',
+    references: [
+      { src: tokens, caption: 'T01 Tokens, Day and Night' },
+      { src: legibility, caption: 'Q01 Legibility: greyscale, contrast, colour removed' },
+    ],
+  },
+  {
+    id: 'marks',
+    title: 'Marks',
+    about: 'The mark grammar: line styles, node marks, chips, numerals, levels, labels, the Key.',
+    references: [{ src: details, caption: 'D01 Details at 400 %' }],
+  },
+  {
+    id: 'controls',
+    title: 'Controls',
+    about: 'Every control, live: use the mouse and the keyboard.',
+    references: [
+      { src: components, caption: 'C01 Components, Day' },
+      { src: componentsNight, caption: 'C02 Components, Night' },
+    ],
+  },
+  {
+    id: 'states',
+    title: 'States',
+    about:
+      'Each control in all six states. Hover, active and focus-visible are forced by the shots harness; in a browser, use the pointer and keyboard.',
+    references: [{ src: states, caption: 'C03 States and completion' }],
+  },
+  {
+    id: 'surfaces',
+    title: 'Surfaces',
+    about: 'Tooltips, popover, dialog, toast, banners, rows, title blocks and empty states.',
+    references: [
+      { src: components, caption: 'C01 Components, Day' },
+      { src: componentsNight, caption: 'C02 Components, Night' },
+    ],
+  },
+  {
+    id: 'motion',
+    title: 'Motion',
+    about: 'The course line on the explorer engine and the sequencer contract.',
+    references: [{ src: motion, caption: 'D02 Motion storyboards' }],
+  },
+];
+
+export function pageById(id: string | null): LabPage {
+  return PAGES.find((p) => p.id === id) ?? (PAGES[0] as LabPage);
+}

@@ -180,6 +180,11 @@
     gap: var(--space-8);
   }
 
+  /* A path is one word: at the large sizes it breaks rather than widen the page (C9.2 note). */
+  .scale li {
+    overflow-wrap: anywhere;
+  }
+
   .data {
     font-family: var(--font-data);
     font-variant-numeric: var(--numeric-data);

@@ -310,7 +310,7 @@
   "tools/bench_snapshot.py": "Benchmark of the git layer on large_synthetic: changed files, tree listing and reading every Python file, best of N runs",
   "tools/actionlint.py": "Dev tool: downloads actionlint 1.7.12 from its official release, checks the SHA-256 before extracting only the binary, caches and runs it",
   "tools/check_static_only.py": "Static-only scan of src/prscope with ast: forbidden exec/eval/import loaders, shell=True, subprocess, network or environment use outside their modules, and recursive AST helpers or self-recursive functions in analysis/ and model/",
-  "tools/dev.py": "Standard-library task runner: graph, graph-query, graph-check, static-only, workflows and verify (ruff, format, mypy, pytest, static-only, graph-check, workflows, then the web workspace verify unless PRSCOPE_SKIP_WEB=1); goldens --update through uv run",
+  "tools/dev.py": "Standard-library task runner: graph, graph-query, graph-check, static-only, workflows, shots (node web/scripts/shots.mjs) and verify (ruff, format, mypy, pytest, static-only, graph-check, workflows, then the web workspace verify unless PRSCOPE_SKIP_WEB=1); goldens --update through uv run",
   "tools/goldens.py": "Rewrites golden files deliberately (dev.py goldens --update <case>) and prints the unified diff",
   "tools/mcp/github-headers.mjs": "headersHelper for the GitHub MCP server: prints an Authorization header from `gh auth token`, never stored",
   "tools/repo_graph/build.py": "Builds the repo graph from git-listed files: Python, JS/TS, workflow, entry-point, package-data and fixture edges; writes graph.json and REPO_MAP.md",
@@ -442,8 +442,8 @@
   "web/vite.explorer.config.ts": "Vite build of the explorer into one self-contained dist/explorer/explorer.html with vite-plugin-singlefile (ADR-0013)",
   "web/explorer.html": "HTML entry for the one-file explorer build; mounts src/explorer/main.ts",
   "web/lab/index.html": "HTML entry for the dev-only Soundings lab (never built for release)",
-  "web/lab/main.ts": "Mounts the Soundings lab; ?theme=day|night picks the theme and ?data=worst swaps in the worst-case fixtures",
-  "web/lab/Lab.svelte": "Soundings lab page: System, Day and Night theme switch, the token sheet, the component and motion sheets and a dev-only Demo data / Worst case toggle",
+  "web/lab/main.ts": "Mounts the Soundings lab: ?page picks the page, ?bare=1 renders one sheet alone with ?theme and ?zoom=2, ?data=worst swaps in the worst cases; exposes the page ids to the shots harness",
+  "web/lab/Lab.svelte": "Soundings lab shell: page navigation, each page's sheet in Day and Night at 1x and 2x (bare frames) beside its handoff artboard, and the Demo data / Worst case toggle",
   "web/scripts/astro.mjs": "Runs the Astro CLI on web/site with ASTRO_TELEMETRY_DISABLED=1, the same on every OS",
   "web/scripts/check-explorer.mjs": "Checks the built explorer: one self-contained file, a data: icon, no GSAP, every CSS url() inlined, six woff2 faces, JS, CSS and font bytes inside the ADR-0013 budgets",
   "web/site/astro.config.mjs": "Astro config for the site: static output, the Svelte integration, the $web alias, dev toolbar off",
@@ -549,5 +549,11 @@
   "web/tests/motion-rules.test.ts": "Scans every stylesheet: only transform, opacity, stroke-dashoffset (and colours, discrete overlay and display) transition, and every hover effect is gated to fine pointers",
   "web/tests/setup-browser.ts": "Vitest setup run first: installs the matchMedia and Element.animate stand-ins before anything imports Svelte",
   "web/tests/support/browser.ts": "Test support: a settable matchMedia (setMedia, REDUCED) and an Element.animate stand-in that finishes at once, for jsdom",
-  "web/tests/support/motion-tokens.ts": "Test support: sets every motion token from tokens.css inline on the document element, since jsdom does not cascade custom properties"
+  "web/tests/support/motion-tokens.ts": "Test support: sets every motion token from tokens.css inline on the document element, since jsdom does not cascade custom properties",
+  "web/lab/pages.ts": "The lab's pages and the design/screens handoff artboard each is checked against",
+  "web/lab/StateSheet.svelte": "Lab sheet: each control in all six states; hover, active and focus-visible cells are marked for the shots harness to force",
+  "web/vite.lab.config.ts": "Builds the lab as static files in development mode for the shots harness (dev warnings kept, no dev-server socket)",
+  "web/scripts/shots.mjs": "The shots harness (ADR-0041): builds and serves the lab, screenshots every page at 1440/1024/390 in Day and Night with reduced motion, forces control states, runs the motion contract, writes design/shots and a contact sheet; fails on console output, requests, sideways scroll",
+  "tests/tools/test_dev_shots.py": "Tests that `dev.py shots` runs the harness with node from the web workspace, is listed, and fails with a reason without node",
+  "docs/adr/ADR-0041-screenshot-harness.md": "ADR: the shots harness runs playwright-core 1.65.1 (Apache-2.0, exact pin) on the installed Chrome, recording its version; ADR-0037's three-engine keyboard checks stay a C10 suite"
 }

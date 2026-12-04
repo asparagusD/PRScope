@@ -78,6 +78,24 @@ def workflows() -> int:
 
 
 GOLDENS_ABOUT = "rewrite golden files deliberately: goldens --update <case>... (via uv run)"
+SHOTS_ABOUT = "lab screenshots at 1440/1024/390, Day and Night, into design/shots/ (Chrome)"
+
+
+def _shots_command(node: str, args: list[str]) -> tuple[list[str], Path]:
+    """The harness is web/scripts/shots.mjs (ADR-0041); it runs from the web workspace."""
+    return [node, str(ROOT / "web" / "scripts" / "shots.mjs"), *args], ROOT / "web"
+
+
+def shots(args: list[str]) -> int:
+    node = shutil.which("node")
+    if node is None:
+        print("shots FAIL: `node` is not on PATH")
+        return 2
+    if not (ROOT / "web" / "node_modules" / "playwright-core").is_dir():
+        print("shots FAIL: playwright-core is missing; run `npm ci --prefix web --ignore-scripts`")
+        return 2
+    command, cwd = _shots_command(node, args)
+    return subprocess.call(command, cwd=cwd)
 
 
 def _verify_steps(uv: str) -> list[tuple[str, list[str]]]:
@@ -137,7 +155,7 @@ def verify() -> int:
 
 
 def main(argv: list[str]) -> int:
-    known = (*TASKS, "verify", "goldens", "workflows")
+    known = (*TASKS, "verify", "goldens", "workflows", "shots")
     if not argv or argv[0] in ("-h", "--help", "help") or argv[0] not in known:
         print((__doc__ or "").strip())
         print("\nTasks:")
@@ -146,11 +164,14 @@ def main(argv: list[str]) -> int:
         print(f"  {'verify':<12} {VERIFY_ABOUT}")
         print(f"  {'goldens':<12} {GOLDENS_ABOUT}")
         print(f"  {'workflows':<12} {WORKFLOWS_ABOUT}")
+        print(f"  {'shots':<12} {SHOTS_ABOUT}")
         return 0 if argv and argv[0] in ("-h", "--help", "help") else 2
     if argv[0] == "verify":
         return verify()
     if argv[0] == "workflows":
         return workflows()
+    if argv[0] == "shots":
+        return shots(argv[1:])
     if argv[0] == "goldens":
         uv = shutil.which("uv")
         if uv is None:

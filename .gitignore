@@ -55,3 +55,6 @@ desktop.ini
 .taste-skill/
 .playwright-mcp/
 .cache/
+
+# Screenshots from `python tools/dev.py shots` (local evidence, rebuilt on demand)
+design/shots/

@@ -11,6 +11,10 @@
   /* The standard clip technique; these values are mechanics, not design tokens. */
   .visually-hidden {
     position: absolute;
+    /* Pinned to its containing block's corner: at its static place inside a wide scroller it
+       would widen the whole page (found by `dev.py shots` at 390 px). */
+    inset-block-start: 0;
+    inset-inline-start: 0;
     width: 1px;
     height: 1px;
     margin: -1px;
