@@ -323,6 +323,201 @@
       "purpose": "CD1.1 export: direction C's plot of a real 150-module report (large_synthetic fixture), the legibility stress test"
     },
     {
+      "id": "design/handoff/cd1.2-C01-Components-day.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard C01-Components-day: Components (Day), every state"
+    },
+    {
+      "id": "design/handoff/cd1.2-C02-Components-night.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard C02-Components-night: Components (Night), every state"
+    },
+    {
+      "id": "design/handoff/cd1.2-E01-Plot-calm-1024-night.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E01-Plot-calm-1024-night: 1 Plot at 1024 x 700 (Night)"
+    },
+    {
+      "id": "design/handoff/cd1.2-E01-Plot-calm-1024.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E01-Plot-calm-1024: 1 Plot at 1024 x 700 (Day)"
+    },
+    {
+      "id": "design/handoff/cd1.2-E01-Plot-calm-night.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E01-Plot-calm-night: 1 Plot, nothing selected (Night)"
+    },
+    {
+      "id": "design/handoff/cd1.2-E01-Plot-calm.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E01-Plot-calm: 1 Plot, nothing selected (Day)"
+    },
+    {
+      "id": "design/handoff/cd1.2-E02-Plot-selected-1024-night.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E02-Plot-selected-1024-night: 2 Selected at 1024 x 700 (Night)"
+    },
+    {
+      "id": "design/handoff/cd1.2-E02-Plot-selected-1024.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E02-Plot-selected-1024: 2 Selected at 1024 x 700 (Day)"
+    },
+    {
+      "id": "design/handoff/cd1.2-E02-Plot-selected-3-hops-night.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E02-Plot-selected-3-hops-night: 2 Plot, selected (Night)"
+    },
+    {
+      "id": "design/handoff/cd1.2-E02-Plot-selected-3-hops.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E02-Plot-selected-3-hops: 2 Plot, 3-hop module selected (Day)"
+    },
+    {
+      "id": "design/handoff/cd1.2-E03-Plot-ring-focused.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E03-Plot-ring-focused: 3 Plot, ring 2 focused from its label"
+    },
+    {
+      "id": "design/handoff/cd1.2-E04-Plot-tests-shown.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E04-Plot-tests-shown: 4 Plot with tests and a heuristic link"
+    },
+    {
+      "id": "design/handoff/cd1.2-E05-List-transitive-night.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E05-List-transitive-night: 5 List view (Night)"
+    },
+    {
+      "id": "design/handoff/cd1.2-E05-List-transitive.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E05-List-transitive: 5 List view, Transitive tab (Day)"
+    },
+    {
+      "id": "design/handoff/cd1.2-E06-Score-night.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E06-Score-night: 6 Score panel (Night)"
+    },
+    {
+      "id": "design/handoff/cd1.2-E06-Score.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E06-Score: 6 Score panel (Day)"
+    },
+    {
+      "id": "design/handoff/cd1.2-E07-Findings-and-tests.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E07-Findings-and-tests: 7 Findings and test impact (PR #8 report)"
+    },
+    {
+      "id": "design/handoff/cd1.2-E08a-Key-popover.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E08a-Key-popover: 8a Key as a popover (Day)"
+    },
+    {
+      "id": "design/handoff/cd1.2-E08b-Key-reference.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E08b-Key-reference: 8b Key reference page and cautions (Day)"
+    },
+    {
+      "id": "design/handoff/cd1.2-E09-Large-2000-modules.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E09-Large-2000-modules: 9 Large repository: 2,000 modules, pkg7 opened"
+    },
+    {
+      "id": "design/handoff/cd1.2-E10a-State-no-python-change.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E10a-State-no-python-change: 10a State: no Python source changes"
+    },
+    {
+      "id": "design/handoff/cd1.2-E10b-State-nothing-affected.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E10b-State-nothing-affected: 10b State: nothing affected"
+    },
+    {
+      "id": "design/handoff/cd1.2-E10c-State-parse-failure.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E10c-State-parse-failure: 10c State: a changed file could not be parsed"
+    },
+    {
+      "id": "design/handoff/cd1.2-E10d-State-newer-version.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E10d-State-newer-version: 10d State: report from a newer version"
+    },
+    {
+      "id": "design/handoff/cd1.2-E10e-State-damaged-data.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E10e-State-damaged-data: 10e State: damaged data"
+    },
+    {
+      "id": "design/handoff/cd1.2-E10f-Phone-390-night.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E10f-Phone-390-night: 10f 390 wide (Night)"
+    },
+    {
+      "id": "design/handoff/cd1.2-E10f-Phone-390.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard E10f-Phone-390: 10f 390 wide: list first, plot second (Day)"
+    },
+    {
+      "id": "design/handoff/cd1.2-M01-Comment-layout.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard M01-Comment-layout: Markdown comment layout in a neutral frame"
+    },
+    {
+      "id": "design/handoff/cd1.2-Main.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard Main: Contents: every artboard"
+    },
+    {
+      "id": "design/handoff/cd1.2-S01-Home-1440-night.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard S01-Home-1440-night: 11 Home, 1440 (Night)"
+    },
+    {
+      "id": "design/handoff/cd1.2-S01-Home-1440.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard S01-Home-1440: 11 Home, 1440 (Day)"
+    },
+    {
+      "id": "design/handoff/cd1.2-S01-Home-390.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard S01-Home-390: 11 Home, 390"
+    },
+    {
+      "id": "design/handoff/cd1.2-S02-Docs-1440.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard S02-Docs-1440: 12 Docs page template, 1440"
+    },
+    {
+      "id": "design/handoff/cd1.2-S02-Docs-390.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard S02-Docs-390: 12 Docs page template, 390"
+    },
+    {
+      "id": "design/handoff/cd1.2-S03-Demo-1440.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard S03-Demo-1440: 13 Demo page, 1440"
+    },
+    {
+      "id": "design/handoff/cd1.2-S03-Demo-390.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard S03-Demo-390: 13 Demo page, 390"
+    },
+    {
+      "id": "design/handoff/cd1.2-T01-Tokens.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard T01-Tokens: Tokens: colour, type, spacing, mark grammar, geometry, motion"
+    },
+    {
+      "id": "design/handoff/cd1.2-X01-Social-1280x640.png",
+      "layer": "meta",
+      "purpose": "CD1.2 export of the Soundings canvas artboard X01-Social-1280x640: Social and README image, 1280 x 640"
+    },
+    {
+      "id": "design/handoff/cd1.2-tokens.json",
+      "layer": "meta",
+      "purpose": "CD1.2 Soundings tokens: Day and Night colour tables with computed contrast, type roles and scale, spacing, radius, borders, mark-grammar patterns, node and ring geometry, motion"
+    },
+    {
       "id": "docs/BENCHMARKS.md",
       "layer": "docs",
       "purpose": "Benchmark tables (analysis time by size, memory, sandbox workflow duration, comment size, explorer size and render, animation frame times), filled only with measured numbers"
@@ -526,6 +721,11 @@
       "id": "docs/adr/ADR-0034-design-direction-plotting-sheet.md",
       "layer": "docs",
       "purpose": "ADR: design direction A (plotting sheet) chosen over B (night watch) and C (section); C becomes the List view, B's tones the Night theme, hub-fixture gate"
+    },
+    {
+      "id": "docs/adr/ADR-0035-soundings-tokens.md",
+      "layer": "docs",
+      "purpose": "ADR: Soundings tokens; impact levels in ink only (cells plus word), magenta only for changed files, two designed theme tables, line patterns only for basis"
     },
     {
       "id": "docs/architecture/ARCHITECTURE.md",

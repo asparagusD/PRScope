@@ -1,0 +1,85 @@
+{
+ "$comment": "Soundings tokens, CD1.2. Generated from the design generator; contrast is WCAG 2 relative luminance, computed.",
+ "colour": {
+  "day": {
+   "ground": {"value": "#F7F6F1", "job": "Sheet and page ground", "contrast_ground": null, "contrast_d1": null},
+   "raised": {"value": "#FCFBF8", "job": "Popover, dialog, inspector surface", "contrast_ground": 1.05, "contrast_d1": 1.23},
+   "ink": {"value": "#1C1E21", "job": "Text, neatline, confirmed edges", "contrast_ground": 15.44, "contrast_d1": 13.17},
+   "ink2": {"value": "#3A3E44", "job": "Secondary rules, control borders", "contrast_ground": 9.94, "contrast_d1": 8.48},
+   "ink3": {"value": "#575C63", "job": "Secondary text (4.5:1 on ground and ring-1 tint)", "contrast_ground": 6.23, "contrast_d1": 5.31},
+   "ink4": {"value": "#767B82", "job": "Dimmed marks and ticks (3:1)", "contrast_ground": 3.94, "contrast_d1": 3.36},
+   "rule": {"value": "#D5D7D7", "job": "Hairline dividers (decoration only, never text)", "contrast_ground": 1.34, "contrast_d1": 1.14},
+   "d1": {"value": "#DCE6EA", "job": "Range band, 1 hop", "contrast_ground": 1.17, "contrast_d1": null},
+   "d2": {"value": "#E6EDEE", "job": "Range band, 2 hops", "contrast_ground": 1.1, "contrast_d1": 1.07},
+   "d3": {"value": "#EEF2F1", "job": "Range band, 3 hops", "contrast_ground": 1.04, "contrast_d1": 1.12},
+   "d4": {"value": "#F3F5F2", "job": "Range band, 4+ hops", "contrast_ground": 1.01, "contrast_d1": 1.16},
+   "mag": {"value": "#A8146E", "job": "This pull request: changed marks only", "contrast_ground": 6.49, "contrast_d1": 5.53},
+   "magwash": {"value": "#F4E3EC", "job": "Row wash behind a changed row", "contrast_ground": 1.14, "contrast_d1": 1.03}
+  },
+  "night": {
+   "ground": {"value": "#1A1816", "job": "Sheet and page ground", "contrast_ground": null, "contrast_d1": null},
+   "raised": {"value": "#23201D", "job": "Popover, dialog, inspector surface", "contrast_ground": 1.09, "contrast_d1": 1.23},
+   "ink": {"value": "#D6CFC4", "job": "Text, neatline, confirmed edges", "contrast_ground": 11.45, "contrast_d1": 8.56},
+   "ink2": {"value": "#C0B9AE", "job": "Secondary rules, control borders", "contrast_ground": 9.1, "contrast_d1": 6.8},
+   "ink3": {"value": "#A59E93", "job": "Secondary text (4.5:1 on ground and ring-1 tint)", "contrast_ground": 6.67, "contrast_d1": 4.98},
+   "ink4": {"value": "#857E74", "job": "Dimmed marks and ticks (3:1)", "contrast_ground": 4.41, "contrast_d1": 3.3},
+   "rule": {"value": "#3A3631", "job": "Hairline dividers (decoration only, never text)", "contrast_ground": 1.48, "contrast_d1": 1.1},
+   "d1": {"value": "#28322F", "job": "Range band, 1 hop", "contrast_ground": 1.34, "contrast_d1": null},
+   "d2": {"value": "#232A28", "job": "Range band, 2 hops", "contrast_ground": 1.21, "contrast_d1": 1.11},
+   "d3": {"value": "#1F2422", "job": "Range band, 3 hops", "contrast_ground": 1.12, "contrast_d1": 1.19},
+   "d4": {"value": "#1C1E1C", "job": "Range band, 4+ hops", "contrast_ground": 1.06, "contrast_d1": 1.27},
+   "mag": {"value": "#E47AB9", "job": "This pull request: changed marks only", "contrast_ground": 6.56, "contrast_d1": 4.9},
+   "magwash": {"value": "#3A2231", "job": "Row wash behind a changed row", "contrast_ground": 1.23, "contrast_d1": 1.09}
+  },
+  "shadow": {"day": "0 8px 24px -6px rgba(28,30,33,0.22), 0 2px 6px -2px rgba(28,30,33,0.12)", "night": "0 10px 28px -6px rgba(0,0,0,0.6), 0 2px 6px -2px rgba(0,0,0,0.4)"},
+  "scrim": {"day": "rgba(28,30,33,0.32)", "night": "rgba(0,0,0,0.5)"}
+ },
+ "type": {
+  "families": {"lettering": "IBM Plex Sans Condensed 400 500 600", "data": "IBM Plex Mono 400 400-italic 500", "soundings": "IBM Plex Sans Condensed 600, tabular lining figures"},
+  "scale_px": {"micro": {"size": 12, "line": 16}, "small": {"size": 13, "line": 18}, "body": {"size": 14, "line": 20}, "h3": {"size": 16, "line": 22}, "h2": {"size": 20, "line": 26}, "h1": {"size": 28, "line": 34}, "read": {"size": 17, "line": 28}, "score": {"size": 44, "line": 44}, "display": {"size": 64, "line": 64}, "display-s": {"size": 40, "line": 42}},
+  "minimum_on_plot_px": 12,
+  "slant": "Mono italic for test modules only; never for certainty or emphasis"
+ },
+ "space_px": [2, 4, 8, 12, 16, 24, 32, 48, 64, 96],
+ "radius_px": {
+  "sheet": 0,
+  "control": 2,
+  "surface": 4
+ },
+ "border": {
+  "hairline": "1px rule",
+  "ink": "1px ink",
+  "strong": "1.5px ink",
+  "neatline_inner": "0.75px ink",
+  "focus": "2px ink, offset 2px"
+ },
+ "marks": {
+  "stroke_px": 1.5,
+  "confirmed": "solid",
+  "conditional": {"dasharray": "6 3", "min_edge_px": 9},
+  "heuristic": {"dasharray": "0 3.5", "width_px": 1.75, "linecap": "round"},
+  "not_analysed": {"hatch_deg": 45, "period_px": 5, "line_px_1x": 1, "line_px_2x": 0.75},
+  "node_px": {"source_r": 4, "test_side": 8, "changed_r": 4.5, "select_r": 8.5, "focus_r": 11, "hit": 24},
+  "level": "cells filled 1/2/3 plus the word; no hue"
+ },
+ "geometry": {
+  "r0": "0.105 x sheet",
+  "rH": "sheet/2 - 10 - 0.075 x sheet",
+  "rk": "r0 + (rH - r0) * sqrt(k/H)",
+  "neatline": "1.5 outer, 0.75 inner, 6 apart",
+  "ticks": "every 5 deg 2.8 px, every 30 deg 5.5 px",
+  "north_gap_deg": 14,
+  "label_halo_px": 3.5
+ },
+ "motion": {
+  "press": {"ms": 120, "easing": "cubic-bezier(0.23, 1, 0.32, 1)", "use": "Button and chip press: scale 0.97"},
+  "hover": {"ms": 150, "easing": "ease", "use": "Hover colour and border"},
+  "tooltip": {"ms": 140, "easing": "cubic-bezier(0.23, 1, 0.32, 1)", "use": "Tooltip in (instant once one is open)"},
+  "popover": {"ms": 180, "easing": "cubic-bezier(0.23, 1, 0.32, 1)", "use": "Popover and menu in, from its trigger"},
+  "exit": {"ms": 140, "easing": "cubic-bezier(0.23, 1, 0.32, 1)", "use": "Any exit: faster than its entrance"},
+  "select": {"ms": 240, "easing": "cubic-bezier(0.77, 0, 0.175, 1)", "use": "Course line drawn, others dim"},
+  "panel": {"ms": 220, "easing": "cubic-bezier(0.32, 0.72, 0, 1)", "use": "Inspector and score panel in"},
+  "dialog": {"ms": 220, "easing": "cubic-bezier(0.23, 1, 0.32, 1)", "use": "Dialog in (centred, scale 0.97 to 1)"},
+  "toast": {"ms": 240, "easing": "cubic-bezier(0.23, 1, 0.32, 1)", "use": "Toast in and out, same edge"}
+ }
+}
