@@ -10,7 +10,10 @@ export const PATTERN = {
   edgeConditional: '6 3',
   edgeHeuristic: '0 3.5',
   underlineConditional: '4 2',
-  underlineHeuristic: '0 2.5',
+  /** 1 px square dots every 3 px, offset half a pixel so each lands on a whole pixel
+   *  (CRITIQUE-1 finding 2; the handoff's round dots every 2.5 px rendered at 3.2:1). */
+  underlineHeuristic: '1 2',
+  underlineHeuristicOffset: '0.5',
   hatchStrip: 3,
   nodeHatchPitch: 2.5,
   nodeHatchLine: 0.75,
@@ -97,10 +100,13 @@ export function lineStroke(basis: Exclude<Basis, 'not-analysed'>, role: LineRole
         linecap: 'butt',
       };
     case 'heuristic':
-      return {
-        width: edge ? PATTERN.heuristicStroke : 1,
-        dasharray: edge ? PATTERN.edgeHeuristic : PATTERN.underlineHeuristic,
-        linecap: 'round',
-      };
+      return edge
+        ? { width: PATTERN.heuristicStroke, dasharray: PATTERN.edgeHeuristic, linecap: 'round' }
+        : {
+            width: 1,
+            dasharray: PATTERN.underlineHeuristic,
+            dashoffset: PATTERN.underlineHeuristicOffset,
+            linecap: 'butt',
+          };
   }
 }

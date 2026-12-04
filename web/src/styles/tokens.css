@@ -41,7 +41,7 @@
   --p-dash-heuristic: 0 3.5;
   --p-dash-conditional-min-edge: 9px;
   --p-underline-conditional: 4 2;
-  --p-underline-heuristic-gap: 2.5px;
+  --p-underline-heuristic: 1 2;
   --p-underline-hatch-strip: 3px;
   --p-chip-conditional: 4 2;
   --p-outline-conditional-dashes: 4;

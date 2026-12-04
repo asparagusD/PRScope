@@ -65,6 +65,7 @@
       fill="none"
       stroke-width="1"
       stroke-dasharray={stroke.dasharray}
+      stroke-dashoffset={stroke.dashoffset}
       stroke-linecap={stroke.linecap}
     />
   {:else if stroke}
@@ -75,6 +76,7 @@
       y2={mid}
       stroke-width={stroke.width}
       stroke-dasharray={stroke.dasharray}
+      stroke-dashoffset={stroke.dashoffset}
       stroke-linecap={stroke.linecap}
     />
   {/if}

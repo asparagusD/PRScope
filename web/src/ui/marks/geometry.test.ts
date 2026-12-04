@@ -38,7 +38,14 @@ describe('line-style geometry is exact to the handoff (D01 "Line styles")', () =
     expect(lineStroke('conditional', 'edge').dasharray).toBe('6 3');
     expect(lineStroke('heuristic', 'edge')).toMatchObject({ width: 1.75, dasharray: '0 3.5' });
     expect(lineStroke('conditional', 'underline')).toMatchObject({ width: 1, dasharray: '4 2' });
-    expect(lineStroke('heuristic', 'underline').dasharray).toBe('0 2.5');
+    // 1 px square dots every 3 px on whole pixels: round dots every 2.5 px rendered at 3.2:1
+    // because every other one straddled a pixel (CRITIQUE-1 finding 2).
+    expect(lineStroke('heuristic', 'underline')).toEqual({
+      width: 1,
+      dasharray: '1 2',
+      dashoffset: '0.5',
+      linecap: 'butt',
+    });
   });
 
   test('the SVG values match tokens.css', () => {
@@ -48,7 +55,7 @@ describe('line-style geometry is exact to the handoff (D01 "Line styles")', () =
     expect(root.get('--p-dash-conditional')).toBe(PATTERN.edgeConditional);
     expect(root.get('--p-dash-heuristic')).toBe(PATTERN.edgeHeuristic);
     expect(root.get('--p-underline-conditional')).toBe(PATTERN.underlineConditional);
-    expect(root.get('--p-underline-heuristic-gap')).toBe('2.5px');
+    expect(root.get('--p-underline-heuristic')).toBe(PATTERN.underlineHeuristic);
     expect(root.get('--p-underline-hatch-strip')).toBe(`${PATTERN.hatchStrip}px`);
     expect(root.get('--p-hatch-node-pitch')).toBe(`${PATTERN.nodeHatchPitch}px`);
     expect(root.get('--p-hatch-node-line')).toBe(`${PATTERN.nodeHatchLine}px`);
