@@ -8,6 +8,9 @@
   import SearchField from '$web/ui/SearchField.svelte';
   import SegmentedControl from '$web/ui/SegmentedControl.svelte';
   import Switch from '$web/ui/Switch.svelte';
+  import TableRow from '$web/ui/TableRow.svelte';
+  import Tabs from '$web/ui/Tabs.svelte';
+  import TreeRow from '$web/ui/TreeRow.svelte';
 
   const STATES = ['default', 'hover', 'active', 'focus-visible', 'disabled', 'loading'] as const;
   type State = (typeof STATES)[number];
@@ -21,7 +24,12 @@
     'Checkbox',
     'Switch',
     'Filter chip',
+    'Tab',
+    'Tree row',
+    'Table row',
   ] as const;
+  // Rows cannot be disabled or loading: C03 says why instead of inventing a state.
+  const ROW_NA = 'n/a (C03)';
   const view = [
     { value: 'plot', label: 'Plot', icon: 'plot' as const },
     { value: 'list', label: 'List', icon: 'list' as const },
@@ -72,8 +80,42 @@
                   <Checkbox checked disabled={off} loading={busy}>Show tests</Checkbox>
                 {:else if row === 'Switch'}
                   <Switch checked disabled={off} loading={busy}>Tests</Switch>
-                {:else}
+                {:else if row === 'Filter chip'}
                   <FilterChip basis="conditional" count={2} pressed disabled={off} loading={busy} />
+                {:else if row === 'Tab'}
+                  <Tabs
+                    label="Dependents, {state}"
+                    tabs={[
+                      { id: 'direct', label: 'Direct', count: 29 },
+                      { id: 'tests', label: 'Tests', count: 55, disabled: off, loading: busy },
+                    ]}
+                    value="direct"
+                  >
+                    {#snippet panel(current)}<span class="panel">{current.label}</span>{/snippet}
+                  </Tabs>
+                {:else if off || busy}
+                  <span class="na">{ROW_NA}</span>
+                {:else if row === 'Tree row'}
+                  <div role="tree" aria-label="Modules, {state}">
+                    <TreeRow
+                      label="prscope/reporting/"
+                      level={1}
+                      count={4}
+                      tabindex={0}
+                      onselect={() => {}}
+                    />
+                  </div>
+                {:else}
+                  <table class="inner" role="grid" aria-label="Dependents, {state}">
+                    <tbody>
+                      <TableRow
+                        path="prscope/reporting/graph.py"
+                        hops={2}
+                        basis="conditional"
+                        onselect={() => {}}
+                      />
+                    </tbody>
+                  </table>
                 {/if}
               </td>
             {/each}
@@ -112,6 +154,16 @@
     text-align: start;
     vertical-align: middle;
     white-space: nowrap;
+  }
+
+  .inner {
+    inline-size: calc(var(--space-96) * 3);
+  }
+
+  .panel,
+  .na {
+    font-size: var(--type-micro-size);
+    color: var(--text-secondary);
   }
 
   thead th,

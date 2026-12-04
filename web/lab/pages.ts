@@ -15,7 +15,7 @@ export interface Reference {
 }
 
 export interface LabPage {
-  id: 'tokens' | 'marks' | 'controls' | 'states' | 'surfaces' | 'motion';
+  id: 'tokens' | 'marks' | 'controls' | 'states' | 'surfaces' | 'overlays' | 'dialog' | 'motion';
   title: string;
   about: string;
   references: Reference[];
@@ -57,6 +57,24 @@ export const PAGES: readonly LabPage[] = [
     id: 'surfaces',
     title: 'Surfaces',
     about: 'Tooltips, popover, dialog, toast, banners, rows, title blocks and empty states.',
+    references: [
+      { src: components, caption: 'C01 Components, Day' },
+      { src: componentsNight, caption: 'C02 Components, Night' },
+    ],
+  },
+  {
+    id: 'overlays',
+    title: 'Overlays',
+    about: 'The tooltip, popover and toast open, as shots show them.',
+    references: [
+      { src: components, caption: 'C01 Components, Day' },
+      { src: componentsNight, caption: 'C02 Components, Night' },
+    ],
+  },
+  {
+    id: 'dialog',
+    title: 'Dialog',
+    about: 'The modal dialog open, alone: it makes the page behind it inert.',
     references: [
       { src: components, caption: 'C01 Components, Day' },
       { src: componentsNight, caption: 'C02 Components, Night' },

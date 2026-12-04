@@ -4591,9 +4591,17 @@
       ]
     },
     {
+      "id": "web/lab/OverlaySheet.svelte",
+      "layer": "web",
+      "purpose": "Lab sheet: the floating surfaces open for shots (tooltip through its trigger's focus, popover through its trigger, toast with a message), or the modal dialog open on its own",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
       "id": "web/lab/StateSheet.svelte",
       "layer": "web",
-      "purpose": "Lab sheet: each control in all six states; hover, active and focus-visible cells are marked for the shots harness to force"
+      "purpose": "Lab sheet: each control, tab, tree row and table row in all six states (n/a where C03 says a state cannot happen); hover, active and focus-visible cells are marked for the shots harness to force"
     },
     {
       "id": "web/lab/SurfaceSheet.svelte",
@@ -4626,7 +4634,7 @@
     {
       "id": "web/lab/pages.ts",
       "layer": "web",
-      "purpose": "The lab's pages and the design/screens handoff artboard each is checked against"
+      "purpose": "The lab's eight pages (tokens, marks, controls, states, surfaces, overlays, dialog, motion) and the design/screens handoff artboard each is checked against"
     },
     {
       "id": "web/package-lock.json",
@@ -10587,6 +10595,11 @@
     },
     {
       "from": "web/lab/Lab.svelte",
+      "to": "web/lab/OverlaySheet.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
       "to": "web/lab/StateSheet.svelte",
       "kind": "js"
     },
@@ -10681,6 +10694,41 @@
       "kind": "js"
     },
     {
+      "from": "web/lab/OverlaySheet.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/OverlaySheet.svelte",
+      "to": "web/src/ui/Checkbox.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/OverlaySheet.svelte",
+      "to": "web/src/ui/Dialog.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/OverlaySheet.svelte",
+      "to": "web/src/ui/Popover.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/OverlaySheet.svelte",
+      "to": "web/src/ui/Toast.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/OverlaySheet.svelte",
+      "to": "web/src/ui/Tooltip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/OverlaySheet.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/lab/StateSheet.svelte",
       "to": "web/src/ui/Button.svelte",
       "kind": "js"
@@ -10708,6 +10756,21 @@
     {
       "from": "web/lab/StateSheet.svelte",
       "to": "web/src/ui/Switch.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/StateSheet.svelte",
+      "to": "web/src/ui/TableRow.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/StateSheet.svelte",
+      "to": "web/src/ui/Tabs.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/StateSheet.svelte",
+      "to": "web/src/ui/TreeRow.svelte",
       "kind": "js"
     },
     {

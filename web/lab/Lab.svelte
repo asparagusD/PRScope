@@ -6,6 +6,7 @@
   import ControlSheet from './ControlSheet.svelte';
   import MarkSheet from './MarkSheet.svelte';
   import MotionSheet from './MotionSheet.svelte';
+  import OverlaySheet from './OverlaySheet.svelte';
   import { PAGES, type LabPage } from './pages';
   import StateSheet from './StateSheet.svelte';
   import SurfaceSheet from './SurfaceSheet.svelte';
@@ -38,6 +39,8 @@
   {:else if page.id === 'controls'}<ControlSheet />
   {:else if page.id === 'states'}<StateSheet />
   {:else if page.id === 'surfaces'}<SurfaceSheet {worst} />
+  {:else if page.id === 'overlays'}<OverlaySheet />
+  {:else if page.id === 'dialog'}<OverlaySheet dialog />
   {:else}<MotionSheet />
   {/if}
 {/snippet}
