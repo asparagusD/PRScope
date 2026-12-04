@@ -6,7 +6,8 @@
   interface Props {
     checked?: boolean;
     disabled?: boolean;
-    /** The change is being applied; the arc replaces the tick. */
+    /** The change is being applied: the arc follows the label, and the tick stays, so the
+     *  box still says whether it is checked (CRITIQUE-1 finding 9). */
     loading?: boolean;
     onchange?: (checked: boolean) => void;
     children: Snippet;
@@ -32,10 +33,11 @@
       onchange={() => onchange?.(checked)}
     />
     <span class="mark" aria-hidden="true">
-      {#if loading}<Spinner />{:else if checked}<Icon name="check" size={12} />{/if}
+      {#if checked}<Icon name="check" size={12} />{/if}
     </span>
   </span>
   <span class="text">{@render children()}</span>
+  {#if loading}<Spinner />{/if}
 </label>
 
 <style>

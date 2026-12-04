@@ -81,3 +81,13 @@ describe('finding 8: checked and on controls have a hover state', () => {
     );
   });
 });
+
+describe('finding 9: loading never hides a value', () => {
+  const source = read('./Checkbox.svelte');
+  test('the check stays in the box while loading', () => {
+    expect(source).toMatch(/class="mark"[^>]*>\s*\{#if checked\}<Icon name="check"/);
+  });
+  test('the spinner follows the label instead', () => {
+    expect(source).toMatch(/class="text">[\s\S]*?<\/span>\s*\{#if loading\}<Spinner \/>\{\/if\}/);
+  });
+});
