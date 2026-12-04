@@ -2,6 +2,7 @@
    Browser surfaces (selection, caret, focus, scrollbars, numerals) are themed here, so nothing
    ships with a browser default that belongs to no design system. */
 @import './tokens.css';
+@import './fonts.css';
 
 *,
 *::before,
@@ -25,6 +26,19 @@ body {
   font-size: var(--type-body-size);
   line-height: var(--type-body-line);
   font-weight: var(--weight-regular);
+}
+
+/* The faces stop at 600: browser-default bold (700) would be synthesized from it. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+b,
+strong,
+th {
+  font-weight: var(--weight-semibold);
 }
 
 ::selection {

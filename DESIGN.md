@@ -52,7 +52,7 @@ Two tables, with values and computed contrast in handoff §1. Each colour has on
   | 12/16 | 13/18 | 14/20 | 16/22 | 20/26 | 28/34 | 17/28 | 32/36 | 40/42 | 64/64 |
 
 - **Minimum text:** 12 px everywhere, the plot included. Long-form site text uses `read` and stays under about 75 characters a line.
-- **Fonts:** Google's unmodified latin woff2 files with OFL.txt, embedded locally (handoff §2). The fonts-against-budget question is settled in C9.2.
+- **Fonts:** all six faces, subset to 205 characters (Basic Latin and Latin-1), unhinted and renamed "Soundings Sans Condensed" and "Soundings Mono" under the OFL's Reserved Font Name rule (ADR-0039). They are embedded locally: inlined in the explorer, same-origin files on the site. 91,484 B as base64 against the 100 KB budget.
 
 ## Layout
 

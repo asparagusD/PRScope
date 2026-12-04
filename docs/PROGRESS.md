@@ -129,7 +129,15 @@ Time: planned 8 / actual —
     - `PRODUCT.md` and `DESIGN.md` (Impeccable seed, with the authority order and taste dials per surface).
     - ADR-0038: Impeccable's hooks and the taste skill's Stop hook stay off; the detector runs by hand with `--no-config`.
   - Both second opinions: agree with changes, adopted.
-- [ ] C9.2 tokens + fonts
+- [x] C9.2 tokens + fonts.
+  - **a, tokens:**
+    - `tokens.css` holds the Day and Night primitives (`--p-*`), the scales (space, radius, border, type, geometry, motion) and the semantic layer components use.
+    - Night applies by `data-theme` or the system preference; forced colours map to system colours.
+    - Tests: handoff parity, WCAG AA for every text and mark token in both themes, the basis grammar by pattern, and a scan for hard-coded values.
+    - The lab token sheet was rendered with playwright in both themes.
+  - **b, fonts (ADR-0039):**
+    - Six Plex faces, subset to 205 characters (Basic Latin and Latin-1, unhinted) and renamed (OFL Reserved Font Name). They come from hash-pinned npm tarballs that are never installed, because IBM's packages run telemetry on postinstall. `web/.npmrc` sets `ignore-scripts=true`.
+    - 68,608 B raw, 91,484 B as base64 inlined; the OFL notice is an HTML comment in every page head; chrome-devtools shows no request but the file and its `data:` fonts.
 - [ ] C9.3 mark grammar + primitives
 - [ ] C9.4 motion language
 - [ ] C9.5 lab + shots + design-language skill
