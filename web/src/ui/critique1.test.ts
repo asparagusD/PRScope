@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
+import { contrast, resolve, theme } from '../../tests/support/tokens';
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
 const style = (file: string) => /<style>([\s\S]*)<\/style>/.exec(read(`./${file}`))?.[1] ?? '';
@@ -47,4 +48,21 @@ describe('finding 6: a package count is not read into its changed count', () => 
   test('a separator stands between the count and "n changed"', () => {
     expect(source).toMatch(/class="sep" aria-hidden="true">·<\/span>/);
   });
+});
+
+describe('finding 7: magenta never alone on a changed row', () => {
+  test('a changed TableRow says "changed" beside its path', () => {
+    expect(read('./TableRow.svelte')).toMatch(/\{#if changed\}<span class="changed-word">changed</);
+  });
+  test.each(['day', 'night'] as const)(
+    'magenta text on the changed-row wash is 4.5:1 or more (%s)',
+    (name) => {
+      const props = theme(name);
+      const ratio = contrast(
+        resolve(props, '--pull-request'),
+        resolve(props, '--pull-request-wash'),
+      );
+      expect(ratio).toBeGreaterThanOrEqual(4.5);
+    },
+  );
 });

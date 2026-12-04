@@ -60,6 +60,8 @@
       {#if test}<NodeMark kind="test" basis={checked} size={8} box={12} />{/if}
       <PathLabel {path} {test} strong fit />
       {#if test}<span class="kind">test</span>{/if}
+      <!-- Magenta never alone: the wash also has its word (CRITIQUE-1 finding 7). -->
+      {#if changed}<span class="changed-word">changed</span>{/if}
     </span>
   </td>
   <td class="hops"><HopNumeral {hops} /></td>
@@ -129,10 +131,15 @@
     min-inline-size: 0;
   }
 
-  .kind {
+  .kind,
+  .changed-word {
     flex: none;
     font-size: var(--type-micro-size);
     color: var(--text-secondary);
+  }
+
+  .changed-word {
+    color: var(--pull-request);
   }
 
   .changed {

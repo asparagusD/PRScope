@@ -11294,6 +11294,11 @@
       "kind": "js"
     },
     {
+      "from": "web/src/ui/critique1.test.ts",
+      "to": "web/tests/support/tokens.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/ui/marks/BasisChip.svelte",
       "to": "web/src/ui/marks/LineStyle.svelte",
       "kind": "js"
