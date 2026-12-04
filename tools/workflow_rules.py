@@ -118,8 +118,71 @@ def check_text(name: str, text: str) -> list[Finding]:
     is_publish_action = name.replace("\\", "/").startswith("actions/publish/")
     if (triggered_by_run or is_publish_action) and any(_CHECKOUT.match(line) for line in lines):
         found.append(Finding(name, 1, "a workflow_run workflow or the publish action checks out"))
+    if is_publish_action and ("GITHUB_ENV" in text or "GITHUB_PATH" in text):
+        found.append(Finding(name, 1, "the publish action writes nothing to GITHUB_ENV or PATH"))
     if is_workflow and not is_action and not any(line.startswith("permissions:") for line in lines):
         found.append(Finding(name, 1, "a workflow sets top-level permissions"))
+    found += _ignores(name, lines, triggered_by_run)
+    return found
+
+
+_IGNORE = "# zizmor: ignore[dangerous-triggers]"
+_DIRECTIVE = re.compile(r"zizmor\s*:", re.IGNORECASE)  # any zizmor directive, in any spelling
+ADR_URL = (
+    "https://github.com/asparagusD/PRScope/blob/main/docs/adr/"
+    "ADR-0032-workflow-run-is-the-reviewed-trigger.md"
+)
+_PUBLISH_USES = re.compile(r"^\s*-\s+uses:\s*asparagusD/PRScope/actions/publish@[0-9a-f]{40}\s")
+_JOB_PERMISSIONS = {"actions: read", "pull-requests: write"}
+_IF_PULL_REQUEST = "    if: github.event.workflow_run.event == 'pull_request'"
+
+
+def _ignores(name: str, lines: list[str], triggered_by_run: bool) -> list[Finding]:
+    """ADR-0032: the only zizmor ignore allowed is dangerous-triggers on the workflow_run
+    trigger of a publish workflow with one job that does nothing but run PRScope's own
+    publish action, pinned by SHA, with the two permissions it needs."""
+    found: list[Finding] = []
+    marked = [n for n, line in enumerate(lines, start=1) if _DIRECTIVE.search(line)]
+    for number in marked:
+        line = lines[number - 1]
+        if _IGNORE not in line or not re.match(r"^\s+workflow_run:", line) or ADR_URL not in line:
+            found.append(
+                Finding(name, number, "the only zizmor ignore is ADR-0032's, with its URL")
+            )
+    if not marked:
+        return found
+    steps = [line for line in lines if re.match(r"^\s*-\s+(uses|run|name|id|if|shell):", line)]
+    jobs_at = next((i for i, line in enumerate(lines) if line == "jobs:"), None)
+    jobs = (
+        []
+        if jobs_at is None
+        else [line for line in lines[jobs_at + 1 :] if re.match(r"^  [\w-]+:\s*$", line)]
+    )
+    expressions = [line for line in lines if "${{" in line]
+    allowed_expressions = all(
+        line.strip().startswith("group: prscope-publish-") for line in expressions
+    )
+    publish_only = (
+        triggered_by_run
+        and len(jobs) == 1
+        and len(steps) == 1
+        and _PUBLISH_USES.match(steps[0] + " ") is not None
+        and not any(_RUN.match(line) for line in lines)
+        and not any(re.match(r"^\s+uses:", line) for line in lines if line not in steps)
+        and "GITHUB_ENV" not in "\n".join(lines)
+        and "GITHUB_PATH" not in "\n".join(lines)
+        and "permissions: {}" in lines
+        and _IF_PULL_REQUEST in lines
+        and "    types: [completed]" in lines
+        and allowed_expressions
+    )
+    granted = {
+        line.strip() for line in lines if re.match(r"^\s{6}[a-z-]+: (read|write|none)$", line)
+    }
+    if not publish_only or granted != _JOB_PERMISSIONS:
+        found.append(
+            Finding(name, marked[0], "ADR-0032's ignore needs a publish-only workflow_run job")
+        )
     return found
 
 

@@ -12,6 +12,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import workflow_rules  # tools/, next to this file
+
 ROOT = Path(__file__).resolve().parent.parent
 
 TASKS: dict[str, tuple[str, str]] = {
@@ -39,22 +41,32 @@ def workflows() -> int:
         print("workflows FAIL: `uv` is not on PATH")
         return 2
     env = {k: v for k, v in os.environ.items() if k not in _TOKENS}
-    workflow_files = sorted(str(p) for p in (ROOT / ".github" / "workflows").glob("*.yml"))
-    workflow_files += sorted(str(p) for p in (ROOT / "examples").rglob("*.yml"))
-    audited = [str(ROOT / ".github" / "workflows"), str(ROOT / "actions")]
-    if (ROOT / "examples").is_dir():
-        audited.append(str(ROOT / "examples"))
+    # One list for every check (workflow_rules.files). Every file goes by path: given a
+    # directory, zizmor collects only what GitHub would run there, so examples/ was
+    # skipped silently (C8.5).
+    audited = [str(path) for path in workflow_rules.files(ROOT)]
+    workflow_files = [name for name in audited if not name.endswith("action.yml")]
+    zizmor = [uv, "run", "--locked", "zizmor", "--offline", *audited]
+    completed = subprocess.run(zizmor, cwd=ROOT, env=env, capture_output=True, text=True)
+    sys.stdout.write(completed.stdout)
+    sys.stdout.write(completed.stderr)
+    audited_count = completed.stderr.count(" completed ")
+    if completed.returncode != 0 or audited_count != len(audited):
+        print(
+            f"workflows FAIL at zizmor: exit {completed.returncode}, "
+            f"{audited_count} of {len(audited)} files audited"
+        )
+        return 1
     steps = [
         ("workflow rules", [sys.executable, str(ROOT / "tools" / "workflow_rules.py")]),
         ("actionlint", [sys.executable, str(ROOT / "tools" / "actionlint.py"), *workflow_files]),
-        ("zizmor", [uv, "run", "--locked", "zizmor", "--offline", *audited]),
     ]
     for name, command in steps:
         code = subprocess.call(command, cwd=ROOT, env=env)
         if code != 0:
             print(f"workflows FAIL at {name}, exit code {code}")
             return 1
-    print(f"workflows OK: {len(steps)} checks")
+    print(f"workflows OK: zizmor audited {len(audited)} files, then {len(steps)} more checks")
     return 0
 
 

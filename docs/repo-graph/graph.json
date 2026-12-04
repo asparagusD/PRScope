@@ -453,6 +453,11 @@
       "purpose": "ADR: zizmor locked in the dev group and run offline; actionlint fetched from rhysd's release and verified by SHA-256; both run by dev.py workflows in verify"
     },
     {
+      "id": "docs/adr/ADR-0032-workflow-run-is-the-reviewed-trigger.md",
+      "layer": "docs",
+      "purpose": "ADR: workflow_run stays the publish trigger; one zizmor dangerous-triggers ignore, allowed only on a publish-only workflow_run job in the shape workflow_rules.py enforces"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -506,6 +511,26 @@
       "id": "docs/repo-graph/purposes.json",
       "layer": "docs",
       "purpose": "Hand-written one-line purpose for every file, with /** keys covering vendored folders"
+    },
+    {
+      "id": "examples/fork-safe/prscope-analyze.yml",
+      "layer": "meta",
+      "purpose": "Example workflow (recommended set, unprivileged): pull_request, contents: read, runs the pinned analyze action"
+    },
+    {
+      "id": "examples/fork-safe/prscope-publish.yml",
+      "layer": "meta",
+      "purpose": "Example workflow (recommended set, privileged): workflow_run of analyze, actions: read and pull-requests: write, only the pinned publish action; ADR-0032's single zizmor ignore"
+    },
+    {
+      "id": "examples/gate/prscope-gate.yml",
+      "layer": "meta",
+      "purpose": "Optional example (ADR-0030): a separate pull_request workflow that fails at a chosen impact level with prscope gate"
+    },
+    {
+      "id": "examples/simple/prscope.yml",
+      "layer": "meta",
+      "purpose": "Example single workflow for repositories without fork pull requests, with the tradeoff stated (THREAT_MODEL 5.5)"
     },
     {
       "id": "pyproject.toml",
@@ -3607,7 +3632,8 @@
         "pathlib",
         "shutil",
         "subprocess",
-        "sys"
+        "sys",
+        "workflow_rules"
       ]
     },
     {
@@ -7104,6 +7130,11 @@
       "kind": "path-ref"
     },
     {
+      "from": "tests/tools/test_workflow_rules.py",
+      "to": "examples/fork-safe/prscope-publish.yml",
+      "kind": "path-ref"
+    },
+    {
       "from": "tests/unit/analysis/test_bindings.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -8812,6 +8843,11 @@
       "from": "tools/dev.py",
       "to": "tools/repo_graph/query.py",
       "kind": "path-ref"
+    },
+    {
+      "from": "tools/dev.py",
+      "to": "tools/workflow_rules.py",
+      "kind": "python-sibling"
     },
     {
       "from": "tools/repo_graph/build.py",

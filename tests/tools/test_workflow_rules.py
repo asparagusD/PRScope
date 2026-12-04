@@ -1,6 +1,6 @@
 """tools/workflow_rules.py: the rules actionlint and zizmor do not check (actions-security,
-THREAT_MODEL §5). The repository's own workflows and actions pass; each rule fires on a
-small bad sample."""
+THREAT_MODEL §5, ADR-0032). The repository's own workflows and actions pass; each rule
+fires on a small bad sample."""
 
 from __future__ import annotations
 
@@ -89,3 +89,77 @@ def test_the_publish_action_checks_out_nothing_and_no_pip_in_actions() -> None:
 """
     found = _rules("actions/publish/action.yml", action)
     assert any("checks out" in m for m in found) and any("pip install" in m for m in found)
+
+
+def test_the_publish_action_never_writes_the_job_environment() -> None:
+    action = """runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: echo x >> "$GITHUB_ENV"
+"""
+    assert any("GITHUB_ENV" in m for m in _rules("actions/publish/action.yml", action))
+
+
+# --- ADR-0032: the single reviewed zizmor ignore ------------------------------------------
+
+PUBLISH = f"""name: PRScope publish
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] {rules.ADR_URL}
+    workflows: [PRScope analyze]
+    types: [completed]
+permissions: {{}}
+concurrency:
+  group: prscope-publish-${{{{ github.event.workflow_run.head_sha }}}}
+jobs:
+  publish:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pull-requests: write
+    steps:
+      - uses: asparagusD/PRScope/actions/publish@{SHA} # pre-release
+        with:
+          analyze-workflow-path: .github/workflows/prscope-analyze.yml
+"""
+IF_LINE = "    if: github.event.workflow_run.event == 'pull_request'\n"
+SECOND_JOB = f"  other:\n    uses: org/r/.github/workflows/w.yml@{SHA}\n"
+FED_PATH = "analyze-workflow-path: ${{ github.event.workflow_run.path }}"
+
+
+def test_adr_0032_allows_the_ignore_on_a_publish_only_job() -> None:
+    assert _rules("examples/fork-safe/prscope-publish.yml", PUBLISH) == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        PUBLISH.replace("dangerous-triggers", "template-injection"),  # another rule
+        GOOD.replace("on:\n  pull_request:", "on:\n  pull_request: # zizmor: ignore[x]"),
+        PUBLISH.replace(
+            "      pull-requests: write\n", "      pull-requests: write\n      contents: write\n"
+        ),
+        PUBLISH + "      - run: echo hi\n",  # a second step
+        PUBLISH.replace("actions/publish@", "actions/analyze@"),  # not the publish action
+        PUBLISH.replace("asparagusD/PRScope", "evil/x"),  # someone else's action
+        PUBLISH.replace(rules.ADR_URL, "ADR-0032"),  # the reason must carry the full URL
+        PUBLISH.replace(IF_LINE, ""),  # the pull_request-only condition
+        PUBLISH.replace("types: [completed]", "types: [completed, requested]"),
+        PUBLISH + SECOND_JOB,  # a second job calling a reusable workflow
+        PUBLISH.replace("analyze-workflow-path: .github/workflows/prscope-analyze.yml", FED_PATH),
+        PUBLISH.replace("# zizmor: ignore", "# ZIZMOR : ignore"),  # another spelling
+        PUBLISH + '      - uses: ./x\n        env:\n          A: "$GITHUB_ENV"\n',
+    ],
+)
+def test_the_ignore_cannot_spread(text: str) -> None:
+    found = _rules("examples/x.yml", text)
+    assert any("zizmor" in message or "ADR-0032" in message for message in found), found
+
+
+def test_no_zizmor_configuration_and_no_severity_flags() -> None:
+    root = rules.ROOT
+    assert not (root / "zizmor.yml").exists() and not (root / ".github" / "zizmor.yml").exists()
+    dev = (root / "tools" / "dev.py").read_text(encoding="utf-8")
+    for flag in ("--min-severity", "--min-confidence", "--persona", "--config", "--no-config"):
+        assert flag not in dev
