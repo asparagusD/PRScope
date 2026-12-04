@@ -197,8 +197,9 @@ class Sandbox:
                 "--description",
                 "PRScope end-to-end sandbox (private)",
             )
-        self.gh("repo", "clone", self.repo, str(self.work))
-        self.git("config", "core.autocrlf", "false")
+        # autocrlf off at clone time: set afterwards, a Windows checkout already holds CRLF
+        # copies, and the next `git add -A` commits every file (found in C8.G).
+        self.gh("repo", "clone", self.repo, str(self.work), "--", "-c", "core.autocrlf=false")
         if exists:
             self.git("switch", "main")
         else:

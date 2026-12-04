@@ -148,3 +148,11 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 - Root cause: the differential check compares under repo_graph's model (`src` the only root, IMPORT_RESOLUTION §1), and it silently inherited whatever roots this repository configures.
 - Fix: the test's temporary commit pins `source_roots = ["src"]` (its own pyproject blob in the scratch repository) and fails loudly if the dogfood line moves. Same commit as the configuration, since the configuration causes it. The dogfood keeps `tests`: with `src` alone, PRScope reports `roots-suspect` on this repository.
 - Recognize it next time: a self-graph failure confined to `tests/` targets right after a `[tool.prscope]` change.
+
+## 2026-12-04 · C8.G · sandbox pull requests changed every file
+- Reproduce: the G6 marker-hijack PR (prscope-sandbox #8) changed one line of `src/payments.py`, but `GET /pulls/8/files` listed all 16 files, `.github/` included, so publish posted the protected-paths notice.
+- Layer: tooling (the sandbox scripts), not PRScope.
+- Hypotheses: (1) line endings: the clone ran with the machine's `core.autocrlf=true`, `core.autocrlf=false` was set afterwards, so every checked-out file differed from its LF blob and `git add -A` committed CRLF copies: confirmed (all files listed; C8.6 never hit it because the repository was created empty and written by the script); (2) the branch was cut from a stale main: refuted (`origin/main`, and the C8.6 PRs listed only their own files).
+- Fix: `tools/sandbox.py` clones with `-- -c core.autocrlf=false`; the G6 extra cases used the same clone and PR 12 listed only its 4 intended files.
+- Effect on evidence: none on the verdict. The hijack check holds for the notice comment as for a report (the user's comment untouched, the bot's own created then edited), determinism compares two attempts of the same run, and the forged PRs change `.github/` by design.
+- Recognize it next time: a PR file list that includes files the change never touched, on Windows.
