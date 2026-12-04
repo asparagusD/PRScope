@@ -1,13 +1,49 @@
-/* Element defaults only. Tokens and the two theme tables arrive in C9.2 (ADR-0035);
-   nothing here may carry a colour, size, radius or duration. */
+/* Element defaults for the explorer, the lab and the site, from semantic tokens only.
+   Browser surfaces (selection, caret, focus, scrollbars, numerals) are themed here, so nothing
+   ships with a browser default that belongs to no design system. */
+@import './tokens.css';
+
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+html {
+  background: var(--surface);
+  color: var(--text);
+  caret-color: var(--text);
+  accent-color: var(--mark);
+  scrollbar-color: var(--mark-dimmed) var(--surface);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
+  font-family: var(--font-lettering);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  font-weight: var(--weight-regular);
+}
+
+::selection {
+  background: var(--selection-bg);
+  color: var(--selection-text);
+}
+
+/* Focus is solid ink at a 2 px offset, never dashed and never magenta. */
+:focus-visible {
+  outline: var(--focus-width) var(--focus-style) var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-data);
+  font-variant-numeric: var(--numeric-data);
 }
 
 button,

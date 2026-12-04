@@ -23,6 +23,9 @@ if (/<script\b[^>]*\bsrc\s*=/i.test(html)) problems.push('a <script src> is not 
 if (/<link\b[^>]*\brel\s*=\s*["']?(stylesheet|modulepreload|preload)/i.test(html)) {
   problems.push('a <link> still loads a file');
 }
+if (!/<link\b[^>]*\brel\s*=\s*["']?icon["']?[^>]*\bhref\s*=\s*["']data:/i.test(html)) {
+  problems.push('no data: icon link, so the browser would request /favicon.ico');
+}
 if (/gsap|greensock/i.test(html))
   problems.push('GSAP is in the explorer (ADR-0013 allows it on the site only)');
 const js = Buffer.byteLength(inline(html, 'script'), 'utf8');

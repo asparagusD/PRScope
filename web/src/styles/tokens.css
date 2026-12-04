@@ -1,0 +1,327 @@
+/*
+ * Soundings tokens: design/HANDOFF_SUMMARY.md §1 and design/handoff/cd1.2-tokens.json (ADR-0035).
+ *
+ * Two layers:
+ * - Primitives, prefixed --p-: the two theme tables and the raw pattern values. Only this folder
+ *   may use them (tests/hardcoded-values.test.ts).
+ * - Scales (space, radius, border, type, geometry, motion) and the semantic layer below them:
+ *   what components use.
+ *
+ * Day is the default. Night applies with data-theme="night", and with the system preference
+ * until a theme is chosen (data-theme="day" or "night"). The two Night blocks are identical
+ * (src/styles/tokens.test.ts). This is the only file in web/ that may hold a colour, radius or
+ * duration literal.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* ---- Primitives: Day table (WCAG 2 contrast in the handoff, re-checked by the tests) ---- */
+  --p-ground: #f7f6f1;
+  --p-raised: #fcfbf8;
+  --p-ink: #1c1e21;
+  --p-ink-2: #3a3e44;
+  --p-ink-3: #575c63;
+  --p-ink-4: #767b82;
+  --p-rule: #d5d7d7;
+  --p-depth-1: #dce6ea;
+  --p-depth-2: #e6edee;
+  --p-depth-3: #eef2f1;
+  --p-depth-4: #f3f5f2;
+  --p-magenta: #a8146e;
+  --p-magenta-wash: #f4e3ec;
+  --p-shadow: 0 8px 24px -6px rgba(28, 30, 33, 0.22), 0 2px 6px -2px rgba(28, 30, 33, 0.12);
+  --p-scrim: rgba(28, 30, 33, 0.32);
+  --p-edge: inset 0 0 0 0 transparent;
+
+  /* ---- Primitives: pattern values (handoff §1, "The four line styles") ---- */
+  --p-stroke-mark: 1.5px;
+  --p-stroke-heuristic: 1.75px;
+  --p-dash-conditional: 6 3;
+  --p-dash-heuristic: 0 3.5;
+  --p-dash-conditional-min-edge: 9px;
+  --p-underline-conditional: 4 2;
+  --p-underline-heuristic-gap: 2.5px;
+  --p-underline-hatch-strip: 3px;
+  --p-chip-conditional: 4 2;
+  --p-outline-conditional-dashes: 4;
+  --p-outline-conditional-on: 0.6;
+  --p-outline-heuristic-dot-spacing: 3.2;
+  --p-outline-heuristic-min-dots: 6;
+  --p-hatch-angle: 45deg;
+  --p-hatch-node-pitch: 2.5px;
+  --p-hatch-node-line: 0.75px;
+  --p-hatch-place-period: 5px;
+  --p-hatch-place-line-1x: 1px;
+  --p-hatch-place-line-2x: 0.75px;
+
+  /* ---- Space (px; nothing else) ---- */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-96: 96px;
+
+  /* ---- Radius: sheet 0, control 2, surface 4; hop badges are the only discs ---- */
+  --radius-sheet: 0;
+  --radius-control: 2px;
+  --radius-surface: 4px;
+  --radius-disc: 50%;
+
+  /* ---- Borders ---- */
+  --border-hairline: 1px;
+  --border-ink: 1px;
+  --border-strong: 1.5px;
+  --border-neatline-inner: 0.75px;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --focus-style: solid;
+
+  /* ---- Type: three roles (handoff §1) ---- */
+  --font-lettering: 'Soundings Sans Condensed', 'Arial Narrow', sans-serif-condensed, sans-serif;
+  --font-data: 'Soundings Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-soundings: var(--font-lettering);
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-soundings: var(--weight-semibold);
+  --numeric-soundings: lining-nums tabular-nums;
+  --numeric-data: tabular-nums;
+  --type-micro-size: 12px;
+  --type-micro-line: 16px;
+  --type-small-size: 13px;
+  --type-small-line: 18px;
+  --type-body-size: 14px;
+  --type-body-line: 20px;
+  --type-h3-size: 16px;
+  --type-h3-line: 22px;
+  --type-h2-size: 20px;
+  --type-h2-line: 26px;
+  --type-h1-size: 28px;
+  --type-h1-line: 34px;
+  --type-read-size: 17px;
+  --type-read-line: 28px;
+  --type-read-measure: 72ch;
+  --type-score-size: 32px;
+  --type-score-line: 36px;
+  --type-display-s-size: 40px;
+  --type-display-s-line: 42px;
+  --type-display-size: 64px;
+  --type-display-line: 64px;
+
+  /* ---- Geometry: nodes, rings, badges, level marks (handoff §1) ---- */
+  --node-source-r: 4px;
+  --node-test-side: 8px;
+  --node-changed-r: 4.5px;
+  --node-select-r: 8.5px;
+  --node-select-width: 1px;
+  --node-focus-r: 11px;
+  --node-hover-outline: 2.5px;
+  --hit-target: 24px;
+  --hit-target-touch: 44px;
+  --ring-r0: 0.105;
+  --ring-outer-inset: 10;
+  --ring-outer-factor: 0.075;
+  --ring-rule-width: 0.75px;
+  --ring-rule-focused: 1.5px;
+  --north-gap: 14deg;
+  --neatline-outer-width: 1.5px;
+  --neatline-outer-inset: 0.75px;
+  --neatline-inner-inset: 7px;
+  --label-halo: 3.5px;
+  --hop-badge-size: 20px;
+  --hop-badge-ring: 1.5px;
+  --level-cell: 10px;
+  --level-cell-gap: 2px;
+  --level-cell-border: 1.5px;
+  --level-label-gap: 6px;
+  --icon-grid: 16px;
+  --icon-stroke: 1px;
+  --press-scale: 0.97;
+
+  /* ---- Motion: durations and easings (handoff §1 and §5) ---- */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-hover: ease;
+  --duration-press: 120ms;
+  --easing-press: var(--ease-out);
+  --duration-press-release: 160ms;
+  --duration-hover: 150ms;
+  --easing-hover: var(--ease-hover);
+  --duration-tooltip: 140ms;
+  --easing-tooltip: var(--ease-out);
+  --duration-tooltip-exit: 100ms;
+  --duration-tooltip-delay: 400ms;
+  --duration-popover: 180ms;
+  --easing-popover: var(--ease-out);
+  --duration-exit: 140ms;
+  --easing-exit: var(--ease-out);
+  --duration-panel: 220ms;
+  --easing-panel: var(--ease-drawer);
+  --duration-dialog: 220ms;
+  --easing-dialog: var(--ease-out);
+  --duration-toast: 240ms;
+  --easing-toast: var(--ease-out);
+  --duration-toast-exit: 180ms;
+  --duration-toast-hold: 4000ms;
+  /* Storyboard 2 replaces the handoff's "select" (240 ms): dim, legs, cap, deselect at half. */
+  --duration-course-dim: 160ms;
+  --duration-course-leg: 90ms;
+  --duration-course-cap: 500ms;
+  --duration-course-detail: 120ms;
+  --easing-course: var(--ease-in-out);
+  --duration-first-paint: 200ms;
+  --duration-score-segment: 120ms;
+  --duration-score-stagger: 50ms;
+  --duration-ring-focus: 180ms;
+  --duration-ring-release: 120ms;
+  --duration-filter: 140ms;
+  --duration-count-swap: 80ms;
+  --duration-sector-open: 280ms;
+  --duration-sector-close: 200ms;
+  --duration-theme: 160ms;
+  --duration-tab: 180ms;
+  --duration-tab-panel: 120ms;
+  --duration-copy: 160ms;
+  --duration-copy-hold: 1600ms;
+  --duration-sort: 200ms;
+  --duration-scroll-step: 280ms;
+  --duration-reduced-fade: 100ms;
+  --duration-reduced-crossfade: 120ms;
+
+  /* ==== Semantic layer: what components use ==== */
+  --surface: var(--p-ground);
+  --surface-raised: var(--p-raised);
+  --text: var(--p-ink);
+  --text-secondary: var(--p-ink-3);
+  --text-disabled: var(--p-ink-4);
+  --rule: var(--p-rule);
+  --border-control: var(--p-ink-2);
+  --border-strong-color: var(--p-ink);
+  --mark: var(--p-ink);
+  --mark-dimmed: var(--p-ink-4);
+  --ring-1: var(--p-depth-1);
+  --ring-2: var(--p-depth-2);
+  --ring-3: var(--p-depth-3);
+  --ring-4: var(--p-depth-4);
+  --pull-request: var(--p-magenta);
+  --pull-request-wash: var(--p-magenta-wash);
+  --focus: var(--p-ink);
+  --level-filled: var(--p-ink);
+  --level-empty: var(--p-ground);
+  --selection-bg: var(--p-ink);
+  --selection-text: var(--p-ground);
+  --shadow: var(--p-shadow);
+  --scrim: var(--p-scrim);
+  --edge: var(--p-edge);
+
+  /* Basis: one stroke colour; the pattern carries the meaning (ADR-0035, REFERENCES 2). */
+  --basis-confirmed-stroke: var(--mark);
+  --basis-confirmed-dash: none;
+  --basis-confirmed-cap: butt;
+  --basis-confirmed-width: var(--p-stroke-mark);
+  --basis-confirmed-fill: none;
+  --basis-conditional-stroke: var(--mark);
+  --basis-conditional-dash: var(--p-dash-conditional);
+  --basis-conditional-cap: butt;
+  --basis-conditional-width: var(--p-stroke-mark);
+  --basis-conditional-fill: none;
+  --basis-heuristic-stroke: var(--mark);
+  --basis-heuristic-dash: var(--p-dash-heuristic);
+  --basis-heuristic-cap: round;
+  --basis-heuristic-width: var(--p-stroke-heuristic);
+  --basis-heuristic-fill: none;
+  /* Not analysed has no edge: it is a hatched place or node. */
+  --basis-not-analysed-stroke: var(--p-ink-3);
+  --basis-not-analysed-dash: none;
+  --basis-not-analysed-cap: butt;
+  --basis-not-analysed-width: var(--p-hatch-node-line);
+  --basis-not-analysed-fill: hatch var(--p-hatch-angle) var(--p-hatch-node-pitch);
+  --basis-not-analysed-angle: var(--p-hatch-angle);
+  --basis-not-analysed-pitch: var(--p-hatch-node-pitch);
+  --place-hatch-period: var(--p-hatch-place-period);
+  --place-hatch-line: var(--p-hatch-place-line-1x);
+}
+
+:root[data-theme='day'] {
+  color-scheme: light;
+}
+
+/* ---- Primitives: Night table (B's tones on A's geometry, ADR-0034) ---- */
+:root[data-theme='night'] {
+  color-scheme: dark;
+  --p-ground: #1a1816;
+  --p-raised: #23201d;
+  --p-ink: #d6cfc4;
+  --p-ink-2: #c0b9ae;
+  --p-ink-3: #a59e93;
+  --p-ink-4: #857e74;
+  --p-rule: #3a3631;
+  --p-depth-1: #28322f;
+  --p-depth-2: #232a28;
+  --p-depth-3: #1f2422;
+  --p-depth-4: #1c1e1c;
+  --p-magenta: #e47ab9;
+  --p-magenta-wash: #3a2231;
+  --p-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.6), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
+  --p-scrim: rgba(0, 0, 0, 0.5);
+  --p-edge: inset 0 1px 0 rgba(214, 207, 196, 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='day']) {
+    color-scheme: dark;
+    --p-ground: #1a1816;
+    --p-raised: #23201d;
+    --p-ink: #d6cfc4;
+    --p-ink-2: #c0b9ae;
+    --p-ink-3: #a59e93;
+    --p-ink-4: #857e74;
+    --p-rule: #3a3631;
+    --p-depth-1: #28322f;
+    --p-depth-2: #232a28;
+    --p-depth-3: #1f2422;
+    --p-depth-4: #1c1e1c;
+    --p-magenta: #e47ab9;
+    --p-magenta-wash: #3a2231;
+    --p-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.6), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
+    --p-scrim: rgba(0, 0, 0, 0.5);
+    --p-edge: inset 0 1px 0 rgba(214, 207, 196, 0.1);
+  }
+}
+
+/* Forced colours: system colours only. Pattern, shape, fill and words carry every meaning. */
+@media (forced-colors: active) {
+  :root {
+    --surface: Canvas;
+    --surface-raised: Canvas;
+    --text: CanvasText;
+    --text-secondary: CanvasText;
+    --text-disabled: GrayText;
+    --rule: CanvasText;
+    --border-control: ButtonText;
+    --border-strong-color: CanvasText;
+    --mark: CanvasText;
+    --mark-dimmed: GrayText;
+    --ring-1: Canvas;
+    --ring-2: Canvas;
+    --ring-3: Canvas;
+    --ring-4: Canvas;
+    --pull-request: Highlight;
+    --pull-request-wash: Canvas;
+    --focus: Highlight;
+    --level-filled: CanvasText;
+    --level-empty: Canvas;
+    --selection-bg: Highlight;
+    --selection-text: HighlightText;
+    --basis-not-analysed-stroke: CanvasText;
+    --shadow: none;
+    --edge: none;
+  }
+}

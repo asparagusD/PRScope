@@ -38,6 +38,11 @@
       "purpose": "Inert copy of the three hooks Impeccable's installer tried to enable; parked until C9.1 decides"
     },
     {
+      "id": ".claude/launch.json",
+      "layer": "claude",
+      "purpose": "Dev servers for the Claude desktop preview: the web lab (npm --prefix web run dev on port 5173)"
+    },
+    {
       "id": ".claude/settings.json",
       "layer": "claude",
       "purpose": "Committed Claude Code project settings: skillOverrides that switch off design-taste-frontend and make stageshow user-invocable only"
@@ -4481,7 +4486,12 @@
     {
       "id": "web/lab/Lab.svelte",
       "layer": "web",
-      "purpose": "Soundings lab page; C9.5 fills it with tokens, marks and every primitive in every state"
+      "purpose": "Soundings lab page with a System, Day and Night theme switch and the token sheet; C9.5 adds marks and primitives"
+    },
+    {
+      "id": "web/lab/TokenSheet.svelte",
+      "layer": "web",
+      "purpose": "Lab token sheet: every semantic colour, the four basis patterns, the type scale and the space scale, drawn from tokens only"
     },
     {
       "id": "web/lab/index.html",
@@ -4491,7 +4501,7 @@
     {
       "id": "web/lab/main.ts",
       "layer": "web",
-      "purpose": "Mounts the Soundings lab with the shared base styles",
+      "purpose": "Mounts the Soundings lab; ?theme=day|night picks the theme so shots can render both",
       "modules": [
         "svelte"
       ]
@@ -4518,7 +4528,7 @@
     {
       "id": "web/scripts/check-explorer.mjs",
       "layer": "web",
-      "purpose": "Checks the built explorer: one self-contained file, no GSAP, JS and CSS inside the ADR-0013 byte budgets",
+      "purpose": "Checks the built explorer: one self-contained file, a data: icon (no favicon request), no GSAP, JS and CSS inside the ADR-0013 byte budgets",
       "modules": [
         "node:fs",
         "node:url"
@@ -4575,7 +4585,22 @@
     {
       "id": "web/src/styles/base.css",
       "layer": "web",
-      "purpose": "Element defaults with no design values; tokens and themes arrive in C9.2"
+      "purpose": "Imports the tokens; element defaults and themed browser surfaces (background, text, selection, caret, accent, focus ring, scrollbar, data numerals) from semantic tokens only"
+    },
+    {
+      "id": "web/src/styles/tokens.css",
+      "layer": "web",
+      "purpose": "Soundings tokens: the Day and Night primitive tables (--p-*), space, radius, border, type, geometry and motion scales, the semantic layer components use (surface, text, rule, basis-*, pull-request, focus), Night by data-theme or system preference, forced-colours mapping"
+    },
+    {
+      "id": "web/src/styles/tokens.test.ts",
+      "layer": "web",
+      "purpose": "Token tests: tokens.css matches design/handoff/cd1.2-tokens.json, both Night blocks agree, WCAG AA for every text and mark token in both themes, the four bases differ by pattern, focus is solid ink",
+      "modules": [
+        "node:fs",
+        "node:url",
+        "vitest"
+      ]
     },
     {
       "id": "web/src/ui/VisuallyHidden.svelte",
@@ -4609,6 +4634,17 @@
       "purpose": "Source text of GSAP and React imports for tests/lint-rules.test.ts, kept as data so the repo graph does not read them as real imports"
     },
     {
+      "id": "web/tests/hardcoded-values.test.ts",
+      "layer": "web",
+      "purpose": "Scans web/src, web/lab and web/site/src: no hex or rgb() colour, px radius or ms duration outside tokens.css, and no primitive --p-* token outside web/src/styles",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
       "id": "web/tests/lint-rules.test.ts",
       "layer": "web",
       "purpose": "Proves the ESLint project rules fire: every network call in src, site and scripts, GSAP outside the site, React outside the demos island",
@@ -4623,6 +4659,15 @@
       "purpose": "Vitest setup: the jest-dom matchers",
       "modules": [
         "@testing-library/jest-dom"
+      ]
+    },
+    {
+      "id": "web/tests/support/tokens.ts",
+      "layer": "web",
+      "purpose": "Test support: reads tokens.css blocks, resolves var() per theme and computes WCAG 2 contrast",
+      "modules": [
+        "node:fs",
+        "node:url"
       ]
     },
     {
@@ -9885,6 +9930,11 @@
     },
     {
       "from": "web/lab/Lab.svelte",
+      "to": "web/lab/TokenSheet.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
       "to": "web/src/ui/VisuallyHidden.svelte",
       "kind": "js"
     },
@@ -9926,6 +9976,11 @@
     {
       "from": "web/src/explorer/main.ts",
       "to": "web/src/styles/base.css",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/styles/tokens.test.ts",
+      "to": "web/tests/support/tokens.ts",
       "kind": "js"
     },
     {
