@@ -1,0 +1,27 @@
+// @vitest-environment node
+// Regression checks for the fixes from docs/design/CRITIQUE-1.md (C9.6), read from component
+// source where jsdom cannot render the state; the shots harness shows each one in Chrome.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, test } from 'vitest';
+
+const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
+const style = (file: string) => /<style>([\s\S]*)<\/style>/.exec(read(`./${file}`))?.[1] ?? '';
+/** The declarations of the first rule whose selector is exactly `selector`. */
+const rule = (css: string, selector: string) => {
+  const at = css.indexOf(`${selector} {`);
+  return at < 0 ? '' : css.slice(at, css.indexOf('}', at));
+};
+
+describe('finding 4: a hidden basis is not a disabled one', () => {
+  const css = style('FilterChip.svelte');
+  test('an off chip keeps the 3:1 chip border and strikes its word through', () => {
+    expect(rule(css, ".chip[aria-pressed='false']")).toContain('var(--chip-border)');
+    // The word, not the count: a struck 0 reads as the empty-set sign.
+    expect(rule(css, ".chip[aria-pressed='false'] .word")).toContain('line-through');
+  });
+  test('a disabled chip keeps the disabled border and no strike', () => {
+    expect(rule(css, '.chip:disabled')).toContain('var(--control-disabled-border)');
+    expect(rule(css, '.chip:disabled .word')).toContain('text-decoration: none');
+  });
+});

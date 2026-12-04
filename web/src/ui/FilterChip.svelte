@@ -43,7 +43,7 @@
 >
   {#if loading}<Spinner />{/if}
   <LineStyle basis={checked} width={20} />
-  <span>{BASIS_WORD[checked]}</span>
+  <span class="word">{BASIS_WORD[checked]}</span>
   <span class="count">{count}</span>
 </button>
 
@@ -74,11 +74,18 @@
     color: var(--text-secondary);
   }
 
-  /* Not drawn in the handoff (§8): a hidden basis keeps its pattern and word, quieter. */
+  /* Not drawn in the handoff (§8): a hidden basis keeps its pattern and word, quieter, and
+     its word is struck through, so hiding reads as a choice, never as "not available"
+     (CRITIQUE-1 finding 4). The border stays at 3:1; only disabled drops to the rule. */
   .chip[aria-pressed='false'] {
-    border-color: var(--rule);
+    border-color: var(--chip-border);
     background: transparent;
     color: var(--text-secondary);
+  }
+
+  /* The word, not the count: a struck 0 reads as the empty-set sign. */
+  .chip[aria-pressed='false'] .word {
+    text-decoration: line-through;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -97,6 +104,10 @@
     background: transparent;
     color: var(--text-disabled);
     cursor: not-allowed;
+  }
+
+  .chip:disabled .word {
+    text-decoration: none;
   }
 
   .chip[aria-busy='true'] {
