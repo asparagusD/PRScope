@@ -98,6 +98,11 @@
     .track[aria-checked='false']:hover:enabled {
       background: var(--control-hover-fill);
     }
+
+    /* An on switch answers the pointer too, like a primary button (CRITIQUE-1 finding 8). */
+    .track[aria-checked='true']:hover:enabled:not([aria-busy]) {
+      background: var(--control-on-hover-fill);
+    }
   }
 
   .track:active:enabled:not([aria-busy]) {

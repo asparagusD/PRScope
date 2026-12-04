@@ -99,6 +99,12 @@
     .checkbox:not(.disabled):hover input:not(:checked) {
       background: var(--control-hover-fill);
     }
+
+    /* A checked box answers the pointer too, like a primary button (CRITIQUE-1 finding 8). */
+    .checkbox:not(.disabled):hover input:checked {
+      border-color: var(--control-on-hover-fill);
+      background: var(--control-on-hover-fill);
+    }
   }
 
   .checkbox:not(.disabled):active .box {

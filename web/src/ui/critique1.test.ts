@@ -66,3 +66,18 @@ describe('finding 7: magenta never alone on a changed row', () => {
     },
   );
 });
+
+describe('finding 8: checked and on controls have a hover state', () => {
+  const fine = (css: string) =>
+    /@media \(hover: hover\) and \(pointer: fine\)\s*\{([\s\S]*?)\n {2}\}/.exec(css)?.[1] ?? '';
+  test('a checked checkbox takes the on-hover fill under the pointer', () => {
+    expect(fine(style('Checkbox.svelte'))).toMatch(
+      /:hover input:checked\s*\{[^}]*var\(--control-on-hover-fill\)/,
+    );
+  });
+  test('an on switch takes the on-hover fill under the pointer', () => {
+    expect(fine(style('Switch.svelte'))).toMatch(
+      /\[aria-checked='true'\]:hover[^{]*\{[^}]*var\(--control-on-hover-fill\)/,
+    );
+  });
+});
