@@ -508,6 +508,11 @@
       "purpose": "Threat model and GitHub Actions security model: assets, actors, trust boundaries, threat table with mitigations and proofs, the two workflows' permissions, PR verification, simple mode, out of scope and a README summary"
     },
     {
+      "id": "docs/design/REFERENCES.md",
+      "layer": "docs",
+      "purpose": "Researched design references in five groups (link, maker, principle taken, what is not copied), the category's cliches and ten traced design principles (CD1.0)"
+    },
+    {
       "id": "docs/design/SKILL_NOTES.md",
       "layer": "docs",
       "purpose": "How each installed design and motion skill is typed, what it runs, where it came from and which were skipped"

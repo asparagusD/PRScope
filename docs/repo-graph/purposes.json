@@ -100,6 +100,7 @@
   "docs/architecture/RISK_MODEL.md": "Potential change impact model: the quoted definition, six integer-exact factors with weights and saturation, flags, floor, conditional-edge decision, tradeoffs, property-test properties, configuration rules and worked examples",
   "docs/architecture/TEST_STRATEGY.md": "Test strategy: test layers and what each proves, Hypothesis profiles and properties, the git-object fixture builder, fixture catalogue, SPEC section 11 case map, gates G0-G8 and performance measurement",
   "docs/architecture/THREAT_MODEL.md": "Threat model and GitHub Actions security model: assets, actors, trust boundaries, threat table with mitigations and proofs, the two workflows' permissions, PR verification, simple mode, out of scope and a README summary",
+  "docs/design/REFERENCES.md": "Researched design references in five groups (link, maker, principle taken, what is not copied), the category's cliches and ten traced design principles (CD1.0)",
   "docs/design/SKILL_NOTES.md": "How each installed design and motion skill is typed, what it runs, where it came from and which were skipped",
   "docs/repo-graph/REPO_MAP.md": "Generated repository map: directory tree, layer flowchart and file inventory with imports and dependents",
   "docs/repo-graph/graph.json": "Generated repository graph: nodes with layer and purpose, typed edges and external modules per file",

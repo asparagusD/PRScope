@@ -100,7 +100,7 @@ Gate: G6: **G6: PASS** (2026-12-04, docs/TEST_REPORT.md)
 
 ## CD1 Claude Design
 Time: planned 6 / actual —
-- [ ] CD1.0 references
+- [x] CD1.0 references. `docs/design/REFERENCES.md`: 43 references studied in the browser (playwright, study screenshots in the git-ignored `design/references/`), the category's clichés, and ten principles each traced to a reference. land-book, MoMA, FlowingData and the LA Times were not reachable; Mobbin is not connected. A second opinion (agree with changes) revised five principles: no slant or log scale, dash patterns reserved for basis, text qualifiers, table parity.
 - [ ] CD1.1 directions and choice
 - [ ] CD1.2 full system
 - [ ] CD1.3 craft and motion
