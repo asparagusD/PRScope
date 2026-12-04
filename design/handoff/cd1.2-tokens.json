@@ -1,5 +1,5 @@
 {
- "$comment": "Soundings tokens, CD1.2. Generated from the design generator; contrast is WCAG 2 relative luminance, computed.",
+ "$comment": "Soundings tokens, CD1.2 with the CD1.3 craft pass. Contrast is WCAG 2 relative luminance, computed.",
  "colour": {
   "day": {
    "ground": {"value": "#F7F6F1", "job": "Sheet and page ground", "contrast_ground": null, "contrast_d1": null},
@@ -32,13 +32,15 @@
    "magwash": {"value": "#3A2231", "job": "Row wash behind a changed row", "contrast_ground": 1.23, "contrast_d1": 1.09}
   },
   "shadow": {"day": "0 8px 24px -6px rgba(28,30,33,0.22), 0 2px 6px -2px rgba(28,30,33,0.12)", "night": "0 10px 28px -6px rgba(0,0,0,0.6), 0 2px 6px -2px rgba(0,0,0,0.4)"},
-  "scrim": {"day": "rgba(28,30,33,0.32)", "night": "rgba(0,0,0,0.5)"}
+  "scrim": {"day": "rgba(28,30,33,0.32)", "night": "rgba(0,0,0,0.5)"},
+  "edge": {"day": "inset 0 0 0 0 transparent", "night": "inset 0 1px 0 rgba(214,207,196,0.10)"}
  },
  "type": {
   "families": {"lettering": "IBM Plex Sans Condensed 400 500 600", "data": "IBM Plex Mono 400 400-italic 500", "soundings": "IBM Plex Sans Condensed 600, tabular lining figures"},
   "scale_px": {"micro": {"size": 12, "line": 16}, "small": {"size": 13, "line": 18}, "body": {"size": 14, "line": 20}, "h3": {"size": 16, "line": 22}, "h2": {"size": 20, "line": 26}, "h1": {"size": 28, "line": 34}, "read": {"size": 17, "line": 28}, "score": {"size": 44, "line": 44}, "display": {"size": 64, "line": 64}, "display-s": {"size": 40, "line": 42}},
   "minimum_on_plot_px": 12,
-  "slant": "Mono italic for test modules only; never for certainty or emphasis"
+  "slant": "Mono italic for test modules only; never for certainty or emphasis",
+  "minimum_text_px": 12
  },
  "space_px": [2, 4, 8, 12, 16, 24, 32, 48, 64, 96],
  "radius_px": {
@@ -60,14 +62,20 @@
   "heuristic": {"dasharray": "0 3.5", "width_px": 1.75, "linecap": "round"},
   "not_analysed": {"hatch_deg": 45, "period_px": 5, "line_px_1x": 1, "line_px_2x": 0.75},
   "node_px": {"source_r": 4, "test_side": 8, "changed_r": 4.5, "select_r": 8.5, "focus_r": 11, "hit": 24},
-  "level": "cells filled 1/2/3 plus the word; no hue"
+  "level": "cells filled 1/2/3 plus the word; no hue",
+  "conditional_outline": "exactly 4 dashes, 60% on, offset a quarter dash",
+  "heuristic_outline": "round dots 1.75 px, a whole count = round(perimeter / 3.2), at least 6",
+  "not_analysed_node_fill": "45 deg hatch, pitch 2.5 px, 0.75 px line",
+  "underline_1px": {"conditional": "dash 4 gap 2", "heuristic": "dots every 2.5", "not_analysed": "3 px hatch strip"},
+  "chip_border": "SVG rect stroke, never CSS dashed",
+  "hop_badge": "20 px disc, 12 px 600 numeral"
  },
  "geometry": {
   "r0": "0.105 x sheet",
   "rH": "sheet/2 - 10 - 0.075 x sheet",
   "rk": "r0 + (rH - r0) * sqrt(k/H)",
-  "neatline": "1.5 outer, 0.75 inner, 6 apart",
-  "ticks": "every 5 deg 2.8 px, every 30 deg 5.5 px",
+  "neatline": "1.5 outer at inset 0.75, 0.75 inner at inset 7",
+  "ticks": "0.75 px; 1 deg 1.5 px, 5 deg 3 px, 10 deg 4.5 px, 45 deg 6.25 px (spans the neatline gap)",
   "north_gap_deg": 14,
   "label_halo_px": 3.5
  },
@@ -81,5 +89,25 @@
   "panel": {"ms": 220, "easing": "cubic-bezier(0.32, 0.72, 0, 1)", "use": "Inspector and score panel in"},
   "dialog": {"ms": 220, "easing": "cubic-bezier(0.23, 1, 0.32, 1)", "use": "Dialog in (centred, scale 0.97 to 1)"},
   "toast": {"ms": 240, "easing": "cubic-bezier(0.23, 1, 0.32, 1)", "use": "Toast in and out, same edge"}
+ },
+ "icons": {
+  "grid_px": 16,
+  "stroke_px": 1,
+  "caps": "square",
+  "joins": "miter",
+  "coordinates": "half-pixel grid",
+  "mark": "course line in the double neatline: magenta change, two legs out"
+ },
+ "motion_storyboards": {
+  "sounding": "<=1300 ms, once per load, skippable; by ring when >200 plotted",
+  "course_leg_ms": 90,
+  "course_cap_ms": 500,
+  "deselect": "half the time",
+  "score_segment_ms": 120,
+  "ring_focus_ms": 180,
+  "filter_fade_ms": 140,
+  "sector_open_ms": 360,
+  "theme_crossfade_ms": 160,
+  "reduced": "crossfade <=120 ms or nothing"
  }
 }

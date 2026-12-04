@@ -369,5 +369,7 @@
   "design/handoff/cd1.2-T01-Tokens.png": "CD1.2 export of the Soundings canvas artboard T01-Tokens: Tokens: colour, type, spacing, mark grammar, geometry, motion",
   "design/handoff/cd1.2-X01-Social-1280x640.png": "CD1.2 export of the Soundings canvas artboard X01-Social-1280x640: Social and README image, 1280 x 640",
   "design/handoff/cd1.2-tokens.json": "CD1.2 Soundings tokens: Day and Night colour tables with computed contrast, type roles and scale, spacing, radius, borders, mark-grammar patterns, node and ring geometry, motion",
-  "docs/adr/ADR-0035-soundings-tokens.md": "ADR: Soundings tokens; impact levels in ink only (cells plus word), magenta only for changed files, two designed theme tables, line patterns only for basis"
+  "docs/adr/ADR-0035-soundings-tokens.md": "ADR: Soundings tokens; impact levels in ink only (cells plus word), magenta only for changed files, two designed theme tables, line patterns only for basis",
+  "design/handoff/cd1.3-D01-Details.png": "CD1.3 export of the Soundings canvas artboard D01-Details: every edge, pattern and mark at 400 % with measurements",
+  "design/handoff/cd1.3-D02-Motion.png": "CD1.3 export of the Soundings canvas artboard D02-Motion: eight motion storyboards with milliseconds, easing, what is not animated and reduced motion"
 }

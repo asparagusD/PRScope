@@ -518,6 +518,16 @@
       "purpose": "CD1.2 Soundings tokens: Day and Night colour tables with computed contrast, type roles and scale, spacing, radius, borders, mark-grammar patterns, node and ring geometry, motion"
     },
     {
+      "id": "design/handoff/cd1.3-D01-Details.png",
+      "layer": "meta",
+      "purpose": "CD1.3 export of the Soundings canvas artboard D01-Details: every edge, pattern and mark at 400 % with measurements"
+    },
+    {
+      "id": "design/handoff/cd1.3-D02-Motion.png",
+      "layer": "meta",
+      "purpose": "CD1.3 export of the Soundings canvas artboard D02-Motion: eight motion storyboards with milliseconds, easing, what is not animated and reduced motion"
+    },
+    {
       "id": "docs/BENCHMARKS.md",
       "layer": "docs",
       "purpose": "Benchmark tables (analysis time by size, memory, sandbox workflow duration, comment size, explorer size and render, animation frame times), filled only with measured numbers"

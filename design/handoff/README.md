@@ -47,3 +47,23 @@ Every image is named `cd1.2-<artboard>.png` after its canvas artboard, so code c
 - `E07`: pull request #8 (the only report at hand with findings).
 - `E09`: `large_synthetic(2000, 7)`: 2,100 modules, 1,999 affected over 8 hops.
 - `E10a`: the `no-python-change` golden. `E10b`: a two-file fixture where nothing imports the changed file. `E10c`: the catalogue's `syntax-error-hub`. `E10d` and `E10e` show page states that need no report.
+
+## CD1.3: craft details and motion
+
+Same canvas, new page "Details and motion": two artboards, exported as `cd1.3-D01-Details.png` and `cd1.3-D02-Motion.png`. The craft pass also changed details on every other artboard, so all the `cd1.2-*.png` images were exported again from the current canvas; the token data in `cd1.2-tokens.json` was updated to match.
+
+- `D01-Details`: everything at 400 % with its measurements. Button edges, the Night inner edge, the press and focus treatments, and each state-to-state transition. The four line styles as edges, as node outlines at 8, 10 and 12 px, as 1 px underlines and as chip borders, in Day, greyscale and Night. Node marks and how close nodes are spaced. The neatline (1°, 5°, 10° and 45° ticks, the corner, sector labels) and the range rings. The hop numeral, level mark, basis chip and path label. The course line, the score scale with a floor, row anatomy, the 1 px icon family and the new mark. Optical alignment and the 12 px minimum text size.
+- `D02-Motion`: eight storyboards with milliseconds and easing, drawn from the 3541022 report: the first-paint sounding, the course line, score assembly, ring focus and filters, opening a sector, the theme change, micro-interactions and the site's scroll steps. Then what is never animated, and the reduced-motion version of each.
+
+What changed across the system:
+- The mark is now a course line inside the double neatline. The earlier ringed dot read as a target.
+- Icons are 1 px on the half-pixel grid; the plot icon no longer looks like a target.
+- Node outlines use a whole number of dashes or dots, so the pattern never ends mid-dash. A hatched node uses a 2.5 px pitch.
+- The neatline has 1°, 5°, 10° and 45° ticks.
+- Hop badges are 20 px with 12 px numerals; nothing is set smaller than 12 px.
+- Leg labels show the importing file:line.
+- The score scale orders its segments by contribution and can draw a floor.
+- Each sector label carries its changed count in magenta.
+- The home hero copy sits in a chart-style title block.
+
+After a second opinion, the motion rules are stricter: a number never counts up, the Plot · List switch does not animate, a one-off Enter selection animates like a click while roving focus never does, and every interaction stays under 300 ms. The one exception is the first-paint sounding (1300 ms, once per load, skippable), which the brief asks for.
