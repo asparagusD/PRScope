@@ -25,3 +25,13 @@ describe('finding 4: a hidden basis is not a disabled one', () => {
     expect(rule(css, '.chip:disabled .word')).toContain('text-decoration: none');
   });
 });
+
+describe('finding 5: slant never travels alone', () => {
+  const rows = ['TableRow.svelte', 'TreeRow.svelte'];
+  test.each(rows)('%s names a test row "test" in words', (file) => {
+    expect(read(`./${file}`)).toMatch(/\{#if test\}[\s\S]*?class="kind"[^>]*>test</);
+  });
+  test("TableRow also draws the test square, in the row's own basis", () => {
+    expect(read('./TableRow.svelte')).toMatch(/<NodeMark[^>]*kind="test"[^>]*basis=\{checked\}/);
+  });
+});

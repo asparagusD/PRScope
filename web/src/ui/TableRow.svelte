@@ -2,6 +2,7 @@
   import BasisChip from './marks/BasisChip.svelte';
   import { requireBasis, type Basis } from './marks/basis';
   import HopNumeral from './marks/HopNumeral.svelte';
+  import NodeMark from './marks/NodeMark.svelte';
   import PathLabel from './marks/PathLabel.svelte';
 
   interface Props {
@@ -53,7 +54,14 @@
   onclick={onselect}
   onkeydown={selectable ? onkeydown : undefined}
 >
-  <td class="path"><PathLabel {path} {test} strong fit /></td>
+  <td class="path">
+    <span class="path-row">
+      <!-- Slant never travels alone: a test row also has the test square and the word. -->
+      {#if test}<NodeMark kind="test" basis={checked} size={8} box={12} />{/if}
+      <PathLabel {path} {test} strong fit />
+      {#if test}<span class="kind">test</span>{/if}
+    </span>
+  </td>
   <td class="hops"><HopNumeral {hops} /></td>
   <td class="basis"><BasisChip basis={checked} compact /></td>
   <td class="via">
@@ -112,6 +120,19 @@
 
   .via-word {
     flex: none;
+  }
+
+  .path-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    min-inline-size: 0;
+  }
+
+  .kind {
+    flex: none;
+    font-size: var(--type-micro-size);
+    color: var(--text-secondary);
   }
 
   .changed {

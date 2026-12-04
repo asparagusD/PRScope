@@ -71,6 +71,8 @@
     {#if branch}<Icon name={expanded ? 'chevron-down' : 'chevron-right'} size={14} />{/if}
   </span>
   <span class="label"><PathLabel path={label} {test} strong={branch} fit /></span>
+  <!-- Slant never travels alone. The list has no basis to draw a square with, so the word. -->
+  {#if test}<span class="kind">test</span>{/if}
   {#if count !== undefined}<span class="count">{count}</span>{/if}
   {#if changed > 0}<span class="changed">{changed} changed</span>{/if}
 </div>
@@ -111,6 +113,12 @@
 
   .changed {
     color: var(--pull-request);
+  }
+
+  .kind {
+    flex: none;
+    font-size: var(--type-micro-size);
+    color: var(--text-secondary);
   }
 
   @media (hover: hover) and (pointer: fine) {

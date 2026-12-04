@@ -11145,6 +11145,11 @@
     },
     {
       "from": "web/src/ui/TableRow.svelte",
+      "to": "web/src/ui/marks/NodeMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/TableRow.svelte",
       "to": "web/src/ui/marks/PathLabel.svelte",
       "kind": "js"
     },
