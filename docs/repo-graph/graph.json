@@ -273,6 +273,56 @@
       "purpose": "Composite action, privileged: no checkout, PRScope from its own source, runs publish-run (verify the workflow_run, then report, notice or nothing)"
     },
     {
+      "id": "design/handoff/README.md",
+      "layer": "meta",
+      "purpose": "Index of the Claude Design handoff: canvas links, what each exported image shows, and the real reports they were drawn from"
+    },
+    {
+      "id": "design/handoff/cd1.1-A-explorer.png",
+      "layer": "meta",
+      "purpose": "CD1.1 export: direction A explorer at 1440x900, drawn from PRScope pull request #8's report"
+    },
+    {
+      "id": "design/handoff/cd1.1-A-site.png",
+      "layer": "meta",
+      "purpose": "CD1.1 export: direction A site first screen at 1440x900, drawn from PRScope pull request #8's report"
+    },
+    {
+      "id": "design/handoff/cd1.1-B-explorer.png",
+      "layer": "meta",
+      "purpose": "CD1.1 export: direction B explorer at 1440x900, drawn from PRScope pull request #8's report"
+    },
+    {
+      "id": "design/handoff/cd1.1-B-site.png",
+      "layer": "meta",
+      "purpose": "CD1.1 export: direction B site first screen at 1440x900, drawn from PRScope pull request #8's report"
+    },
+    {
+      "id": "design/handoff/cd1.1-C-explorer.png",
+      "layer": "meta",
+      "purpose": "CD1.1 export: direction C explorer at 1440x900, drawn from PRScope pull request #8's report"
+    },
+    {
+      "id": "design/handoff/cd1.1-C-site.png",
+      "layer": "meta",
+      "purpose": "CD1.1 export: direction C site first screen at 1440x900, drawn from PRScope pull request #8's report"
+    },
+    {
+      "id": "design/handoff/cd1.1-stress-A.png",
+      "layer": "meta",
+      "purpose": "CD1.1 export: direction A's plot of a real 150-module report (large_synthetic fixture), the legibility stress test"
+    },
+    {
+      "id": "design/handoff/cd1.1-stress-B.png",
+      "layer": "meta",
+      "purpose": "CD1.1 export: direction B's plot of a real 150-module report (large_synthetic fixture), the legibility stress test"
+    },
+    {
+      "id": "design/handoff/cd1.1-stress-C.png",
+      "layer": "meta",
+      "purpose": "CD1.1 export: direction C's plot of a real 150-module report (large_synthetic fixture), the legibility stress test"
+    },
+    {
       "id": "docs/BENCHMARKS.md",
       "layer": "docs",
       "purpose": "Benchmark tables (analysis time by size, memory, sandbox workflow duration, comment size, explorer size and render, animation frame times), filled only with measured numbers"
@@ -473,6 +523,11 @@
       "purpose": "ADR: the dogfood pair runs PRScope's actions pinned to one SHA, never the PR's own code; protected paths stay .github/; supersedes ADR-0017's dogfood clause"
     },
     {
+      "id": "docs/adr/ADR-0034-design-direction-plotting-sheet.md",
+      "layer": "docs",
+      "purpose": "ADR: design direction A (plotting sheet) chosen over B (night watch) and C (section); C becomes the List view, B's tones the Night theme, hub-fixture gate"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -506,6 +561,11 @@
       "id": "docs/architecture/THREAT_MODEL.md",
       "layer": "docs",
       "purpose": "Threat model and GitHub Actions security model: assets, actors, trust boundaries, threat table with mitigations and proofs, the two workflows' permissions, PR verification, simple mode, out of scope and a README summary"
+    },
+    {
+      "id": "docs/design/DIRECTION.md",
+      "layer": "docs",
+      "purpose": "CD1.1 design direction: the three directions drawn from real reports, palettes with measured contrast, type pairings with measured sizes, scores, the choice, what A borrows, defects carried to CD1.2"
     },
     {
       "id": "docs/design/REFERENCES.md",

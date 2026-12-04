@@ -317,5 +317,17 @@
   "tools/repo_graph/check.py": "Drift and rule check: regenerates the graph in memory and fails on stale outputs, files without a purpose or forbidden edges",
   "tools/repo_graph/query.py": "Prints one file's purpose, layer, imports, direct and transitive dependents and the workflows that reach it",
   "tools/repo_graph/rules.json": "Forbidden-edge rules for layers and packages, evaluated by check.py; includes the rule that tools/repo_graph never imports prscope",
-  "uv.lock": "Generated uv lockfile pinning the dev dependency group with hashes and the exclude-newer cutoff"
+  "uv.lock": "Generated uv lockfile pinning the dev dependency group with hashes and the exclude-newer cutoff",
+  "docs/adr/ADR-0034-design-direction-plotting-sheet.md": "ADR: design direction A (plotting sheet) chosen over B (night watch) and C (section); C becomes the List view, B's tones the Night theme, hub-fixture gate",
+  "docs/design/DIRECTION.md": "CD1.1 design direction: the three directions drawn from real reports, palettes with measured contrast, type pairings with measured sizes, scores, the choice, what A borrows, defects carried to CD1.2",
+  "design/handoff/README.md": "Index of the Claude Design handoff: canvas links, what each exported image shows, and the real reports they were drawn from",
+  "design/handoff/cd1.1-A-explorer.png": "CD1.1 export: direction A explorer at 1440x900, drawn from PRScope pull request #8's report",
+  "design/handoff/cd1.1-A-site.png": "CD1.1 export: direction A site first screen at 1440x900, drawn from PRScope pull request #8's report",
+  "design/handoff/cd1.1-B-explorer.png": "CD1.1 export: direction B explorer at 1440x900, drawn from PRScope pull request #8's report",
+  "design/handoff/cd1.1-B-site.png": "CD1.1 export: direction B site first screen at 1440x900, drawn from PRScope pull request #8's report",
+  "design/handoff/cd1.1-C-explorer.png": "CD1.1 export: direction C explorer at 1440x900, drawn from PRScope pull request #8's report",
+  "design/handoff/cd1.1-C-site.png": "CD1.1 export: direction C site first screen at 1440x900, drawn from PRScope pull request #8's report",
+  "design/handoff/cd1.1-stress-A.png": "CD1.1 export: direction A's plot of a real 150-module report (large_synthetic fixture), the legibility stress test",
+  "design/handoff/cd1.1-stress-B.png": "CD1.1 export: direction B's plot of a real 150-module report (large_synthetic fixture), the legibility stress test",
+  "design/handoff/cd1.1-stress-C.png": "CD1.1 export: direction C's plot of a real 150-module report (large_synthetic fixture), the legibility stress test"
 }
