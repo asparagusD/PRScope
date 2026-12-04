@@ -159,7 +159,22 @@ Time: planned 8 / actual —
     - C9.5: run the lab's contract (`[data-contract]`) in `shots`, with and without reduced motion.
     - C10.8: run the engine under the real explorer CSP.
     - C10: check whether Popover, which places itself on `toggle`, shows a frame at its unplaced position as it enters (not checked); `beforetoggle` would place it first.
-- [ ] C9.5 lab + shots + design-language skill
+- [x] C9.5 lab + shots + design-language skill.
+  - **a, lab and shots (fdf2355):**
+    - The lab has six pages: tokens, marks, controls, states, surfaces and motion. Each shows its sheet in Day and Night at 1x and 2x beside its design/screens artboard.
+    - A States sheet shows each control in all six states.
+    - `python tools/dev.py shots` (ADR-0041) runs playwright-core 1.65.1 on the installed Chrome. It covers 36 shots at 1440, 1024 and 390, with reduced motion on, plus a contact sheet and a manifest recording the Chrome version.
+    - It forces hover, active and focus-visible through CDP. It runs the sequencer contract with and without reduced motion, which was the C9.4 follow-up.
+    - It fails on console output, page errors, CSP violations, outside requests and sideways scroll.
+    - Shots found VisuallyHidden widening the page from inside scrollers (fixed in the component) and the token type rows overflowing, which was the C9.2 follow-up. Both now pass at 1440, 1024 and 390 in shots, and at 360 and 768 in a one-off Chrome check.
+  - **b, skill:**
+    - `.claude/skills/design-language/SKILL.md` has the one idea, the mark grammar and its three forbidden uses, magenta, lettering, focus and disabled, tokens, supporting devices, motion, copy, the avoid list and the lab-then-shots habit.
+    - design-review and CLAUDE.md now load it.
+  - `/design-sync` was not run. The Claude Code docs say it publishes a React design system's components and that the user runs it. PRScope's components are Svelte 5, and the skill is not among those this session can invoke. Nothing was synced. Later design edits start from the lab, the shots and design/HANDOFF_SUMMARY.md.
+  - **Follow-ups:**
+    - CI shots job (Chrome on the runner).
+    - The explorer and site screens join shots in C10 and C11.
+    - 768 and 360 join the shot widths if C10's layouts need them.
 - [ ] C9.6 critique 1
 
 ## C10 explorer

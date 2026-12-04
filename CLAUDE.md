@@ -145,9 +145,10 @@ Notes:
   - actions-security: workflows, composite actions and the publisher;
   - design-review: every UI subchunk.
 - **Explorer and site UI:**
+  - design-language first, for any UI, copy or motion work in web/;
   - impeccable (`/impeccable critique|audit|polish`) and frontend-design;
   - svelte-core-bestpractices for every .svelte file;
-  - gsap-* for site motion only; the explorer uses Svelte motion (ADR-0013);
+  - gsap-* for site motion only; the explorer uses CSS, Svelte transitions and the Web Animations sequencer (ADR-0013, ADR-0040);
   - emil-design-eng, animate, review-animations (by name), animation-performance, find-animation-opportunities and improve-animations;
   - break-ui for worst-case data;
   - webapp-testing for Playwright.

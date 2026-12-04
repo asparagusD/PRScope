@@ -97,6 +97,11 @@
       "purpose": "Project skill: decide architectural choices yourself with options, checked facts and a second opinion, then write a short ADR in docs/adr/"
     },
     {
+      "id": ".claude/skills/design-language/SKILL.md",
+      "layer": "claude",
+      "purpose": "Skill: the Soundings design language for any UI, copy or motion work in web/: the one idea, mark grammar and its forbidden uses, lettering, focus and disabled, tokens, supporting devices, motion, copy words, the avoid list, lab then shots"
+    },
+    {
       "id": ".claude/skills/design-review/SKILL.md",
       "layer": "claude",
       "purpose": "Guardrail skill: UI review steps (design skills, mark grammar, tokens, states, keyboard, reduced motion, themes and widths, text-only rendering, detector)"
