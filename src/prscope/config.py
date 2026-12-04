@@ -34,6 +34,7 @@ from prscope.model.policy import (
     DEFAULT_ROLES,
     FACTOR_NAMES,
     FLAG_NAMES,
+    MAX_CONFTEST_TESTS,
     IndexPolicy,
     IngestPolicy,
     RelatedTestPolicy,
@@ -44,6 +45,8 @@ from prscope.model.policy import (
 Source = Literal["defaults", "merge-base:pyproject.toml", "commit:pyproject.toml", "cli"]
 MAX_KEY_LENGTH = 128  # code points of a key path in a diagnostic (ADR-0010)
 MAX_LIST_ITEMS = 1_024  # entries of one configured list
+MAX_ROOTS = 64  # roots in one list, and projects (ADR-0029: report.json shows them)
+MAX_PROJECT_NAME = 128  # code points; a longer name is refused, never cut (ADR-0029)
 _MAX_SATURATION = 1_000_000
 
 
@@ -88,18 +91,21 @@ def _root(value: str) -> str:
 
 
 def _roots(value: object) -> tuple[str, ...]:
-    return tuple(_root(item) for item in _strings(value))
+    roots = _strings(value)
+    if len(roots) > MAX_ROOTS:
+        raise _Invalid
+    return tuple(_root(item) for item in roots)
 
 
 def _projects(value: object) -> tuple[Project, ...]:
-    if not isinstance(value, list) or len(value) > MAX_LIST_ITEMS:
+    if not isinstance(value, list) or len(value) > MAX_ROOTS:
         raise _Invalid
     found = []
     for item in value:
         if not isinstance(item, dict) or set(item) != {"name", "roots"}:
             raise _Invalid
         name = item["name"]
-        if not isinstance(name, str) or not name:
+        if not isinstance(name, str) or not name or len(name) > MAX_PROJECT_NAME:
             raise _Invalid
         found.append(Project(name, _roots(item["roots"])))
     try:
@@ -223,7 +229,7 @@ def load(data: bytes | None, source: Source, ingest: IngestPolicy = DEFAULT_INGE
         "test_patterns": _patterns,
         "exclude": _strings,
         "max_file_bytes": lambda v: _int(v, 1, ingest.max_total_parse_bytes),
-        "max_conftest_tests": lambda v: _int(v, 1, _MAX_SATURATION),
+        "max_conftest_tests": lambda v: _int(v, 1, MAX_CONFTEST_TESTS),
         "risk": lambda v: _risk(reader, v),
     }
     found = reader.take(table, checks)

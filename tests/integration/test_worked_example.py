@@ -11,6 +11,7 @@ import json
 from collections.abc import Callable
 
 from prscope.pipeline import AnalyzeRequest, analyze, blast_at
+from prscope.reporting import report_json
 from support.repo_builder import BuiltRepo
 
 AFFECTED = [  # DATA_MODEL §11, report.json fragment
@@ -20,8 +21,11 @@ AFFECTED = [  # DATA_MODEL §11, report.json fragment
         "why": ["src/admin.py", "src/auth.py"],
         "basis": "confirmed",
         "why_basis": "confirmed",
+        "limiting_edge": None,
         "strongest_why": None,
+        "strongest_hops": None,
         "origins": ["src/auth.py", "src/notifications.py"],
+        "origin_count": 2,
         "package_init_only": False,
         "type_checking_only": False,
     },
@@ -32,8 +36,11 @@ AFFECTED = [  # DATA_MODEL §11, report.json fragment
             "why": [f"src/{name}.py", "src/auth.py"],
             "basis": "confirmed",
             "why_basis": "confirmed",
+            "limiting_edge": None,
             "strongest_why": None,
+            "strongest_hops": None,
             "origins": ["src/auth.py"],
+            "origin_count": 1,
             "package_init_only": False,
             "type_checking_only": False,
         }
@@ -45,8 +52,11 @@ AFFECTED = [  # DATA_MODEL §11, report.json fragment
         "why": ["src/main.py", "src/users.py", "src/auth.py"],
         "basis": "confirmed",
         "why_basis": "confirmed",
+        "limiting_edge": None,
         "strongest_why": None,
+        "strongest_hops": None,
         "origins": ["src/auth.py"],
+        "origin_count": 1,
         "package_init_only": False,
         "type_checking_only": False,
     },
@@ -55,7 +65,9 @@ AFFECTED = [  # DATA_MODEL §11, report.json fragment
 
 def test_the_worked_example_matches_the_report(repo: Callable[[str], BuiltRepo]) -> None:
     built = repo("worked-example")
-    report = json.loads(analyze(AnalyzeRequest(built.path, built.base, built.head)).to_json())
+    report = json.loads(
+        report_json.write(analyze(AnalyzeRequest(built.path, built.base, built.head)))
+    )
     assert [(c["path"], c["kind"]) for c in report["changed"]] == [
         ("src/auth.py", "modified"),
         ("src/notifications.py", "deleted"),

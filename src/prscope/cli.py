@@ -22,6 +22,7 @@ from prscope import __version__
 from prscope.git import runner
 from prscope.model.paths import RepoPath
 from prscope.model.policy import DEFAULT_INGEST
+from prscope.model.report_schema import REPOSITORY_CAP, REPOSITORY_PATTERN
 from prscope.pipeline import (
     AnalyzeRequest,
     NotAPythonFile,
@@ -37,11 +38,12 @@ from prscope.reporting import changes as changes_output
 from prscope.reporting import explain_risk as explain_output
 from prscope.reporting import graph as graph_output
 from prscope.reporting import imports as imports_output
-from prscope.reporting import markdown
+from prscope.reporting import markdown, report_json
 from prscope.reporting import why as why_output
 
 EXIT_OK, EXIT_INTERNAL_ERROR, EXIT_USAGE = 0, 1, 2
 OBJECT_ID = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
+MAX_NUMBER_DIGITS = 15  # below 2**53, so the number survives JavaScript (web/)
 
 
 class _Parser(argparse.ArgumentParser):
@@ -60,6 +62,21 @@ def _object_id(value: str) -> str:
     return value
 
 
+def _repository(value: str) -> str:
+    if len(value) > REPOSITORY_CAP or re.fullmatch(REPOSITORY_PATTERN, value) is None:
+        raise argparse.ArgumentTypeError("expected owner/name")
+    return value
+
+
+def _pr_number(value: str) -> int:
+    if not value.isascii() or not value.isdigit() or len(value) > MAX_NUMBER_DIGITS:
+        raise argparse.ArgumentTypeError("expected a positive pull request number")
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("expected a positive pull request number")
+    return number
+
+
 def _parser() -> _Parser:
     parser = _Parser(prog="prscope", description="Potential blast radius of a pull request.")
     parser.add_argument("--version", action="version", version=f"prscope {__version__}")
@@ -70,6 +87,10 @@ def _parser() -> _Parser:
     run.add_argument("--head", type=_object_id, required=True, help="head commit id")
     run.add_argument("--json", type=Path, help="write report.json here (default: stdout)")
     run.add_argument("--markdown", type=Path, help="write the Markdown comment here")
+    run.add_argument("--repository", type=_repository, help="owner/name, carried into report.json")
+    run.add_argument(
+        "--pr-number", type=_pr_number, help="the pull request number, carried into report.json"
+    )
     run.add_argument(
         "--config",
         type=Path,
@@ -136,8 +157,9 @@ def _analyze(args: argparse.Namespace) -> int:
     except OSError:
         sys.stderr.write("prscope: error: the --config file cannot be read\n")
         return EXIT_USAGE
-    report = analyze(AnalyzeRequest(repo=args.repo, base=args.base, head=args.head, config=config))
-    payload = report.to_json().encode("utf-8")
+    request = AnalyzeRequest(repo=args.repo, base=args.base, head=args.head, config=config)
+    report = analyze(request, repository=args.repository, number=args.pr_number)
+    payload = report_json.write(report)
     if args.json is not None:
         args.json.write_bytes(payload)
     if args.markdown is not None:

@@ -30,7 +30,7 @@ from hypothesis import HealthCheck, assume, given, settings
 from hypothesis import strategies as st
 
 from prscope.pipeline import AnalyzeRequest, analyze, risk_at
-from prscope.reporting import explain_risk, markdown
+from prscope.reporting import explain_risk, markdown, report_json
 from support.catalogue import CATALOGUE
 from support.repo_builder import BuiltRepo, Fixture, Modify, build
 
@@ -94,11 +94,12 @@ import os, sys
 from pathlib import Path
 from prscope.git import runner
 from prscope.pipeline import AnalyzeRequest, analyze
+from prscope.reporting import report_json
 runner.set_host(runner.Host.from_environment(os.environ))
 out = Path(sys.argv[1])
 for index, (repo, base, head) in enumerate(zip(*[iter(sys.argv[2:])] * 3)):
     report = analyze(AnalyzeRequest(Path(repo), base, head))
-    (out / f"{index:02d}.json").write_bytes(report.to_json().encode("utf-8"))
+    (out / f"{index:02d}.json").write_bytes(report_json.write(report))
 """
 
 
@@ -175,7 +176,7 @@ def _outputs(built: BuiltRepo) -> tuple[str, str, str]:
     ladder = explain_risk.render_text(
         view.risk, view.config.source, view.roots, refs, view.config.risk
     )
-    return report.to_json(), markdown.render(report), ladder
+    return report_json.write(report).decode(), markdown.render(report), ladder
 
 
 @pytest.mark.parametrize("name", sorted(CATALOGUE))
@@ -204,7 +205,7 @@ def test_every_test_entry_shows_its_relation_and_basis(
 ) -> None:
     built = repo(name)
     report = analyze(AnalyzeRequest(built.path, built.base, built.head))
-    data = json.loads(report.to_json())
+    data = json.loads(report_json.write(report))
     for entry in data["tests"]:
         assert entry["relation"] and entry["basis"] in BASES, (name, entry)
     comment = markdown.render(report)

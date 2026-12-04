@@ -106,6 +106,11 @@ class RolePolicy:
 DEFAULT_ROLES = RolePolicy()
 
 
+# The most test files one changed conftest.py may list, in configuration and in report.json
+# (ADR-0029); fixed.
+MAX_CONFTEST_TESTS = 1_000
+
+
 @dataclass(frozen=True, slots=True)
 class RelatedTestPolicy:
     """Caps on the test mapping (DATA_MODEL §10, A12, ADR-0008)."""
@@ -115,10 +120,11 @@ class RelatedTestPolicy:
     max_conftest_tests: int = 200
 
     def __post_init__(self) -> None:
-        for field in fields(self):
-            value = getattr(self, field.name)
-            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-                raise ValueError(f"{field.name} must be a positive integer")
+        value = self.max_conftest_tests
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise ValueError("max_conftest_tests must be an integer")
+        if not 1 <= value <= MAX_CONFTEST_TESTS:
+            raise ValueError("max_conftest_tests is 1 to MAX_CONFTEST_TESTS (ADR-0029)")
 
 
 DEFAULT_RELATED = RelatedTestPolicy()
@@ -338,6 +344,18 @@ class ReportPolicy:
     report_graph_edge_cap: int = 10_000
     # Source lines kept per edge in report.json; `line_count` keeps the total. ADR-0011.
     max_lines_per_edge: int = 20
+    # Test relations and diagnostics kept in report.json, in their order (DATA_MODEL §10).
+    max_report_tests: int = 5_000
+    max_report_diagnostics: int = 2_000
+    # Every other top-level list of report.json (ADR-0029). Each cut is recorded in the
+    # report's `truncation` with the true total, and a `limit-hit` names the list.
+    max_report_list: int = 5_000
+    # The writer's budget, measured on the exact bytes it writes; past it, lists are cut in
+    # ADR-0029's order. Fixed.
+    max_report_bytes: int = 16_000_000
+    # What a reader of report.json accepts, checked before parsing (the artifact's
+    # decompressed cap, DATA_MODEL §10). Fixed.
+    max_report_read_bytes: int = 20_000_000
 
     def __post_init__(self) -> None:
         for field in fields(self):

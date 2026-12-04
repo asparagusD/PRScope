@@ -85,6 +85,15 @@ structural_flags = 15
         ("[tool.prscope]\nmax_file_bytes = 0\n", "max_file_bytes"),
         ("[tool.prscope]\nmax_file_bytes = 10000000000\n", "max_file_bytes"),  # absurd
         ("[tool.prscope]\nmax_conftest_tests = -1\n", "max_conftest_tests"),
+        ("[tool.prscope]\nmax_conftest_tests = 1001\n", "max_conftest_tests"),  # ADR-0029
+        (
+            "[tool.prscope]\nsource_roots = [" + ", ".join(f'"r{i}"' for i in range(65)) + "]\n",
+            "source_roots",
+        ),
+        (
+            '[[tool.prscope.projects]]\nname = "' + "n" * 129 + '"\nroots = ["a"]\n',
+            "projects",
+        ),
         ('[tool.prscope]\nsource_roots = "src"\n', "source_roots"),
         ('[tool.prscope]\nsource_roots = ["../up"]\n', "source_roots"),
         ('[tool.prscope]\nsource_roots = ["/abs"]\n', "source_roots"),

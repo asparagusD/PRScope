@@ -3,11 +3,14 @@
     {
       "basis": "confirmed",
       "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 1,
       "origins": [
         "src/a.py"
       ],
       "package_init_only": false,
       "path": "src/b.py",
+      "strongest_hops": null,
       "strongest_why": null,
       "type_checking_only": false,
       "why": [
@@ -19,11 +22,14 @@
     {
       "basis": "confirmed",
       "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 1,
       "origins": [
         "src/a.py"
       ],
       "package_init_only": false,
       "path": "src/c.py",
+      "strongest_hops": null,
       "strongest_why": null,
       "type_checking_only": false,
       "why": [
@@ -97,8 +103,10 @@
     ],
     "nodes": [
       {
+        "dynamic_site_count": 0,
         "dynamic_sites": [],
         "is_init": false,
+        "module_count": 2,
         "modules": [
           "a",
           "src.a"
@@ -108,8 +116,10 @@
         "status": "parsed"
       },
       {
+        "dynamic_site_count": 0,
         "dynamic_sites": [],
         "is_init": false,
+        "module_count": 2,
         "modules": [
           "b",
           "src.b"
@@ -119,8 +129,10 @@
         "status": "parsed"
       },
       {
+        "dynamic_site_count": 0,
         "dynamic_sites": [],
         "is_init": false,
+        "module_count": 2,
         "modules": [
           "c",
           "src.c"
@@ -133,14 +145,30 @@
     "truncated": false
   },
   "limitations": [
-    "dynamic-not-traced",
-    "merge-base-only",
-    "python-version",
-    "static-only",
-    "unsupported-imports"
+    {
+      "code": "dynamic-not-traced",
+      "count": 1
+    },
+    {
+      "code": "merge-base-only",
+      "count": 0
+    },
+    {
+      "code": "python-version",
+      "count": 1
+    },
+    {
+      "code": "static-only",
+      "count": 1
+    },
+    {
+      "code": "unsupported-imports",
+      "count": 1
+    }
   ],
   "no_importing_test": [
     {
+      "name_match_count": 0,
       "name_matches": [],
       "path": "src/a.py"
     }
@@ -154,7 +182,9 @@
     "base": "6cf5f4e1700b719399f5999964ddf69eb16903db",
     "behind_base": 0,
     "head": "b75d78d2bc6744e6c648e7f3987d15b1bb8900ac",
-    "merge_base": "6cf5f4e1700b719399f5999964ddf69eb16903db"
+    "merge_base": "6cf5f4e1700b719399f5999964ddf69eb16903db",
+    "number": null,
+    "repository": null
   },
   "risk": {
     "factors": [
@@ -171,6 +201,7 @@
         "raw": 2,
         "reason": "direct-reach",
         "saturation": 32,
+        "subject_count": 0,
         "subjects": [],
         "weight": 25
       },
@@ -189,6 +220,7 @@
         "raw": 2,
         "reason": "transitive-reach",
         "saturation": 10,
+        "subject_count": 0,
         "subjects": [],
         "weight": 20
       },
@@ -206,6 +238,7 @@
         "raw": 7,
         "reason": "hub-position",
         "saturation": 7,
+        "subject_count": 1,
         "subjects": [
           "src/a.py"
         ],
@@ -223,6 +256,7 @@
         "raw": 1,
         "reason": "change-breadth",
         "saturation": 16,
+        "subject_count": 0,
         "subjects": [],
         "weight": 10
       },
@@ -237,6 +271,7 @@
         "raw": 1,
         "reason": "test-gap",
         "saturation": 3,
+        "subject_count": 1,
         "subjects": [
           "src/a.py"
         ],
@@ -250,6 +285,7 @@
         "raw": 0,
         "reason": "structural-flags",
         "saturation": 15,
+        "subject_count": 0,
         "subjects": [],
         "weight": 15
       }
@@ -274,7 +310,7 @@
     "pre_floor": 34,
     "score": 34
   },
-  "schema_version": "0.7",
+  "schema_version": "1.0",
   "stats": {
     "changed_other": 0,
     "changed_python": 1,
@@ -298,12 +334,13 @@
     "transitive": 0,
     "unresolved_imports": 0
   },
-  "status": "incomplete",
+  "status": "complete",
   "tests": [],
   "tool": {
     "git": "<normalised>",
     "name": "prscope",
     "python": "<normalised>",
     "version": "<normalised>"
-  }
+  },
+  "truncation": {}
 }

@@ -428,6 +428,11 @@
       "purpose": "ADR: why, strongest_why and origins hold at most 32 entries per report record (head and tail kept, with totals and limiting_edge), and report.json gets a whole-report byte budget"
     },
     {
+      "id": "docs/adr/ADR-0029-report-caps-and-byte-budget.md",
+      "layer": "docs",
+      "purpose": "ADR: fixed caps on every list and string in report.json, a truncation map with true totals, a 16 MB writer budget cut by binary search in a fixed order, and a 20 MB read cap"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -822,6 +827,7 @@
         "prscope.git.runner",
         "prscope.model.paths",
         "prscope.model.policy",
+        "prscope.model.report_schema",
         "prscope.pipeline",
         "prscope.pipeline.analyze",
         "prscope.pipeline.detect_changes",
@@ -836,6 +842,7 @@
         "prscope.reporting.graph",
         "prscope.reporting.imports",
         "prscope.reporting.markdown",
+        "prscope.reporting.report_json",
         "prscope.reporting.why",
         "re",
         "sys",
@@ -1080,14 +1087,35 @@
       "modules": [
         "__future__",
         "__future__.annotations",
+        "collections.abc",
         "dataclasses",
         "dataclasses.dataclass",
-        "json",
+        "dataclasses.field",
         "prscope.model.basis",
         "prscope.model.changes",
         "prscope.model.diagnostics",
         "prscope.model.graph",
         "prscope.model.impact",
+        "prscope.model.report_schema",
+        "prscope.model.resolution",
+        "prscope.model.risk",
+        "typing"
+      ]
+    },
+    {
+      "id": "src/prscope/model/report_schema.py",
+      "layer": "model",
+      "purpose": "report.json schema 1.0 as one field table (types, enums, caps, patterns, closed keys) plus the JSON Schema emitter and the named gaps the validator checks by hand",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "prscope.model.basis",
+        "prscope.model.changes",
+        "prscope.model.diagnostics",
+        "prscope.model.impact",
+        "prscope.model.policy",
         "prscope.model.resolution",
         "prscope.model.risk",
         "typing"
@@ -1294,6 +1322,30 @@
         "prscope.reporting.risk.reason_sentence",
         "prscope.reporting.text",
         "prscope.reporting.text.markdown_code"
+      ]
+    },
+    {
+      "id": "src/prscope/reporting/report.schema.json",
+      "layer": "reporting",
+      "purpose": "Generated JSON Schema (draft 2020-12) of report.json 1.0, written by tools/report_schema.py from the field table; drift-checked by a test"
+    },
+    {
+      "id": "src/prscope/reporting/report_json.py",
+      "layer": "reporting",
+      "purpose": "report.json writer: canonical UTF-8 bytes, count caps and the ADR-0029 byte budget, each cut recorded in truncation with a limit-hit",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "dataclasses.replace",
+        "json",
+        "prscope.model.diagnostics",
+        "prscope.model.policy",
+        "prscope.model.report",
+        "typing"
       ]
     },
     {
@@ -1628,6 +1680,8 @@
         "prscope.pipeline",
         "prscope.pipeline.analyze",
         "prscope.pipeline.detect_changes",
+        "prscope.reporting",
+        "prscope.reporting.report_json",
         "pytest",
         "shutil",
         "subprocess",
@@ -1743,6 +1797,8 @@
         "prscope.pipeline",
         "prscope.pipeline.analyze",
         "prscope.pipeline.blast_at",
+        "prscope.reporting",
+        "prscope.reporting.report_json",
         "pytest",
         "support.catalogue",
         "support.repo_builder"
@@ -1771,6 +1827,7 @@
         "prscope.reporting",
         "prscope.reporting.explain_risk",
         "prscope.reporting.markdown",
+        "prscope.reporting.report_json",
         "pytest",
         "re",
         "subprocess",
@@ -1907,6 +1964,8 @@
         "prscope.pipeline",
         "prscope.pipeline.analyze",
         "prscope.pipeline.blast_at",
+        "prscope.reporting",
+        "prscope.reporting.report_json",
         "support.repo_builder"
       ]
     },
@@ -2768,6 +2827,46 @@
       "purpose": "Package marker for the reporting unit tests"
     },
     {
+      "id": "tests/unit/reporting/test_report_json.py",
+      "layer": "tests",
+      "purpose": "Writer tests: canonical stable bytes, no absolute paths, counted limitations, ADR-0028 path bounds, count caps and the ADR-0029 byte budget with truncation",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.replace",
+        "json",
+        "pathlib",
+        "prscope.model.changes",
+        "prscope.model.diagnostics",
+        "prscope.model.paths",
+        "prscope.model.policy",
+        "prscope.model.report",
+        "prscope.model.report.bounded",
+        "prscope.model.report_schema",
+        "prscope.pipeline",
+        "prscope.pipeline.analyze",
+        "prscope.reporting",
+        "prscope.reporting.report_json",
+        "pytest",
+        "support.repo_builder"
+      ]
+    },
+    {
+      "id": "tests/unit/reporting/test_report_schema.py",
+      "layer": "tests",
+      "purpose": "Drift check: report.schema.json equals what the field table emits; every object closed, every array and string capped",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "json",
+        "pathlib",
+        "prscope.model.report_schema",
+        "prscope.model.report_schema.emit_json_schema"
+      ]
+    },
+    {
       "id": "tests/unit/reporting/test_risk_text.py",
       "layer": "tests",
       "purpose": "Tests the reason sentences: R0 wording, conditional and package-init disclosure, singular forms, flag names, the no-source statement, floor sentences, no forbidden words",
@@ -3065,6 +3164,20 @@
       "id": "tools/repo_graph/rules.json",
       "layer": "tools",
       "purpose": "Forbidden-edge rules for layers and packages, evaluated by check.py; includes the rule that tools/repo_graph never imports prscope"
+    },
+    {
+      "id": "tools/report_schema.py",
+      "layer": "tools",
+      "purpose": "Dev tool: writes src/prscope/reporting/report.schema.json from the report field table (or --check)",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "json",
+        "pathlib",
+        "prscope.model.report_schema",
+        "prscope.model.report_schema.emit_json_schema",
+        "sys"
+      ]
     },
     {
       "id": "uv.lock",
@@ -3750,6 +3863,11 @@
     },
     {
       "from": "src/prscope/cli.py",
+      "to": "src/prscope/model/report_schema.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
       "to": "src/prscope/pipeline.py",
       "kind": "python"
     },
@@ -3781,6 +3899,11 @@
     {
       "from": "src/prscope/cli.py",
       "to": "src/prscope/reporting/markdown.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/reporting/report_json.py",
       "kind": "python"
     },
     {
@@ -4125,11 +4248,61 @@
     },
     {
       "from": "src/prscope/model/report.py",
+      "to": "src/prscope/model/report_schema.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report.py",
       "to": "src/prscope/model/resolution.py",
       "kind": "python"
     },
     {
       "from": "src/prscope/model/report.py",
+      "to": "src/prscope/model/risk.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report_schema.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/model/report_schema.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/model/report_schema.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report_schema.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report_schema.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report_schema.py",
+      "to": "src/prscope/model/impact.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report_schema.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report_schema.py",
+      "to": "src/prscope/model/resolution.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/model/report_schema.py",
       "to": "src/prscope/model/risk.py",
       "kind": "python"
     },
@@ -4574,6 +4747,31 @@
       "kind": "python"
     },
     {
+      "from": "src/prscope/reporting/report_json.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/report_json.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/report_json.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/report_json.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/report_json.py",
+      "to": "src/prscope/model/report.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/reporting/risk.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -4940,6 +5138,16 @@
     },
     {
       "from": "tests/integration/test_gate_g1.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g1.py",
+      "to": "src/prscope/reporting/report_json.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g1.py",
       "to": "tests/conftest.py",
       "kind": "fixture"
     },
@@ -5160,6 +5368,16 @@
     },
     {
       "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
+      "to": "src/prscope/reporting/report_json.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g4.py",
       "to": "tests/conftest.py",
       "kind": "fixture"
     },
@@ -5186,6 +5404,11 @@
     {
       "from": "tests/integration/test_gate_g5.py",
       "to": "src/prscope/reporting/markdown.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_gate_g5.py",
+      "to": "src/prscope/reporting/report_json.py",
       "kind": "python"
     },
     {
@@ -5471,6 +5694,16 @@
     {
       "from": "tests/integration/test_worked_example.py",
       "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/integration/test_worked_example.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/integration/test_worked_example.py",
+      "to": "src/prscope/reporting/report_json.py",
       "kind": "python"
     },
     {
@@ -6964,6 +7197,86 @@
       "kind": "python"
     },
     {
+      "from": "tests/unit/reporting/test_report_json.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_json.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_json.py",
+      "to": "src/prscope/model/changes.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_json.py",
+      "to": "src/prscope/model/diagnostics.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_json.py",
+      "to": "src/prscope/model/paths.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_json.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_json.py",
+      "to": "src/prscope/model/report.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_json.py",
+      "to": "src/prscope/model/report_schema.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_json.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_json.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_json.py",
+      "to": "src/prscope/reporting/report_json.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_json.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_schema.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_schema.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_schema.py",
+      "to": "src/prscope/model/report_schema.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_report_schema.py",
+      "to": "src/prscope/reporting/report.schema.json",
+      "kind": "path-ref"
+    },
+    {
       "from": "tests/unit/reporting/test_risk_text.py",
       "to": "docs/architecture/RISK_MODEL.md",
       "kind": "path-ref"
@@ -7342,6 +7655,26 @@
       "from": "tools/repo_graph/query.py",
       "to": "tools/repo_graph/build.py",
       "kind": "python-sibling"
+    },
+    {
+      "from": "tools/report_schema.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/report_schema.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/report_schema.py",
+      "to": "src/prscope/model/report_schema.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/report_schema.py",
+      "to": "src/prscope/reporting/report.schema.json",
+      "kind": "path-ref"
     }
   ]
 }

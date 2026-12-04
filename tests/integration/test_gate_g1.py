@@ -28,6 +28,7 @@ from prscope.model.diagnostics import Code
 from prscope.model.ids import Sha
 from prscope.model.policy import DEFAULT_INGEST
 from prscope.pipeline import AnalyzeRequest, analyze, detect_changes
+from prscope.reporting import report_json
 from support.catalogue import CATALOGUE, HOSTILE_NAMES
 from support.goldens import cli
 from support.repo_builder import (
@@ -197,7 +198,9 @@ def test_a_blob_id_is_rejected_before_any_other_git_command(
 
 
 def _report(repo: Path, built: BuiltRepo) -> str:
-    return analyze(AnalyzeRequest(repo=repo, base=built.base, head=built.head)).to_json()
+    return report_json.write(
+        analyze(AnalyzeRequest(repo=repo, base=built.base, head=built.head))
+    ).decode()
 
 
 def test_no_content_is_read_from_the_working_tree(

@@ -66,12 +66,14 @@ def test_analyze_writes_a_deterministic_report(cwd: Path, pair: BuiltRepo) -> No
 
     report = json.loads(raw)
     assert raw.decode() == json.dumps(report, sort_keys=True, indent=2, ensure_ascii=False) + "\n"
-    assert report["status"] == "incomplete"
+    assert report["status"] == "complete"
     assert report["pull_request"] == {
         "base": pair.base,
         "head": pair.head,
         "merge_base": pair.base,
         "behind_base": 0,
+        "repository": None,
+        "number": None,
     }
     assert report["tool"]["name"] == "prscope"
     assert report["tool"]["version"] == prscope.__version__
@@ -99,7 +101,8 @@ def test_analyze_writes_a_deterministic_report(cwd: Path, pair: BuiltRepo) -> No
         ("analysis-truncated", False, 30),
         ("import-no-longer-resolves", False, 30),
     ]
-    assert report["no_importing_test"] == [{"path": "a.py", "name_matches": []}]
+    unmapped = [{"path": "a.py", "name_matches": [], "name_match_count": 0}]
+    assert report["no_importing_test"] == unmapped
     assert report["no_related_test"] == ["a.py", "b.py"]
     assert [(c["path"], c["kind"], c["role"]) for c in report["changed"]] == [
         ("a.py", "modified", "source")
@@ -136,7 +139,7 @@ def test_analyze_writes_a_deterministic_report(cwd: Path, pair: BuiltRepo) -> No
         "conftest_scopes",
     ):
         assert report[key] == []
-    assert "static-only" in report["limitations"]
+    assert {"code": "static-only", "count": 1} in report["limitations"]
 
     text = raw.decode()
     for absolute in (str(pair.path), str(cwd), str(Path.home())):
@@ -224,3 +227,29 @@ def test_a_missing_config_file_is_a_usage_error(cwd: Path, pair: BuiltRepo) -> N
     result = _analyze(cwd, pair, "--config", "absent.toml")
     assert result.returncode == 2
     assert result.stderr == "prscope: error: the --config file cannot be read\n"
+
+
+def test_analyze_carries_the_repository_and_number(cwd: Path, pair: BuiltRepo) -> None:
+    done = _analyze(cwd, pair, "--json", "r.json", "--repository", "octo/demo", "--pr-number", "42")
+    assert (done.returncode, done.stderr) == (0, "")
+    refs = json.loads((cwd / "r.json").read_bytes())["pull_request"]
+    assert (refs["repository"], refs["number"]) == ("octo/demo", 42)
+
+
+@pytest.mark.parametrize(
+    "flags",
+    [
+        ("--repository", "no-slash"),
+        ("--repository", "a/b/c"),
+        ("--repository", "$(x)/y"),
+        ("--pr-number", "0"),
+        ("--pr-number", "-3"),
+        ("--pr-number", "1e3"),
+        ("--pr-number", "١٢"),  # non-ASCII digits
+        ("--pr-number", "9" * 16),
+    ],
+)
+def test_analyze_refuses_a_bad_repository_or_number(
+    cwd: Path, pair: BuiltRepo, flags: tuple[str, str]
+) -> None:
+    assert _analyze(cwd, pair, "--json", "r.json", *flags).returncode == 2

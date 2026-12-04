@@ -64,7 +64,7 @@ from prscope.model.report import (
     DEFAULT_REPORT_CONFIG,
     EMPTY_GRAPH,
     PERMANENT_LIMITATIONS,
-    SKELETON_SCHEMA_VERSION,
+    SCHEMA_VERSION,
     PullRequestRefs,
     Report,
     ReportConfig,
@@ -620,16 +620,6 @@ def inspect_file(repo: Path, at: str, path: RepoPath) -> FileImports:
     return FileImports(path, commit, result)
 
 
-def _capped(
-    affected: tuple[Affected, ...], policy: ReportPolicy
-) -> tuple[tuple[Affected, ...], list[Diagnostic]]:
-    """The nearest ``max_report_affected`` records, and a ``limit-hit`` when that cuts."""
-    if len(affected) <= policy.max_report_affected:
-        return affected, []
-    note = Diagnostic.of(Code.LIMIT_HIT, detail="max_report_affected")
-    return affected[: policy.max_report_affected], [note]
-
-
 def _with_graph_stats(stats: Stats, view: BlastView | None) -> Stats:
     """Stats gain the head graph's modules, edges, unresolved imports and cycles, and the
     blast radius's counts (every affected module, before the report's cap)."""
@@ -654,7 +644,14 @@ def _with_graph_stats(stats: Stats, view: BlastView | None) -> Stats:
     )
 
 
-def analyze(request: AnalyzeRequest, policy: ReportPolicy = DEFAULT_REPORT) -> Report:
+def analyze(
+    request: AnalyzeRequest,
+    policy: ReportPolicy = DEFAULT_REPORT,
+    repository: str | None = None,
+    number: int | None = None,
+) -> Report:
+    """The full report. Count caps and the byte budget are the writer's (ADR-0029);
+    ``repository`` and ``number`` come from the workflow and are only carried."""
     found = detect_changes(request)
     diagnostics = list(found.diagnostics)
     files: tuple[ChangedFile, ...] = ()
@@ -671,15 +668,14 @@ def analyze(request: AnalyzeRequest, policy: ReportPolicy = DEFAULT_REPORT) -> R
         view, stage = _blast(request.repo, found)
         parsed = stage.parsed
         diagnostics += view.diagnostics
-        affected, cut = _capped(view.affected, policy)
-        diagnostics += cut
+        affected = view.affected
         graph = report_graph(view.head.graph, view.origins, view.affected, policy)
     tests = EMPTY_TEST_MAPPING if view is None else view.tests
     changed_python = sum(1 for c in files if c.is_python)
     by_code = Counter(d.code.value for d in diagnostics)
     return Report(
-        schema_version=SKELETON_SCHEMA_VERSION,
-        status="incomplete",
+        schema_version=SCHEMA_VERSION,
+        status="incomplete" if view is None else "complete",
         tool=Tool(
             name="prscope",
             version=__version__,
@@ -687,7 +683,12 @@ def analyze(request: AnalyzeRequest, policy: ReportPolicy = DEFAULT_REPORT) -> R
             git=git_version().text,
         ),
         pull_request=PullRequestRefs(
-            base=found.base.hex, head=found.head.hex, merge_base=merge_base, behind_base=behind
+            base=found.base.hex,
+            head=found.head.hex,
+            merge_base=merge_base,
+            behind_base=behind,
+            repository=repository,
+            number=number,
         ),
         stats=_with_graph_stats(
             Stats(
