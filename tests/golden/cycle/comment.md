@@ -1,48 +1,73 @@
 <!-- PRSCOPE_REPORT -->
-## PRScope impact report
+**Potential change impact: 34/100 · MEDIUM** · head <code>b75d78d</code>
 
-> PRScope reports **potential** impact found by static import analysis.
-> A dependency on a changed file does not mean the dependent is broken.
+> PRScope reports potential impact found by static import analysis. A dependency on a changed file does not mean the dependent is broken.
 
-Base `6cf5f4e1700b719399f5999964ddf69eb16903db` · head `b75d78d2bc6744e6c648e7f3987d15b1bb8900ac`
-Compared from merge-base `6cf5f4e1700b719399f5999964ddf69eb16903db`
+| Changed | Directly affected | Transitively affected | Related tests | Findings |
+|---|---:|---:|---:|---:|
+| 1 Python | 2 | 0 | 0 | 0 |
 
-### Changed Python files (1)
+### Changed files (1)
 
-- <code>src/a.py</code> modified
-
-### Potential change impact: MEDIUM (34/100)
-
-> Potential change impact summarises, from 0 to 100, how far this change reaches through the repository's import graph: how many modules import the changed code, how central the changed modules are, how many changed, whether a test imports them, and structural signals such as an import that no longer resolves. It is not the chance that the change contains a defect, it is not a judgement of code quality, and it is not advice to merge or not to merge. Its weights are uncalibrated: no defect data was used to choose them.
-
-| Factor | Raw | Weight | Saturates at | Points | Why |
-|---|---:|---:|---:|---:|---|
-| Direct reach | 2 | 25 | 32 | 8 | 2 modules import a changed module directly. |
-| Transitive reach | 2 | 20 | 10 | 4 | 2 of 8 source modules import a changed module directly or through other modules. |
-| Hub position | 7 | 15 | 7 | 15 | <code>src/a.py</code> is imported by 2 modules; 7 of the 7 other source modules are imported by fewer. |
-| Change breadth | 1 | 10 | 16 | 2 | 1 Python source module changed. |
-| Test gap | 1 | 15 | 3 | 5 | 1 changed source module has no test file that imports it. |
-| Structural flags | 0 | 15 | 15 | 0 | No structural flags. |
+- <code>src/a&#46;py</code> · modified · +1 −1
 
 ### Directly affected (2)
 
-- <code>src/b.py</code> · confirmed
-- <code>src/c.py</code> · confirmed
+- <code>src/b&#46;py</code> imports <code>src/a&#46;py</code> (line 1) · confirmed
+- <code>src/c&#46;py</code> imports <code>src/a&#46;py</code> (line 1) · confirmed
 
-### Related tests (0)
+### Transitively affected (0)
 
-No test file is related to the change.
+None found.
+
+### Test impact
+
+#### By import (0)
+
+No test file imports a changed or affected module.
+
+#### Changed modules no test imports (1)
+
+- <code>src/a&#46;py</code>
 
 Related means connected by imports or naming. It does not mean these tests exercise the changed code.
 
-No test file imports these changed source modules: <code>src/a.py</code>.
+### Potential change impact
 
-No related test file was found for: <code>src/a.py</code>, <code>src/b.py</code>, <code>src/c.py</code>.
+| Factor | Value | Weight | Points | Reason |
+|---|---:|---:|---:|---|
+| Direct reach | 2 (full at 32) | 25 | 8 | 2 modules import a changed module directly. |
+| Transitive reach | 2 (full at 10) | 20 | 4 | 2 of 8 source modules import a changed module directly or through other modules. |
+| Hub position | 7 (full at 7) | 15 | 15 | <code>src/a&#46;py</code> is imported by 2 modules; 7 of the 7 other source modules are imported by fewer. |
+| Change breadth | 1 (full at 16) | 10 | 2 | 1 Python source module changed. |
+| Test gap | 1 (full at 3) | 15 | 5 | 1 changed source module has no test file that imports it. |
+| Structural flags | 0 (full at 15) | 15 | 0 | No structural flags. |
+| **Total** | | 100 | **34** | |
 
-## Limitations
+> Potential change impact summarises, from 0 to 100, how far this change reaches through the repository's import graph: how many modules import the changed code, how central the changed modules are, how many changed, whether a test imports them, and structural signals such as an import that no longer resolves. It is not the chance that the change contains a defect, it is not a judgement of code quality, and it is not advice to merge or not to merge. Its weights are uncalibrated: no defect data was used to choose them.
 
-- Dynamic imports are not traced.
+### Import graph
+
+```mermaid
+graph RL
+  n0["src/a.py"]
+  n1["src/b.py"]
+  n2["src/c.py"]
+  n0 --> n1
+  n1 --> n0
+  n2 --> n0
+  classDef changed stroke-width:3px
+  class n0 changed
+```
+
+Arrows point from the importing file; dotted arrows are conditional imports; thick borders are changed files.
+
+### Limitations
+
+- Dynamic imports, plugins and framework registration are not traced.
 - The pull request is compared with its merge-base, not the latest base.
 - Files using syntax newer than the analysing Python are not parsed.
-- Static analysis only: no code is run, imported or installed.
+- Static analysis only. No code was executed.
 - Some import forms are not supported.
+
+<sub>PRScope <code>normalised</code> · base <code>6cf5f4e</code> · head <code>b75d78d</code> · configuration: defaults, roots <code>src</code>, <code>&#46;</code></sub>

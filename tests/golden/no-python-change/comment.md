@@ -1,0 +1,30 @@
+<!-- PRSCOPE_REPORT -->
+**Potential change impact: 0/100 · LOW** · no Python source module changed · head <code>4b18c34</code>
+
+> PRScope reports potential impact found by static import analysis. A dependency on a changed file does not mean the dependent is broken.
+
+| Changed | Directly affected | Transitively affected | Related tests | Findings |
+|---|---:|---:|---:|---:|
+| 0 Python, 1 other | 0 | 0 | 0 | 0 |
+
+### Changed files (0)
+
+No Python file changed.
+
+1 other file changed.
+
+### Potential change impact
+
+No Python source module changed; no impact was scored.
+
+> Potential change impact summarises, from 0 to 100, how far this change reaches through the repository's import graph: how many modules import the changed code, how central the changed modules are, how many changed, whether a test imports them, and structural signals such as an import that no longer resolves. It is not the chance that the change contains a defect, it is not a judgement of code quality, and it is not advice to merge or not to merge. Its weights are uncalibrated: no defect data was used to choose them.
+
+### Limitations
+
+- Dynamic imports, plugins and framework registration are not traced.
+- The pull request is compared with its merge-base, not the latest base.
+- Files using syntax newer than the analysing Python are not parsed.
+- Static analysis only. No code was executed.
+- Some import forms are not supported.
+
+<sub>PRScope <code>normalised</code> · base <code>a5c144d</code> · head <code>4b18c34</code> · configuration: defaults, roots <code>&#46;</code></sub>

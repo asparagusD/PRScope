@@ -359,6 +359,7 @@ Every limit and weight lives in one module, `prscope/model/policy.py`. The analy
 | `summary_byte_budget` | 1,000,000 bytes | job summary truncation | checked: "each step is restricted to a maximum size of 1MiB" (workflow commands page) | D12 |
 | `max_items_inline` | 10 (configurable) | rows before `<details>` | SPEC §5 F6 | D11 |
 | `max_items_listed` | 500 per list | rows inside `<details>`; then "N more not shown" | keeps worst cases under the byte budget | D11 |
+| `max_path_display` | 120 code points (fixed) | paths shown in the comment keep their start and end around … ; report.json keeps them whole | a table cell stays readable; C8.2 | D11 |
 | `mermaid_node_cap` | 25 | the optional mini-graph in the comment; omitted above it | readable in a comment column; safe-to-cut item 4 | D13 |
 | `report_graph_node_cap` | 2,000 nodes, 10,000 edges | `graph` in report.json; `truncated` set | bounds the artifact and the explorer | D11 |
 | `explorer_aggregate_above` | 300 nodes | the explorer aggregates packages hierarchically above this | readable plot at laptop size; C10 measures it | D14 |

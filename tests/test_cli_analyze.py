@@ -150,16 +150,19 @@ def test_markdown_comment(cwd: Path, pair: BuiltRepo) -> None:
     assert _analyze(cwd, pair, "--markdown", "comment.md").returncode == 0
     markdown = (cwd / "comment.md").read_text(encoding="utf-8")
     assert markdown.startswith("<!-- PRSCOPE_REPORT -->\n")
-    assert pair.base in markdown and pair.head in markdown
-    assert "not computed yet" not in markdown
-    assert "### Potential change impact: LOW (28/100)" in markdown
+    lines = markdown.splitlines()
+    assert (
+        lines[1] == f"**Potential change impact: 28/100 · LOW** · head <code>{pair.head[:7]}</code>"
+    )
+    assert f"base <code>{pair.base[:7]}</code>" in lines[-1]
     assert SCORE_STATEMENT in markdown  # RISK_MODEL §1, verbatim, in every report
-    assert "| Direct reach | 1 | 25 | 32 | 4 |" in markdown
-    assert "| Structural flags | 0 | 15 | 15 | 0 | No structural flags. |" in markdown
-    assert "No test file imports these changed source modules: <code>a.py</code>" in markdown
-    assert "- <code>a.py</code> modified" in markdown
-    assert "### Directly affected (1)\n\n- <code>b.py</code> · confirmed\n" in markdown
-    assert "## Limitations" in markdown
+    assert "| Direct reach | 1 (full at 32) | 25 | 4 |" in markdown
+    assert "| Structural flags | 0 (full at 15) | 15 | 0 | No structural flags. |" in markdown
+    assert "#### Changed modules no test imports (1)\n\n- <code>a&#46;py</code>\n" in markdown
+    assert "- <code>a&#46;py</code> · modified · +1 −1" in markdown
+    direct = "### Directly affected (1)\n\n- <code>b&#46;py</code> imports <code>a&#46;py</code>"
+    assert direct in markdown
+    assert "### Limitations" in markdown
     assert list(cwd.iterdir()) == [cwd / "comment.md"]
 
 

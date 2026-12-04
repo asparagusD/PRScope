@@ -1252,6 +1252,18 @@
       ]
     },
     {
+      "id": "src/prscope/reporting/escape.py",
+      "layer": "reporting",
+      "purpose": "The only place untrusted text becomes Markdown: <code> with numeric references for punctuation, visible escapes for invisible characters, middle truncation; plain running text; Mermaid labels",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "prscope.reporting.text",
+        "prscope.reporting.text.visible",
+        "string"
+      ]
+    },
+    {
       "id": "src/prscope/reporting/explain_risk.py",
       "layer": "reporting",
       "purpose": "Text for prscope explain-risk: the C7 debug ladder from configuration and roots through raw values and inputs, exact fractions, points, the pre-floor sum, floors and the band, then the reason sentences and the score statement; paths escaped for the terminal",
@@ -1284,8 +1296,9 @@
         "prscope.model.report",
         "prscope.model.report.diagnostic_dict",
         "prscope.model.resolution",
+        "prscope.reporting.escape",
+        "prscope.reporting.escape.mermaid_label",
         "prscope.reporting.text",
-        "prscope.reporting.text.mermaid_label",
         "prscope.reporting.text.terminal"
       ]
     },
@@ -1314,17 +1327,22 @@
       "modules": [
         "__future__",
         "__future__.annotations",
-        "collections",
-        "collections.abc",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "dataclasses.field",
+        "prscope.model.basis",
         "prscope.model.changes",
         "prscope.model.diagnostics",
         "prscope.model.impact",
+        "prscope.model.policy",
         "prscope.model.report",
+        "prscope.reporting.escape",
+        "prscope.reporting.escape.code",
+        "prscope.reporting.escape.mermaid_label",
+        "prscope.reporting.escape.middle",
         "prscope.reporting.risk",
         "prscope.reporting.risk.floor_sentences",
-        "prscope.reporting.risk.reason_sentence",
-        "prscope.reporting.text",
-        "prscope.reporting.text.markdown_code"
+        "prscope.reporting.risk.reason_sentence"
       ]
     },
     {
@@ -1368,8 +1386,7 @@
       "purpose": "Escapers for untrusted strings: terminal() makes non-printable characters visible, markdown_code() wraps a path in a <code> element with punctuation as character references, mermaid_label() turns all but a safe set into Mermaid entity codes",
       "modules": [
         "__future__",
-        "__future__.annotations",
-        "string"
+        "__future__.annotations"
       ]
     },
     {
@@ -1528,6 +1545,26 @@
       "purpose": "Golden report.json for the fan-in fixture (versions normalised)"
     },
     {
+      "id": "tests/golden/hostile-paths/changes.txt",
+      "layer": "tests",
+      "purpose": "Golden prscope changes output for the hostile-paths fixture"
+    },
+    {
+      "id": "tests/golden/hostile-paths/comment.md",
+      "layer": "tests",
+      "purpose": "Golden Markdown comment for the hostile-paths fixture"
+    },
+    {
+      "id": "tests/golden/hostile-paths/report.json",
+      "layer": "tests",
+      "purpose": "Golden report.json for the hostile-paths fixture (versions normalised)"
+    },
+    {
+      "id": "tests/golden/large-synthetic/comment.md",
+      "layer": "tests",
+      "purpose": "Golden Markdown comment for a 600-module synthetic repository: collapsed lists, '… and N more' and the byte budget"
+    },
+    {
       "id": "tests/golden/multi-change/changes.txt",
       "layer": "tests",
       "purpose": "Golden prscope changes output for the multi-change fixture"
@@ -1541,6 +1578,36 @@
       "id": "tests/golden/multi-change/report.json",
       "layer": "tests",
       "purpose": "Golden report.json for the multi-change fixture (versions normalised)"
+    },
+    {
+      "id": "tests/golden/no-python-change/changes.txt",
+      "layer": "tests",
+      "purpose": "Golden prscope changes output for the no-python-change fixture"
+    },
+    {
+      "id": "tests/golden/no-python-change/comment.md",
+      "layer": "tests",
+      "purpose": "Golden Markdown comment for the no-python-change fixture"
+    },
+    {
+      "id": "tests/golden/no-python-change/report.json",
+      "layer": "tests",
+      "purpose": "Golden report.json for the no-python-change fixture (versions normalised)"
+    },
+    {
+      "id": "tests/golden/pair/changes.txt",
+      "layer": "tests",
+      "purpose": "Golden prscope changes output for the pair fixture"
+    },
+    {
+      "id": "tests/golden/pair/comment.md",
+      "layer": "tests",
+      "purpose": "Golden Markdown comment for the pair fixture"
+    },
+    {
+      "id": "tests/golden/pair/report.json",
+      "layer": "tests",
+      "purpose": "Golden report.json for the pair fixture (versions normalised)"
     },
     {
       "id": "tests/golden/renamed-module/changes.txt",
@@ -2109,10 +2176,12 @@
         "__future__.annotations",
         "json",
         "pathlib",
+        "re",
         "subprocess",
         "support.catalogue",
         "support.repo_builder",
         "support.repo_builder.build",
+        "support.repo_builder.large_synthetic",
         "sys"
       ]
     },
@@ -2883,6 +2952,54 @@
       "purpose": "Package marker for the reporting unit tests"
     },
     {
+      "id": "tests/unit/reporting/test_escape.py",
+      "layer": "tests",
+      "purpose": "Markdown escaping tests: markup, mentions, links, the marker and invisible characters neutralised; middle truncation; Hypothesis properties",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "html",
+        "hypothesis",
+        "hypothesis.given",
+        "hypothesis.strategies",
+        "prscope.reporting.escape",
+        "prscope.reporting.escape.code",
+        "prscope.reporting.escape.mermaid_label",
+        "prscope.reporting.escape.middle",
+        "prscope.reporting.escape.plain",
+        "pytest",
+        "re",
+        "string"
+      ]
+    },
+    {
+      "id": "tests/unit/reporting/test_markdown.py",
+      "layer": "tests",
+      "purpose": "Comment tests: marker and verdict, every fixture renders with limitations under budget, hostile paths form no markup, zero and no-Python cases, collapse and budget trimming",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.replace",
+        "prscope.model.policy",
+        "prscope.model.report",
+        "prscope.pipeline",
+        "prscope.pipeline.analyze",
+        "prscope.reporting",
+        "prscope.reporting.escape",
+        "prscope.reporting.escape.code",
+        "prscope.reporting.escape.middle",
+        "prscope.reporting.markdown",
+        "prscope.reporting.risk",
+        "pytest",
+        "re",
+        "support.catalogue",
+        "support.goldens",
+        "support.repo_builder"
+      ]
+    },
+    {
       "id": "tests/unit/reporting/test_report_json.py",
       "layer": "tests",
       "purpose": "Writer tests: canonical stable bytes, no absolute paths, counted limitations, ADR-0028 path bounds, count caps and the ADR-0029 byte budget with truncation",
@@ -2933,12 +3050,12 @@
         "prscope.analysis.risk",
         "prscope.analysis.risk.score",
         "prscope.model.risk",
+        "prscope.reporting.escape",
+        "prscope.reporting.escape.code",
         "prscope.reporting.risk",
         "prscope.reporting.risk.floor_sentences",
         "prscope.reporting.risk.reason_sentence",
         "prscope.reporting.risk.risk_sentences",
-        "prscope.reporting.text",
-        "prscope.reporting.text.markdown_code",
         "re"
       ]
     },
@@ -2949,12 +3066,10 @@
       "modules": [
         "__future__",
         "__future__.annotations",
-        "html",
         "hypothesis",
         "hypothesis.given",
         "hypothesis.strategies",
         "prscope.reporting.text",
-        "prscope.reporting.text.markdown_code",
         "prscope.reporting.text.terminal",
         "pytest"
       ]
@@ -4654,6 +4769,21 @@
       "kind": "python"
     },
     {
+      "from": "src/prscope/reporting/escape.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/escape.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/escape.py",
+      "to": "src/prscope/reporting/text.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/reporting/explain_risk.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -4740,6 +4870,11 @@
     },
     {
       "from": "src/prscope/reporting/graph.py",
+      "to": "src/prscope/reporting/escape.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/graph.py",
       "to": "src/prscope/reporting/text.py",
       "kind": "python"
     },
@@ -4800,6 +4935,11 @@
     },
     {
       "from": "src/prscope/reporting/markdown.py",
+      "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/markdown.py",
       "to": "src/prscope/model/changes.py",
       "kind": "python"
     },
@@ -4815,6 +4955,11 @@
     },
     {
       "from": "src/prscope/reporting/markdown.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/markdown.py",
       "to": "src/prscope/model/report.py",
       "kind": "python"
     },
@@ -4825,12 +4970,12 @@
     },
     {
       "from": "src/prscope/reporting/markdown.py",
-      "to": "src/prscope/reporting/risk.py",
+      "to": "src/prscope/reporting/escape.py",
       "kind": "python"
     },
     {
       "from": "src/prscope/reporting/markdown.py",
-      "to": "src/prscope/reporting/text.py",
+      "to": "src/prscope/reporting/risk.py",
       "kind": "python"
     },
     {
@@ -7349,6 +7494,71 @@
       "kind": "python"
     },
     {
+      "from": "tests/unit/reporting/test_escape.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_escape.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_escape.py",
+      "to": "src/prscope/reporting/escape.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_markdown.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_markdown.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_markdown.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_markdown.py",
+      "to": "src/prscope/model/report.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_markdown.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_markdown.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_markdown.py",
+      "to": "src/prscope/reporting/escape.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_markdown.py",
+      "to": "src/prscope/reporting/markdown.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_markdown.py",
+      "to": "src/prscope/reporting/risk.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_markdown.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
       "from": "tests/unit/reporting/test_report_json.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -7465,12 +7675,12 @@
     },
     {
       "from": "tests/unit/reporting/test_risk_text.py",
-      "to": "src/prscope/reporting/risk.py",
+      "to": "src/prscope/reporting/escape.py",
       "kind": "python"
     },
     {
       "from": "tests/unit/reporting/test_risk_text.py",
-      "to": "src/prscope/reporting/text.py",
+      "to": "src/prscope/reporting/risk.py",
       "kind": "python"
     },
     {

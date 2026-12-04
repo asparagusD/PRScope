@@ -365,3 +365,31 @@ class ReportPolicy:
 
 
 DEFAULT_REPORT = ReportPolicy()
+
+
+@dataclass(frozen=True, slots=True)
+class CommentPolicy:
+    """The Markdown comment's caps (SPEC §5 F6, DATA_MODEL §10, ADR-0011). Fixed."""
+
+    # UTF-8 bytes of the whole comment; past it, rows leave the longest list first (by
+    # rendered bytes, ties by section order). The never-trimmed parts stay. ADR-0011 (D11).
+    comment_byte_budget: int = 60_000
+    # Rows shown before a list collapses into <details>. SPEC §5 F6.
+    max_items_inline: int = 10
+    # Rows inside one list's <details>; then "… and N more". DATA_MODEL §10 (D11).
+    max_items_listed: int = 500
+    # The Mermaid mini-graph is drawn only when the report graph has 1 to this many nodes.
+    # Safe-to-cut item 4. DATA_MODEL §10 (D13).
+    mermaid_node_cap: int = 25
+    # Code points of a path shown in the comment; a longer path keeps its start and end
+    # around "…" (report.json keeps it whole).
+    max_path_display: int = 120
+
+    def __post_init__(self) -> None:
+        for field in fields(self):
+            value = getattr(self, field.name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{field.name} must be a positive integer")
+
+
+DEFAULT_COMMENT = CommentPolicy()

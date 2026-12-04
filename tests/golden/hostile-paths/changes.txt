@@ -1,0 +1,12 @@
+merge-base e9fa76dfc6fe779bfade5b4bbbf37cffa2cf9588
+modified	source	--output=x.py
+modified	source	-leading-dash.py
+modified	source	<!-- PRSCOPE_REPORT -->.py
+modified	source	a</script>b.py
+modified	source	dir with spaces/my file.py
+modified	source	pkg/é/模块/🙂.py
+modified	source	quotes/"double" 'single'.py
+modified	source	we`ird|<b>@user.py
+diagnostic	path-rejected	-	-
+diagnostic	path-rejected	-	-
+8 changed files; Python source changes
