@@ -830,6 +830,11 @@
         "prscope",
         "prscope.git",
         "prscope.git.runner",
+        "prscope.github",
+        "prscope.github.client",
+        "prscope.github.context",
+        "prscope.github.context.from_environment",
+        "prscope.github.publisher",
         "prscope.model.paths",
         "prscope.model.policy",
         "prscope.model.report_schema",
@@ -956,6 +961,58 @@
       "id": "src/prscope/github/__init__.py",
       "layer": "github",
       "purpose": "Layer docstring: the only network user, the GitHub REST client and publisher"
+    },
+    {
+      "id": "src/prscope/github/client.py",
+      "layer": "github",
+      "purpose": "Minimal urllib GitHub REST client: https only, token only in an unredirected Authorization header, no redirects, timeouts, capped responses, bounded retries on 5xx and rate limits, same-origin pagination",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "dataclasses.field",
+        "json",
+        "prscope",
+        "prscope.github.context",
+        "re",
+        "time",
+        "typing",
+        "urllib.error",
+        "urllib.parse",
+        "urllib.parse.urlsplit",
+        "urllib.request"
+      ]
+    },
+    {
+      "id": "src/prscope/github/context.py",
+      "layer": "github",
+      "purpose": "Reads GITHUB_REPOSITORY, GITHUB_API_URL (https) and GITHUB_TOKEN from the environment and nothing else; the token never shows itself",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "os",
+        "re",
+        "urllib.parse",
+        "urllib.parse.urlsplit"
+      ]
+    },
+    {
+      "id": "src/prscope/github/publisher.py",
+      "layer": "github",
+      "purpose": "Creates or edits the one PRScope comment: marker plus bot login plus type Bot, oldest edited, 403 or 404 on the write is a notice, body checked before any request",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "prscope.github.client",
+        "typing"
+      ]
     },
     {
       "id": "src/prscope/model/__init__.py",
@@ -1489,9 +1546,11 @@
         "prscope.git",
         "prscope.git.runner",
         "pytest",
+        "socket",
         "support.catalogue",
         "support.repo_builder",
-        "support.repo_builder.build"
+        "support.repo_builder.build",
+        "typing"
       ]
     },
     {
@@ -2203,6 +2262,50 @@
       ]
     },
     {
+      "id": "tests/publish/__init__.py",
+      "layer": "tests",
+      "purpose": "Package marker for the publisher tests"
+    },
+    {
+      "id": "tests/publish/fake_github.py",
+      "layer": "tests",
+      "purpose": "Local fake GitHub REST API (stdlib HTTP server on 127.0.0.1): comments, pagination, scripted failures, recorded requests",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "dataclasses.field",
+        "http.server",
+        "json",
+        "threading",
+        "typing",
+        "urllib.parse",
+        "urllib.parse.parse_qs",
+        "urllib.parse.urlsplit"
+      ]
+    },
+    {
+      "id": "tests/publish/test_publisher.py",
+      "layer": "tests",
+      "purpose": "Publisher and client against the fake API: create, edit oldest, strangers ignored, pagination, 5xx and rate-limit retries, 403 notice, redirects refused, the token never leaks",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "json",
+        "logging",
+        "prscope.github.client",
+        "prscope.github.context",
+        "prscope.github.context.from_environment",
+        "prscope.github.publisher",
+        "prscope.github.publisher.publish",
+        "publish.fake_github",
+        "pytest",
+        "socket"
+      ]
+    },
+    {
       "id": "tests/support/__init__.py",
       "layer": "tests",
       "purpose": "Marks tests/support as a package of shared test helpers"
@@ -2361,6 +2464,27 @@
         "pytest",
         "support.goldens",
         "support.goldens.cli",
+        "support.repo_builder"
+      ]
+    },
+    {
+      "id": "tests/test_cli_publish.py",
+      "layer": "tests",
+      "purpose": "prscope publish end to end against the fake API: create then edit, dry run, notices, refused reports and identities, no token in output",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "json",
+        "pathlib",
+        "prscope",
+        "prscope.cli",
+        "prscope.github.client",
+        "prscope.github.context",
+        "prscope.model.policy",
+        "prscope.reporting.markdown",
+        "publish.fake_github",
+        "pytest",
         "support.repo_builder"
       ]
     },
@@ -4109,6 +4233,26 @@
     },
     {
       "from": "src/prscope/cli.py",
+      "to": "src/prscope/github/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/github/client.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/github/context.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/github/publisher.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
       "to": "src/prscope/model/__init__.py",
       "kind": "python-init"
     },
@@ -4330,6 +4474,41 @@
     {
       "from": "src/prscope/git/snapshot.py",
       "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/github/client.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/github/client.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/github/client.py",
+      "to": "src/prscope/github/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/github/client.py",
+      "to": "src/prscope/github/context.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/github/publisher.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/github/publisher.py",
+      "to": "src/prscope/github/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/github/publisher.py",
+      "to": "src/prscope/github/client.py",
       "kind": "python"
     },
     {
@@ -6308,6 +6487,31 @@
       "kind": "python"
     },
     {
+      "from": "tests/publish/test_publisher.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/publish/test_publisher.py",
+      "to": "src/prscope/github/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/publish/test_publisher.py",
+      "to": "src/prscope/github/client.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/publish/test_publisher.py",
+      "to": "src/prscope/github/context.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/publish/test_publisher.py",
+      "to": "src/prscope/github/publisher.py",
+      "kind": "python"
+    },
+    {
       "from": "tests/support/catalogue.py",
       "to": "README.md",
       "kind": "path-ref"
@@ -6404,6 +6608,61 @@
     },
     {
       "from": "tests/test_cli_imports.py",
+      "to": "tests/support/repo_builder.py",
+      "kind": "python-sibling"
+    },
+    {
+      "from": "tests/test_cli_publish.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/test_cli_publish.py",
+      "to": "src/prscope/cli.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/test_cli_publish.py",
+      "to": "src/prscope/github/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/test_cli_publish.py",
+      "to": "src/prscope/github/client.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/test_cli_publish.py",
+      "to": "src/prscope/github/context.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/test_cli_publish.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/test_cli_publish.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/test_cli_publish.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/test_cli_publish.py",
+      "to": "src/prscope/reporting/markdown.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/test_cli_publish.py",
+      "to": "tests/publish/fake_github.py",
+      "kind": "python-sibling"
+    },
+    {
+      "from": "tests/test_cli_publish.py",
       "to": "tests/support/repo_builder.py",
       "kind": "python-sibling"
     },

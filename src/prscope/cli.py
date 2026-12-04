@@ -20,8 +20,11 @@ from typing import NoReturn, TextIO
 
 from prscope import __version__
 from prscope.git import runner
+from prscope.github import publisher
+from prscope.github.client import Client, GitHubError
+from prscope.github.context import Context, ContextError, from_environment
 from prscope.model.paths import RepoPath
-from prscope.model.policy import DEFAULT_INGEST, DEFAULT_REPORT, ExitCode
+from prscope.model.policy import DEFAULT_COMMENT, DEFAULT_INGEST, DEFAULT_REPORT, ExitCode
 from prscope.model.report_schema import REPOSITORY_CAP, REPOSITORY_PATTERN, SCHEMA_VERSION
 from prscope.pipeline import (
     AnalyzeRequest,
@@ -155,6 +158,18 @@ def _parser() -> _Parser:
     )
     gate.add_argument("--from", dest="source", type=Path, required=True, help="report.json")
     gate.add_argument("--fail-on", choices=sorted(LEVELS), default="never")
+    post = commands.add_parser(
+        "publish", help="validate a report.json, render it, then create or edit the comment"
+    )
+    post.add_argument("source", type=Path, help="the report.json to publish")
+    post.add_argument("--pr", type=_pr_number, required=True, help="pull request number")
+    post.add_argument(
+        "--author",
+        type=_author,
+        default=publisher.DEFAULT_AUTHOR,
+        help="the bot login that owns the comment (default github-actions[bot])",
+    )
+    post.add_argument("--dry-run", action="store_true", help="read, never write")
     return parser
 
 
@@ -261,6 +276,73 @@ def _render(args: argparse.Namespace) -> int:
     if args.summary:
         _append_summary(view)
     return EXIT_OK
+
+
+AUTHOR = re.compile(r"[A-Za-z0-9-]{1,39}(\[bot\])?")
+
+
+def _author(value: str) -> str:
+    if AUTHOR.fullmatch(value) is None:
+        raise argparse.ArgumentTypeError("expected a GitHub login, e.g. github-actions[bot]")
+    return value
+
+
+def _client(context: Context) -> Client:
+    """The HTTPS client for the API the workflow names (a seam for the CLI tests)."""
+    return Client(context.api_url, context.token)
+
+
+def _publish(args: argparse.Namespace) -> int:
+    """Validate report.json, render the comment here, then create or edit the one PRScope
+    comment on --pr (SPEC §7, A22). Never posts text it did not render."""
+    raw = _read_report(args.source)
+    if raw is None:
+        return EXIT_USAGE
+    checked = validate.check(raw)
+    if checked.report is None:
+        _problems(checked.problems, sys.stderr)
+        return EXIT_INVALID_REPORT
+    view = from_json(checked.report)
+    try:
+        context = from_environment()
+    except ContextError as error:
+        sys.stderr.write(f"prscope: error: {error}\n")
+        return EXIT_USAGE
+    if view.number is not None and view.number != args.pr:
+        sys.stderr.write("prscope: error: the report names a different pull request\n")
+        return EXIT_INVALID_REPORT
+    if view.repository is not None and view.repository != context.repository:
+        sys.stderr.write("prscope: error: the report names a different repository\n")
+        return EXIT_INVALID_REPORT
+    try:
+        outcome = publisher.publish(
+            _client(context),
+            context.repository,
+            args.pr,
+            markdown.render(view),
+            marker=markdown.MARKER,
+            author=args.author,
+            max_bytes=DEFAULT_COMMENT.comment_byte_budget,
+            dry_run=args.dry_run,
+        )
+    except (GitHubError, publisher.BodyRefused) as error:
+        sys.stderr.write(f"prscope: publish failed: {terminal(str(error))}\n")
+        return EXIT_INTERNAL_ERROR
+    sys.stdout.write(_outcome_line(outcome) + "\n")
+    return EXIT_OK
+
+
+def _outcome_line(outcome: publisher.Outcome) -> str:
+    others = ""
+    if outcome.others:
+        others = f"; {outcome.others} other PRScope comment(s) left unchanged"
+    if outcome.action == "skipped":
+        return publisher.SKIPPED_NOTICE
+    if outcome.action == "would-create":
+        return "dry run: would create the comment"
+    if outcome.action == "would-edit":
+        return f"dry run: would edit comment {outcome.comment_id}{others}"
+    return f"comment {outcome.action} (id {outcome.comment_id}){others}"
 
 
 LEVELS = {"never": None, "medium": "medium", "high": "high"}
@@ -381,7 +463,7 @@ def _why(args: argparse.Namespace) -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
-    files_only = {"validate": _validate, "render": _render, "gate": _gate}
+    files_only = {"validate": _validate, "render": _render, "gate": _gate, "publish": _publish}
     if args.command in files_only:  # they read one report.json: no repository, no git
         return files_only[args.command](args)
     if not args.repo.is_dir():

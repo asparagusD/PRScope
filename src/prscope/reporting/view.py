@@ -132,6 +132,8 @@ class ReportView:
     base: str
     head: str
     merge_base: str | None
+    repository: str | None
+    number: int | None
     tool_version: str
     config_source: str
     config_roots: tuple[str, ...]
@@ -188,6 +190,8 @@ def from_json(data: Mapping[str, Any]) -> ReportView:
         base=refs["base"],
         head=refs["head"],
         merge_base=refs["merge_base"],
+        repository=refs["repository"],
+        number=refs["number"],
         tool_version=data["tool"]["version"],
         config_source=config["source"],
         config_roots=tuple(config["roots"]),
