@@ -17,7 +17,8 @@
         "b.py",
         "a.py"
       ],
-      "why_basis": "confirmed"
+      "why_basis": "confirmed",
+      "why_notes": []
     }
   ],
   "ambiguous_name_matches": [],
@@ -252,7 +253,7 @@
     "pre_floor": 28,
     "score": 28
   },
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "stats": {
     "changed_other": 0,
     "changed_python": 1,

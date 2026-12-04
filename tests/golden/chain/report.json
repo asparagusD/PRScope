@@ -17,7 +17,8 @@
         "src/admin.py",
         "src/auth.py"
       ],
-      "why_basis": "confirmed"
+      "why_basis": "confirmed",
+      "why_notes": []
     },
     {
       "basis": "confirmed",
@@ -36,7 +37,8 @@
         "src/payments.py",
         "src/auth.py"
       ],
-      "why_basis": "confirmed"
+      "why_basis": "confirmed",
+      "why_notes": []
     },
     {
       "basis": "confirmed",
@@ -55,7 +57,8 @@
         "src/users.py",
         "src/auth.py"
       ],
-      "why_basis": "confirmed"
+      "why_basis": "confirmed",
+      "why_notes": []
     },
     {
       "basis": "confirmed",
@@ -75,7 +78,8 @@
         "src/users.py",
         "src/auth.py"
       ],
-      "why_basis": "confirmed"
+      "why_basis": "confirmed",
+      "why_notes": []
     }
   ],
   "ambiguous_name_matches": [],
@@ -388,7 +392,7 @@
     "pre_floor": 38,
     "score": 38
   },
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "stats": {
     "changed_other": 0,
     "changed_python": 1,

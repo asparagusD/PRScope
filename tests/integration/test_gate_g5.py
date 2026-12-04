@@ -176,7 +176,7 @@ def _outputs(built: BuiltRepo) -> tuple[str, str, str]:
     ladder = explain_risk.render_text(
         view.risk, view.config.source, view.roots, refs, view.config.risk
     )
-    return report_json.write(report).decode(), markdown.render(report), ladder
+    return report_json.write(report).decode(), markdown.render_report(report), ladder
 
 
 @pytest.mark.parametrize("name", sorted(CATALOGUE))
@@ -208,7 +208,7 @@ def test_every_test_entry_shows_its_relation_and_basis(
     data = json.loads(report_json.write(report))
     for entry in data["tests"]:
         assert entry["relation"] and entry["basis"] in BASES, (name, entry)
-    comment = markdown.render(report)
+    comment = markdown.render_report(report)
     if "### Related tests" not in comment:
         return
     section = re.split(r"\n#{2,3} ", comment.split("### Related tests", 1)[1], maxsplit=1)[0]

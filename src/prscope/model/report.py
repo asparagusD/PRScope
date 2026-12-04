@@ -1,4 +1,4 @@
-"""The report: report.json schema 1.0 (DATA_MODEL §8, ADR-0011, ADR-0028, ADR-0029).
+"""The report: report.json schema 1.1 (DATA_MODEL §8, ADR-0011, ADR-0028, ADR-0029).
 
 ``Report.to_dict`` gives the full, ordered content. Per-record path lists are bounded here
 (ADR-0028: at most 32 entries, a longer path keeps its first and last 16, with the full
@@ -258,6 +258,7 @@ def affected_dict(affected: Affected) -> dict[str, object]:
         "why": bounded([p.value for p in affected.why]),
         "basis": affected.basis.label,
         "why_basis": affected.why_basis.label,
+        "why_notes": list(affected.why_notes),
         "limiting_edge": limiting_edge_dict(affected.limiting_edge),
         "strongest_why": None if strongest is None else bounded([p.value for p in strongest]),
         "strongest_hops": None if strongest is None else len(strongest) - 1,

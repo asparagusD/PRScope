@@ -1,8 +1,8 @@
 {
-  "$id": "urn:prscope:report:1.0",
+  "$id": "urn:prscope:report:1.1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "report.json, schema 1.0 (generated from prscope.model.report_schema; the validator also checks: list orders other than sorted-unique strings (affected by (hops, path), changed by path, graph edges by (src, dst, kind), and the other orders of DATA_MODEL §8); repository paths: strict UTF-8 (no lone surrogate); why and strongest_why start at the record's path, have min(hops + 1, 32) entries and end at a changed file; origins hold min(origin_count, 32) entries, every one a changed file; graph edge endpoints index existing nodes; line_count is at least len(lines); risk: points sum to pre_floor; score is pre_floor raised by applied floors, clamped; level follows the score; weights sum to 100; lower_bound follows analysis-truncated; status is incomplete exactly when risk is null; a list named in truncation is shorter than its total)",
+  "description": "report.json, schema 1.1 (generated from prscope.model.report_schema; the validator also checks: list orders other than sorted-unique strings (affected by (hops, path), changed by path, graph edges by (src, dst, kind), and the other orders of DATA_MODEL §8); repository paths: strict UTF-8 (no lone surrogate); why and strongest_why start at the record's path, have min(hops + 1, 32) entries and end at a changed file; origins hold min(origin_count, 32) entries, every one a changed file; graph edge endpoints index existing nodes; line_count is at least len(lines); risk: points sum to pre_floor; score is pre_floor raised by applied floors, clamped; level follows the score; weights sum to 100; lower_bound follows analysis-truncated; status is incomplete exactly when risk is null; a list named in truncation is shorter than its total)",
   "properties": {
     "affected": {
       "items": {
@@ -137,6 +137,25 @@
             ],
             "maxLength": 64,
             "type": "string"
+          },
+          "why_notes": {
+            "items": {
+              "enum": [
+                "ambiguous",
+                "attribute-or-submodule",
+                "dynamic-literal",
+                "guarded",
+                "lazy",
+                "local",
+                "package-init",
+                "type-checking"
+              ],
+              "maxLength": 64,
+              "type": "string"
+            },
+            "maxItems": 8,
+            "type": "array",
+            "uniqueItems": true
           }
         },
         "required": [
@@ -151,7 +170,8 @@
           "strongest_why",
           "type_checking_only",
           "why",
-          "why_basis"
+          "why_basis",
+          "why_notes"
         ],
         "type": "object"
       },
@@ -1103,7 +1123,7 @@
     },
     "schema_version": {
       "enum": [
-        "1.0"
+        "1.1"
       ],
       "maxLength": 64,
       "type": "string"

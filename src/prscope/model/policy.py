@@ -9,6 +9,7 @@ Values marked "fixed" change only through an ADR; "configurable" values are over
 from __future__ import annotations
 
 from dataclasses import dataclass, fields
+from enum import IntEnum
 from fnmatch import fnmatchcase
 
 from prscope.model.basis import Basis
@@ -384,6 +385,9 @@ class CommentPolicy:
     # Code points of a path shown in the comment; a longer path keeps its start and end
     # around "…" (report.json keeps it whole).
     max_path_display: int = 120
+    # Bytes PRScope appends to the job summary in one step; checked: "each step is
+    # restricted to a maximum size of 1MiB" (workflow commands page). DATA_MODEL §10 (D12).
+    summary_byte_budget: int = 1_000_000
 
     def __post_init__(self) -> None:
         for field in fields(self):
@@ -393,3 +397,13 @@ class CommentPolicy:
 
 
 DEFAULT_COMMENT = CommentPolicy()
+
+
+class ExitCode(IntEnum):
+    """Every exit code of the CLI (SPEC §6, A17, A23, ADR-0030). Only `gate` reads the score."""
+
+    OK = 0
+    INTERNAL_ERROR = 1  # unexpected failure; analyze first writes an incomplete report (A21)
+    USAGE = 2  # invalid arguments, commit ids or files
+    INVALID_REPORT = 3  # render, validate and gate refuse a report.json the validator rejects
+    THRESHOLD_REACHED = 4  # gate only: the owner's --fail-on level was reached (ADR-0030)

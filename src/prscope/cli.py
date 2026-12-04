@@ -16,12 +16,12 @@ import sys
 import traceback
 from collections.abc import Sequence
 from pathlib import Path
-from typing import NoReturn
+from typing import NoReturn, TextIO
 
 from prscope import __version__
 from prscope.git import runner
 from prscope.model.paths import RepoPath
-from prscope.model.policy import DEFAULT_INGEST, DEFAULT_REPORT
+from prscope.model.policy import DEFAULT_INGEST, DEFAULT_REPORT, ExitCode
 from prscope.model.report_schema import REPOSITORY_CAP, REPOSITORY_PATTERN, SCHEMA_VERSION
 from prscope.pipeline import (
     AnalyzeRequest,
@@ -38,11 +38,16 @@ from prscope.reporting import changes as changes_output
 from prscope.reporting import explain_risk as explain_output
 from prscope.reporting import graph as graph_output
 from prscope.reporting import imports as imports_output
-from prscope.reporting import markdown, report_json, validate
+from prscope.reporting import markdown, report_json, summary, validate
 from prscope.reporting import why as why_output
 from prscope.reporting.text import terminal
+from prscope.reporting.view import ReportView, from_json
 
-EXIT_OK, EXIT_INTERNAL_ERROR, EXIT_USAGE = 0, 1, 2
+EXIT_OK = ExitCode.OK
+EXIT_INTERNAL_ERROR = ExitCode.INTERNAL_ERROR
+EXIT_USAGE = ExitCode.USAGE
+EXIT_INVALID_REPORT = ExitCode.INVALID_REPORT
+EXIT_THRESHOLD_REACHED = ExitCode.THRESHOLD_REACHED
 OBJECT_ID = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 MAX_NUMBER_DIGITS = 15  # below 2**53, so the number survives JavaScript (web/)
 
@@ -88,6 +93,11 @@ def _parser() -> _Parser:
     run.add_argument("--head", type=_object_id, required=True, help="head commit id")
     run.add_argument("--json", type=Path, help="write report.json here (default: stdout)")
     run.add_argument("--markdown", type=Path, help="write the Markdown comment here")
+    run.add_argument(
+        "--summary",
+        action="store_true",
+        help="append the report to the file named by GITHUB_STEP_SUMMARY, when it is set",
+    )
     run.add_argument("--repository", type=_repository, help="owner/name, carried into report.json")
     run.add_argument(
         "--pr-number", type=_pr_number, help="the pull request number, carried into report.json"
@@ -132,8 +142,19 @@ def _parser() -> _Parser:
     explain.add_argument("--head", type=_object_id, required=True, help="head commit id")
     explain.add_argument("--config", type=Path, help="local use: [tool.prscope] from this file")
     explain.add_argument("--debug", action="store_true", help="print a traceback on failure")
-    check = commands.add_parser("validate", help="check a report.json against schema 1.0")
+    check = commands.add_parser("validate", help="check a report.json against its schema")
     check.add_argument("file", type=Path, help="the report.json to check")
+    render = commands.add_parser("render", help="validate a report.json, then render it")
+    render.add_argument("--from", dest="source", type=Path, required=True, help="report.json")
+    render.add_argument("--markdown", type=Path, required=True, help="write the comment here")
+    render.add_argument(
+        "--summary", action="store_true", help="also append the job summary (GITHUB_STEP_SUMMARY)"
+    )
+    gate = commands.add_parser(
+        "gate", help="optional: exit 4 when the impact level reaches --fail-on (ADR-0030)"
+    )
+    gate.add_argument("--from", dest="source", type=Path, required=True, help="report.json")
+    gate.add_argument("--fail-on", choices=sorted(LEVELS), default="never")
     return parser
 
 
@@ -154,7 +175,7 @@ def _validate(args: argparse.Namespace) -> int:
         where = terminal(problem.pointer) or "(document)"
         sys.stdout.write(f"{where}: {problem.code}: {problem.message}\n")
     sys.stdout.write(f"invalid: {len(result.problems)} problem(s)\n")
-    return EXIT_USAGE
+    return EXIT_INVALID_REPORT
 
 
 def _explain_risk(args: argparse.Namespace) -> int:
@@ -183,13 +204,92 @@ def _analyze(args: argparse.Namespace) -> int:
     request = AnalyzeRequest(repo=args.repo, base=args.base, head=args.head, config=config)
     report = analyze(request, repository=args.repository, number=args.pr_number)
     payload = report_json.write(report)
+    checked = validate.check(payload)
+    if checked.report is None:  # the writer never emits what the validator refuses (C8.1)
+        sys.stderr.write("prscope: error: the report failed its own validation\n")
+        return EXIT_INTERNAL_ERROR
+    view = from_json(checked.report)
     if args.json is not None:
         args.json.write_bytes(payload)
     if args.markdown is not None:
-        args.markdown.write_bytes(markdown.render(report).encode("utf-8"))
-    if args.json is None and args.markdown is None:
-        sys.stdout.buffer.write(payload)
-        sys.stdout.flush()
+        args.markdown.write_bytes(markdown.render(view).encode("utf-8"))
+    if args.summary:
+        _append_summary(view)
+    sys.stdout.write(summary.one_line(view) + "\n")
+    return EXIT_OK
+
+
+def _append_summary(view: ReportView) -> None:
+    """Append the job summary to the file GITHUB_STEP_SUMMARY names, when it is set (A9).
+    Appending keeps what earlier steps wrote; the runner owns that file."""
+    target = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not target:
+        sys.stderr.write("prscope: GITHUB_STEP_SUMMARY is not set; no job summary written\n")
+        return
+    with open(target, "ab") as handle:
+        handle.write(summary.render(view).encode("utf-8"))
+
+
+def _read_report(path: Path) -> bytes | None:
+    """At most one byte over the read cap, so a larger file is refused without reading it."""
+    try:
+        with path.open("rb") as handle:
+            return handle.read(DEFAULT_REPORT.max_report_read_bytes + 1)
+    except OSError:
+        sys.stderr.write("prscope: error: the report file cannot be read\n")
+        return None
+
+
+def _problems(problems: Sequence[validate.Problem], out: TextIO) -> None:
+    for problem in problems:
+        where = terminal(problem.pointer) or "(document)"
+        out.write(f"{where}: {problem.code}: {problem.message}\n")
+    out.write(f"invalid: {len(problems)} problem(s)\n")
+
+
+def _render(args: argparse.Namespace) -> int:
+    """Validate report.json strictly, then render it: what the privileged job runs."""
+    raw = _read_report(args.source)
+    if raw is None:
+        return EXIT_USAGE
+    checked = validate.check(raw)
+    if checked.report is None:
+        _problems(checked.problems, sys.stderr)
+        return EXIT_INVALID_REPORT
+    view = from_json(checked.report)
+    args.markdown.write_bytes(markdown.render(view).encode("utf-8"))
+    if args.summary:
+        _append_summary(view)
+    return EXIT_OK
+
+
+LEVELS = {"never": None, "medium": "medium", "high": "high"}
+_ORDER = {"low": 0, "medium": 1, "high": 2}
+
+
+def _gate(args: argparse.Namespace) -> int:
+    """The owner's optional policy (ADR-0030): exit 4 when the level reaches --fail-on.
+    PRScope itself never fails on the score; the shipped workflows do not run this."""
+    raw = _read_report(args.source)
+    if raw is None:
+        return EXIT_USAGE
+    checked = validate.check(raw)
+    if checked.report is None:
+        _problems(checked.problems, sys.stderr)
+        return EXIT_INVALID_REPORT
+    risk = from_json(checked.report).risk
+    threshold = LEVELS[args.fail_on]
+    if risk is None:
+        sys.stdout.write("gate: no score (analysis incomplete); the threshold does not apply\n")
+        return EXIT_OK
+    shown = f"gate: impact {risk.score}/100 {risk.level.upper()}"
+    if threshold is None:
+        sys.stdout.write(f"{shown}; --fail-on never\n")
+        return EXIT_OK
+    if _ORDER[risk.level] >= _ORDER[threshold]:
+        sys.stdout.write(f"{shown} reaches --fail-on {threshold} (the repository's policy)\n")
+        return EXIT_THRESHOLD_REACHED
+    sys.stdout.write(f"{shown} is below --fail-on {threshold}\n")
     return EXIT_OK
 
 
@@ -281,8 +381,9 @@ def _why(args: argparse.Namespace) -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
-    if args.command == "validate":  # reads one file; no repository, no git
-        return _validate(args)
+    files_only = {"validate": _validate, "render": _render, "gate": _gate}
+    if args.command in files_only:  # they read one report.json: no repository, no git
+        return files_only[args.command](args)
     if not args.repo.is_dir():
         parser.error("--repo: not a directory")
     # The only environment read for git: PATH and SYSTEMROOT, nothing else (ADR-0018).

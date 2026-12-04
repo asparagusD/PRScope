@@ -124,7 +124,8 @@ def test_hostile_paths_round_trip_byte_for_byte(
         assert {e.path.value.encode("utf-8") for e in snapshot.entries} == kept
         assert all(snapshot.read(e) == b"x = 2\n" for e in snapshot.entries)
     refs = ["--repo", str(built.path), "--base", built.base, "--head", built.head]
-    report = json.loads(cli(tmp_path, "analyze", *refs).stdout)
+    assert cli(tmp_path, "analyze", *refs, "--json", "report.json").returncode == 0
+    report = json.loads((tmp_path / "report.json").read_bytes())
     assert {c["path"].encode("utf-8") for c in report["changed"]} == kept
     listing = cli(tmp_path, "changes", *refs).stdout.split(b"\n")
     assert {line.split(b"\t")[2] for line in listing if line[:8] == b"modified"} == kept

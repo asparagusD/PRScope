@@ -166,10 +166,11 @@ def test_markdown_comment(cwd: Path, pair: BuiltRepo) -> None:
     assert list(cwd.iterdir()) == [cwd / "comment.md"]
 
 
-def test_without_output_files_the_report_goes_to_stdout(cwd: Path, pair: BuiltRepo) -> None:
+def test_stdout_is_one_human_line(cwd: Path, pair: BuiltRepo) -> None:
     result = _analyze(cwd, pair)
     assert result.returncode == 0
-    assert json.loads(result.stdout)["pull_request"]["head"] == pair.head
+    assert result.stdout == "analysed 2 modules, 1 potentially affected, impact 28/100 LOW\n"
+    assert list(cwd.iterdir()) == []  # no report unless --json asks for one
 
 
 def test_missing_head_is_a_usage_error(cwd: Path, pair: BuiltRepo) -> None:

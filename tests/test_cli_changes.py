@@ -68,9 +68,10 @@ def test_no_merge_base_gives_an_incomplete_report_with_a_reason(
         timeout=60,
     )
     refs = ["--repo", str(shallow), "--base", built.base, "--head", built.head]
-    analyze = cli(tmp_path, "analyze", *refs)
+    analyze = cli(tmp_path, "analyze", *refs, "--json", "report.json")
     assert analyze.returncode == 0
-    report = json.loads(analyze.stdout)
+    assert analyze.stdout.rstrip().endswith(b"analysis incomplete")
+    report = json.loads((tmp_path / "report.json").read_bytes())
     assert report["status"] == "incomplete"
     assert report["pull_request"]["merge_base"] is None
     assert [d["code"] for d in report["diagnostics"]] == ["shallow-history"]

@@ -28,6 +28,7 @@ AFFECTED = [  # DATA_MODEL §11, report.json fragment
         "origin_count": 2,
         "package_init_only": False,
         "type_checking_only": False,
+        "why_notes": [],
     },
     *(
         {
@@ -43,6 +44,7 @@ AFFECTED = [  # DATA_MODEL §11, report.json fragment
             "origin_count": 1,
             "package_init_only": False,
             "type_checking_only": False,
+            "why_notes": [],
         }
         for name in ("payments", "users")
     ),
@@ -59,6 +61,7 @@ AFFECTED = [  # DATA_MODEL §11, report.json fragment
         "origin_count": 1,
         "package_init_only": False,
         "type_checking_only": False,
+        "why_notes": [],
     },
 ]
 

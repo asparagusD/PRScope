@@ -1,4 +1,4 @@
-"""The report.json contract, schema 1.0, as one field table (ADR-0011, DATA_MODEL §8).
+"""The report.json contract, schema 1.1, as one field table (ADR-0011, DATA_MODEL §8).
 
 The table is data. ``reporting/validate.py`` interprets it on untrusted input, and
 ``emit_json_schema`` turns it into ``reporting/report.schema.json`` for people and for the
@@ -24,7 +24,7 @@ from prscope.model.policy import DEFAULT_INGEST, DEFAULT_REPORT, MAX_CONFTEST_TE
 from prscope.model.resolution import EdgeKind
 from prscope.model.risk import FactorId, FloorId
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"  # 1.1 adds affected[].why_notes (C8.3); 1.0 was never released
 
 # Always printed (honest-impact 8, DATA_MODEL §8); the renderers own the sentences.
 PERMANENT_LIMITATIONS = (
@@ -49,7 +49,7 @@ CUTTABLE = (
     "no_related_test",
     "tests",
 )
-SCHEMA_ID = "urn:prscope:report:1.0"  # a name, not a location: nothing fetches it
+SCHEMA_ID = "urn:prscope:report:1.1"  # a name, not a location: nothing fetches it
 
 # ADR-0028: at most this many entries in a path list of one record (why, strongest_why,
 # origins and the other per-record lists of paths); a longer path keeps its first and last
@@ -156,6 +156,9 @@ def _paths(cap: int = PATH_LIST_CAP) -> Seq:
     return Seq(PATH, cap)
 
 
+# The reasons on a why-path's edges and `package-init` when it passes a package __init__.
+WHY_NOTES = tuple(sorted({*_enum(Reason), EdgeKind.PACKAGE_INIT.value}))
+
 LIMITING_EDGE = Record(
     (
         ("basis", Text(WORD_CAP, enum=FOLLOWED)),
@@ -179,6 +182,7 @@ AFFECTED = Record(
         ("type_checking_only", Flag()),
         ("why", _paths()),
         ("why_basis", Text(WORD_CAP, enum=BASES)),
+        ("why_notes", Seq(Text(WORD_CAP, enum=WHY_NOTES), len(WHY_NOTES), "sorted-unique")),
     )
 )
 
@@ -524,7 +528,9 @@ def emit_json_schema() -> dict[str, object]:
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": SCHEMA_ID,
         "title": "PRScope report",
-        "description": "report.json, schema 1.0 (generated from prscope.model.report_schema; "
+        "description": "report.json, schema "
+        + SCHEMA_VERSION
+        + " (generated from prscope.model.report_schema; "
         "the validator also checks: " + "; ".join(SCHEMA_GAPS) + ")",
         **root,
     }

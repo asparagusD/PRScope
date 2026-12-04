@@ -1,11 +1,13 @@
 """The pull-request comment (SPEC §5 F6, A15, ADR-0011, ADR-0017).
 
-Renders from a ``Report`` and nothing else, and adds no fact the report does not hold. Every
-path, module name and version goes through ``escape``; every other word is fixed text here
-or in ``reporting/risk.py``. The order: the marker, a verdict line naming the head commit
-(ADR-0017), the disclaimer, a summary table, Findings, Changed files, Directly and
-Transitively affected, Test impact, Potential change impact, the Mermaid mini-graph,
-Limitations and a footer. Each item names its basis in words.
+Renders from a ``ReportView`` (validated report.json) and nothing else, and adds no
+fact the report does not hold. Every path, module name and version goes through
+``escape``; every other word is fixed text here or in ``reporting/risk.py``.
+
+The order: the marker, a verdict line naming the head commit (ADR-0017), the
+disclaimer, a summary table, Findings, Changed files, Directly and Transitively
+affected, Test impact, Potential change impact, the Mermaid mini-graph, Limitations
+and a footer. Each item names its basis in words.
 
 Lists longer than ``max_items_inline`` collapse into ``<details>``. Over the byte budget
 the mini-graph goes first, then rows leave the list with the most rendered bytes (ties by
@@ -19,9 +21,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from prscope.model.basis import Basis
-from prscope.model.changes import ChangedFile, ChangeKind
+from prscope.model.changes import ChangeKind
 from prscope.model.diagnostics import Code
-from prscope.model.impact import Affected, Finding, FindingCode, Relation, TestImpact
+from prscope.model.impact import FindingCode, Relation
 from prscope.model.policy import DEFAULT_COMMENT, CommentPolicy
 from prscope.model.report import Report
 from prscope.reporting.escape import code, mermaid_label, middle
@@ -31,6 +33,14 @@ from prscope.reporting.risk import (
     SCORE_STATEMENT,
     floor_sentences,
     reason_sentence,
+)
+from prscope.reporting.view import (
+    AffectedView,
+    ChangedView,
+    FindingView,
+    ReportView,
+    TestView,
+    of_report,
 )
 
 MARKER = "<!-- PRSCOPE_REPORT -->"
@@ -125,15 +135,16 @@ def _plural(count: int, one: str, many: str) -> str:
 
 
 class _Writer:
-    def __init__(self, report: Report, policy: CommentPolicy) -> None:
+    def __init__(self, report: ReportView, policy: CommentPolicy) -> None:
         self.r = report
         self.p = policy
+        self.s = report.stats
         self.changed_paths = {c.path for c in report.changed}
-        nodes = report.graph.nodes
+        nodes = report.nodes
         self.first_line: dict[tuple[str, str], int] = {}
-        for edge in report.graph.edges:
+        for edge in report.edges:
             if edge.lines:
-                key = (nodes[edge.src].path.value, nodes[edge.dst].path.value)
+                key = (nodes[edge.src], nodes[edge.dst])
                 self.first_line[key] = min(self.first_line.get(key, edge.lines[0]), edge.lines[0])
 
     def path(self, value: str) -> str:
@@ -142,7 +153,7 @@ class _Writer:
     # --- fixed parts -------------------------------------------------------------------
 
     def verdict(self) -> str:
-        head = self.path(self.r.pull_request.head[:7])
+        head = self.path(self.r.head[:7])
         risk = self.r.risk
         if risk is None:
             return f"**Analysis did not complete** · head {head}"
@@ -154,14 +165,14 @@ class _Writer:
         return f"{line} · head {head}"
 
     def summary(self) -> list[str]:
-        s = self.r.stats
-        changed = f"{s.changed_python} Python"
-        if s.changed_other:
-            changed += f", {s.changed_other} other"
+        s = self.s
+        changed = f"{s['changed_python']} Python"
+        if s["changed_other"]:
+            changed += f", {s['changed_other']} other"
         return [
             "| Changed | Directly affected | Transitively affected | Related tests | Findings |",
             "|---|---:|---:|---:|---:|",
-            f"| {changed} | {s.direct} | {s.transitive} | {s.related_tests} | "
+            f"| {changed} | {s['direct']} | {s['transitive']} | {s['related_tests']} | "
             f"{len(self.r.findings)} |",
         ]
 
@@ -190,17 +201,17 @@ class _Writer:
         return [*lines, f"> {SCORE_STATEMENT}", ""]
 
     def mermaid(self) -> list[str]:
-        nodes, edges = self.r.graph.nodes, self.r.graph.edges
+        nodes, edges = self.r.nodes, self.r.edges
         if not edges or len(nodes) > self.p.mermaid_node_cap:
             return []
         lines = ["### Import graph", "", "```mermaid", "graph RL"]
         for i, node in enumerate(nodes):
-            label = mermaid_label(middle(node.path.value, self.p.max_path_display))
+            label = mermaid_label(middle(node, self.p.max_path_display))
             lines.append(f'  n{i}["{label}"]')
         for edge in edges:
             arrow = "-->" if edge.basis is Basis.CONFIRMED else "-.->"
             lines.append(f"  n{edge.src} {arrow} n{edge.dst}")
-        changed = [f"n{i}" for i, node in enumerate(nodes) if node.path in self.changed_paths]
+        changed = [f"n{i}" for i, node in enumerate(nodes) if node in self.changed_paths]
         if changed:
             lines += ["  classDef changed stroke-width:3px", f"  class {','.join(changed)} changed"]
         return [
@@ -214,8 +225,7 @@ class _Writer:
 
     def limitations(self) -> list[str]:
         lines = ["### Limitations", ""]
-        for entry in self.r.limitation_counts():
-            name, count = str(entry["code"]), int(str(entry["count"]))
+        for name, count in self.r.limitations:
             if name in LIMITATION_TEXT:
                 text = LIMITATION_TEXT[name]
                 if name == "merge-base-only":
@@ -225,7 +235,7 @@ class _Writer:
             else:
                 text = DIAGNOSTIC_TEXT.get(Code(name), "Other analysis problems")
                 lines.append(f"- {text} (`{name}`): {count}.")
-        missing = self.r.stats.not_analysed
+        missing = self.s["not_analysed"]
         if missing:
             lines.append(
                 f"- {_plural(missing, 'Python file', 'Python files')} could not be analysed; "
@@ -237,11 +247,11 @@ class _Writer:
         return [*lines, ""]
 
     def footer(self) -> list[str]:
-        refs, tool, config = self.r.pull_request, self.r.tool, self.r.config
-        roots = ", ".join(self.path(root) for root in config.roots)
+        r = self.r
+        roots = ", ".join(self.path(root) for root in r.config_roots)
         return [
-            f"<sub>PRScope {code(tool.version)} · base {code(refs.base[:7])} · head "
-            f"{code(refs.head[:7])} · configuration: {SOURCE_WORDS.get(config.source, 'defaults')}"
+            f"<sub>PRScope {code(r.tool_version)} · base {code(r.base[:7])} · head "
+            f"{code(r.head[:7])} · configuration: {SOURCE_WORDS.get(r.config_source, 'defaults')}"
             f", roots {roots}</sub>",
         ]
 
@@ -251,9 +261,9 @@ class _Writer:
         rows = [f"- {self._finding(f)}" for f in self.r.findings]
         return _List("### Findings", rows, len(rows), "findings", empty=None)
 
-    def _finding(self, f: Finding) -> str:
+    def _finding(self, f: FindingView) -> str:
         e = dict(f.evidence)
-        subject = self.path(f.subject.value)
+        subject = self.path(f.subject)
         line = f" (line {e['line']})" if "line" in e else ""
         moved = (
             "; the default source roots moved in this pull request"
@@ -297,27 +307,27 @@ class _Writer:
     def changed(self) -> _List:
         python = [c for c in self.r.changed if c.is_python]
         rows = [f"- {self._changed(c)}" for c in python]
-        other = self.r.stats.changed_other
+        other = self.s["changed_other"]
         after = [f"{_plural(other, 'other file', 'other files')} changed.", ""] if other else []
         return _List(
             "### Changed files",
             rows,
-            self.r.stats.changed_python,
+            self.s["changed_python"],
             "files",
             empty="No Python file changed.",
             after=after,
         )
 
-    def _changed(self, c: ChangedFile) -> str:
-        name = self.path(c.path.value)
+    def _changed(self, c: ChangedView) -> str:
+        name = self.path(c.path)
         if c.kind is ChangeKind.RENAMED and c.old_path is not None:
-            name = f"{self.path(c.old_path.value)} → {name}"
+            name = f"{self.path(c.old_path)} → {name}"
         counts = ""
         if c.lines_added is not None and c.lines_removed is not None:
             counts = f" · +{c.lines_added} −{c.lines_removed}"
         return f"{name} · {c.kind.value}{counts}"
 
-    def _basis(self, a: Affected) -> str:
+    def _basis(self, a: AffectedView) -> str:
         words = BASIS_WORDS[a.why_basis]
         notes = [n for n in a.why_notes if n != "package-init"]
         if a.why_basis is Basis.CONDITIONAL and notes:
@@ -330,43 +340,43 @@ class _Writer:
             words += "; only for type checking"
         return words
 
-    def _line(self, a: Affected) -> str:
-        line = self.first_line.get((a.path.value, a.why[1].value))
+    def _line(self, a: AffectedView) -> str:
+        line = self.first_line.get((a.path, a.next))
         return "" if line is None else f" (line {line})"
 
     def direct(self) -> _List:
         rows = [
-            f"- {self.path(a.path.value)} imports {self.path(a.why[1].value)}{self._line(a)}"
-            f" · {self._basis(a)}"
+            f"- {self.path(a.path)} imports {self.path(a.next)}{self._line(a)} · {self._basis(a)}"
             for a in self.r.affected
             if a.hops == 1
         ]
-        return _List("### Directly affected", rows, self.r.stats.direct, "modules", "None found.")
+        direct = self.s["direct"]
+        return _List("### Directly affected", rows, direct, "modules", "None found.")
 
     def transitive(self) -> _List:
         rows = [
-            f"- {self.path(a.path.value)} · {a.hops} hops via {self.path(a.why[1].value)} to "
-            f"{self.path(a.why[-1].value)} · {self._basis(a)}"
+            f"- {self.path(a.path)} · {a.hops} hops via {self.path(a.next)} to "
+            f"{self.path(a.origin)} · {self._basis(a)}"
             for a in self.r.affected
             if a.hops > 1
         ]
         return _List(
-            "### Transitively affected", rows, self.r.stats.transitive, "modules", "None found."
+            "### Transitively affected", rows, self.s["transitive"], "modules", "None found."
         )
 
-    def _relation(self, t: TestImpact) -> str:
-        test, subject = self.path(t.path.value), self.path(t.subject.value)
+    def _relation(self, t: TestView) -> str:
+        test, subject = self.path(t.path), self.path(t.subject)
         basis = BASIS_WORDS[t.basis]
         if t.relation is Relation.IMPORTS_CHANGED:
             return f"- {test} imports {subject} · {basis}"
         if t.relation is Relation.IMPORTS_AFFECTED and t.via is not None:
             hops = f"{t.hops} hops" if t.hops is not None else "several hops"
-            return f"- {test} depends on {subject} via {self.path(t.via.value)} ({hops}) · {basis}"
+            return f"- {test} depends on {subject} via {self.path(t.via)} ({hops}) · {basis}"
         return f"- {test}: its file name matches {subject}; no import found · {basis}"
 
     def tests_by_import(self) -> _List:
         imports = (Relation.IMPORTS_CHANGED, Relation.IMPORTS_AFFECTED)
-        rows = [self._relation(t) for t in self.r.tests.relations if t.relation in imports]
+        rows = [self._relation(t) for t in self.r.tests if t.relation in imports]
         return _List(
             "### Test impact\n\n#### By import",
             rows,
@@ -377,16 +387,16 @@ class _Writer:
 
     def tests_by_heuristic(self) -> _List:
         imports = (Relation.IMPORTS_CHANGED, Relation.IMPORTS_AFFECTED)
-        rows = [self._relation(t) for t in self.r.tests.relations if t.relation not in imports]
-        for entry in self.r.tests.ambiguous:
-            names = ", ".join(self.path(p.value) for p in entry.candidates)
+        rows = [self._relation(t) for t in self.r.tests if t.relation not in imports]
+        for entry in self.r.ambiguous:
+            names = ", ".join(self.path(p) for p in entry.paths)
             rows.append(
-                f"- File names match {self.path(entry.subject.value)} but cannot be told apart, "
+                f"- File names match {self.path(entry.path)} but cannot be told apart, "
                 f"so none is counted: {names} · heuristic (naming)"
             )
-        for scope in self.r.tests.conftest:
+        for scope in self.r.conftest:
             rows.append(
-                f"- {self.path(scope.conftest.value)} changed; it may affect "
+                f"- {self.path(scope.conftest)} changed; it may affect "
                 f"{_plural(scope.count, 'test file', 'test files')} under "
                 f"{self.path(scope.directory or '.')} · heuristic (directory)"
             )
@@ -394,16 +404,16 @@ class _Writer:
 
     def untested(self) -> _List:
         rows = []
-        for unmapped in self.r.tests.no_importing_test:
-            row = f"- {self.path(unmapped.path.value)}"
-            if unmapped.name_matches:
-                names = ", ".join(self.path(p.value) for p in unmapped.name_matches)
+        for unmapped in self.r.untested:
+            row = f"- {self.path(unmapped.path)}"
+            if unmapped.paths:
+                names = ", ".join(self.path(p) for p in unmapped.paths)
                 row += f" (file name matches {names})"
             rows.append(row)
         return _List(
             "#### Changed modules no test imports",
             rows,
-            self.r.stats.no_importing_test,
+            self.s["no_importing_test"],
             "modules",
             empty=None,
             after=[RELATED_MEANS, ""],
@@ -435,16 +445,21 @@ def _render_list(item: _List, policy: CommentPolicy) -> list[str]:
     return [*lines, "", *item.after]
 
 
-def render(report: Report, policy: CommentPolicy = DEFAULT_COMMENT) -> str:
+def render_report(report: Report, policy: CommentPolicy = DEFAULT_COMMENT) -> str:
+    """The comment for an in-memory report, through its written and read-back JSON."""
+    return render(of_report(report), policy)
+
+
+def render(report: ReportView, policy: CommentPolicy = DEFAULT_COMMENT) -> str:
     w = _Writer(report, policy)
     head = [MARKER, w.verdict(), "", f"> {DISCLAIMER}", "", *w.summary(), ""]
     lists: list[_List] = []
     body_after: list[str] = []
-    if report.pull_request.merge_base is None:
+    if report.merge_base is None:
         head += [NO_MERGE_BASE, ""]
     else:
         lists = [w.findings(), w.changed()]
-        if report.stats.changed_python:
+        if report.stats["changed_python"]:
             lists += [
                 w.direct(),
                 w.transitive(),

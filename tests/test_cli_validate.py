@@ -1,4 +1,4 @@
-"""`prscope validate FILE` (A17): exit 0 when valid, 2 with one line per problem."""
+"""`prscope validate FILE` (A17): exit 0 when valid, 3 with one line per problem."""
 
 from __future__ import annotations
 
@@ -24,17 +24,17 @@ def _validate(cwd: Path, *args: str) -> subprocess.CompletedProcess[str]:
 
 def test_a_valid_report_exits_0(tmp_path: Path) -> None:
     done = _validate(tmp_path, str(GOLDEN))
-    assert (done.returncode, done.stdout, done.stderr) == (0, "valid: report.json schema 1.0\n", "")
+    assert (done.returncode, done.stdout, done.stderr) == (0, "valid: report.json schema 1.1\n", "")
 
 
-def test_an_invalid_report_lists_each_problem_and_exits_2(tmp_path: Path) -> None:
+def test_an_invalid_report_lists_each_problem_and_exits_3(tmp_path: Path) -> None:
     report = json.loads(GOLDEN.read_bytes())
     report["affected"][0]["path\x1b[31m"] = 1  # a hostile key must not reach the terminal raw
     report["stats"]["direct"] = "3"
     bad = tmp_path / "bad.json"
     bad.write_text(json.dumps(report), encoding="utf-8")
     done = _validate(tmp_path, str(bad))
-    assert done.returncode == 2
+    assert done.returncode == 3  # an invalid report (ADR-0030, A17)
     lines = done.stdout.splitlines()
     assert "/affected/0/path\\x1b[31m: unknown-key: not a field of this object" in lines
     assert "/stats/direct: wrong-type: expected an integer" in lines
