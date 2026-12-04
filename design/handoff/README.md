@@ -1,6 +1,6 @@
 # Design handoff (Chunk CD1)
 
-Exports from the Claude Design canvases, saved as the work goes. The canvases are private artifacts in the maintainer's Claude account. The images here are the record anyone can read.
+Exports from the Claude Design canvases, saved as the work goes. Since CD1.5 the images of the final system are in [design/screens/](../screens/); the CD1.1 direction images stay here. The canvases are private artifacts in the maintainer's Claude account. The images here are the record anyone can read.
 
 ## CD1.1: three directions
 
@@ -98,3 +98,63 @@ After the second opinion (agree with changes; details in CRITIQUE-0.md):
 - The Plot icon is no longer the RSS glyph.
 - "Related tests" replaces "Test impact".
 - Ten notes on the canvas record what is left for C9, C10 and C12.
+
+## CD1.5: handoff
+
+- **Summary for the builders:** [design/HANDOFF_SUMMARY.md](../HANDOFF_SUMMARY.md). It covers tokens, fonts, components and states, screens, motion, who builds what, the comment changes for C13.5, and the gaps with their assumptions.
+- **Prototype:** [`prototype/`](prototype/) holds every artboard as standalone HTML, exactly as on the canvas (version `1796368863-9196`), plus `canvas.json`.
+  - Open `prototype/Main.dc.html` in a browser; the artboards link to each other.
+  - `support.js` is a stand-in for the Claude Design runtime, which the artboards do not need.
+  - The artboards load IBM Plex from Google Fonts; nothing else is fetched.
+- **Screens:** [design/screens/](../screens/) holds one PNG per artboard, named `<surface>-<screen>-<theme>-<width>.png`. Theme is `day`, `night`, `both` (the artboard shows both) or `neutral`.
+  - They were rendered from the prototype in headless Chrome (playwright) on 2026-12-04, at each artboard's own size.
+  - They replace the `cd1.2-*`, `cd1.3-*` and `cd1.4-*` images that used to be in this folder. Git history keeps those.
+
+| Artboard | Old image | Screen |
+|---|---|---|
+| `T01-Tokens` | `cd1.2-T01-Tokens.png` | [`system-tokens-both-1440.png`](../screens/system-tokens-both-1440.png) |
+| `C01-Components-day` | `cd1.2-C01-Components-day.png` | [`system-components-day-1440.png`](../screens/system-components-day-1440.png) |
+| `C02-Components-night` | `cd1.2-C02-Components-night.png` | [`system-components-night-1440.png`](../screens/system-components-night-1440.png) |
+| `E01-Plot-calm` | `cd1.2-E01-Plot-calm.png` | [`explorer-plot-calm-day-1440.png`](../screens/explorer-plot-calm-day-1440.png) |
+| `E02-Plot-selected-3-hops` | `cd1.2-E02-Plot-selected-3-hops.png` | [`explorer-plot-selected-day-1440.png`](../screens/explorer-plot-selected-day-1440.png) |
+| `E05-List-transitive` | `cd1.2-E05-List-transitive.png` | [`explorer-list-transitive-day-1440.png`](../screens/explorer-list-transitive-day-1440.png) |
+| `E06-Score` | `cd1.2-E06-Score.png` | [`explorer-score-day-1440.png`](../screens/explorer-score-day-1440.png) |
+| `E08a-Key-popover` | `cd1.2-E08a-Key-popover.png` | [`explorer-key-popover-day-1440.png`](../screens/explorer-key-popover-day-1440.png) |
+| `E08b-Key-reference` | `cd1.2-E08b-Key-reference.png` | [`explorer-key-reference-day-1440.png`](../screens/explorer-key-reference-day-1440.png) |
+| `E01-Plot-calm-night` | `cd1.2-E01-Plot-calm-night.png` | [`explorer-plot-calm-night-1440.png`](../screens/explorer-plot-calm-night-1440.png) |
+| `E02-Plot-selected-3-hops-night` | `cd1.2-E02-Plot-selected-3-hops-night.png` | [`explorer-plot-selected-night-1440.png`](../screens/explorer-plot-selected-night-1440.png) |
+| `E05-List-transitive-night` | `cd1.2-E05-List-transitive-night.png` | [`explorer-list-transitive-night-1440.png`](../screens/explorer-list-transitive-night-1440.png) |
+| `E06-Score-night` | `cd1.2-E06-Score-night.png` | [`explorer-score-night-1440.png`](../screens/explorer-score-night-1440.png) |
+| `E03-Plot-ring-focused` | `cd1.2-E03-Plot-ring-focused.png` | [`explorer-ring-focused-day-1440.png`](../screens/explorer-ring-focused-day-1440.png) |
+| `E04-Plot-tests-shown` | `cd1.2-E04-Plot-tests-shown.png` | [`explorer-tests-shown-day-1440.png`](../screens/explorer-tests-shown-day-1440.png) |
+| `E07-Findings-and-tests` | `cd1.2-E07-Findings-and-tests.png` | [`explorer-findings-tests-day-1440.png`](../screens/explorer-findings-tests-day-1440.png) |
+| `E09-Large-2000-modules` | `cd1.2-E09-Large-2000-modules.png` | [`explorer-large-2000-day-1440.png`](../screens/explorer-large-2000-day-1440.png) |
+| `E01-Plot-calm-1024` | `cd1.2-E01-Plot-calm-1024.png` | [`explorer-plot-calm-day-1024.png`](../screens/explorer-plot-calm-day-1024.png) |
+| `E02-Plot-selected-1024` | `cd1.2-E02-Plot-selected-1024.png` | [`explorer-plot-selected-day-1024.png`](../screens/explorer-plot-selected-day-1024.png) |
+| `E01-Plot-calm-1024-night` | `cd1.2-E01-Plot-calm-1024-night.png` | [`explorer-plot-calm-night-1024.png`](../screens/explorer-plot-calm-night-1024.png) |
+| `E02-Plot-selected-1024-night` | `cd1.2-E02-Plot-selected-1024-night.png` | [`explorer-plot-selected-night-1024.png`](../screens/explorer-plot-selected-night-1024.png) |
+| `E10a-State-no-python-change` | `cd1.2-E10a-State-no-python-change.png` | [`explorer-state-no-python-change-day-1440.png`](../screens/explorer-state-no-python-change-day-1440.png) |
+| `E10b-State-nothing-affected` | `cd1.2-E10b-State-nothing-affected.png` | [`explorer-state-nothing-affected-day-1440.png`](../screens/explorer-state-nothing-affected-day-1440.png) |
+| `E10c-State-parse-failure` | `cd1.2-E10c-State-parse-failure.png` | [`explorer-state-parse-failure-day-1440.png`](../screens/explorer-state-parse-failure-day-1440.png) |
+| `E10d-State-newer-version` | `cd1.2-E10d-State-newer-version.png` | [`explorer-state-newer-version-day-1440.png`](../screens/explorer-state-newer-version-day-1440.png) |
+| `E10e-State-damaged-data` | `cd1.2-E10e-State-damaged-data.png` | [`explorer-state-damaged-data-day-1440.png`](../screens/explorer-state-damaged-data-day-1440.png) |
+| `E10f-Phone-390` | `cd1.2-E10f-Phone-390.png` | [`explorer-phone-day-390.png`](../screens/explorer-phone-day-390.png) |
+| `E10f-Phone-390-night` | `cd1.2-E10f-Phone-390-night.png` | [`explorer-phone-night-390.png`](../screens/explorer-phone-night-390.png) |
+| `S01-Home-1440` | `cd1.2-S01-Home-1440.png` | [`site-home-day-1440.png`](../screens/site-home-day-1440.png) |
+| `S01-Home-390` | `cd1.2-S01-Home-390.png` | [`site-home-day-390.png`](../screens/site-home-day-390.png) |
+| `S01-Home-1440-night` | `cd1.2-S01-Home-1440-night.png` | [`site-home-night-1440.png`](../screens/site-home-night-1440.png) |
+| `S02-Docs-1440` | `cd1.2-S02-Docs-1440.png` | [`site-docs-day-1440.png`](../screens/site-docs-day-1440.png) |
+| `S02-Docs-390` | `cd1.2-S02-Docs-390.png` | [`site-docs-day-390.png`](../screens/site-docs-day-390.png) |
+| `S03-Demo-1440` | `cd1.2-S03-Demo-1440.png` | [`site-demo-day-1440.png`](../screens/site-demo-day-1440.png) |
+| `S03-Demo-390` | `cd1.2-S03-Demo-390.png` | [`site-demo-day-390.png`](../screens/site-demo-day-390.png) |
+| `D01-Details` | `cd1.3-D01-Details.png` | [`craft-details-both-1440.png`](../screens/craft-details-both-1440.png) |
+| `D02-Motion` | `cd1.3-D02-Motion.png` | [`craft-motion-both-1440.png`](../screens/craft-motion-both-1440.png) |
+| `M01-Comment-layout` | `cd1.2-M01-Comment-layout.png` | [`comment-layout-neutral-1440.png`](../screens/comment-layout-neutral-1440.png) |
+| `X01-Social-1280x640` | `cd1.2-X01-Social-1280x640.png` | [`social-image-day-1280.png`](../screens/social-image-day-1280.png) |
+| `Main` | `cd1.2-Main.png` | [`contents-index-day-1440.png`](../screens/contents-index-day-1440.png) |
+| `E10g-State-loading` | `cd1.4-E10g-State-loading.png` | [`explorer-state-loading-day-1440.png`](../screens/explorer-state-loading-day-1440.png) |
+| `E11-Stress-150-1024` | `cd1.4-E11-Stress-150-1024.png` | [`explorer-stress-150-day-1024.png`](../screens/explorer-stress-150-day-1024.png) |
+| `E11-Stress-150-1024-night` | `cd1.4-E11-Stress-150-1024-night.png` | [`explorer-stress-150-night-1024.png`](../screens/explorer-stress-150-night-1024.png) |
+| `Q01-Legibility` | `cd1.4-Q01-Legibility.png` | [`system-legibility-both-1440.png`](../screens/system-legibility-both-1440.png) |
+| `C03-States-completion` | `cd1.4-C03-States-completion.png` | [`system-states-both-1440.png`](../screens/system-states-both-1440.png) |
+| `S04-Not-found-1440` | `cd1.4-S04-Not-found-1440.png` | [`site-not-found-day-1440.png`](../screens/site-not-found-day-1440.png) |

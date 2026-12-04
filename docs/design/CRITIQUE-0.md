@@ -1,6 +1,6 @@
 # Design critique 0 (CD1.4)
 
-Status: done 2026-12-04 · Decision: [ADR-0036](../adr/ADR-0036-critique-zero-claims-and-costume.md) · Canvas: [Soundings system](https://claude.ai/artifact/APp1LdjxRwUz2JAKPh5PvF) · Images: [design/handoff/](../../design/handoff/) (`cd1.2-*`, `cd1.3-*` re-exported, `cd1.4-*` new)
+Status: done 2026-12-04 · Decision: [ADR-0036](../adr/ADR-0036-critique-zero-claims-and-costume.md) · Canvas: [Soundings system](https://claude.ai/artifact/APp1LdjxRwUz2JAKPh5PvF) · Images: [design/screens/](../../design/screens/) (moved there and renamed in CD1.5; the name map is in design/handoff/README.md)
 
 Two critiques of the Soundings canvas:
 1. The author's own, as a design director, against the eight points of the CD1.4 brief.

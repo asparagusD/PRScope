@@ -1,5 +1,5 @@
 {
- "$comment": "Soundings tokens, CD1.2 with the CD1.3 craft pass and the CD1.4 critique fixes. Contrast is WCAG 2 relative luminance, computed.",
+ "$comment": "Soundings tokens, CD1.2 with the CD1.3 craft pass, the CD1.4 critique fixes and the CD1.5 reconciliation. Contrast is WCAG 2 relative luminance, computed.",
  "colour": {
   "day": {
    "ground": {"value": "#F7F6F1", "job": "Sheet and page ground", "contrast_ground": null, "contrast_d1": null},
@@ -9,10 +9,10 @@
    "ink3": {"value": "#575C63", "job": "Secondary text (4.5:1 on ground and ring-1 tint)", "contrast_ground": 6.23, "contrast_d1": 5.31},
    "ink4": {"value": "#767B82", "job": "Dimmed marks (3:1); text only when disabled (below 4.5:1)", "contrast_ground": 3.94, "contrast_d1": 3.36},
    "rule": {"value": "#D5D7D7", "job": "Hairline dividers (decoration only, never text)", "contrast_ground": 1.34, "contrast_d1": 1.14},
-   "d1": {"value": "#DCE6EA", "job": "Range band, 1 hop", "contrast_ground": 1.17, "contrast_d1": null},
-   "d2": {"value": "#E6EDEE", "job": "Range band, 2 hops", "contrast_ground": 1.1, "contrast_d1": 1.07},
-   "d3": {"value": "#EEF2F1", "job": "Range band, 3 hops", "contrast_ground": 1.04, "contrast_d1": 1.12},
-   "d4": {"value": "#F3F5F2", "job": "Range band, 4+ hops", "contrast_ground": 1.01, "contrast_d1": 1.16},
+   "d1": {"value": "#DCE6EA", "job": "Ring tint, 1 hop", "contrast_ground": 1.17, "contrast_d1": null},
+   "d2": {"value": "#E6EDEE", "job": "Ring tint, 2 hops", "contrast_ground": 1.1, "contrast_d1": 1.07},
+   "d3": {"value": "#EEF2F1", "job": "Ring tint, 3 hops", "contrast_ground": 1.04, "contrast_d1": 1.12},
+   "d4": {"value": "#F3F5F2", "job": "Ring tint, 4+ hops", "contrast_ground": 1.01, "contrast_d1": 1.16},
    "mag": {"value": "#A8146E", "job": "This pull request: changed marks only", "contrast_ground": 6.49, "contrast_d1": 5.53},
    "magwash": {"value": "#F4E3EC", "job": "Row wash behind a changed row", "contrast_ground": 1.14, "contrast_d1": 1.03}
   },
@@ -24,10 +24,10 @@
    "ink3": {"value": "#A59E93", "job": "Secondary text (4.5:1 on ground and ring-1 tint)", "contrast_ground": 6.67, "contrast_d1": 4.98},
    "ink4": {"value": "#857E74", "job": "Dimmed marks (3:1); text only when disabled (below 4.5:1)", "contrast_ground": 4.41, "contrast_d1": 3.3},
    "rule": {"value": "#3A3631", "job": "Hairline dividers (decoration only, never text)", "contrast_ground": 1.48, "contrast_d1": 1.1},
-   "d1": {"value": "#28322F", "job": "Range band, 1 hop", "contrast_ground": 1.34, "contrast_d1": null},
-   "d2": {"value": "#232A28", "job": "Range band, 2 hops", "contrast_ground": 1.21, "contrast_d1": 1.11},
-   "d3": {"value": "#1F2422", "job": "Range band, 3 hops", "contrast_ground": 1.12, "contrast_d1": 1.19},
-   "d4": {"value": "#1C1E1C", "job": "Range band, 4+ hops", "contrast_ground": 1.06, "contrast_d1": 1.27},
+   "d1": {"value": "#28322F", "job": "Ring tint, 1 hop", "contrast_ground": 1.34, "contrast_d1": null},
+   "d2": {"value": "#232A28", "job": "Ring tint, 2 hops", "contrast_ground": 1.21, "contrast_d1": 1.11},
+   "d3": {"value": "#1F2422", "job": "Ring tint, 3 hops", "contrast_ground": 1.12, "contrast_d1": 1.19},
+   "d4": {"value": "#1C1E1C", "job": "Ring tint, 4+ hops", "contrast_ground": 1.06, "contrast_d1": 1.27},
    "mag": {"value": "#E47AB9", "job": "This pull request: changed marks only", "contrast_ground": 6.56, "contrast_d1": 4.9},
    "magwash": {"value": "#3A2231", "job": "Row wash behind a changed row", "contrast_ground": 1.23, "contrast_d1": 1.09}
   },
@@ -37,7 +37,7 @@
  },
  "type": {
   "families": {"lettering": "IBM Plex Sans Condensed 400 500 600", "data": "IBM Plex Mono 400 400-italic 500", "soundings": "IBM Plex Sans Condensed 600, tabular lining figures"},
-  "scale_px": {"micro": {"size": 12, "line": 16}, "small": {"size": 13, "line": 18}, "body": {"size": 14, "line": 20}, "h3": {"size": 16, "line": 22}, "h2": {"size": 20, "line": 26}, "h1": {"size": 28, "line": 34}, "read": {"size": 17, "line": 28}, "score": {"size": 44, "line": 44}, "display": {"size": 64, "line": 64}, "display-s": {"size": 40, "line": 42}},
+  "scale_px": {"micro": {"size": 12, "line": 16}, "small": {"size": 13, "line": 18}, "body": {"size": 14, "line": 20}, "h3": {"size": 16, "line": 22}, "h2": {"size": 20, "line": 26}, "h1": {"size": 28, "line": 34}, "read": {"size": 17, "line": 28}, "score": {"size": 32, "line": 36}, "display": {"size": 64, "line": 64}, "display-s": {"size": 40, "line": 42}},
   "minimum_on_plot_px": 12,
   "slant": "Mono italic for test modules only; never for certainty or emphasis",
   "minimum_text_px": 12
@@ -68,7 +68,7 @@
   "not_analysed_node_fill": "45 deg hatch, pitch 2.5 px, 0.75 px line",
   "underline_1px": {"conditional": "dash 4 gap 2", "heuristic": "dots every 2.5", "not_analysed": "3 px hatch strip"},
   "chip_border": "SVG rect stroke, never CSS dashed",
-  "hop_badge": "20 px disc, 12 px 600 numeral"
+  "hop_badge": "20 px outlined disc: ground fill, 1.5 px ink ring, 12 px 600 ink numeral (CD1.4)"
  },
  "geometry": {
   "r0": "0.105 x sheet",
@@ -96,7 +96,7 @@
   "caps": "square",
   "joins": "miter",
   "coordinates": "half-pixel grid",
-  "mark": "course line in the double neatline: magenta change, two legs out"
+  "mark": "course line in the double neatline: the change as a filled ink dot, two legs out; ink only (CD1.4)"
  },
  "motion_storyboards": {
   "first_paint": "the plot paints complete; one 200 ms opacity fade on first load, none under reduced motion (the sounding is retired in CD1.4)",
@@ -106,7 +106,7 @@
   "score_segment_ms": 120,
   "ring_focus_ms": 180,
   "filter_fade_ms": 140,
-  "sector_open_ms": 360,
+  "sector_open_ms": 280,
   "theme_crossfade_ms": 160,
   "reduced": "crossfade <=120 ms or nothing"
  }
