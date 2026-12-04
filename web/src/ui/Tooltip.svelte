@@ -23,18 +23,22 @@
   const id = $props.id();
   let open = $state(false);
   let placed = $state<Side>('top');
+  let instant = $state(false);
   let tip: HTMLElement | undefined;
   let anchor: HTMLElement | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
-  function show() {
+  /** `neighbour`: a neighbour of a tooltip that just closed shows with no motion (storyboard 7). */
+  function show(neighbour = false) {
     clearTimeout(timer);
     if (!tip || !anchor || open) return;
+    instant = neighbour;
     tip.showPopover?.();
     open = true;
+    // Layout size, not the bounding box: the entry scale would shrink the box by 3 %.
     const spot = place(
       anchor.getBoundingClientRect(),
-      tip.getBoundingClientRect(),
+      { width: tip.offsetWidth, height: tip.offsetHeight },
       { width: innerWidth, height: innerHeight },
       side,
       'center',
@@ -60,7 +64,7 @@
     clearTimeout(timer);
     const delay = cssPx('--duration-tooltip-delay', 400);
     const neighbour = performance.now() - lastHidden < delay;
-    if (neighbour) show();
+    if (neighbour) show(true);
     else timer = setTimeout(show, delay);
   }
 
@@ -77,14 +81,15 @@
     };
     node.addEventListener('pointerenter', later);
     node.addEventListener('pointerleave', leave);
-    node.addEventListener('focus', show);
+    const focus = () => show();
+    node.addEventListener('focus', focus);
     node.addEventListener('blur', hide);
     node.addEventListener('keydown', key);
     return () => {
       clearTimeout(timer);
       node.removeEventListener('pointerenter', later);
       node.removeEventListener('pointerleave', leave);
-      node.removeEventListener('focus', show);
+      node.removeEventListener('focus', focus);
       node.removeEventListener('blur', hide);
       node.removeEventListener('keydown', key);
     };
@@ -100,7 +105,16 @@
 </script>
 
 {@render children(trigger)}
-<div {id} class="tooltip" role="tooltip" popover="manual" data-side={placed} {@attach surface}>
+<div
+  {id}
+  class="tooltip"
+  role="tooltip"
+  popover="manual"
+  data-side={placed}
+  data-motion="fade"
+  data-instant={instant || undefined}
+  {@attach surface}
+>
   {visible(text)}
 </div>
 
@@ -120,6 +134,36 @@
     font-size: var(--type-micro-size);
     line-height: var(--type-micro-line);
     overflow-wrap: anywhere;
+    /* Grows from the side that faces the trigger; leaves faster than it came (storyboard 7). */
+    opacity: 0;
+    transform: scale(var(--press-scale));
+    transform-origin: 50% 100%;
+    transition:
+      opacity var(--duration-tooltip-exit) var(--ease-out),
+      transform var(--duration-tooltip-exit) var(--ease-out),
+      overlay var(--duration-tooltip-exit) allow-discrete,
+      display var(--duration-tooltip-exit) allow-discrete;
+  }
+
+  .tooltip:popover-open {
+    opacity: 1;
+    transform: none;
+    transition-duration: var(--duration-tooltip);
+  }
+
+  @starting-style {
+    .tooltip:popover-open {
+      opacity: 0;
+      transform: scale(var(--press-scale));
+    }
+  }
+
+  .tooltip[data-side='bottom'] {
+    transform-origin: 50% 0;
+  }
+
+  .tooltip[data-instant] {
+    transition-duration: var(--duration-none);
   }
 
   /* The pointer: a square turned 45°, half of it outside the box, toward the trigger. */

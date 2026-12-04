@@ -32,6 +32,7 @@
 
 <dialog
   class="dialog"
+  data-motion="fade"
   aria-labelledby="{id}-title"
   aria-describedby={description ? `${id}-description` : undefined}
   onclose={closed}
@@ -52,10 +53,45 @@
     background: var(--surface-raised);
     box-shadow: var(--shadow), var(--edge);
     color: var(--text);
+    /* Centred, so it grows from its centre; leaves faster than it came (handoff §1). */
+    opacity: 0;
+    transform: scale(var(--press-scale));
+    transition:
+      opacity var(--duration-exit) var(--ease-out),
+      transform var(--duration-exit) var(--ease-out),
+      overlay var(--duration-exit) allow-discrete,
+      display var(--duration-exit) allow-discrete;
+  }
+
+  .dialog[open] {
+    opacity: 1;
+    transform: none;
+    transition-duration: var(--duration-dialog);
   }
 
   .dialog::backdrop {
     background: var(--scrim);
+    opacity: 0;
+    transition:
+      opacity var(--duration-exit) var(--ease-out),
+      overlay var(--duration-exit) allow-discrete,
+      display var(--duration-exit) allow-discrete;
+  }
+
+  .dialog[open]::backdrop {
+    opacity: 1;
+    transition-duration: var(--duration-dialog);
+  }
+
+  @starting-style {
+    .dialog[open] {
+      opacity: 0;
+      transform: scale(var(--press-scale));
+    }
+
+    .dialog[open]::backdrop {
+      opacity: 0;
+    }
   }
 
   .title {

@@ -15,7 +15,7 @@ export default defineConfig({
   server: { host: '127.0.0.1', port: 5173, strictPort: true, open: '/lab/' },
   test: {
     environment: 'jsdom',
-    include: ['src/**/*.test.ts', 'tests/**/*.test.ts'],
-    setupFiles: ['tests/setup.ts'],
+    include: ['src/**/*.test.ts', 'site/src/**/*.test.ts', 'tests/**/*.test.ts'],
+    setupFiles: ['tests/setup-browser.ts', 'tests/setup.ts'],
   },
 });

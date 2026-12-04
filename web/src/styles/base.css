@@ -47,8 +47,10 @@ th {
   scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
-*:hover {
-  scrollbar-color: var(--scrollbar-thumb-hover) transparent;
+@media (hover: hover) and (pointer: fine) {
+  *:hover {
+    scrollbar-color: var(--scrollbar-thumb-hover) transparent;
+  }
 }
 
 ::selection {
@@ -78,12 +80,19 @@ textarea {
   color: inherit;
 }
 
-/* Reduced motion (handoff C01): state changes are instant. Nothing carries information by
-   motion alone, so nothing is lost. C9.4 adds the crossfades that replace movement. */
+/* Reduced motion (handoff C01, docs/design/MOTION.md): state changes are instant and nothing
+   moves. Surfaces marked data-motion="fade" keep a short fade, without their scale. Nothing
+   carries information by motion alone, so nothing is lost. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     transition-duration: var(--duration-none) !important;
+  }
+
+  [data-motion='fade'],
+  [data-motion='fade']::backdrop {
+    transform: none !important;
+    transition-duration: var(--duration-reduced-fade) !important;
   }
 }

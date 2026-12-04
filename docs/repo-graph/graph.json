@@ -1048,6 +1048,11 @@
       "purpose": "ADR: the six Plex faces are subset to Basic Latin and Latin-1, unhinted and renamed under the OFL Reserved Font Name rule, built from hash-pinned npm tarballs that are never installed (telemetry postinstall); 91,484 B base64 against the 100 KB budget"
     },
     {
+      "id": "docs/adr/ADR-0040-sequencer-engines.md",
+      "layer": "docs",
+      "purpose": "ADR: one sequencer over an engine interface; the Web Animations engine in the explorer and a GSAP timeline engine on the site, both held to one contract, so GSAP stays out of the explorer"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -1096,6 +1101,11 @@
       "id": "docs/design/DIRECTION.md",
       "layer": "docs",
       "purpose": "CD1.1 design direction: the three directions drawn from real reports, palettes with measured contrast, type pairings with measured sizes, scores, the choice, what A borrows, defects carried to CD1.2"
+    },
+    {
+      "id": "docs/design/MOTION.md",
+      "layer": "docs",
+      "purpose": "The motion language in one page: purpose, duration and easing tokens, what moves and what never animates, enter and exit, interruption, reduced motion, which tool does which job and GSAP's measured cost"
     },
     {
       "id": "docs/design/REFERENCES.md",
@@ -4536,12 +4546,20 @@
     {
       "id": "web/lab/Lab.svelte",
       "layer": "web",
-      "purpose": "Soundings lab page: System, Day and Night theme switch, the token sheet, the component sheets and a dev-only Demo data / Worst case toggle"
+      "purpose": "Soundings lab page: System, Day and Night theme switch, the token sheet, the component and motion sheets and a dev-only Demo data / Worst case toggle"
     },
     {
       "id": "web/lab/MarkSheet.svelte",
       "layer": "web",
       "purpose": "Lab sheet for the mark grammar: line styles at 1x and 2x, node marks in every state, chips, numerals, levels, path labels (demo or worst case) and the Key"
+    },
+    {
+      "id": "web/lab/MotionSheet.svelte",
+      "layer": "web",
+      "purpose": "Lab sheet for motion: a course line drawn leg by leg on the Web Animations engine (dashed leg through a mask) with play, deselect, skip and interrupt, and an in-browser run of the sequencer contract",
+      "modules": [
+        "svelte"
+      ]
     },
     {
       "id": "web/lab/SurfaceSheet.svelte",
@@ -4610,6 +4628,22 @@
       ]
     },
     {
+      "id": "web/site/src/motion/gsap-engine.test.ts",
+      "layer": "web",
+      "purpose": "Runs the sequencer contract on the GSAP engine under Vitest with the real motion tokens",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/site/src/motion/gsap-engine.ts",
+      "layer": "web",
+      "purpose": "The site's sequencer engine: one paused GSAP timeline per sequence, moving only transform, opacity and stroke-dashoffset",
+      "modules": [
+        "gsap"
+      ]
+    },
+    {
       "id": "web/site/src/pages/index.astro",
       "layer": "web",
       "purpose": "Site home placeholder that imports shared styles and a shared component through $web, so a broken alias fails the build; C11 builds the site"
@@ -4640,7 +4674,56 @@
     {
       "id": "web/src/motion/README.md",
       "layer": "web",
-      "purpose": "Contract for the shared motion code: Svelte and CSS motion in the explorer, GSAP only on the site, reduced motion"
+      "purpose": "Index of the shared motion code: tokens, reduced motion, Svelte transitions, the sequencer and its Web Animations engine, the number stepper and the engine contract; GSAP only on the site"
+    },
+    {
+      "id": "web/src/motion/contract.ts",
+      "layer": "web",
+      "purpose": "The sequencer contract run on a real engine (finish, reduced motion, skip, reverse, interrupt, destroy), shared by the GSAP Vitest test and the lab's browser run"
+    },
+    {
+      "id": "web/src/motion/motion.test.ts",
+      "layer": "web",
+      "purpose": "Tests for the motion tokens, the number stepper, the sequencer on a recording engine, destroy with its component and the Svelte transitions under reduced motion",
+      "modules": [
+        "@testing-library/svelte",
+        "svelte",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/motion/number.ts",
+      "layer": "web",
+      "purpose": "Steps a number between two real values, exact at both ends; the interpolate form for Svelte's Tween; geometry only"
+    },
+    {
+      "id": "web/src/motion/reduced.ts",
+      "layer": "web",
+      "purpose": "The prefers-reduced-motion preference as a reactive value, its media query made on first read",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/motion/sequencer.ts",
+      "layer": "web",
+      "purpose": "The sequencer: steps placed on one time line, play, reverse, skip, interrupt, completion per run, reduced motion and destroy-with-component; plus the Web Animations engine the explorer uses",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/motion/tokens.ts",
+      "layer": "web",
+      "purpose": "Motion tokens as values: every --duration-* and --ease-* name, read from CSS at run time (var() followed), and a CSS cubic-bezier parser for Svelte and GSAP"
+    },
+    {
+      "id": "web/src/motion/transitions.ts",
+      "layer": "web",
+      "purpose": "Svelte in/out transition functions on the tokens (fade, rise, grow, drawStroke), ease-out, an opacity fade under reduced motion",
+      "modules": [
+        "svelte"
+      ]
     },
     {
       "id": "web/src/plot/README.md",
@@ -5044,6 +5127,11 @@
       ]
     },
     {
+      "id": "web/tests/fixtures/SequencedRows.svelte",
+      "layer": "web",
+      "purpose": "Test fixture: a component owning a sequencer, to prove the sequencer is destroyed with it"
+    },
+    {
       "id": "web/tests/fixtures/import-probes.json",
       "layer": "web",
       "purpose": "Source text of GSAP and React imports for tests/lint-rules.test.ts, kept as data so the repo graph does not read them as real imports"
@@ -5069,6 +5157,22 @@
       ]
     },
     {
+      "id": "web/tests/motion-rules.test.ts",
+      "layer": "web",
+      "purpose": "Scans every stylesheet: only transform, opacity, stroke-dashoffset (and colours, discrete overlay and display) transition, and every hover effect is gated to fine pointers",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/tests/setup-browser.ts",
+      "layer": "web",
+      "purpose": "Vitest setup run first: installs the matchMedia and Element.animate stand-ins before anything imports Svelte"
+    },
+    {
       "id": "web/tests/setup.ts",
       "layer": "web",
       "purpose": "Vitest setup: jest-dom matchers and Testing Library cleanup after each test",
@@ -5076,6 +5180,20 @@
         "@testing-library/jest-dom",
         "@testing-library/svelte",
         "vitest"
+      ]
+    },
+    {
+      "id": "web/tests/support/browser.ts",
+      "layer": "web",
+      "purpose": "Test support: a settable matchMedia (setMedia, REDUCED) and an Element.animate stand-in that finishes at once, for jsdom"
+    },
+    {
+      "id": "web/tests/support/motion-tokens.ts",
+      "layer": "web",
+      "purpose": "Test support: sets every motion token from tokens.css inline on the document element, since jsdom does not cascade custom properties",
+      "modules": [
+        "node:fs",
+        "node:path"
       ]
     },
     {
@@ -10402,6 +10520,11 @@
     },
     {
       "from": "web/lab/Lab.svelte",
+      "to": "web/lab/MotionSheet.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
       "to": "web/lab/SurfaceSheet.svelte",
       "kind": "js"
     },
@@ -10463,6 +10586,26 @@
     {
       "from": "web/lab/MarkSheet.svelte",
       "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MotionSheet.svelte",
+      "to": "web/src/motion/contract.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MotionSheet.svelte",
+      "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MotionSheet.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MotionSheet.svelte",
+      "to": "web/src/ui/marks/geometry.ts",
       "kind": "js"
     },
     {
@@ -10551,6 +10694,26 @@
       "kind": "js"
     },
     {
+      "from": "web/site/src/motion/gsap-engine.test.ts",
+      "to": "web/site/src/motion/gsap-engine.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/gsap-engine.test.ts",
+      "to": "web/src/motion/contract.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/gsap-engine.test.ts",
+      "to": "web/tests/support/motion-tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/gsap-engine.ts",
+      "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/site/src/pages/index.astro",
       "to": "web/src/styles/base.css",
       "kind": "js"
@@ -10578,6 +10741,76 @@
     {
       "from": "web/src/explorer/main.ts",
       "to": "web/src/styles/base.css",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/contract.ts",
+      "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/motion.test.ts",
+      "to": "web/src/motion/number.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/motion.test.ts",
+      "to": "web/src/motion/reduced.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/motion.test.ts",
+      "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/motion.test.ts",
+      "to": "web/src/motion/tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/motion.test.ts",
+      "to": "web/src/motion/transitions.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/motion.test.ts",
+      "to": "web/tests/fixtures/SequencedRows.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/motion.test.ts",
+      "to": "web/tests/support/browser.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/motion.test.ts",
+      "to": "web/tests/support/motion-tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/sequencer.ts",
+      "to": "web/src/motion/reduced.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/sequencer.ts",
+      "to": "web/src/motion/tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/transitions.ts",
+      "to": "web/src/motion/reduced.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/transitions.ts",
+      "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/transitions.ts",
+      "to": "web/src/motion/tokens.ts",
       "kind": "js"
     },
     {
@@ -10713,6 +10946,11 @@
     {
       "from": "web/src/ui/TitleBlock.svelte",
       "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Toast.svelte",
+      "to": "web/src/motion/transitions.ts",
       "kind": "js"
     },
     {
@@ -11161,8 +11399,18 @@
       "kind": "js"
     },
     {
+      "from": "web/tests/fixtures/SequencedRows.svelte",
+      "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/tests/lint-rules.test.ts",
       "to": "web/tests/fixtures/import-probes.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/tests/setup-browser.ts",
+      "to": "web/tests/support/browser.ts",
       "kind": "js"
     }
   ]

@@ -36,7 +36,7 @@
       if (!open || !invoker) return;
       const spot = place(
         invoker.getBoundingClientRect(),
-        node.getBoundingClientRect(),
+        { width: node.offsetWidth, height: node.offsetHeight }, // unscaled by the entry
         { width: innerWidth, height: innerHeight },
         'bottom',
         'start',
@@ -66,6 +66,7 @@
   class="popover"
   popover="auto"
   role="dialog"
+  data-motion="fade"
   aria-labelledby="{id}-title"
   {@attach surface}
 >
@@ -87,6 +88,33 @@
     background: var(--surface-raised);
     box-shadow: var(--shadow), var(--edge);
     color: var(--text);
+    /* Grows from its trigger's corner; leaves faster than it came (handoff §1). */
+    opacity: 0;
+    transform: scale(var(--press-scale));
+    transform-origin: 0 0;
+    transition:
+      opacity var(--duration-exit) var(--ease-out),
+      transform var(--duration-exit) var(--ease-out),
+      overlay var(--duration-exit) allow-discrete,
+      display var(--duration-exit) allow-discrete;
+  }
+
+  .popover:popover-open {
+    opacity: 1;
+    transform: none;
+    transition-duration: var(--duration-popover);
+  }
+
+  @starting-style {
+    .popover:popover-open {
+      opacity: 0;
+      transform: scale(var(--press-scale));
+    }
+  }
+
+  /* data-side is set by the placement script, so Svelte cannot see it in the markup. */
+  .popover:global([data-side='top']) {
+    transform-origin: 0 100%;
   }
 
   .title {

@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Attachment } from 'svelte/attachments';
+  import { rise } from '../motion/transitions';
   import Icon from './Icon.svelte';
   import { cssPx } from './position';
   import { visible } from './text';
@@ -51,7 +52,13 @@
 <!-- The live region is always present, so the message is announced when it arrives. -->
 <div class="region" role="status" aria-live="polite">
   {#if message}
-    <div class="toast" {@attach hold}>
+    <!-- In and out at the same edge (storyboard 7); a fade only under reduced motion. -->
+    <div
+      class="toast"
+      in:rise={{ duration: 'toast' }}
+      out:rise={{ duration: 'toast-exit' }}
+      {@attach hold}
+    >
       <Icon name="check" size={14} />
       <span>{visible(message)}</span>
       {#if detail}<code>{visible(detail)}</code>{/if}

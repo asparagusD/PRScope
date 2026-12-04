@@ -1,0 +1,221 @@
+// The motion language's shared parts: tokens read from CSS, the number stepper, the sequencer's
+// own rules on a recording engine, and the Svelte transitions. The sequencer contract on real
+// engines: site/src/motion/gsap-engine.test.ts (jsdom) and the lab's motion sheet (browser).
+import { render } from '@testing-library/svelte';
+import { flushSync } from 'svelte';
+import { Tween } from 'svelte/motion';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import SequencedRows from '../../tests/fixtures/SequencedRows.svelte';
+import { REDUCED, setMedia } from '../../tests/support/browser';
+import { loadMotionTokens } from '../../tests/support/motion-tokens';
+import { interpolateNumber, stepNumber } from './number';
+import { isReduced } from './reduced';
+import { createSequencer, place, type Engine, type Step } from './sequencer';
+import { DURATIONS, EASINGS, cubicBezier, duration, easing, easingFunction } from './tokens';
+import { drawStroke, fade, grow, rise } from './transitions';
+
+let unload: () => void;
+beforeEach(() => (unload = loadMotionTokens()));
+afterEach(() => {
+  unload();
+  setMedia(REDUCED, false);
+});
+
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+/** An engine that records what it is told and never moves anything by itself. */
+function recorder() {
+  const calls: string[] = [];
+  let release: ((arrived: boolean) => void) | undefined;
+  const engine: Engine = (placed, total) => {
+    calls.push(`build ${placed.length} ${total}`);
+    return {
+      run: (rate) => {
+        calls.push(`run ${rate}`);
+        return new Promise((resolve) => (release = resolve));
+      },
+      seek: (end) => void calls.push(`seek ${end}`),
+      pause: () => void calls.push('pause'),
+      kill: () => void calls.push('kill'),
+    };
+  };
+  return { engine, calls, arrive: () => release?.(true) };
+}
+
+const steps = (n = 2): Step[] => [
+  {
+    targets: Array.from({ length: n }, () => document.createElement('div')),
+    from: { opacity: 0, y: 8 },
+    to: { opacity: 1, y: 0 },
+    duration: 'score-segment',
+    easing: 'out',
+    stagger: 'score-stagger',
+  },
+  {
+    targets: [document.createElement('div')],
+    from: { draw: 0 },
+    to: { draw: 1 },
+    duration: 'course-leg',
+    easing: 'in-out',
+    with: true,
+  },
+];
+
+describe('tokens', () => {
+  test('the duration and easing lists match tokens.css exactly', () => {
+    const style = document.documentElement.style;
+    const names = Array.from({ length: style.length }, (_, i) => style.item(i));
+    const durations = names.filter((n) => n.startsWith('--duration-')).map((n) => n.slice(11));
+    const easings = names.filter((n) => n.startsWith('--ease-')).map((n) => n.slice(7));
+    expect([...durations].sort()).toEqual([...DURATIONS].sort());
+    expect([...easings].sort()).toEqual([...EASINGS].sort());
+  });
+
+  test('values are read from CSS, var() references followed', () => {
+    expect(duration('course-leg')).toBe(90);
+    expect(duration('toast-hold')).toBe(4000);
+    expect(easing('out').css).toBe('cubic-bezier(0.23, 1, 0.32, 1)');
+    expect(easing('hover').css).toBe('ease');
+    document.documentElement.style.setProperty('--duration-panel', 'var(--duration-dialog)');
+    expect(duration('panel')).toBe(220);
+  });
+
+  test('without a stylesheet: zero duration and a linear curve, never a guess', () => {
+    unload();
+    expect(duration('course-leg')).toBe(0);
+    expect(easing('out').css).toBe('linear');
+    unload = loadMotionTokens();
+  });
+
+  test('curves are exact at both ends and follow CSS', () => {
+    const out = easingFunction('cubic-bezier(0.23, 1, 0.32, 1)');
+    expect([out(0), out(1)]).toEqual([0, 1]);
+    expect(out(0.5)).toBeGreaterThan(0.9); // a strong ease-out
+    expect(cubicBezier(0.42, 0, 0.58, 1)(0.5)).toBeCloseTo(0.5, 6); // symmetric: half at half
+    expect(easingFunction('ease')(0.25)).toBeCloseTo(0.4085, 3); // CSS 'ease' at 25 %
+    expect(easingFunction('linear')(0.3)).toBe(0.3);
+  });
+});
+
+describe('number stepper', () => {
+  test('ends on the exact target where float arithmetic would not', () => {
+    expect(0.7 + (0.1 - 0.7) * 1).not.toBe(0.1);
+    expect(stepNumber(0.7, 0.1, 1)).toBe(0.1);
+    expect(stepNumber(0.7, 0.1, 0)).toBe(0.7);
+    expect(stepNumber(0.7, 0.1, 1.2)).toBe(0.1); // an overshooting curve still lands
+    expect(stepNumber(64, 32, 0.5)).toBe(48);
+  });
+
+  test('a Svelte Tween using it lands on the exact target', async () => {
+    const t = new Tween(1.1, { duration: duration('sector-open'), interpolate: interpolateNumber });
+    await t.set(0.2);
+    expect(t.current).toBe(0.2);
+  });
+});
+
+describe('sequencer', () => {
+  test('places steps in order: stagger, then the next step after the last target', () => {
+    const { placed, total } = place(steps(3));
+    expect(placed.map((p) => [p.start, p.duration])).toEqual([
+      [0, 120],
+      [50, 120],
+      [100, 120],
+      [0, 90], // `with`: starts with the step before
+    ]);
+    expect(total).toBe(220);
+  });
+
+  test('with reduced motion it jumps to the end and still completes', async () => {
+    setMedia(REDUCED, true);
+    expect(isReduced()).toBe(true);
+    const rec = recorder();
+    const done: string[] = [];
+    const seq = createSequencer(steps(), { engine: rec.engine, oncomplete: (d) => done.push(d) });
+    const playing = seq.play();
+    expect(done).toEqual([]); // completion is asynchronous, as it is with motion
+    expect(await playing).toBe(true);
+    await flush();
+    expect(done).toEqual(['forward']);
+    expect(rec.calls).toEqual(['build 3 170', 'seek end']);
+  });
+
+  test('skipping mid-sequence seeks to the end and completes once', async () => {
+    const rec = recorder();
+    const done: string[] = [];
+    const seq = createSequencer(steps(), {
+      engine: rec.engine,
+      reduced: () => false,
+      oncomplete: (d) => done.push(d),
+    });
+    const playing = seq.play();
+    seq.skip();
+    rec.arrive(); // the engine reports arrival late: it must not complete again
+    expect(await playing).toBe(false);
+    await flush();
+    expect(done).toEqual(['forward']);
+    expect(rec.calls).toEqual(['build 3 170', 'run 1', 'seek end']);
+  });
+
+  test('reverse runs back at the given speed; interrupt pauses without completing', async () => {
+    const rec = recorder();
+    const done: string[] = [];
+    const seq = createSequencer(steps(), {
+      engine: rec.engine,
+      reduced: () => false,
+      oncomplete: (d) => done.push(d),
+    });
+    const back = seq.reverse(2);
+    rec.arrive();
+    expect(await back).toBe(true);
+    void seq.play();
+    seq.interrupt();
+    rec.arrive();
+    await flush();
+    expect(done).toEqual(['reverse']);
+    expect(rec.calls.slice(1)).toEqual(['run -2', 'run 1', 'pause']);
+  });
+
+  test('is destroyed with its component, and never completes afterwards', () => {
+    const rec = recorder();
+    const view = render(SequencedRows, { engine: rec.engine });
+    expect(rec.calls).toEqual(['build 1 220', 'run 1']);
+    view.unmount();
+    flushSync();
+    expect(rec.calls.at(-1)).toBe('kill');
+  });
+});
+
+describe('transitions', () => {
+  const css = (config: { css?: (t: number, u: number) => string }, t: number) =>
+    config.css?.(t, 1 - t) ?? '';
+
+  test('enter with the token, ease-out, moving only transform and opacity', () => {
+    const node = document.createElement('div');
+    const r = rise(node, { duration: 'toast' });
+    expect(r.duration).toBe(240);
+    expect(r.easing?.(0.5)).toBeCloseTo(easing('out').fn(0.5), 9);
+    expect(css(r, 0)).toBe('opacity: 0; transform: translateY(100%)');
+    expect(css(r, 1)).toBe('opacity: 1; transform: translateY(0%)');
+    expect(css(grow(node, { duration: 'dialog' }), 0)).toBe('opacity: 0; transform: scale(0.97)');
+    expect(css(fade(node, { duration: 'count-swap' }), 0.5)).toBe('opacity: 0.5');
+  });
+
+  test('draw moves stroke-dashoffset only', () => {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    Object.assign(path, { getTotalLength: () => 39.2 });
+    expect(css(drawStroke(path as SVGGeometryElement, { duration: 'course-leg' }), 0.25)).toBe(
+      'stroke-dasharray: 40 40; stroke-dashoffset: 30',
+    );
+  });
+
+  test('under reduced motion every one is a short fade with no movement', () => {
+    setMedia(REDUCED, true);
+    const node = document.createElement('div');
+    for (const make of [rise, grow, fade]) {
+      const config = make(node, { duration: 'toast', delay: 'tooltip-delay' });
+      expect(config.duration).toBe(duration('reduced-fade'));
+      expect(config.delay).toBe(0);
+      expect(css(config, 0.5)).toBe('opacity: 0.5');
+    }
+  });
+});

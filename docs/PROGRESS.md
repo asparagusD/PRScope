@@ -148,7 +148,17 @@ Time: planned 8 / actual —
     - C9.4: enter and exit motion for tooltip, popover, dialog and toast.
     - C9.5: the C9.2 token sheet's Type rows overflow the lab at 360 px.
     - C10: below about 480 px a four-column TableRow leaves the via column under the 5-character floor; the sub-1024 layout is the list, so the explorer never draws it there.
-- [ ] C9.4 motion language
+- [x] C9.4 motion language.
+  - `docs/design/MOTION.md`: purpose (order, cause, connection), tokens and when each is used, what moves (transform, opacity, stroke-dashoffset; colours cross-fade), never animated, enter and exit, interruption, reduced motion, tool per job.
+  - `web/src/motion/`: tokens read from CSS; reactive reduced motion; Svelte transitions (`fade`, `rise`, `grow`, `drawStroke`); the sequencer (play, reverse at a speed, skip, interrupt, completion per run, destroyed with its component); the number stepper; the engine contract.
+  - ADR-0040: the explorer's engine is the Web Animations API, the site's a GSAP timeline (`web/site/src/motion/`), both held to one contract. GSAP core with a timeline measured 91,772 B minified (61 % of the 150 KB JS budget), so it stays out of the explorer; the motion module is 5,552 B.
+  - Dashed and dotted legs draw through a solid mask path, so the basis pattern never changes while a line draws (replaces the handoff's clip reveal).
+  - The C9.3 follow-up is done: tooltip, popover and dialog enter and exit by CSS (`@starting-style`), the toast by `rise`; neighbour tooltips show at once; reduced motion keeps a 100 ms fade without the scale.
+  - Found by the contract run in Chrome: `Animation.pause()` lands a frame late; the engine pins the time.
+  - **Follow-ups:**
+    - C9.5: run the lab's contract (`[data-contract]`) in `shots`, with and without reduced motion.
+    - C10.8: run the engine under the real explorer CSP.
+    - C10: check whether Popover, which places itself on `toggle`, shows a frame at its unplaced position as it enters (not checked); `beforetoggle` would place it first.
 - [ ] C9.5 lab + shots + design-language skill
 - [ ] C9.6 critique 1
 

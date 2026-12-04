@@ -2,6 +2,7 @@
   import VisuallyHidden from '$web/ui/VisuallyHidden.svelte';
   import ControlSheet from './ControlSheet.svelte';
   import MarkSheet from './MarkSheet.svelte';
+  import MotionSheet from './MotionSheet.svelte';
   import SurfaceSheet from './SurfaceSheet.svelte';
   import TokenSheet from './TokenSheet.svelte';
 
@@ -47,6 +48,7 @@
   <MarkSheet {worst} />
   <ControlSheet />
   <SurfaceSheet {worst} />
+  <MotionSheet />
   <nav class="data" aria-label="Lab data">
     <a href={dataHref('demo')} aria-current={worst ? undefined : 'page'}>Demo data</a>
     <a href={dataHref('worst')} aria-current={worst ? 'page' : undefined}>Worst case</a>
