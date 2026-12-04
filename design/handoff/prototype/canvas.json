@@ -1,0 +1,635 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-04T09:00:00Z"
+ },
+ "title": "Soundings system",
+ "launch": {
+  "view": "canvas",
+  "page": "system"
+ },
+ "pages": [
+  {
+   "id": "system",
+   "name": "System"
+  },
+  {
+   "id": "flow",
+   "name": "Explorer flow"
+  },
+  {
+   "id": "screens",
+   "name": "Explorer screens"
+  },
+  {
+   "id": "states",
+   "name": "Explorer states"
+  },
+  {
+   "id": "site",
+   "name": "Site"
+  },
+  {
+   "id": "comment",
+   "name": "Comment and social"
+  },
+  {
+   "id": "craft",
+   "name": "Details and motion"
+  }
+ ],
+ "boards": {
+  "T01-Tokens.dc.html": {
+   "x": 0,
+   "y": 300,
+   "w": 1440,
+   "h": 4286,
+   "title": "Tokens: colour, type, spacing, mark grammar, geometry, motion",
+   "page": "system"
+  },
+  "C01-Components-day.dc.html": {
+   "x": 1520,
+   "y": 300,
+   "w": 1440,
+   "h": 3938,
+   "title": "Components (Day), every state",
+   "page": "system"
+  },
+  "C02-Components-night.dc.html": {
+   "x": 3040,
+   "y": 300,
+   "w": 1440,
+   "h": 3938,
+   "title": "Components (Night), every state",
+   "page": "system"
+  },
+  "E01-Plot-calm.dc.html": {
+   "x": 0,
+   "y": 300,
+   "w": 1440,
+   "h": 900,
+   "title": "1 Plot, nothing selected (Day)",
+   "page": "flow",
+   "is_interactive": true
+  },
+  "E02-Plot-selected-3-hops.dc.html": {
+   "x": 1520,
+   "y": 300,
+   "w": 1440,
+   "h": 900,
+   "title": "2 Plot, 3-hop module selected (Day)",
+   "page": "flow",
+   "is_interactive": true
+  },
+  "E05-List-transitive.dc.html": {
+   "x": 3040,
+   "y": 300,
+   "w": 1440,
+   "h": 900,
+   "title": "5 List view, Transitive tab (Day)",
+   "page": "flow",
+   "is_interactive": true
+  },
+  "E06-Score.dc.html": {
+   "x": 4560,
+   "y": 300,
+   "w": 1440,
+   "h": 900,
+   "title": "6 Score panel (Day)",
+   "page": "flow",
+   "is_interactive": true
+  },
+  "E08a-Key-popover.dc.html": {
+   "x": 6080,
+   "y": 300,
+   "w": 1440,
+   "h": 900,
+   "title": "8a Key as a popover (Day)",
+   "page": "flow",
+   "is_interactive": true
+  },
+  "E08b-Key-reference.dc.html": {
+   "x": 7600,
+   "y": 300,
+   "w": 1440,
+   "h": 900,
+   "title": "8b Key reference page and cautions (Day)",
+   "page": "flow",
+   "is_interactive": true
+  },
+  "E01-Plot-calm-night.dc.html": {
+   "x": 0,
+   "y": 1560,
+   "w": 1440,
+   "h": 900,
+   "title": "1 Plot, nothing selected (Night)",
+   "page": "flow",
+   "is_interactive": true
+  },
+  "E02-Plot-selected-3-hops-night.dc.html": {
+   "x": 1520,
+   "y": 1560,
+   "w": 1440,
+   "h": 900,
+   "title": "2 Plot, selected (Night)",
+   "page": "flow"
+  },
+  "E05-List-transitive-night.dc.html": {
+   "x": 3040,
+   "y": 1560,
+   "w": 1440,
+   "h": 900,
+   "title": "5 List view (Night)",
+   "page": "flow"
+  },
+  "E06-Score-night.dc.html": {
+   "x": 4560,
+   "y": 1560,
+   "w": 1440,
+   "h": 900,
+   "title": "6 Score panel (Night)",
+   "page": "flow"
+  },
+  "E03-Plot-ring-focused.dc.html": {
+   "x": 0,
+   "y": 300,
+   "w": 1440,
+   "h": 900,
+   "title": "3 Plot, ring 2 focused from its label",
+   "page": "screens",
+   "is_interactive": true
+  },
+  "E04-Plot-tests-shown.dc.html": {
+   "x": 1520,
+   "y": 300,
+   "w": 1440,
+   "h": 900,
+   "title": "4 Plot with tests and a heuristic link",
+   "page": "screens"
+  },
+  "E07-Findings-and-tests.dc.html": {
+   "x": 3040,
+   "y": 300,
+   "w": 1440,
+   "h": 900,
+   "title": "7 Findings and test impact (PR #8 report)",
+   "page": "screens"
+  },
+  "E09-Large-2000-modules.dc.html": {
+   "x": 4560,
+   "y": 300,
+   "w": 1440,
+   "h": 900,
+   "title": "9 Large repository: 2,000 modules, pkg7 opened",
+   "page": "screens"
+  },
+  "E01-Plot-calm-1024.dc.html": {
+   "x": 0,
+   "y": 1560,
+   "w": 1024,
+   "h": 700,
+   "title": "1 Plot at 1024 x 700 (Day)",
+   "page": "screens"
+  },
+  "E02-Plot-selected-1024.dc.html": {
+   "x": 1104,
+   "y": 1560,
+   "w": 1024,
+   "h": 700,
+   "title": "2 Selected at 1024 x 700 (Day)",
+   "page": "screens"
+  },
+  "E01-Plot-calm-1024-night.dc.html": {
+   "x": 2208,
+   "y": 1560,
+   "w": 1024,
+   "h": 700,
+   "title": "1 Plot at 1024 x 700 (Night)",
+   "page": "screens"
+  },
+  "E02-Plot-selected-1024-night.dc.html": {
+   "x": 3312,
+   "y": 1560,
+   "w": 1024,
+   "h": 700,
+   "title": "2 Selected at 1024 x 700 (Night)",
+   "page": "screens"
+  },
+  "E10a-State-no-python-change.dc.html": {
+   "x": 0,
+   "y": 300,
+   "w": 1440,
+   "h": 900,
+   "title": "10a State: no Python source changes",
+   "page": "states"
+  },
+  "E10b-State-nothing-affected.dc.html": {
+   "x": 1520,
+   "y": 300,
+   "w": 1440,
+   "h": 900,
+   "title": "10b State: nothing affected",
+   "page": "states"
+  },
+  "E10c-State-parse-failure.dc.html": {
+   "x": 3040,
+   "y": 300,
+   "w": 1440,
+   "h": 900,
+   "title": "10c State: a changed file could not be parsed",
+   "page": "states"
+  },
+  "E10d-State-newer-version.dc.html": {
+   "x": 4560,
+   "y": 300,
+   "w": 1440,
+   "h": 900,
+   "title": "10d State: report from a newer version",
+   "page": "states"
+  },
+  "E10e-State-damaged-data.dc.html": {
+   "x": 6080,
+   "y": 300,
+   "w": 1440,
+   "h": 900,
+   "title": "10e State: damaged data",
+   "page": "states"
+  },
+  "E10f-Phone-390.dc.html": {
+   "x": 7600,
+   "y": 300,
+   "w": 390,
+   "h": 1699,
+   "title": "10f 390 wide: list first, plot second (Day)",
+   "page": "states"
+  },
+  "E10f-Phone-390-night.dc.html": {
+   "x": 8070,
+   "y": 300,
+   "w": 390,
+   "h": 1699,
+   "title": "10f 390 wide (Night)",
+   "page": "states"
+  },
+  "S01-Home-1440.dc.html": {
+   "x": 0,
+   "y": 300,
+   "w": 1440,
+   "h": 5056,
+   "title": "11 Home, 1440 (Day)",
+   "page": "site",
+   "is_interactive": true
+  },
+  "S01-Home-390.dc.html": {
+   "x": 1520,
+   "y": 300,
+   "w": 390,
+   "h": 5586,
+   "title": "11 Home, 390",
+   "page": "site"
+  },
+  "S01-Home-1440-night.dc.html": {
+   "x": 1990,
+   "y": 300,
+   "w": 1440,
+   "h": 5056,
+   "title": "11 Home, 1440 (Night)",
+   "page": "site"
+  },
+  "S02-Docs-1440.dc.html": {
+   "x": 3510,
+   "y": 300,
+   "w": 1440,
+   "h": 1432,
+   "title": "12 Docs page template, 1440",
+   "page": "site",
+   "is_interactive": true
+  },
+  "S02-Docs-390.dc.html": {
+   "x": 5030,
+   "y": 300,
+   "w": 390,
+   "h": 1860,
+   "title": "12 Docs page template, 390",
+   "page": "site"
+  },
+  "S03-Demo-1440.dc.html": {
+   "x": 5500,
+   "y": 300,
+   "w": 1440,
+   "h": 1138,
+   "title": "13 Demo page, 1440",
+   "page": "site",
+   "is_interactive": true
+  },
+  "S03-Demo-390.dc.html": {
+   "x": 7020,
+   "y": 300,
+   "w": 390,
+   "h": 2043,
+   "title": "13 Demo page, 390",
+   "page": "site"
+  },
+  "D01-Details.dc.html": {
+   "x": 0,
+   "y": 300,
+   "w": 1440,
+   "h": 7477,
+   "title": "Details: every edge, pattern and mark at 400 % with measurements",
+   "page": "craft"
+  },
+  "D02-Motion.dc.html": {
+   "x": 1520,
+   "y": 300,
+   "w": 1440,
+   "h": 4743,
+   "title": "Motion: eight storyboards with milliseconds, easing and reduced motion",
+   "page": "craft"
+  },
+  "M01-Comment-layout.dc.html": {
+   "x": 0,
+   "y": 300,
+   "w": 1440,
+   "h": 1566,
+   "title": "Markdown comment layout in a neutral frame",
+   "page": "comment"
+  },
+  "X01-Social-1280x640.dc.html": {
+   "x": 1520,
+   "y": 300,
+   "w": 1280,
+   "h": 640,
+   "title": "Social and README image, 1280 x 640",
+   "page": "comment"
+  },
+  "Main.dc.html": {
+   "x": -1600,
+   "y": 300,
+   "w": 1440,
+   "h": 2125,
+   "title": "Contents: every artboard",
+   "page": "system",
+   "is_interactive": true
+  },
+  "E10g-State-loading.dc.html": {
+   "x": 8540,
+   "y": 300,
+   "w": 1440,
+   "h": 900,
+   "title": "10g State: reading the report (loading)",
+   "page": "states"
+  },
+  "E11-Stress-150-1024.dc.html": {
+   "x": 4416,
+   "y": 1560,
+   "w": 1024,
+   "h": 700,
+   "title": "11 150-module stress report at 1024 x 700 (Day)",
+   "page": "screens"
+  },
+  "E11-Stress-150-1024-night.dc.html": {
+   "x": 5520,
+   "y": 1560,
+   "w": 1024,
+   "h": 700,
+   "title": "11 150-module stress report at 1024 x 700 (Night)",
+   "page": "screens"
+  },
+  "Q01-Legibility.dc.html": {
+   "x": 4560,
+   "y": 300,
+   "w": 1440,
+   "h": 1906,
+   "title": "Legibility: line styles in greyscale, contrast, colour removed (CD1.4)",
+   "page": "system"
+  },
+  "C03-States-completion.dc.html": {
+   "x": 6080,
+   "y": 300,
+   "w": 1440,
+   "h": 1502,
+   "title": "Component states the sheets left out (CD1.4)",
+   "page": "system"
+  },
+  "S04-Not-found-1440.dc.html": {
+   "x": 7490,
+   "y": 300,
+   "w": 1440,
+   "h": 900,
+   "title": "14 Site error page: not found, 1440",
+   "page": "site"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "T01-Tokens.dc.html",
+  "C01-Components-day.dc.html",
+  "C02-Components-night.dc.html",
+  "E01-Plot-calm.dc.html",
+  "E02-Plot-selected-3-hops.dc.html",
+  "E05-List-transitive.dc.html",
+  "E06-Score.dc.html",
+  "E08a-Key-popover.dc.html",
+  "E08b-Key-reference.dc.html",
+  "E01-Plot-calm-night.dc.html",
+  "E02-Plot-selected-3-hops-night.dc.html",
+  "E05-List-transitive-night.dc.html",
+  "E06-Score-night.dc.html",
+  "E03-Plot-ring-focused.dc.html",
+  "E04-Plot-tests-shown.dc.html",
+  "E07-Findings-and-tests.dc.html",
+  "E09-Large-2000-modules.dc.html",
+  "E01-Plot-calm-1024.dc.html",
+  "E02-Plot-selected-1024.dc.html",
+  "E01-Plot-calm-1024-night.dc.html",
+  "E02-Plot-selected-1024-night.dc.html",
+  "E10a-State-no-python-change.dc.html",
+  "E10b-State-nothing-affected.dc.html",
+  "E10c-State-parse-failure.dc.html",
+  "E10d-State-newer-version.dc.html",
+  "E10e-State-damaged-data.dc.html",
+  "E10f-Phone-390.dc.html",
+  "E10f-Phone-390-night.dc.html",
+  "S01-Home-1440.dc.html",
+  "S01-Home-390.dc.html",
+  "S01-Home-1440-night.dc.html",
+  "S02-Docs-1440.dc.html",
+  "S02-Docs-390.dc.html",
+  "S03-Demo-1440.dc.html",
+  "S03-Demo-390.dc.html",
+  "D01-Details.dc.html",
+  "D02-Motion.dc.html",
+  "M01-Comment-layout.dc.html",
+  "X01-Social-1280x640.dc.html",
+  "E10g-State-loading.dc.html",
+  "E11-Stress-150-1024.dc.html",
+  "E11-Stress-150-1024-night.dc.html",
+  "Q01-Legibility.dc.html",
+  "C03-States-completion.dc.html",
+  "S04-Not-found-1440.dc.html"
+ ],
+ "notes": {
+  "Systemtokensandcomponents": {
+   "x": 0,
+   "y": 60,
+   "text": "System: tokens and components",
+   "kind": "title1",
+   "maxW": 7520,
+   "page": "system"
+  },
+  "ExplorerthemainflowPlotselectListSco": {
+   "x": 0,
+   "y": 60,
+   "text": "Explorer: the main flow (Plot, select, List, Score, Key)",
+   "kind": "title1",
+   "maxW": 9040,
+   "page": "flow"
+  },
+  "ExplorerNighttheme": {
+   "x": 0,
+   "y": 1320,
+   "text": "Explorer: Night theme",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "flow"
+  },
+  "Explorerringfocustestsfindingslarger": {
+   "x": 0,
+   "y": 60,
+   "text": "Explorer: ring focus, tests, findings, large repository",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "screens"
+  },
+  "Explorerat1024x700": {
+   "x": 0,
+   "y": 1320,
+   "text": "Explorer at 1024 x 700, and the 150-module stress report",
+   "kind": "title1",
+   "maxW": 6544,
+   "page": "screens"
+  },
+  "Explorerstates": {
+   "x": 0,
+   "y": 60,
+   "text": "Explorer: states",
+   "kind": "title1",
+   "maxW": 9980,
+   "page": "states"
+  },
+  "Sitehomedocsdemo": {
+   "x": 0,
+   "y": 60,
+   "text": "Site: home, docs, demo",
+   "kind": "title1",
+   "maxW": 8930,
+   "page": "site"
+  },
+  "CraftdetailsandmotionCD13": {
+   "x": 0,
+   "y": 60,
+   "text": "Craft: details and motion (CD1.3)",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "craft"
+  },
+  "Pullrequestcommentandsocialimage": {
+   "x": 0,
+   "y": 60,
+   "text": "Pull-request comment and social image",
+   "kind": "title1",
+   "maxW": 2800,
+   "page": "comment"
+  },
+  "flowNote": {
+   "x": 0,
+   "y": -900,
+   "page": "flow",
+   "w": 520,
+   "size": "m",
+   "text": "Play the flow from artboard 1: select reporting/graph.py on the plot (outer ring, left) → Show in list → Explain the score → Key. Ring numeral 2 on artboard 1 opens the ring focus. All data: PRScope commit 3541022 (report.json), except 7 (PR #8), 9 (large_synthetic 2000) and 10a-c (fixtures)."
+  },
+  "cd14flowLabels": {
+   "x": 0,
+   "y": 2560,
+   "page": "flow",
+   "w": 520,
+   "size": "m",
+   "text": "CD1.4 open (E01 to E05): ring labels such as “1 hop 29” now paint above the nodes but still touch the nodes that fall at north. Rule for C10: keep a 7° gutter at north where no node is placed, as E11 does. Not redrawn here: node positions come from the C10 layout code."
+  },
+  "cd14flowLegs": {
+   "x": 600,
+   "y": 2560,
+   "page": "flow",
+   "w": 520,
+   "size": "m",
+   "text": "CD1.4 open (E02): “model/report_schema.py” is crossed by the 3–2 leg. C10’s label placer must test labels against legs, not only against nodes."
+  },
+  "cd14screensE04": {
+   "x": 1520,
+   "y": 2360,
+   "page": "screens",
+   "w": 520,
+   "size": "m",
+   "text": "CD1.4 open (E04): “name match, no import” sits on a test square, and some test names sit on ring rules. C10 label placer."
+  },
+  "cd14screensE11": {
+   "x": 4416,
+   "y": 2360,
+   "page": "screens",
+   "w": 520,
+   "size": "m",
+   "text": "CD1.4 (E11): at 150 modules the plot names no module; names come from the List, search and focus. Ring 3 holds 66 nodes with 2.9 px between them. Above about 80 nodes per ring at 1024 they would touch, so C10.2 sets the aggregation threshold (ADR-0014) by measurement. At 1024 the side column scrolls and the limits are printed in it in full, never collapsed."
+  },
+  "cd14screensE07": {
+   "x": 3040,
+   "y": 2360,
+   "page": "screens",
+   "w": 520,
+   "size": "m",
+   "text": "CD1.4 open (E07): src/prscope/analysis/test_impact.py is a test only by its file name (the report’s role); the row now says so. Whether the role should need a tests/ path is a product follow-up. “Python 3.15.2” is copied from the PR #8 report and was not re-checked."
+  },
+  "cd14statesPhone": {
+   "x": 7600,
+   "y": 2100,
+   "page": "states",
+   "w": 520,
+   "size": "m",
+   "text": "CD1.4 open (E10f): on the 390 plot the ring labels nearly touch, and nodes are 8 px against a 44 px touch size. The phone shows the list first; plot nodes need a 44 px hit area, or the phone plot is view-only. Decide in C10."
+  },
+  "cd14statesError": {
+   "x": 6080,
+   "y": 1320,
+   "page": "states",
+   "w": 520,
+   "size": "m",
+   "text": "CD1.4 (E10e): the message quotes report content (found “three”). It is escaped and cut to 80 characters (HC2)."
+  },
+  "cd14site": {
+   "x": 0,
+   "y": 5500,
+   "page": "site",
+   "w": 520,
+   "size": "m",
+   "text": "CD1.4 open (S01, S02, S03): the simple-workflow snippet is an excerpt under a Copy button, so copying it gives a workflow that never comments: Copy must copy the whole examples/simple/prscope.yml, or become “Open the full file”. The hero’s framed title block beside the framed plot makes two frames compete: revisit in C12. S02 keeps the common docs layout on purpose (a Read surface). S03 shows two Day/Night toggles: the demo embed hides its own."
+  },
+  "cd14system": {
+   "x": 4560,
+   "y": 2300,
+   "page": "system",
+   "w": 520,
+   "size": "m",
+   "text": "CD1.4 open (C01, E06): the level mark’s cells are squares, the test shape, and read a little like a signal meter; candidate for C9: three short bars. Score segments are numbered by factor and ordered by contribution, so the order differs between reports by design. Limitation lines still show raw codes such as (roots-suspect): a C8 copy follow-up."
+  },
+  "cd14craft": {
+   "x": 3040,
+   "y": 300,
+   "page": "craft",
+   "w": 520,
+   "size": "m",
+   "text": "CD1.4 (D02): storyboard 1, the sounding, is retired; the plot paints complete with one 200 ms fade. Storyboard 8 sets the site’s step plots ring by ring, once, on scroll, never as a sweep. Course legs are revealed with a clip, never with stroke-dashoffset, so a dashed leg is never drawn solid."
+  }
+ },
+ "designSystems": []
+}
