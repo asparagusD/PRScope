@@ -17,6 +17,7 @@ build/
 # Node
 node_modules/
 web/dist/
+web/site/.astro/
 
 # Design study screenshots (third-party material, never published)
 design/references/

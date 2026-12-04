@@ -1,0 +1,19 @@
+/* Element defaults only. Tokens and the two theme tables arrive in C9.2 (ADR-0035);
+   nothing here may carry a colour, size, radius or duration. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}

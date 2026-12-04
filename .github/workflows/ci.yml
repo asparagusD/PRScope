@@ -35,6 +35,8 @@ jobs:
       UV_PYTHON: ${{ matrix.python }}
       UV_PYTHON_DOWNLOADS: never
       HYPOTHESIS_PROFILE: prscope-ci
+      # The web job below runs the web checks once; `dev.py verify` prints that it skipped them.
+      PRSCOPE_SKIP_WEB: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -63,3 +65,33 @@ jobs:
 
       - name: Standard checks
         run: python tools/dev.py verify
+
+  # The web workspace (web/): ESLint and Prettier, svelte-check and astro check, Vitest, the
+  # one-file explorer build and its budgets (ADR-0013). Same hostile-input rules as above; npm
+  # runs no install scripts and nothing is cached, so a pull request cannot seed a later run.
+  web:
+    name: web (ubuntu-latest, Node from web/.nvmrc)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ASTRO_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: web/.nvmrc
+          package-manager-cache: false
+
+      - name: Tool versions
+        run: |
+          node --version
+          npm --version
+
+      - name: Install the locked web dependencies
+        run: npm ci --prefix web --ignore-scripts --no-fund --no-audit
+
+      - name: Web checks
+        run: npm --prefix web run verify

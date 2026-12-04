@@ -1,0 +1,5 @@
+{
+  "$comment": "Source text for tests/lint-rules.test.ts. Kept as data so the repo graph does not read these imports as real ones.",
+  "gsap": "import { gsap } from 'gsap';\nexport const g = gsap;\n",
+  "react": "import { useState } from 'react';\nexport const s = useState;\n"
+}

@@ -94,12 +94,37 @@ def _verify_steps(uv: str) -> list[tuple[str, list[str]]]:
     ]
 
 
+WEB_SKIP_ENV = "PRSCOPE_SKIP_WEB"
+
+
+def _web_step(npm: str) -> tuple[str, list[str]] | None:
+    """The web workspace's own verify (lint, check, test, build, explorer budget).
+
+    None when PRSCOPE_SKIP_WEB=1: CI's Python matrix sets it because the separate web job
+    runs the same command; verify then says so instead of skipping silently.
+    """
+    if os.environ.get(WEB_SKIP_ENV) == "1":
+        return None
+    return ("web", [npm, "--prefix", str(ROOT / "web"), "run", "verify"])
+
+
 def verify() -> int:
     uv = shutil.which("uv")
     if uv is None:
         print("verify FAIL: `uv` is not on PATH (https://docs.astral.sh/uv/)")
         return 2
     steps = _verify_steps(uv)
+    npm = shutil.which("npm") or "npm"
+    web = _web_step(npm)
+    if web is None:
+        print(f"verify: web checks skipped ({WEB_SKIP_ENV}=1); the CI web job runs them")
+    elif not (ROOT / "web" / "node_modules").is_dir():
+        print(
+            "verify FAIL: web/node_modules is missing; run `npm ci --prefix web --ignore-scripts`"
+        )
+        return 2
+    else:
+        steps.append(web)
     for number, (name, command) in enumerate(steps, start=1):
         print(f"--- verify {number}/{len(steps)}: {name}", flush=True)
         code = subprocess.call(command, cwd=ROOT)

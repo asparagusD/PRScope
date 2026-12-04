@@ -220,7 +220,7 @@
     {
       "id": ".github/workflows/ci.yml",
       "layer": "actions",
-      "purpose": "CI: tools/dev.py verify on ubuntu and windows with Python 3.11 and 3.15; read-only token, SHA-pinned actions, uv cache saved only on push"
+      "purpose": "CI: tools/dev.py verify on ubuntu and windows with Python 3.11 and 3.15 (web checks skipped there), plus a web job running npm ci --ignore-scripts and the web verify on Node from web/.nvmrc; read-only token, SHA-pinned actions, uv cache saved only on push"
     },
     {
       "id": ".github/workflows/dogfood-publish.yml",
@@ -1016,6 +1016,11 @@
       "id": "docs/adr/ADR-0036-critique-zero-claims-and-costume.md",
       "layer": "docs",
       "purpose": "ADR: CD1.4 critique decisions; limitations printed at every width, basis chips count every drawn line, the first-paint sounding and neatline ticks retired, outlined hop badges"
+    },
+    {
+      "id": "docs/adr/ADR-0037-native-ui-primitives.md",
+      "layer": "docs",
+      "purpose": "ADR: accessible primitives on native dialog, the Popover API and the ARIA tabs pattern, no headless library (bits-ui and melt measured over the explorer's JS budget); the singlefile spike result"
     },
     {
       "id": "docs/architecture/ARCHITECTURE.md",
@@ -3322,6 +3327,20 @@
       ]
     },
     {
+      "id": "tests/tools/test_dev_web_step.py",
+      "layer": "tests",
+      "purpose": "Tests that dev.py verify runs the web workspace verify unless PRSCOPE_SKIP_WEB=1 exactly",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "importlib.util",
+        "pathlib",
+        "pytest",
+        "sys",
+        "types"
+      ]
+    },
+    {
       "id": "tests/tools/test_repo_graph_check.py",
       "layer": "tests",
       "purpose": "Tests for the repo-graph check: a rule is reported dead only once its top-level directory has files",
@@ -3333,6 +3352,21 @@
         "pathlib",
         "sys",
         "types"
+      ]
+    },
+    {
+      "id": "tests/tools/test_repo_graph_web.py",
+      "layer": "tests",
+      "purpose": "Repo-graph tests for the web workspace: .svelte module and instance scripts, Astro frontmatter with CRLF and the site alias, the plot, ui, site and GSAP rules",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "importlib.util",
+        "json",
+        "pathlib",
+        "sys",
+        "types",
+        "typing"
       ]
     },
     {
@@ -4230,7 +4264,7 @@
     {
       "id": "tools/dev.py",
       "layer": "tools",
-      "purpose": "Standard-library task runner: graph, graph-query, graph-check, static-only and verify (ruff, format, mypy, pytest, static-only, graph-check); goldens --update through uv run",
+      "purpose": "Standard-library task runner: graph, graph-query, graph-check, static-only, workflows and verify (ruff, format, mypy, pytest, static-only, graph-check, workflows, then the web workspace verify unless PRSCOPE_SKIP_WEB=1); goldens --update through uv run",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -4385,6 +4419,217 @@
       "id": "uv.lock",
       "layer": "meta",
       "purpose": "Generated uv lockfile pinning the dev dependency group with hashes and the exclude-newer cutoff"
+    },
+    {
+      "id": "web/.npmrc",
+      "layer": "web",
+      "purpose": "npm settings for the web workspace: exact saves, no fund or audit chatter"
+    },
+    {
+      "id": "web/.nvmrc",
+      "layer": "web",
+      "purpose": "Node version for the web workspace and the CI web job (24.22.3, the newest 24.x at least two weeks old)"
+    },
+    {
+      "id": "web/.prettierignore",
+      "layer": "web",
+      "purpose": "Paths Prettier skips in the web workspace (build output, generated Astro types, the lockfile)"
+    },
+    {
+      "id": "web/.prettierrc.json",
+      "layer": "web",
+      "purpose": "Prettier settings for the web workspace with the Svelte and Astro plugins"
+    },
+    {
+      "id": "web/eslint.config.js",
+      "layer": "web",
+      "purpose": "ESLint flat config: TypeScript strict, Svelte 5 and Astro rules, a ban on fetch, XMLHttpRequest, WebSocket, EventSource and sendBeacon everywhere in web/, GSAP only under web/site, React only in the site demos island",
+      "modules": [
+        "@eslint/js",
+        "eslint",
+        "eslint-plugin-astro",
+        "eslint-plugin-svelte",
+        "globals",
+        "typescript-eslint"
+      ]
+    },
+    {
+      "id": "web/explorer.html",
+      "layer": "web",
+      "purpose": "HTML entry for the one-file explorer build; mounts src/explorer/main.ts"
+    },
+    {
+      "id": "web/lab/Lab.svelte",
+      "layer": "web",
+      "purpose": "Soundings lab page; C9.5 fills it with tokens, marks and every primitive in every state"
+    },
+    {
+      "id": "web/lab/index.html",
+      "layer": "web",
+      "purpose": "HTML entry for the dev-only Soundings lab (never built for release)"
+    },
+    {
+      "id": "web/lab/main.ts",
+      "layer": "web",
+      "purpose": "Mounts the Soundings lab with the shared base styles",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/package-lock.json",
+      "layer": "web",
+      "purpose": "npm lockfile for the web workspace; CI installs from it with npm ci --ignore-scripts"
+    },
+    {
+      "id": "web/package.json",
+      "layer": "web",
+      "purpose": "The web workspace manifest: exact versions of Svelte 5, Vite 8, Astro 7, the test, lint and format tools, GSAP core (site only) and the singlefile plugin; scripts dev, build, check, test, lint and verify"
+    },
+    {
+      "id": "web/scripts/astro.mjs",
+      "layer": "web",
+      "purpose": "Runs the Astro CLI on web/site with ASTRO_TELEMETRY_DISABLED=1, the same on every OS",
+      "modules": [
+        "node:child_process",
+        "node:url"
+      ]
+    },
+    {
+      "id": "web/scripts/check-explorer.mjs",
+      "layer": "web",
+      "purpose": "Checks the built explorer: one self-contained file, no GSAP, JS and CSS inside the ADR-0013 byte budgets",
+      "modules": [
+        "node:fs",
+        "node:url"
+      ]
+    },
+    {
+      "id": "web/site/astro.config.mjs",
+      "layer": "web",
+      "purpose": "Astro config for the site: static output, the Svelte integration, the $web alias, dev toolbar off",
+      "modules": [
+        "@astrojs/svelte",
+        "astro",
+        "node:url"
+      ]
+    },
+    {
+      "id": "web/site/src/pages/index.astro",
+      "layer": "web",
+      "purpose": "Site home placeholder that imports shared styles and a shared component through $web, so a broken alias fails the build; C11 builds the site"
+    },
+    {
+      "id": "web/site/svelte.config.js",
+      "layer": "web",
+      "purpose": "Re-exports the workspace Svelte config where Astro's Svelte integration looks for it"
+    },
+    {
+      "id": "web/site/tsconfig.json",
+      "layer": "web",
+      "purpose": "Astro strictest TypeScript for the site, with the $web alias to the shared code"
+    },
+    {
+      "id": "web/src/explorer/App.svelte",
+      "layer": "web",
+      "purpose": "Explorer root component, a stub until C10"
+    },
+    {
+      "id": "web/src/explorer/main.ts",
+      "layer": "web",
+      "purpose": "Explorer entry: mounts App.svelte with the shared base styles",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/motion/README.md",
+      "layer": "web",
+      "purpose": "Contract for the shared motion code: Svelte and CSS motion in the explorer, GSAP only on the site, reduced motion"
+    },
+    {
+      "id": "web/src/plot/README.md",
+      "layer": "web",
+      "purpose": "Contract for the plot layer: SVG from report data, deterministic layout, imports only styles, ui and motion"
+    },
+    {
+      "id": "web/src/styles/base.css",
+      "layer": "web",
+      "purpose": "Element defaults with no design values; tokens and themes arrive in C9.2"
+    },
+    {
+      "id": "web/src/ui/VisuallyHidden.svelte",
+      "layer": "web",
+      "purpose": "Primitive: text for assistive technology only, clipped out of view",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/VisuallyHidden.test.ts",
+      "layer": "web",
+      "purpose": "Component test: VisuallyHidden renders its text inside the clipped span",
+      "modules": [
+        "@testing-library/svelte",
+        "svelte",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/svelte.config.js",
+      "layer": "web",
+      "purpose": "Svelte compiler settings shared by Vite, Astro and ESLint: vitePreprocess and runes mode everywhere",
+      "modules": [
+        "@sveltejs/vite-plugin-svelte"
+      ]
+    },
+    {
+      "id": "web/tests/fixtures/import-probes.json",
+      "layer": "web",
+      "purpose": "Source text of GSAP and React imports for tests/lint-rules.test.ts, kept as data so the repo graph does not read them as real imports"
+    },
+    {
+      "id": "web/tests/lint-rules.test.ts",
+      "layer": "web",
+      "purpose": "Proves the ESLint project rules fire: every network call in src, site and scripts, GSAP outside the site, React outside the demos island",
+      "modules": [
+        "eslint",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/tests/setup.ts",
+      "layer": "web",
+      "purpose": "Vitest setup: the jest-dom matchers",
+      "modules": [
+        "@testing-library/jest-dom"
+      ]
+    },
+    {
+      "id": "web/tsconfig.json",
+      "layer": "web",
+      "purpose": "Strict TypeScript for the Svelte side (src, lab, tests, scripts) and the $web alias to web/src"
+    },
+    {
+      "id": "web/vite.config.ts",
+      "layer": "web",
+      "purpose": "Vite config for the dev lab and Vitest (jsdom, browser conditions, the $web alias)",
+      "modules": [
+        "@sveltejs/vite-plugin-svelte",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/vite.explorer.config.ts",
+      "layer": "web",
+      "purpose": "Vite build of the explorer into one self-contained dist/explorer/explorer.html with vite-plugin-singlefile (ADR-0013)",
+      "modules": [
+        "@sveltejs/vite-plugin-svelte",
+        "node:url",
+        "vite",
+        "vite-plugin-singlefile"
+      ]
     }
   ],
   "edges": [
@@ -7779,6 +8024,31 @@
       "kind": "path-ref"
     },
     {
+      "from": "tests/tools/test_repo_graph_check.py",
+      "to": "web/package.json",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/tools/test_repo_graph_web.py",
+      "to": "web/site/src/pages/index.astro",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/tools/test_repo_graph_web.py",
+      "to": "web/site/tsconfig.json",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/tools/test_repo_graph_web.py",
+      "to": "web/src/explorer/App.svelte",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/tools/test_repo_graph_web.py",
+      "to": "web/tsconfig.json",
+      "kind": "path-ref"
+    },
+    {
       "from": "tests/tools/test_workflow_rules.py",
       "to": "actions/analyze/action.yml",
       "kind": "path-ref"
@@ -9587,6 +9857,66 @@
       "from": "tools/workflow_rules.py",
       "to": ".github/workflows/dogfood.yml",
       "kind": "path-ref"
+    },
+    {
+      "from": "web/eslint.config.js",
+      "to": "web/svelte.config.js",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
+      "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/main.ts",
+      "to": "web/lab/Lab.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/main.ts",
+      "to": "web/src/styles/base.css",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "web/src/styles/base.css",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/svelte.config.js",
+      "to": "web/svelte.config.js",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/App.svelte",
+      "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/main.ts",
+      "to": "web/src/explorer/App.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/main.ts",
+      "to": "web/src/styles/base.css",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/VisuallyHidden.test.ts",
+      "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/tests/lint-rules.test.ts",
+      "to": "web/tests/fixtures/import-probes.json",
+      "kind": "js"
     }
   ]
 }

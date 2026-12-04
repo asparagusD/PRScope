@@ -44,10 +44,21 @@
       "forbid_paths": ["web/site/**"]
     },
     {
+      "name": "ui is independent of the plot and the explorer",
+      "from": ["web/src/ui/**"],
+      "forbid_paths": ["web/src/plot/**", "web/src/explorer/**"]
+    },
+    {
       "name": "React only inside the site demos island",
       "from": ["**"],
       "except_from": ["web/site/src/demos/**"],
       "forbid_modules": ["react", "react-dom"]
+    },
+    {
+      "name": "GSAP only on the site (ADR-0013)",
+      "from": ["**"],
+      "except_from": ["web/site/**"],
+      "forbid_modules": ["gsap"]
     }
   ]
 }

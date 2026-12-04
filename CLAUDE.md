@@ -159,6 +159,10 @@ Notes:
 Use them whenever they give better evidence than memory. Details are in docs/MCP.md.
 - Library or tool API and configuration → context7 (say which version)
 - Svelte docs and `svelte-autofixer` before and after any .svelte file → svelte
+  - `list-sections` first, then `get-documentation` for every section whose use_cases fit the task;
+  - `svelte-autofixer` on all Svelte code, repeated until it returns no issues or suggestions;
+  - `playground-link` never for code written to this repository.
+  - Svelte 5 runes only; run svelte-autofixer on every .svelte file before committing.
 - Astro config, islands, static output → astro-docs
 - Claude Code skills, hooks, subagents, MCP, settings → claude-code-docs
 - PR, comment, workflow run or log state → github (read-only)
