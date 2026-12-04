@@ -186,6 +186,11 @@ describe('the basis grammar is pattern, not colour', () => {
     expect(resolve(root, '--basis-not-analysed-fill')).toMatch(/^hatch /);
   });
 
+  test('the underline hatch strip is drawn at 1.5 px, so it renders at 3:1 or more (C9.6b)', () => {
+    // At the node's 0.75 px the 3 px strip measured 1.76:1 (Day) and 1.99:1 (Night) in Chrome.
+    expect(resolve(root, '--strip-hatch-line')).toBe('1.5px');
+  });
+
   test('the focus ring is solid ink, never dashed and never magenta', () => {
     expect(root.get('--focus-style')).toBe('solid');
     for (const name of ['day', 'night'] as const) {

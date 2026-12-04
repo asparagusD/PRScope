@@ -36,9 +36,12 @@
     stroke: var(--basis-not-analysed-stroke);
   }
 
-  .node line,
-  .strip line {
+  .node line {
     stroke-width: var(--node-hatch-line);
+  }
+
+  .strip line {
+    stroke-width: var(--strip-hatch-line);
   }
 
   .place line {

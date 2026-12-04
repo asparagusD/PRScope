@@ -253,6 +253,8 @@
   --node-hatch-pitch: var(--p-hatch-node-pitch);
   --node-hatch-line: var(--p-hatch-node-line);
   --strip-hatch-pitch: var(--p-underline-hatch-strip);
+  /* 1.5 px, not the node's 0.75 px: in a 3 px strip the thin line rendered at 1.8:1 (C9.6b). */
+  --strip-hatch-line: var(--border-strong);
 
   /* ---- Component states (C01, C02, C03). Hover is d2, press d1; rows hover d3. ---- */
   --control-fill: var(--p-ground);
