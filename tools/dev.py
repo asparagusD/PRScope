@@ -6,6 +6,7 @@ Usage: python tools/dev.py <task> [args...]
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import sys
@@ -26,6 +27,37 @@ TASKS: dict[str, tuple[str, str]] = {
     ),
 }
 VERIFY_ABOUT = "run every standard check in order, stopping at the first failure"
+WORKFLOWS_ABOUT = "workflow rules, actionlint and zizmor (offline) over workflows and actions"
+# No GitHub token ever reaches the linters (ADR-0031): zizmor would go online with one.
+_TOKENS = ("GITHUB_TOKEN", "GH_TOKEN", "ZIZMOR_GITHUB_TOKEN")
+
+
+def workflows() -> int:
+    """actions-security 9: every workflow and action file, every check, no finding."""
+    uv = shutil.which("uv")
+    if uv is None:
+        print("workflows FAIL: `uv` is not on PATH")
+        return 2
+    env = {k: v for k, v in os.environ.items() if k not in _TOKENS}
+    workflow_files = sorted(str(p) for p in (ROOT / ".github" / "workflows").glob("*.yml"))
+    workflow_files += sorted(str(p) for p in (ROOT / "examples").rglob("*.yml"))
+    audited = [str(ROOT / ".github" / "workflows"), str(ROOT / "actions")]
+    if (ROOT / "examples").is_dir():
+        audited.append(str(ROOT / "examples"))
+    steps = [
+        ("workflow rules", [sys.executable, str(ROOT / "tools" / "workflow_rules.py")]),
+        ("actionlint", [sys.executable, str(ROOT / "tools" / "actionlint.py"), *workflow_files]),
+        ("zizmor", [uv, "run", "--locked", "zizmor", "--offline", *audited]),
+    ]
+    for name, command in steps:
+        code = subprocess.call(command, cwd=ROOT, env=env)
+        if code != 0:
+            print(f"workflows FAIL at {name}, exit code {code}")
+            return 1
+    print(f"workflows OK: {len(steps)} checks")
+    return 0
+
+
 GOLDENS_ABOUT = "rewrite golden files deliberately: goldens --update <case>... (via uv run)"
 
 
@@ -39,6 +71,7 @@ def _verify_steps(uv: str) -> list[tuple[str, list[str]]]:
         ("pytest", [*tool, "pytest", "-q"]),
         ("static-only", [sys.executable, str(ROOT / TASKS["static-only"][0])]),
         ("graph-check", [sys.executable, str(ROOT / TASKS["graph-check"][0])]),
+        ("workflows", [sys.executable, str(ROOT / "tools" / "dev.py"), "workflows"]),
     ]
 
 
@@ -60,7 +93,7 @@ def verify() -> int:
 
 
 def main(argv: list[str]) -> int:
-    known = (*TASKS, "verify", "goldens")
+    known = (*TASKS, "verify", "goldens", "workflows")
     if not argv or argv[0] in ("-h", "--help", "help") or argv[0] not in known:
         print((__doc__ or "").strip())
         print("\nTasks:")
@@ -68,9 +101,12 @@ def main(argv: list[str]) -> int:
             print(f"  {name:<12} {about}")
         print(f"  {'verify':<12} {VERIFY_ABOUT}")
         print(f"  {'goldens':<12} {GOLDENS_ABOUT}")
+        print(f"  {'workflows':<12} {WORKFLOWS_ABOUT}")
         return 0 if argv and argv[0] in ("-h", "--help", "help") else 2
     if argv[0] == "verify":
         return verify()
+    if argv[0] == "workflows":
+        return workflows()
     if argv[0] == "goldens":
         uv = shutil.which("uv")
         if uv is None:

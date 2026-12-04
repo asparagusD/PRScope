@@ -1,0 +1,76 @@
+# PRScope publish: the privileged half (ADR-0012, ADR-0017, THREAT_MODEL.md §5). Use it in a
+# workflow triggered by `workflow_run` of the analyze workflow, with only
+# `permissions: actions: read, pull-requests: write`.
+#
+# - Nothing is checked out: no pull-request code, and no repository code at all.
+# - The only action used is the pinned setup-python; PRScope comes from this action's own
+#   directory (a venv without pip and a .pth file). Nothing comes from a package index.
+# - `prscope publish-run` downloads the triggering attempt's artifact through the API with
+#   its own code, validates it, verifies the run and the pull request through the API
+#   (workflow path, base branch, conclusion, head commit, repository and branch, protected
+#   paths), renders the comment itself, and creates or edits the one PRScope comment, or
+#   posts a trusted notice, or nothing.
+# - The token is passed in the environment of that one step and sent only in an
+#   Authorization header to the GitHub API.
+name: PRScope publish
+description: Verify a PRScope analyze run, then create or edit its pull-request comment.
+author: PRScope
+
+inputs:
+  analyze-workflow-path:
+    description: The analyze workflow file, as the run reports it (e.g. .github/workflows/prscope-analyze.yml).
+    required: true
+  base-branches:
+    description: Space-separated base branches to publish for (default the default branch).
+    default: ""
+  protected-paths:
+    description: Space-separated path prefixes; a pull request changing one gets only a notice.
+    default: ".github/"
+  comment-author:
+    description: The bot login that owns the comment.
+    default: github-actions[bot]
+  python-version:
+    description: Python minor that runs PRScope.
+    default: "3.15"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install PRScope from this action (no pip, no index)
+      id: install
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        venv="$RUNNER_TEMP/prscope-venv"
+        python -m venv --without-pip "$venv"
+        site="$("$venv/bin/python" -I -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')"
+        src="$(cd "$ACTION_PATH/../../src" && pwd -P)"
+        printf '%s\n' "$src" > "$site/prscope.pth"
+        "$venv/bin/python" -I -m prscope --version
+        echo "python=$venv/bin/python" >> "$GITHUB_OUTPUT"
+
+    - name: Verify the run, then publish
+      shell: bash
+      working-directory: ${{ runner.temp }}
+      env:
+        PRSCOPE_PYTHON: ${{ steps.install.outputs.python }}
+        GITHUB_TOKEN: ${{ github.token }}
+        ANALYZE_PATH: ${{ inputs.analyze-workflow-path }}
+        BASE_BRANCHES: ${{ inputs.base-branches }}
+        PROTECTED_PATHS: ${{ inputs.protected-paths }}
+        COMMENT_AUTHOR: ${{ inputs.comment-author }}
+      run: |
+        set -euo pipefail
+        args=(--analyze-path "$ANALYZE_PATH" --author "$COMMENT_AUTHOR")
+        read -r -a branches <<< "$BASE_BRANCHES"
+        for branch in "${branches[@]}"; do args+=(--base-branch "$branch"); done
+        read -r -a protected <<< "$PROTECTED_PATHS"
+        for prefix in "${protected[@]}"; do args+=(--protected-path "$prefix"); done
+        "$PRSCOPE_PYTHON" -I -m prscope publish-run "${args[@]}"

@@ -1,0 +1,116 @@
+# PRScope analyze: hostile pull-request data in, report.json out, no write permission
+# (ADR-0012, THREAT_MODEL.md §5). Use it in a workflow triggered by `pull_request`, with
+# `permissions: contents: read` and nothing else.
+#
+# - The pull request is checked out only as a git object store (persist-credentials: false),
+#   in .prscope/repo. Nothing from it is installed, imported or run.
+# - PRScope is installed from this action's own directory: a venv without pip and a .pth
+#   file pointing at its src/. Nothing is resolved from a package index.
+# - PRScope runs as `python -I` from $RUNNER_TEMP, never from the checkout (A19).
+# - Event values reach scripts through `env:` only.
+# - The report is uploaded as `prscope-report-<run attempt>` even when the analysis failed
+#   (A21); the step fails afterwards, so the run's conclusion says so.
+# - Linux and macOS runners (bash and the venv's bin/ layout).
+name: PRScope analyze
+description: Static blast-radius report for a pull request. Reads; never runs pull-request code.
+author: PRScope
+
+inputs:
+  base:
+    description: Base commit id (default the pull request's base commit).
+    default: ${{ github.event.pull_request.base.sha }}
+  head:
+    description: Head commit id (default the pull request's head commit).
+    default: ${{ github.event.pull_request.head.sha }}
+  pr-number:
+    description: Pull request number carried into report.json (default the event's).
+    default: ${{ github.event.pull_request.number }}
+  python-version:
+    description: Python minor that runs PRScope; its grammar decides what parses (ADR-0001).
+    default: "3.15"
+  explorer:
+    description: Also build the HTML explorer (wired in C10; ignored until then).
+    default: "false"
+  upload:
+    description: Upload report.json as the prscope-report-<attempt> artifact.
+    default: "true"
+
+outputs:
+  report:
+    description: Path of report.json on the runner.
+    value: ${{ steps.analyze.outputs.report }}
+  python:
+    description: The PRScope interpreter (run it with -I), for later steps such as `gate`.
+    value: ${{ steps.install.outputs.python }}
+
+runs:
+  using: composite
+  steps:
+    - name: Check out the pull request as data only
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ inputs.head }}
+        fetch-depth: 0
+        persist-credentials: false
+        path: .prscope/repo
+
+    - name: Set up Python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install PRScope from this action (no pip, no index)
+      id: install
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        venv="$RUNNER_TEMP/prscope-venv"
+        python -m venv --without-pip "$venv"
+        site="$("$venv/bin/python" -I -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')"
+        src="$(cd "$ACTION_PATH/../../src" && pwd -P)"
+        printf '%s\n' "$src" > "$site/prscope.pth"
+        "$venv/bin/python" -I -m prscope --version
+        echo "python=$venv/bin/python" >> "$GITHUB_OUTPUT"
+
+    - name: Analyze
+      id: analyze
+      shell: bash
+      working-directory: ${{ runner.temp }}
+      env:
+        PRSCOPE_PYTHON: ${{ steps.install.outputs.python }}
+        BASE_SHA: ${{ inputs.base }}
+        HEAD_SHA: ${{ inputs.head }}
+        PR_NUMBER: ${{ inputs.pr-number }}
+        REPOSITORY: ${{ github.repository }}
+        REPO_DIR: ${{ github.workspace }}/.prscope/repo
+      run: |
+        set -uo pipefail
+        out="$RUNNER_TEMP/prscope-out"
+        mkdir -p "$out"
+        status=0
+        "$PRSCOPE_PYTHON" -I -m prscope analyze \
+          --repo "$REPO_DIR" --base "$BASE_SHA" --head "$HEAD_SHA" \
+          --repository "$REPOSITORY" --pr-number "$PR_NUMBER" \
+          --json "$out/report.json" --markdown "$out/comment.md" --summary || status=$?
+        echo "report=$out/report.json" >> "$GITHUB_OUTPUT"
+        echo "status=$status" >> "$GITHUB_OUTPUT"
+
+    - name: Upload report.json
+      if: always() && inputs.upload == 'true'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: prscope-report-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/prscope-out/report.json
+        if-no-files-found: ignore
+        retention-days: 7
+
+    - name: Fail when the analysis did not complete
+      if: steps.analyze.outputs.status != '0'
+      shell: bash
+      env:
+        STATUS: ${{ steps.analyze.outputs.status }}
+      run: |
+        echo "PRScope analyze exited $STATUS; an incomplete report was uploaded."
+        exit 1

@@ -253,6 +253,16 @@
       "purpose": "Project front page: one-sentence description, pre-release warning, what exists so far (design, scaffold, verify, walking skeleton), and links to the spec, progress and licence"
     },
     {
+      "id": "actions/analyze/action.yml",
+      "layer": "actions",
+      "purpose": "Composite action, unprivileged: checks out the PR as data only, installs PRScope from its own source with no pip, runs analyze with -I from RUNNER_TEMP, uploads prscope-report-<attempt> even on failure"
+    },
+    {
+      "id": "actions/publish/action.yml",
+      "layer": "actions",
+      "purpose": "Composite action, privileged: no checkout, PRScope from its own source, runs publish-run (verify the workflow_run, then report, notice or nothing)"
+    },
+    {
       "id": "docs/BENCHMARKS.md",
       "layer": "docs",
       "purpose": "Benchmark tables (analysis time by size, memory, sandbox workflow duration, comment size, explorer size and render, animation frame times), filled only with measured numbers"
@@ -436,6 +446,11 @@
       "id": "docs/adr/ADR-0030-optional-gate-command.md",
       "layer": "docs",
       "purpose": "ADR: the opt-in score threshold is a separate prscope gate command (exit 4), not an analyze flag, so publish checks stay intact; exit 3 is an invalid report"
+    },
+    {
+      "id": "docs/adr/ADR-0031-workflow-lint-tools.md",
+      "layer": "docs",
+      "purpose": "ADR: zizmor locked in the dev group and run offline; actionlint fetched from rhysd's release and verified by SHA-256; both run by dev.py workflows in verify"
     },
     {
       "id": "docs/architecture/ARCHITECTURE.md",
@@ -2702,6 +2717,17 @@
       ]
     },
     {
+      "id": "tests/tools/test_workflow_rules.py",
+      "layer": "tests",
+      "purpose": "The workflow rules: the repository's files pass, each rule fires on a bad sample",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "pytest",
+        "workflow_rules"
+      ]
+    },
+    {
       "id": "tests/unit/__init__.py",
       "layer": "tests",
       "purpose": "Package marker for unit tests, so test modules in different layers can share base names"
@@ -3404,6 +3430,26 @@
       ]
     },
     {
+      "id": "tools/actionlint.py",
+      "layer": "tools",
+      "purpose": "Dev tool: downloads actionlint 1.7.12 from its official release, checks the SHA-256 before extracting only the binary, caches and runs it",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "hashlib",
+        "io",
+        "pathlib",
+        "platform",
+        "shutil",
+        "stat",
+        "subprocess",
+        "sys",
+        "tarfile",
+        "urllib.request",
+        "zipfile"
+      ]
+    },
+    {
       "id": "tools/bench_blast.py",
       "layer": "tools",
       "purpose": "Benchmark for gate G4: stage times up to the blast radius (changes, snapshots and parse, index and graph, blast radius, findings, report graph) and pipeline.analyze on large_synthetic with its hub changed, plus the traversal on a 5,000-node single cycle and blast_at on the cycle fixture",
@@ -3557,6 +3603,7 @@
       "modules": [
         "__future__",
         "__future__.annotations",
+        "os",
         "pathlib",
         "shutil",
         "subprocess",
@@ -3665,6 +3712,21 @@
       ]
     },
     {
+      "id": "tools/workflow_rules.py",
+      "layer": "tools",
+      "purpose": "Dev tool: workflow and action rules the linters do not check (no pull_request_target, no ${{ in run:, SHA pins, no checkout in workflow_run, persist-credentials false, permissions, no pip in actions)",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "argparse",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "pathlib",
+        "re",
+        "sys"
+      ]
+    },
+    {
       "id": "uv.lock",
       "layer": "meta",
       "purpose": "Generated uv lockfile pinning the dev dependency group with hashes and the exclude-newer cutoff"
@@ -3679,6 +3741,16 @@
     {
       "from": ".mcp.json",
       "to": "tools/mcp/github-headers.mjs",
+      "kind": "command"
+    },
+    {
+      "from": "actions/analyze/action.yml",
+      "to": "src/prscope/cli.py",
+      "kind": "command"
+    },
+    {
+      "from": "actions/publish/action.yml",
+      "to": "src/prscope/cli.py",
       "kind": "command"
     },
     {
@@ -6698,6 +6770,11 @@
     },
     {
       "from": "tests/publish/test_run.py",
+      "to": "actions/analyze/action.yml",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/publish/test_run.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
     },
@@ -7014,6 +7091,16 @@
     {
       "from": "tests/tools/test_repo_graph_check.py",
       "to": "src/prscope/model/__init__.py",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/tools/test_workflow_rules.py",
+      "to": "actions/analyze/action.yml",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/tools/test_workflow_rules.py",
+      "to": "actions/publish/action.yml",
       "kind": "path-ref"
     },
     {
