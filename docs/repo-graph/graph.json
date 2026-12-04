@@ -4531,12 +4531,22 @@
     {
       "id": "web/lab/Lab.svelte",
       "layer": "web",
-      "purpose": "Soundings lab page with a System, Day and Night theme switch and the token sheet; C9.5 adds marks and primitives"
+      "purpose": "Soundings lab page: System, Day and Night theme switch, the token sheet, the component sheets and a dev-only Demo data / Worst case toggle"
+    },
+    {
+      "id": "web/lab/MarkSheet.svelte",
+      "layer": "web",
+      "purpose": "Lab sheet for the mark grammar: line styles at 1x and 2x, node marks in every state, chips, numerals, levels, path labels (demo or worst case) and the Key"
     },
     {
       "id": "web/lab/TokenSheet.svelte",
       "layer": "web",
       "purpose": "Lab token sheet: every semantic colour, the four basis patterns, the type scale and the space scale, drawn from tokens only"
+    },
+    {
+      "id": "web/lab/fixtures.ts",
+      "layer": "web",
+      "purpose": "Lab data: demo paths and titles from the 3541022 report, and break-ui worst cases (765-character path, dots, right-to-left, control characters, markup, empty, emoji)"
     },
     {
       "id": "web/lab/index.html",
@@ -4546,7 +4556,7 @@
     {
       "id": "web/lab/main.ts",
       "layer": "web",
-      "purpose": "Mounts the Soundings lab; ?theme=day|night picks the theme so shots can render both",
+      "purpose": "Mounts the Soundings lab; ?theme=day|night picks the theme and ?data=worst swaps in the worst-case fixtures",
       "modules": [
         "svelte"
       ]
@@ -4709,6 +4719,112 @@
         "svelte",
         "vitest"
       ]
+    },
+    {
+      "id": "web/src/ui/marks/BasisChip.svelte",
+      "layer": "web",
+      "purpose": "Static chip with a basis swatch and its word, 22 px or 20 px in tables"
+    },
+    {
+      "id": "web/src/ui/marks/Hatch.svelte",
+      "layer": "web",
+      "purpose": "A hatched swatch or place: the one mark for not analysed, framed or unframed"
+    },
+    {
+      "id": "web/src/ui/marks/HatchPattern.svelte",
+      "layer": "web",
+      "purpose": "SVG pattern definition for the 45 degree not-analysed hatch: node (2.5 px), place (5 px) and underline strip (3 px)"
+    },
+    {
+      "id": "web/src/ui/marks/HopNumeral.svelte",
+      "layer": "web",
+      "purpose": "Hop count as a plain numeral or an outlined badge with a spoken unit; zero stays visible"
+    },
+    {
+      "id": "web/src/ui/marks/Key.svelte",
+      "layer": "web",
+      "purpose": "The Key, built from LineStyle, NodeMark and HopNumeral: the four bases, magenta for this pull request, source, test and ring"
+    },
+    {
+      "id": "web/src/ui/marks/LevelMark.svelte",
+      "layer": "web",
+      "purpose": "Level Low, Medium or High as three filled cells plus the word, with no hue"
+    },
+    {
+      "id": "web/src/ui/marks/LineStyle.svelte",
+      "layer": "web",
+      "purpose": "The four line styles as SVG strokes: an edge, a 1 px underline or a chip border, per basis"
+    },
+    {
+      "id": "web/src/ui/marks/NodeGlyph.svelte",
+      "layer": "web",
+      "purpose": "SVG group for one plot node: source circle or test square, basis outline or hatch, changed, selected, focused and dimmed"
+    },
+    {
+      "id": "web/src/ui/marks/NodeMark.svelte",
+      "layer": "web",
+      "purpose": "A node glyph in its own SVG box, hidden or labelled as an image"
+    },
+    {
+      "id": "web/src/ui/marks/PathLabel.svelte",
+      "layer": "web",
+      "purpose": "A report path rendered as text only: visible escapes, isolated directory names, middle truncation by characters or width, slanted for tests",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/marks/basis.ts",
+      "layer": "web",
+      "purpose": "Mark grammar vocabulary: the four bases in order, their words and Key phrases, requireBasis (no basis, no render), node kinds and levels",
+      "modules": [
+        ",\n  conditional: ",
+        ",\n  heuristic: "
+      ]
+    },
+    {
+      "id": "web/src/ui/marks/geometry.test.ts",
+      "layer": "web",
+      "purpose": "Unit tests: outline and line strokes equal the handoff's D01 values at 8, 10 and 12 px, and equal tokens.css",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/ui/marks/geometry.ts",
+      "layer": "web",
+      "purpose": "SVG stroke geometry of the four line styles: edge and underline strokes, and node outlines with a whole number of dashes or dots (handoff D01)"
+    },
+    {
+      "id": "web/src/ui/marks/marks.ssr.test.ts",
+      "layer": "web",
+      "purpose": "Server render tests: every mark and the Key render with svelte/server and no JavaScript",
+      "modules": [
+        "svelte",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/ui/marks/marks.test.ts",
+      "layer": "web",
+      "purpose": "Component tests: every mark in every state, missing bases fail, PathLabel never produces markup, the Key lists exactly the four bases and magenta",
+      "modules": [
+        "@testing-library/svelte",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/ui/text.test.ts",
+      "layer": "web",
+      "purpose": "Unit tests: visible escapes, kept right-to-left text and emoji, middle truncation at every budget including a 400-character path",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/ui/text.ts",
+      "layer": "web",
+      "purpose": "Text safety for report strings: visible escapes for control, bidi and zero-width characters, grapheme splitting, and middle truncation of paths"
     },
     {
       "id": "web/svelte.config.js",
@@ -10025,12 +10141,67 @@
     },
     {
       "from": "web/lab/Lab.svelte",
+      "to": "web/lab/MarkSheet.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
       "to": "web/lab/TokenSheet.svelte",
       "kind": "js"
     },
     {
       "from": "web/lab/Lab.svelte",
       "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MarkSheet.svelte",
+      "to": "web/lab/fixtures.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MarkSheet.svelte",
+      "to": "web/src/ui/marks/BasisChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MarkSheet.svelte",
+      "to": "web/src/ui/marks/Hatch.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MarkSheet.svelte",
+      "to": "web/src/ui/marks/HopNumeral.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MarkSheet.svelte",
+      "to": "web/src/ui/marks/Key.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MarkSheet.svelte",
+      "to": "web/src/ui/marks/LevelMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MarkSheet.svelte",
+      "to": "web/src/ui/marks/LineStyle.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MarkSheet.svelte",
+      "to": "web/src/ui/marks/NodeMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MarkSheet.svelte",
+      "to": "web/src/ui/marks/PathLabel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MarkSheet.svelte",
+      "to": "web/src/ui/marks/basis.ts",
       "kind": "js"
     },
     {
@@ -10081,6 +10252,221 @@
     {
       "from": "web/src/ui/VisuallyHidden.test.ts",
       "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/BasisChip.svelte",
+      "to": "web/src/ui/marks/LineStyle.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/BasisChip.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/Hatch.svelte",
+      "to": "web/src/ui/marks/HatchPattern.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/HatchPattern.svelte",
+      "to": "web/src/ui/marks/geometry.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/HopNumeral.svelte",
+      "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/Key.svelte",
+      "to": "web/src/ui/marks/HopNumeral.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/Key.svelte",
+      "to": "web/src/ui/marks/LineStyle.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/Key.svelte",
+      "to": "web/src/ui/marks/NodeMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/Key.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/LevelMark.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/LineStyle.svelte",
+      "to": "web/src/ui/marks/HatchPattern.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/LineStyle.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/LineStyle.svelte",
+      "to": "web/src/ui/marks/geometry.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/NodeGlyph.svelte",
+      "to": "web/src/ui/marks/HatchPattern.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/NodeGlyph.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/NodeGlyph.svelte",
+      "to": "web/src/ui/marks/geometry.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/NodeMark.svelte",
+      "to": "web/src/ui/marks/NodeGlyph.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/PathLabel.svelte",
+      "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/PathLabel.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/geometry.test.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/geometry.test.ts",
+      "to": "web/src/ui/marks/geometry.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/geometry.test.ts",
+      "to": "web/tests/support/tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/geometry.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.ssr.test.ts",
+      "to": "web/src/ui/marks/BasisChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.ssr.test.ts",
+      "to": "web/src/ui/marks/Hatch.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.ssr.test.ts",
+      "to": "web/src/ui/marks/HopNumeral.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.ssr.test.ts",
+      "to": "web/src/ui/marks/Key.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.ssr.test.ts",
+      "to": "web/src/ui/marks/LevelMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.ssr.test.ts",
+      "to": "web/src/ui/marks/LineStyle.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.ssr.test.ts",
+      "to": "web/src/ui/marks/NodeMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.ssr.test.ts",
+      "to": "web/src/ui/marks/PathLabel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.ssr.test.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.test.ts",
+      "to": "web/src/ui/marks/BasisChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.test.ts",
+      "to": "web/src/ui/marks/Hatch.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.test.ts",
+      "to": "web/src/ui/marks/HopNumeral.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.test.ts",
+      "to": "web/src/ui/marks/Key.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.test.ts",
+      "to": "web/src/ui/marks/LevelMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.test.ts",
+      "to": "web/src/ui/marks/LineStyle.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.test.ts",
+      "to": "web/src/ui/marks/NodeMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.test.ts",
+      "to": "web/src/ui/marks/PathLabel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.test.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.test.ts",
+      "to": "web/src/ui/marks/geometry.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/text.test.ts",
+      "to": "web/src/ui/text.ts",
       "kind": "js"
     },
     {

@@ -247,6 +247,90 @@
   --basis-not-analysed-pitch: var(--p-hatch-node-pitch);
   --place-hatch-period: var(--p-hatch-place-period);
   --place-hatch-line: var(--p-hatch-place-line-1x);
+  --node-hatch-pitch: var(--p-hatch-node-pitch);
+  --node-hatch-line: var(--p-hatch-node-line);
+  --strip-hatch-pitch: var(--p-underline-hatch-strip);
+
+  /* ---- Component states (C01, C02, C03). Hover is d2, press d1; rows hover d3. ---- */
+  --control-fill: var(--p-ground);
+  --control-hover-fill: var(--p-depth-2);
+  --control-press-fill: var(--p-depth-1);
+  --control-hover-border: var(--p-ink);
+  --control-on-fill: var(--p-ink);
+  --control-on-hover-fill: var(--p-ink-2);
+  --control-on-text: var(--p-ground);
+  --control-chip-fill: var(--p-raised);
+  --control-disabled-fill: var(--p-depth-3);
+  --control-disabled-border: var(--p-rule);
+  --control-disabled-text: var(--p-ink-3);
+  --control-hint-border: var(--p-ink-4);
+  --row-hover-fill: var(--p-depth-3);
+  --row-press-fill: var(--p-depth-2);
+  --row-selected-fill: var(--p-depth-1);
+  --code-highlight-fill: var(--p-depth-2);
+  --chip-border: var(--p-ink-4);
+  --cautions-border: var(--p-ink-3);
+  --scrollbar-thumb: var(--p-ink-4);
+  --scrollbar-thumb-hover: var(--p-ink-3);
+
+  /* ---- Component geometry (C01; values the space scale does not hold live here) ---- */
+  --control-height: 32px;
+  --control-height-touch: 44px;
+  --control-gap: 6px;
+  --control-icon: 16px;
+  --control-icon-small: 14px;
+  --spinner-size: 12px;
+  --spinner-stroke: 1.5px;
+  --radius-segment: 1px;
+  --chip-height: 28px;
+  --basis-chip-height: 22px;
+  --basis-chip-height-compact: 20px;
+  --basis-swatch-width: 16px;
+  --basis-swatch-height: 10px;
+  --key-swatch-width: 22px;
+  --filter-swatch-width: 20px;
+  --checkbox-size: 16px;
+  --checkbox-tick: 12px;
+  --switch-width: 32px;
+  --switch-height: 18px;
+  --switch-thumb: 12px;
+  --switch-inset: 2px;
+  --switch-travel: 14px;
+  --tab-gap: 20px;
+  --tab-indicator: 2px;
+  --search-min-width: 170px;
+  --kbd-pad: 4px;
+  --tree-row-height: 28px;
+  --tree-indent: 16px;
+  --table-cell-pad-block: 6px;
+  --table-hops-width: 56px;
+  --table-basis-width: 120px;
+  --code-gutter: 44px;
+  --tooltip-pad-block: 5px;
+  --tooltip-arrow: 8px;
+  --popover-width: 300px;
+  --popover-pad-inline: 14px;
+  --dialog-width: 340px;
+  --toast-gap: 10px;
+  --toast-pad-inline: 14px;
+  --banner-pad-block: 10px;
+  --banner-pad-inline: 20px;
+  --title-block-height: 56px;
+  --title-block-mark: 22px;
+  --title-block-gap: 14px;
+  --title-size: 17px;
+  --title-line: 22px;
+  --empty-mark: 72px;
+  --scrollbar-size: thin;
+  /* No handoff value (§8 Gaps): one turn of the loading arc, fast so loading reads as quick. */
+  --duration-spinner: 720ms;
+}
+
+/* Places and swatches: a 1 px hatch line at 1x, 0.75 px at 2x (handoff §1). */
+@media (min-resolution: 2dppx) {
+  :root {
+    --place-hatch-line: var(--p-hatch-place-line-2x);
+  }
 }
 
 :root[data-theme='day'] {
@@ -321,6 +405,26 @@
     --selection-bg: Highlight;
     --selection-text: HighlightText;
     --basis-not-analysed-stroke: CanvasText;
+    --control-fill: ButtonFace;
+    --control-hover-fill: ButtonFace;
+    --control-press-fill: ButtonFace;
+    --control-hover-border: Highlight;
+    --control-on-fill: Highlight;
+    --control-on-hover-fill: Highlight;
+    --control-on-text: HighlightText;
+    --control-chip-fill: ButtonFace;
+    --control-disabled-fill: ButtonFace;
+    --control-disabled-border: GrayText;
+    --control-disabled-text: GrayText;
+    --control-hint-border: ButtonText;
+    --row-hover-fill: Canvas;
+    --row-press-fill: Canvas;
+    --row-selected-fill: Canvas;
+    --code-highlight-fill: Canvas;
+    --chip-border: CanvasText;
+    --cautions-border: CanvasText;
+    --scrollbar-thumb: CanvasText;
+    --scrollbar-thumb-hover: Highlight;
     --shadow: none;
     --edge: none;
   }
