@@ -833,8 +833,12 @@
         "prscope.github",
         "prscope.github.client",
         "prscope.github.context",
+        "prscope.github.context.event_path",
         "prscope.github.context.from_environment",
         "prscope.github.publisher",
+        "prscope.github.run",
+        "prscope.github.run.decide",
+        "prscope.github.run.parse_event",
         "prscope.model.paths",
         "prscope.model.policy",
         "prscope.model.report_schema",
@@ -843,6 +847,7 @@
         "prscope.pipeline.detect_changes",
         "prscope.pipeline.explain_file",
         "prscope.pipeline.graph_at",
+        "prscope.pipeline.incomplete_report",
         "prscope.pipeline.inspect_file",
         "prscope.pipeline.risk_at",
         "prscope.pipeline.why_at",
@@ -852,6 +857,7 @@
         "prscope.reporting.graph",
         "prscope.reporting.imports",
         "prscope.reporting.markdown",
+        "prscope.reporting.notices",
         "prscope.reporting.report_json",
         "prscope.reporting.summary",
         "prscope.reporting.text",
@@ -963,6 +969,22 @@
       "purpose": "Layer docstring: the only network user, the GitHub REST client and publisher"
     },
     {
+      "id": "src/prscope/github/artifacts.py",
+      "layer": "github",
+      "purpose": "Reads report.json from the triggering attempt's artifact: one match only, downloaded through the 302 without the token, zip entries and sizes capped, never extracted",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "io",
+        "prscope.github.client",
+        "prscope.model.policy",
+        "urllib.parse",
+        "urllib.parse.quote",
+        "zipfile",
+        "zlib"
+      ]
+    },
+    {
       "id": "src/prscope/github/client.py",
       "layer": "github",
       "purpose": "Minimal urllib GitHub REST client: https only, token only in an unredirected Authorization header, no redirects, timeouts, capped responses, bounded retries on 5xx and rate limits, same-origin pagination",
@@ -1012,6 +1034,28 @@
         "dataclasses.dataclass",
         "prscope.github.client",
         "typing"
+      ]
+    },
+    {
+      "id": "src/prscope/github/run.py",
+      "layer": "github",
+      "purpose": "The publish job's decision for one workflow_run: workflow path, base branch, conclusion, PR head, repository and branch, report head, protected paths; report, trusted notice or nothing",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "json",
+        "prscope.github.artifacts",
+        "prscope.github.artifacts.download_report",
+        "prscope.github.artifacts.find",
+        "prscope.github.client",
+        "prscope.model.policy",
+        "re",
+        "typing",
+        "urllib.parse",
+        "urllib.parse.quote"
       ]
     },
     {
@@ -1411,6 +1455,18 @@
         "prscope.reporting.risk.reason_sentence",
         "prscope.reporting.view",
         "prscope.reporting.view.of_report"
+      ]
+    },
+    {
+      "id": "src/prscope/reporting/notices.py",
+      "layer": "reporting",
+      "purpose": "Trusted notices (protected paths changed, no analysis available) built only from verified fields",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "prscope.reporting.escape",
+        "prscope.reporting.escape.code",
+        "prscope.reporting.markdown"
       ]
     },
     {
@@ -2306,6 +2362,37 @@
       ]
     },
     {
+      "id": "tests/publish/test_run.py",
+      "layer": "tests",
+      "purpose": "publish-run end to end against the fake API and a fake storage host: every check of THREAT_MODEL 5.4 and ADR-0017, hostile zips, notices",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "copy",
+        "io",
+        "json",
+        "pathlib",
+        "prscope",
+        "prscope.cli",
+        "prscope.github.artifacts",
+        "prscope.github.artifacts.report_from_zip",
+        "prscope.github.client",
+        "prscope.github.run",
+        "prscope.github.run.parse_event",
+        "prscope.model.policy",
+        "prscope.pipeline",
+        "prscope.pipeline.incomplete_report",
+        "prscope.reporting",
+        "prscope.reporting.markdown",
+        "prscope.reporting.report_json",
+        "publish.fake_github",
+        "pytest",
+        "typing",
+        "zipfile"
+      ]
+    },
+    {
       "id": "tests/support/__init__.py",
       "layer": "tests",
       "purpose": "Marks tests/support as a package of shared test helpers"
@@ -2560,6 +2647,19 @@
         "hypothesis.given",
         "hypothesis.settings",
         "hypothesis.strategies"
+      ]
+    },
+    {
+      "id": "tests/test_install.py",
+      "layer": "tests",
+      "purpose": "The actions' pip-less install: python -I imports prscope through a .pth in a venv without pip (ADR-0012's unchecked fact)",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "pathlib",
+        "prscope",
+        "subprocess",
+        "sys"
       ]
     },
     {
@@ -4253,6 +4353,11 @@
     },
     {
       "from": "src/prscope/cli.py",
+      "to": "src/prscope/github/run.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
       "to": "src/prscope/model/__init__.py",
       "kind": "python-init"
     },
@@ -4304,6 +4409,11 @@
     {
       "from": "src/prscope/cli.py",
       "to": "src/prscope/reporting/markdown.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/reporting/notices.py",
       "kind": "python"
     },
     {
@@ -4477,6 +4587,31 @@
       "kind": "python"
     },
     {
+      "from": "src/prscope/github/artifacts.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/github/artifacts.py",
+      "to": "src/prscope/github/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/github/artifacts.py",
+      "to": "src/prscope/github/client.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/github/artifacts.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/github/artifacts.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/github/client.py",
       "to": "src/prscope/__init__.py",
       "kind": "python"
@@ -4509,6 +4644,36 @@
     {
       "from": "src/prscope/github/publisher.py",
       "to": "src/prscope/github/client.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/github/run.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/github/run.py",
+      "to": "src/prscope/github/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/github/run.py",
+      "to": "src/prscope/github/artifacts.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/github/run.py",
+      "to": "src/prscope/github/client.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/github/run.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/github/run.py",
+      "to": "src/prscope/model/policy.py",
       "kind": "python"
     },
     {
@@ -5239,6 +5404,26 @@
     {
       "from": "src/prscope/reporting/markdown.py",
       "to": "src/prscope/reporting/view.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/notices.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/notices.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/reporting/notices.py",
+      "to": "src/prscope/reporting/escape.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/notices.py",
+      "to": "src/prscope/reporting/markdown.py",
       "kind": "python"
     },
     {
@@ -6512,6 +6697,66 @@
       "kind": "python"
     },
     {
+      "from": "tests/publish/test_run.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/publish/test_run.py",
+      "to": "src/prscope/cli.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/publish/test_run.py",
+      "to": "src/prscope/github/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/publish/test_run.py",
+      "to": "src/prscope/github/artifacts.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/publish/test_run.py",
+      "to": "src/prscope/github/client.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/publish/test_run.py",
+      "to": "src/prscope/github/run.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/publish/test_run.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/publish/test_run.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/publish/test_run.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/publish/test_run.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/publish/test_run.py",
+      "to": "src/prscope/reporting/markdown.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/publish/test_run.py",
+      "to": "src/prscope/reporting/report_json.py",
+      "kind": "python"
+    },
+    {
       "from": "tests/support/catalogue.py",
       "to": "README.md",
       "kind": "path-ref"
@@ -6740,6 +6985,11 @@
       "from": "tests/test_hypothesis_profiles.py",
       "to": "tests/conftest.py",
       "kind": "python-sibling"
+    },
+    {
+      "from": "tests/test_install.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python"
     },
     {
       "from": "tests/test_package.py",

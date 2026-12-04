@@ -138,3 +138,30 @@ def test_without_the_variable_no_summary_is_written(
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     assert _analyze(repo("pair"), tmp_path, "--summary") == ExitCode.OK
     assert "GITHUB_STEP_SUMMARY is not set" in capsys.readouterr().err
+
+
+def test_an_internal_error_still_writes_an_incomplete_report(
+    repo: Callable[[str], BuiltRepo],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """A21: the comment must never keep describing an older head."""
+
+    def broken(*args: object, **kwargs: object) -> None:
+        raise RuntimeError("secret text from a file that must not be echoed")
+
+    monkeypatch.setattr(cli, "analyze", broken)
+    assert _analyze(repo("pair"), tmp_path) == ExitCode.INTERNAL_ERROR
+    captured = capsys.readouterr()
+    assert captured.out == "analysed 0 modules, 0 potentially affected, analysis incomplete\n"
+    assert "RuntimeError" in captured.err and "secret text" not in captured.err
+    data = json.loads((tmp_path / "report.json").read_bytes())
+    assert data["status"] == "incomplete" and data["risk"] is None
+    assert [(d["code"], d["detail"]) for d in data["diagnostics"]] == [
+        ("internal-error", "RuntimeError")
+    ]
+    comment = (tmp_path / "a.md").read_text(encoding="utf-8")
+    assert comment.splitlines()[1].startswith("**Analysis did not complete** · head <code>")
+    code = cli.main(["validate", str(tmp_path / "report.json")])
+    assert code == ExitCode.OK

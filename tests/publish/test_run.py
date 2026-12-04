@@ -1,0 +1,348 @@
+"""`prscope publish-run`: the workflow_run checks, the hostile artifact and the trusted
+notices (THREAT_MODEL §5.4, T8, T11, T17, ADR-0012, ADR-0017), end to end through the CLI
+against the fake API, with the downloads served by a second fake as the storage host."""
+
+from __future__ import annotations
+
+import copy
+import io
+import json
+import zipfile
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from prscope import cli
+from prscope.github.artifacts import ArtifactRefused, report_from_zip
+from prscope.github.client import Client
+from prscope.github.run import parse_event
+from prscope.model.policy import ExitCode, PublishPolicy
+from prscope.reporting.markdown import MARKER
+from publish.fake_github import FakeGitHub
+
+SENTINEL = "prscope-test-token-7f3a9c41"
+REPO = "octo/demo"
+HEAD = "a" * 40
+PR = 7
+RUN = 555
+ANALYZE = ".github/workflows/prscope-analyze.yml"
+GOLDEN = Path(__file__).resolve().parents[1] / "golden" / "worked-example" / "report.json"
+
+
+def _report(**changes: Any) -> dict[str, Any]:
+    data: dict[str, Any] = json.loads(GOLDEN.read_bytes())
+    data["pull_request"].update(head=HEAD, number=PR, repository=REPO)
+    data.update(changes)
+    return data
+
+
+def _zip(entries: dict[str, bytes], method: int = zipfile.ZIP_DEFLATED) -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", method) as archive:
+        for name, content in entries.items():
+            archive.writestr(name, content)
+    return buffer.getvalue()
+
+
+def _event(**run: Any) -> dict[str, Any]:
+    workflow_run = {
+        "id": RUN,
+        "run_attempt": 1,
+        "event": "pull_request",
+        "conclusion": "success",
+        "head_sha": HEAD,
+        "head_branch": "feature",
+        "path": ANALYZE,
+        "head_repository": {"id": 99, "full_name": "fork/demo", "owner": {"login": "fork"}},
+    }
+    workflow_run.update(run)
+    return {"workflow_run": workflow_run, "repository": {"default_branch": "main"}}
+
+
+def _pull(**changes: Any) -> dict[str, Any]:
+    pull: dict[str, Any] = {
+        "number": PR,
+        "state": "open",
+        "head": {
+            "sha": HEAD,
+            "ref": "feature",
+            "label": "fork:feature",
+            "repo": {"full_name": "fork/demo"},
+        },
+        "base": {"ref": "main"},
+    }
+    for key, value in changes.items():
+        if isinstance(value, dict):
+            pull[key] = {**pull[key], **value}
+        else:
+            pull[key] = value
+    return pull
+
+
+@pytest.fixture
+def api(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[tuple[FakeGitHub, FakeGitHub]]:
+    with FakeGitHub() as server, FakeGitHub() as storage:
+        server.storage_url = storage.base_url
+        monkeypatch.setattr(
+            cli,
+            "_client",
+            lambda context: Client(
+                server.base_url, context.token, allow_loopback_http=True, sleep=lambda _: None
+            ),
+        )
+        monkeypatch.setenv("GITHUB_REPOSITORY", REPO)
+        monkeypatch.setenv("GITHUB_TOKEN", SENTINEL)
+        monkeypatch.setenv("GITHUB_EVENT_PATH", str(tmp_path / "event.json"))
+        (tmp_path / "event.json").write_text(json.dumps(_event()), encoding="utf-8")
+        server.pulls[PR] = _pull()
+        server.files[PR] = ["src/auth.py"]
+        yield server, storage
+
+
+def _artifact(server: FakeGitHub, storage: FakeGitHub, data: bytes, attempt: int = 1) -> None:
+    ident = 9000 + len(server.artifacts.get(RUN, []))
+    server.artifacts.setdefault(RUN, []).append(
+        {"id": ident, "name": f"prscope-report-{attempt}", "expired": False}
+    )
+    storage.blobs[ident] = data
+
+
+def _run(tmp_path: Path, capsys: pytest.CaptureFixture[str], *extra: str) -> tuple[int, str]:
+    if extra and extra[0] == "--event":
+        (tmp_path / "event.json").write_text(extra[1], encoding="utf-8")
+        extra = extra[2:]
+    code = cli.main(["publish-run", "--analyze-path", ANALYZE, *extra])
+    return code, capsys.readouterr().out
+
+
+def _valid_zip(**changes: Any) -> bytes:
+    return _zip({"report.json": json.dumps(_report(**changes)).encode()})
+
+
+def test_a_verified_run_posts_the_report(
+    api: tuple[FakeGitHub, FakeGitHub], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    server, storage = api
+    _artifact(server, storage, _valid_zip())
+    code, out = _run(tmp_path, capsys)
+    assert code == ExitCode.OK and out.startswith("report: every check holds\ncomment created")
+    body = server.bodies(PR)[0]
+    assert body.startswith(MARKER + "\n**Potential change impact: 43/100 · MEDIUM**")
+    # The storage host got the download without the token; the API got every other call.
+    assert [r.headers.get("authorization") for r in storage.requests] == [None]
+    assert all(r.headers["authorization"] == f"Bearer {SENTINEL}" for r in server.requests)
+
+
+@pytest.mark.parametrize(
+    ("pull", "reason"),
+    [
+        (_pull(head={"sha": "b" * 40}), "a newer push exists"),
+        (_pull(head={"repo": {"full_name": "victim/demo"}}), "head repository"),
+        (_pull(head={"ref": "other"}), "head branch"),
+        (_pull(state="closed"), "not open"),
+        (_pull(base={"ref": "release"}), "base branch"),
+    ],
+)
+def test_a_pull_request_that_does_not_match_the_run_gets_nothing(
+    api: tuple[FakeGitHub, FakeGitHub],
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    pull: dict[str, Any],
+    reason: str,
+) -> None:
+    server, storage = api
+    server.pulls[PR] = pull
+    _artifact(server, storage, _valid_zip())
+    code, out = _run(tmp_path, capsys)
+    assert code == ExitCode.OK and out.startswith("nothing:") and reason in out
+    assert server.bodies(PR) == []
+    assert {r.method for r in server.requests} == {"GET"}
+
+
+def test_another_workflow_path_is_ignored_before_any_request(
+    api: tuple[FakeGitHub, FakeGitHub], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    server, _ = api
+    forged = json.dumps(_event(path=".github/workflows/same-name-copy.yml"))
+    code, out = _run(tmp_path, capsys, "--event", forged)
+    assert (code, out) == (ExitCode.OK, "nothing: the run is not the configured analyze workflow\n")
+    assert server.requests == []
+
+
+def test_the_report_must_name_the_runs_head(
+    api: tuple[FakeGitHub, FakeGitHub], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    server, storage = api
+    report = _report()
+    report["pull_request"]["head"] = "c" * 40
+    _artifact(server, storage, _zip({"report.json": json.dumps(report).encode()}))
+    code, out = _run(tmp_path, capsys)
+    assert out.startswith("nothing: the report's head") and server.bodies(PR) == []
+
+
+@pytest.mark.parametrize("changed", [".github/workflows/prscope-analyze.yml", ".github/x"])
+def test_a_change_to_a_protected_path_gets_only_the_notice(
+    api: tuple[FakeGitHub, FakeGitHub],
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    changed: str,
+) -> None:
+    server, storage = api
+    server.files[PR] = ["src/auth.py", changed]
+    _artifact(server, storage, _valid_zip())
+    code, out = _run(tmp_path, capsys)
+    assert out.startswith("protected-notice:")
+    body = server.bodies(PR)[0]
+    assert "PRScope did not report on head <code>aaaaaaa</code>" in body
+    assert "Potential change impact" not in body
+
+
+def test_extra_protected_paths_and_the_file_cap(
+    api: tuple[FakeGitHub, FakeGitHub], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    server, storage = api
+    _artifact(server, storage, _valid_zip())
+    server.files[PR] = ["actions/analyze/action.yml"]
+    _, out = _run(tmp_path, capsys, "--protected-path", ".github/", "--protected-path", "actions/")
+    assert out.startswith("protected-notice:")
+    server.files[PR] = [f"f{i}.py" for i in range(3_000)]
+    _, out = _run(tmp_path, capsys)
+    assert out.startswith("protected-notice:")
+
+
+@pytest.mark.parametrize(
+    "artifact",
+    [
+        None,  # killed, cancelled or timed out: no artifact at all
+        b"not a zip",
+        _zip({"report.json": b'{"forged": true}'}),  # fails the validator
+        _zip({"report.json": b"{}", "../escape": b"x"}),
+    ],
+)
+def test_no_valid_artifact_gets_the_no_analysis_notice(
+    api: tuple[FakeGitHub, FakeGitHub],
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    artifact: bytes | None,
+) -> None:
+    server, storage = api
+    if artifact is not None:
+        _artifact(server, storage, artifact)
+    event = json.dumps(_event(conclusion="cancelled"))
+    code, out = _run(tmp_path, capsys, "--event", event)
+    assert code == ExitCode.OK and out.startswith("no-analysis-notice:")
+    body = server.bodies(PR)[0]
+    assert "No analysis is available for head <code>aaaaaaa</code>** (run 555," in body
+    assert "<code>cancelled</code>" in body
+
+
+def test_only_the_triggering_attempts_artifact_counts(
+    api: tuple[FakeGitHub, FakeGitHub], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    server, storage = api
+    _artifact(server, storage, _valid_zip(), attempt=1)
+    event = json.dumps(_event(run_attempt=2))
+    _, out = _run(tmp_path, capsys, "--event", event)
+    assert out.startswith("no-analysis-notice:")
+    server.comments.clear()
+    _artifact(server, storage, _valid_zip(), attempt=2)
+    _artifact(server, storage, _valid_zip(), attempt=2)  # two with one name: invalid
+    _, out = _run(tmp_path, capsys, "--event", event)
+    assert out.startswith("no-analysis-notice:")
+
+
+def test_no_artifact_and_no_unique_pull_request_posts_nothing(
+    api: tuple[FakeGitHub, FakeGitHub], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    server, _ = api
+    server.pulls[PR] = _pull(head={"sha": "b" * 40})  # the run is stale
+    _, out = _run(tmp_path, capsys)
+    assert out == "nothing: no artifact, and 0 pull requests match\n"
+    assert server.bodies(PR) == []
+
+
+@pytest.mark.parametrize(
+    ("conclusion", "status", "posted"),
+    [
+        ("failure", "complete", False),
+        ("failure", "incomplete", True),  # A21: an incomplete report replaces the comment
+        ("cancelled", "complete", False),
+    ],
+)
+def test_the_conclusion_rule(
+    api: tuple[FakeGitHub, FakeGitHub],
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    conclusion: str,
+    status: str,
+    posted: bool,
+) -> None:
+    server, storage = api
+    report = _report()
+    if status == "incomplete":
+        report = _incomplete()
+    _artifact(server, storage, _zip({"report.json": json.dumps(report).encode()}))
+    _, out = _run(tmp_path, capsys, "--event", json.dumps(_event(conclusion=conclusion)))
+    assert bool(server.bodies(PR)) == posted, out
+
+
+def _incomplete() -> dict[str, Any]:
+    from prscope.pipeline import incomplete_report
+    from prscope.reporting import report_json
+
+    report = incomplete_report("b" * 40, HEAD, "RuntimeError", repository=REPO, number=PR)
+    return dict(json.loads(report_json.write(report)))
+
+
+def test_an_unreadable_event_posts_nothing(
+    api: tuple[FakeGitHub, FakeGitHub], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    server, _ = api
+    code, out = _run(tmp_path, capsys, "--event", "{not json")
+    assert (code, out) == (ExitCode.OK, "nothing: the workflow_run event could not be read\n")
+    assert server.requests == []
+
+
+# --- the zip, in isolation ---------------------------------------------------------------
+
+
+def test_the_zip_rules() -> None:
+    good = _zip({"report.json": b"{}"})
+    assert report_from_zip(good) == b"{}"
+    refused = [
+        b"not a zip",
+        _zip({f"r{i}": b"" for i in range(5)} | {"report.json": b"{}"}),
+        _zip({"dir/report.json": b"{}"}),
+        _zip({"other.json": b"{}"}),
+        _zip({"report.json": b"{}"}, zipfile.ZIP_LZMA),
+    ]
+    for data in refused:
+        with pytest.raises(ArtifactRefused):
+            report_from_zip(data)
+
+
+def test_a_zip_bomb_is_cut_at_the_cap_whatever_it_declares() -> None:
+    from prscope.model.policy import ReportPolicy
+
+    bomb = _zip({"report.json": b"\0" * 5_000_000})
+    assert len(bomb) < 50_000
+    with pytest.raises(ArtifactRefused, match="over 1000 bytes"):
+        report_from_zip(bomb, PublishPolicy(), ReportPolicy(max_report_read_bytes=1_000))
+
+
+def test_parse_event_refuses_missing_or_odd_fields() -> None:
+    good = json.dumps(_event()).encode()
+    assert parse_event(good) is not None
+    for broken in (
+        _event(head_sha="not-a-sha"),
+        _event(id="555"),
+        _event(run_attempt=0),
+        {"workflow_run": None},
+    ):
+        assert parse_event(json.dumps(broken).encode()) is None
+    deleted = copy.deepcopy(_event())
+    deleted["workflow_run"]["head_repository"] = None
+    run = parse_event(json.dumps(deleted).encode())
+    assert run is not None and run.head_repository is None

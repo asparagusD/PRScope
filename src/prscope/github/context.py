@@ -66,6 +66,15 @@ class Context:
     token: Token
 
 
+def event_path(env: Mapping[str, str] | None = None) -> str:
+    """GITHUB_EVENT_PATH: the triggering event's JSON file, written by the runner."""
+    source = os.environ if env is None else env
+    value = source.get("GITHUB_EVENT_PATH", "")
+    if not value:
+        raise ContextError("GITHUB_EVENT_PATH must be set")
+    return value
+
+
 def from_environment(env: Mapping[str, str] | None = None) -> Context:
     """Read the three variables (``os.environ`` unless a mapping is given, for tests)."""
     source = os.environ if env is None else env

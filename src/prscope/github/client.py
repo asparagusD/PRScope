@@ -75,7 +75,13 @@ def _reason(status: int, body: bytes, fallback: str) -> str:
     return clean[:_REASON_CHARS] or f"HTTP {status}"
 
 
-_KEPT_HEADERS = ("link", "retry-after", "x-ratelimit-remaining", "x-ratelimit-reset")
+_KEPT_HEADERS = (
+    "link",
+    "location",
+    "retry-after",
+    "x-ratelimit-remaining",
+    "x-ratelimit-reset",
+)
 
 
 @dataclass
@@ -179,6 +185,36 @@ class Client:
                 )
             attempt += 1
             self.sleep(wait if wait is not None else float(2 ** (attempt - 1)))
+
+    def redirect_target(self, path: str) -> str:
+        """The Location of an API call that answers 302, such as an artifact download
+        (checked: "This URL expires after 1 minute. Look for Location: in the response
+        header."). The target must be https (or loopback http under the test switch)."""
+        response = self._send("GET", self._url(path), None)
+        location = response.headers.get("location", "")
+        if response.status not in (301, 302, 303, 307, 308) or not location:
+            raise GitHubError(response.status, "expected a redirect to the download")
+        parts = urlsplit(location)
+        loopback = parts.scheme == "http" and parts.hostname in _LOOPBACK
+        if parts.scheme != "https" and not (self.allow_loopback_http and loopback):
+            raise GitHubError(response.status, "the download is not https")
+        return location
+
+    def fetch_without_token(self, url: str, max_bytes: int) -> bytes:
+        """GET ``url`` with no Authorization header and no redirect, reading at most
+        ``max_bytes`` (THREAT_MODEL T11: the token never goes to the storage host)."""
+        request = urllib.request.Request(url, method="GET")
+        request.add_header("User-Agent", f"prscope/{__version__}")
+        try:
+            with self._opener.open(request, timeout=self.timeout_seconds) as reply:
+                body: bytes = reply.read(max_bytes + 1)
+        except urllib.error.HTTPError as error:
+            raise GitHubError(error.code, "the download failed") from None
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+            raise GitHubError(None, f"no response ({type(error).__name__})") from None
+        if len(body) > max_bytes:
+            raise GitHubError(None, f"the download is over {max_bytes} bytes")
+        return body
 
     def paginate(self, path: str) -> list[Any]:
         """Every item of a list endpoint, following ``rel="next"`` on the same origin."""

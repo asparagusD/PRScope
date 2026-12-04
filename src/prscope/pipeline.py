@@ -727,3 +727,56 @@ def _report_config(found: ChangesResult, view: BlastView | None) -> ReportConfig
         roots=view.roots,
         projects=view.projects,
     )
+
+
+def incomplete_report(
+    base: str,
+    head: str,
+    failure: str,
+    repository: str | None = None,
+    number: int | None = None,
+) -> Report:
+    """A21: what `analyze` writes before it exits 1 on an internal error, so an earlier
+    comment is never left describing an older head. It holds the commits, one
+    `internal-error` diagnostic naming the exception type (``failure``, a Python class
+    name, never a message: messages can carry repository text) and no findings."""
+    detail = failure if failure.isidentifier() else "Exception"
+    note = Diagnostic.of(Code.INTERNAL_ERROR, detail=detail[:64])
+    try:
+        git = git_version().text
+    except Exception:  # the failure may be git itself
+        git = "unknown"
+    return Report(
+        schema_version=SCHEMA_VERSION,
+        status="incomplete",
+        tool=Tool(
+            name="prscope",
+            version=__version__,
+            python=platform.python_version(),
+            git=git,
+        ),
+        pull_request=PullRequestRefs(
+            base=base,
+            head=head,
+            merge_base=None,
+            behind_base=None,
+            repository=repository,
+            number=number,
+        ),
+        stats=Stats(
+            python_files=0,
+            parsed=0,
+            not_analysed=0,
+            diagnostics_by_code=((Code.INTERNAL_ERROR.value, 1),),
+            changed_python=0,
+            changed_other=0,
+            python_source_changed=False,
+        ),
+        changed=(),
+        affected=(),
+        tests=EMPTY_TEST_MAPPING,
+        findings=(),
+        diagnostics=(note,),
+        risk=None,
+        limitations=PERMANENT_LIMITATIONS,
+    )

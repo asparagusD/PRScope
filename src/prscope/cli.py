@@ -22,9 +22,16 @@ from prscope import __version__
 from prscope.git import runner
 from prscope.github import publisher
 from prscope.github.client import Client, GitHubError
-from prscope.github.context import Context, ContextError, from_environment
+from prscope.github.context import Context, ContextError, event_path, from_environment
+from prscope.github.run import Settings, decide, parse_event
 from prscope.model.paths import RepoPath
-from prscope.model.policy import DEFAULT_COMMENT, DEFAULT_INGEST, DEFAULT_REPORT, ExitCode
+from prscope.model.policy import (
+    DEFAULT_COMMENT,
+    DEFAULT_INGEST,
+    DEFAULT_PUBLISH,
+    DEFAULT_REPORT,
+    ExitCode,
+)
 from prscope.model.report_schema import REPOSITORY_CAP, REPOSITORY_PATTERN, SCHEMA_VERSION
 from prscope.pipeline import (
     AnalyzeRequest,
@@ -33,6 +40,7 @@ from prscope.pipeline import (
     detect_changes,
     explain_file,
     graph_at,
+    incomplete_report,
     inspect_file,
     risk_at,
     why_at,
@@ -41,7 +49,7 @@ from prscope.reporting import changes as changes_output
 from prscope.reporting import explain_risk as explain_output
 from prscope.reporting import graph as graph_output
 from prscope.reporting import imports as imports_output
-from prscope.reporting import markdown, report_json, summary, validate
+from prscope.reporting import markdown, notices, report_json, summary, validate
 from prscope.reporting import why as why_output
 from prscope.reporting.text import terminal
 from prscope.reporting.view import ReportView, from_json
@@ -170,6 +178,28 @@ def _parser() -> _Parser:
         help="the bot login that owns the comment (default github-actions[bot])",
     )
     post.add_argument("--dry-run", action="store_true", help="read, never write")
+    run = commands.add_parser(
+        "publish-run", help="the privileged job: verify the workflow_run, then publish"
+    )
+    run.add_argument(
+        "--analyze-path",
+        required=True,
+        help="the analyze workflow file the run must come from (ADR-0017)",
+    )
+    run.add_argument(
+        "--base-branch",
+        action="append",
+        help="a base branch to publish for (repeatable; default: the default branch)",
+    )
+    run.add_argument(
+        "--protected-path",
+        action="append",
+        help="a path prefix whose change gets only a notice (repeatable; default .github/)",
+    )
+    run.add_argument(
+        "--author", type=_author, default=publisher.DEFAULT_AUTHOR, help="the bot login"
+    )
+    run.add_argument("--dry-run", action="store_true", help="read, never write")
     return parser
 
 
@@ -217,13 +247,28 @@ def _analyze(args: argparse.Namespace) -> int:
         sys.stderr.write("prscope: error: the --config file cannot be read\n")
         return EXIT_USAGE
     request = AnalyzeRequest(repo=args.repo, base=args.base, head=args.head, config=config)
-    report = analyze(request, repository=args.repository, number=args.pr_number)
+    failure: str | None = None
+    try:
+        report = analyze(request, repository=args.repository, number=args.pr_number)
+    except (runner.CommitNotFound, runner.InvalidRevision):
+        raise  # a usage error: no report describes commits that are not there
+    except Exception as error:  # A21: still write a report that says so, then exit 1
+        if args.debug:
+            traceback.print_exc()
+        failure = type(error).__name__
+        report = incomplete_report(
+            args.base, args.head, failure, repository=args.repository, number=args.pr_number
+        )
     payload = report_json.write(report)
     checked = validate.check(payload)
     if checked.report is None:  # the writer never emits what the validator refuses (C8.1)
         sys.stderr.write("prscope: error: the report failed its own validation\n")
         return EXIT_INTERNAL_ERROR
     view = from_json(checked.report)
+    if failure is not None:
+        sys.stderr.write(
+            f"prscope: analysis failed ({failure}); an incomplete report was written\n"
+        )
     if args.json is not None:
         args.json.write_bytes(payload)
     if args.markdown is not None:
@@ -231,7 +276,7 @@ def _analyze(args: argparse.Namespace) -> int:
     if args.summary:
         _append_summary(view)
     sys.stdout.write(summary.one_line(view) + "\n")
-    return EXIT_OK
+    return EXIT_OK if failure is None else EXIT_INTERNAL_ERROR
 
 
 def _append_summary(view: ReportView) -> None:
@@ -343,6 +388,62 @@ def _outcome_line(outcome: publisher.Outcome) -> str:
     if outcome.action == "would-edit":
         return f"dry run: would edit comment {outcome.comment_id}{others}"
     return f"comment {outcome.action} (id {outcome.comment_id}){others}"
+
+
+def _publish_run(args: argparse.Namespace) -> int:
+    """The privileged job's one command (ADR-0012, ADR-0017): verify the triggering
+    workflow_run through the API, then post the rendered report, a trusted notice, or
+    nothing. Never runs or checks out pull-request code."""
+    try:
+        context = from_environment()
+        event_file = Path(event_path())
+    except ContextError as error:
+        sys.stderr.write(f"prscope: error: {error}\n")
+        return EXIT_USAGE
+    try:
+        with event_file.open("rb") as handle:
+            raw = handle.read(DEFAULT_PUBLISH.max_event_bytes + 1)
+    except OSError:
+        sys.stderr.write("prscope: error: the event file cannot be read\n")
+        return EXIT_USAGE
+    run = parse_event(raw) if len(raw) <= DEFAULT_PUBLISH.max_event_bytes else None
+    if run is None:
+        sys.stdout.write("nothing: the workflow_run event could not be read\n")
+        return EXIT_OK
+    settings = Settings(
+        analyze_path=args.analyze_path,
+        base_branches=tuple(args.base_branch or (run.default_branch,)),
+        protected_paths=tuple(args.protected_path or (".github/",)),
+    )
+    client = _client(context)
+    try:
+        decision = decide(
+            client, context.repository, run, settings, lambda data: validate.check(data).report
+        )
+        sys.stdout.write(f"{decision.kind}: {decision.reason}\n")
+        if decision.kind == "nothing" or decision.number is None:
+            return EXIT_OK
+        if decision.kind == "report" and decision.report is not None:
+            body = markdown.render(from_json(decision.report))
+        elif decision.kind == "protected-notice":
+            body = notices.protected_paths(run.head_sha)
+        else:
+            body = notices.no_analysis(run.head_sha, run.id, run.conclusion)
+        outcome = publisher.publish(
+            client,
+            context.repository,
+            decision.number,
+            body,
+            marker=markdown.MARKER,
+            author=args.author,
+            max_bytes=DEFAULT_COMMENT.comment_byte_budget,
+            dry_run=args.dry_run,
+        )
+    except (GitHubError, publisher.BodyRefused) as error:
+        sys.stderr.write(f"prscope: publish failed: {terminal(str(error))}\n")
+        return EXIT_INTERNAL_ERROR
+    sys.stdout.write(_outcome_line(outcome) + "\n")
+    return EXIT_OK
 
 
 LEVELS = {"never": None, "medium": "medium", "high": "high"}
@@ -463,7 +564,13 @@ def _why(args: argparse.Namespace) -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
-    files_only = {"validate": _validate, "render": _render, "gate": _gate, "publish": _publish}
+    files_only = {
+        "validate": _validate,
+        "render": _render,
+        "gate": _gate,
+        "publish": _publish,
+        "publish-run": _publish_run,
+    }
     if args.command in files_only:  # they read one report.json: no repository, no git
         return files_only[args.command](args)
     if not args.repo.is_dir():

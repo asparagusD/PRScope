@@ -42,6 +42,11 @@ class FakeGitHub:
         self.script: list[Scripted] = []
         self.requests: list[Recorded] = []
         self.writer = dict(BOT)  # who POST and PATCH appear as
+        self.artifacts: dict[int, list[dict[str, Any]]] = {}  # run id -> artifacts
+        self.blobs: dict[int, bytes] = {}  # artifact id -> zip bytes (this server as storage)
+        self.storage_url: str | None = None  # where downloads redirect; another FakeGitHub
+        self.pulls: dict[int, dict[str, Any]] = {}
+        self.files: dict[int, list[str]] = {}
         self._lock = threading.Lock()
         fake = self
 
@@ -131,7 +136,48 @@ class FakeGitHub:
                     if comment["id"] == wanted:
                         comment["body"] = json.loads(body)["body"]
                         return 200, comment, {}
-        return 404, {"message": "Not Found"}, {}
+        routed = self.route_actions_and_pulls(method, parts.path, parse_qs(parts.query))
+        return routed if routed is not None else (404, {"message": "Not Found"}, {})
+
+    def route_actions_and_pulls(
+        self, method: str, path: str, query: dict[str, list[str]]
+    ) -> tuple[int, object, dict[str, str]] | None:
+        s = path.strip("/").split("/")
+        if method != "GET":
+            return None
+        if len(s) == 2 and s[0] == "blob":  # the storage host: raw zip bytes, no auth needed
+            blob = self.blobs.get(int(s[1]))
+            return (200, blob, {}) if blob is not None else (404, b"", {})
+        if len(s) == 7 and s[3:5] == ["actions", "runs"] and s[6] == "artifacts":
+            every = self.artifacts.get(int(s[5]), [])
+            name = query.get("name", [None])[0]
+            chosen = [a for a in every if name is None or a["name"] == name]
+            return 200, {"total_count": len(chosen), "artifacts": chosen}, {}
+        if len(s) == 7 and s[3:5] == ["actions", "artifacts"] and s[6] == "zip":
+            storage = self.storage_url or self.base_url
+            return 302, b"", {"Location": f"{storage}/blob/{s[5]}"}
+        if len(s) == 5 and s[3] == "pulls" and s[4].isdigit():
+            pull = self.pulls.get(int(s[4]))
+            return (200, pull, {}) if pull is not None else (404, {"message": "Not Found"}, {})
+        if len(s) == 6 and s[3] == "pulls" and s[5] == "files":
+            names = self.files.get(int(s[4]), [])
+            page = int(query.get("page", ["1"])[0])
+            chunk = [{"filename": n} for n in names[(page - 1) * 100 : page * 100]]
+            headers = {}
+            if page * 100 < len(names):
+                nxt = f"{self.base_url}/{'/'.join(s)}?per_page=100&page={page + 1}"
+                headers["Link"] = f'<{nxt}>; rel="next"'
+            return 200, chunk, headers
+        if len(s) == 4 and s[3] == "pulls":
+            label = query.get("head", [""])[0]
+            state = query.get("state", ["open"])[0]
+            found = [
+                p
+                for p in self.pulls.values()
+                if p["head"].get("label") == label and p["state"] == state
+            ]
+            return 200, found, {}
+        return None
 
     def bodies(self, issue: int) -> list[str]:
         return [c["body"] for c in sorted(self.comments.get(issue, []), key=lambda c: c["id"])]

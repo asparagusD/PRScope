@@ -399,6 +399,31 @@ class CommentPolicy:
 DEFAULT_COMMENT = CommentPolicy()
 
 
+@dataclass(frozen=True, slots=True)
+class PublishPolicy:
+    """What the publish job accepts from another run (DATA_MODEL §10, ADR-0012, ADR-0017).
+    Fixed."""
+
+    # The artifact zip as downloaded, at most this many bytes (declared sizes ignored).
+    artifact_max_bytes: int = 25_000_000
+    # Entries in that zip; more is refused.
+    artifact_max_entries: int = 4
+    # GitHub returns at most 3,000 files for a pull request (checked, REST pulls page); a
+    # list that reaches it cannot prove the protected paths are untouched (ADR-0017).
+    max_pr_files: int = 3_000
+    # The triggering event's JSON (GITHUB_EVENT_PATH), read at most this many bytes.
+    max_event_bytes: int = 10_000_000
+
+    def __post_init__(self) -> None:
+        for field in fields(self):
+            value = getattr(self, field.name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{field.name} must be a positive integer")
+
+
+DEFAULT_PUBLISH = PublishPolicy()
+
+
 class ExitCode(IntEnum):
     """Every exit code of the CLI (SPEC §6, A17, A23, ADR-0030). Only `gate` reads the score."""
 
