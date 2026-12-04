@@ -91,3 +91,19 @@ describe('finding 9: loading never hides a value', () => {
     expect(source).toMatch(/class="text">[\s\S]*?<\/span>\s*\{#if loading\}<Spinner \/>\{\/if\}/);
   });
 });
+
+describe('finding 10: a disabled segmented control does not look enabled', () => {
+  test('its selected segment takes the disabled fill and text', () => {
+    const selected = rule(
+      style('SegmentedControl.svelte'),
+      ".segment[aria-pressed='true']:disabled",
+    );
+    expect(selected).toContain('var(--control-disabled-fill)');
+    expect(selected).toContain('var(--control-disabled-text)');
+  });
+  test('and its frame takes the disabled border', () => {
+    expect(rule(style('SegmentedControl.svelte'), '.segmented.disabled')).toContain(
+      'var(--control-disabled-border)',
+    );
+  });
+});

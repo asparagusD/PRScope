@@ -41,7 +41,7 @@
 </script>
 
 <!-- Pressed buttons in a group (C01 "Segmented"). The switch itself never animates (D02). -->
-<div class="segmented" role="group" aria-label={label}>
+<div class={['segmented', { disabled }]} role="group" aria-label={label}>
   {#each options as option (option.value)}
     {@const busy = loading === option.value}
     <button
@@ -67,6 +67,10 @@
     padding: var(--space-2);
     border: var(--border-hairline) solid var(--border-control);
     border-radius: var(--radius-control);
+  }
+
+  .segmented.disabled {
+    border-color: var(--control-disabled-border);
   }
 
   .segment {
@@ -106,8 +110,10 @@
     cursor: not-allowed;
   }
 
+  /* Still shows which view is chosen, without reading as enabled (CRITIQUE-1 finding 10). */
   .segment[aria-pressed='true']:disabled {
-    color: var(--control-on-text);
+    background: var(--control-disabled-fill);
+    color: var(--control-disabled-text);
   }
 
   .segment[aria-busy='true'] {
