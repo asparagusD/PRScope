@@ -176,6 +176,7 @@
   "tests/golden/renamed-module/comment.md": "Golden Markdown comment for the renamed-module fixture",
   "tests/golden/renamed-module/report.json": "Golden report.json for the renamed-module fixture (versions normalised)",
   "tests/integration/__init__.py": "Package marker for integration and gate tests",
+  "tests/integration/test_bulk_added_files.py": "ADR-0007 check: under the parse budget or the file cap, files added by the PR are cut before the merge-base importers, which stay parsed and affected",
   "tests/integration/test_blast_fixtures.py": "Tests that direct and transitive dependents found on head graphs built from git equal the catalogue for pair, chain and no-python-change",
   "tests/integration/test_changeset_fixtures.py": "Tests change-set semantics on git fixtures: an __init__ change separating import and package-init dependents, a syntax error in a hub still listing its dependents, changed and dependent tests kept out of affected",
   "tests/integration/test_config_fixtures.py": "Tests configuration end to end from git: a PR that zeroes the weights is scored with the base weights and flagged config-changed-in-pr, the report config section, local --config bytes, defaults without pyproject, configured roots ending the namespace false alarm",

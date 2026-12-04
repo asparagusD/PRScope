@@ -2,6 +2,14 @@
 
 One entry per failure that needed the debug-protocol skill, newest first. Copy the template, fill every line, and keep entries short.
 
+## 2026-12-04 · C8.0 · added files could push merge-base importers out of the parse budget
+- Reproduce: `uv run --locked pytest -q tests/integration/test_bulk_added_files.py` with the new `bulk-added-files` fixture (20 added files that sort before the importers). Under `max_total_parse_bytes` sized for the changed file, both importers and one added file, and under `max_files=4`, `affected` was empty; expected `src/zz_user.py` direct and `src/zz_far.py` transitive.
+- Layer: pipeline parse stage (`_parse_head`), below the fixture and git layers, which listed the 21 changes correctly.
+- Hypotheses: (1) the first priority group holds added files: confirmed, it took every changed Python file present at head, added ones included, so they were read before files present at the merge-base. (2) `Snapshot.python_files` ignores the priority groups: refuted, `test_the_byte_budget_stops_parsing_in_adr_0007_order` passes and the plain-order check in the new test shows the groups are honoured. (3) The fixture's roots resolve nothing: refuted, without a limit `src/zz_user.py` is direct.
+- Root cause: ADR-0007's order is changed files, then files present at the merge-base, then added files; the code put added files in the first group.
+- Fix: the first group excludes added (and deleted) files; added files fall into the last group, by path. The fixture's first `expected` also listed the added files as direct dependents; they are changed files, so they are origins (fixed in the same commit).
+- Recognize it next time: a limit test whose fixture adds files that sort before the importers.
+
 ## Template
 
 ```markdown

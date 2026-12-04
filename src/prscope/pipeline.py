@@ -268,8 +268,12 @@ def _parse_head(
     """List both snapshots; parse the head in ADR-0007's order (changed files, then files
     present at the merge-base, then added files). At the merge-base only the changed
     Python files are parsed (ADR-0007), through the same blob-keyed cache."""
+    # Added files are not in the first group: they come last, so a PR cannot push files
+    # present at the merge-base out of the budget by adding files (ADR-0007).
     changed: set[RepoPath] = {
-        c.path for c in changes.files if c.is_python and c.kind is not ChangeKind.DELETED
+        c.path
+        for c in changes.files
+        if c.is_python and c.kind not in (ChangeKind.DELETED, ChangeKind.ADDED)
     }
     before = {
         c.old_path if c.old_path is not None else c.path
