@@ -35,3 +35,16 @@ describe('finding 5: slant never travels alone', () => {
     expect(read('./TableRow.svelte')).toMatch(/<NodeMark[^>]*kind="test"[^>]*basis=\{checked\}/);
   });
 });
+
+describe('finding 6: a package count is not read into its changed count', () => {
+  const source = read('./TreeRow.svelte');
+  test('the count names its unit for assistive tech', () => {
+    // The space sits before the hidden word, so it is heard as "4 modules", never "4modules".
+    expect(source).toMatch(
+      /class="count">\s*\{count\}\s+<VisuallyHidden>modules<\/VisuallyHidden>/,
+    );
+  });
+  test('a separator stands between the count and "n changed"', () => {
+    expect(source).toMatch(/class="sep" aria-hidden="true">·<\/span>/);
+  });
+});

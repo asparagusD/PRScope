@@ -1,6 +1,7 @@
 <script lang="ts">
   import Icon from './Icon.svelte';
   import PathLabel from './marks/PathLabel.svelte';
+  import VisuallyHidden from './VisuallyHidden.svelte';
 
   interface Props {
     /** A package or module path; text only. */
@@ -73,7 +74,12 @@
   <span class="label"><PathLabel path={label} {test} strong={branch} fit /></span>
   <!-- Slant never travels alone. The list has no basis to draw a square with, so the word. -->
   {#if test}<span class="kind">test</span>{/if}
-  {#if count !== undefined}<span class="count">{count}</span>{/if}
+  <!-- "4 · 1 changed", never "4 1 changed" (read as 41); the unit is spoken, not shown. -->
+  {#if count !== undefined}<span class="count">
+      {count}
+      <VisuallyHidden>modules</VisuallyHidden>
+    </span>{/if}
+  {#if count !== undefined && changed > 0}<span class="sep" aria-hidden="true">·</span>{/if}
   {#if changed > 0}<span class="changed">{changed} changed</span>{/if}
 </div>
 
@@ -103,6 +109,7 @@
   }
 
   .count,
+  .sep,
   .changed {
     flex: none;
     font-family: var(--font-data);

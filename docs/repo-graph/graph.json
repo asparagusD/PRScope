@@ -11205,6 +11205,11 @@
     },
     {
       "from": "web/src/ui/TreeRow.svelte",
+      "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/TreeRow.svelte",
       "to": "web/src/ui/marks/PathLabel.svelte",
       "kind": "js"
     },

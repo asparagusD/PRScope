@@ -177,6 +177,8 @@ describe('TreeRow', () => {
     expect(item).toHaveAttribute('aria-expanded', 'false');
     expect(item).toHaveAttribute('aria-selected', 'false');
     expect(item.querySelector('.changed')).toHaveTextContent('1 changed');
+    // CRITIQUE-1 finding 6: "4 modules", a separator, then "1 changed", never "4 1 changed".
+    expect(item.textContent?.replace(/\s+/g, ' ')).toContain('4 modules · 1 changed');
     await user.tab();
     await user.keyboard('{ArrowRight}');
     expect(ontoggle).toHaveBeenCalledWith(true);
