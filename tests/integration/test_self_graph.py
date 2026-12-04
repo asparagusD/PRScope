@@ -47,6 +47,19 @@ def _git(*args: str, env: dict[str, str] | None = None) -> str:
     return done.stdout.decode("utf-8").strip()
 
 
+def _pin_src_root(scratch: Path, env: dict[str, str]) -> None:
+    """Compare under repo_graph's model: `src` is the only root. The repository's own
+    `[tool.prscope]` (C8.7 dogfood) adds `tests`, which resolves the `support` and
+    `publish` helpers that repo_graph sees only as same-directory siblings, or not at all."""
+    text = (ROOT / "pyproject.toml").read_text(encoding="utf-8").replace("\r\n", "\n")
+    pinned = text.replace('source_roots = ["src", "tests"]', 'source_roots = ["src"]')
+    assert pinned != text, "the dogfood roots line moved; update this pin"
+    blob_file = scratch / "pyproject.toml"
+    blob_file.write_bytes(pinned.encode("utf-8"))
+    blob = _git("hash-object", "-w", str(blob_file), env=env)
+    _git("update-index", "--cacheinfo", f"100644,{blob},pyproject.toml", env=env)
+
+
 def _working_tree_commit(scratch: Path) -> Path:
     """A bare repository holding one commit of the working tree; returns its path."""
     common = (ROOT / _git("rev-parse", "--git-common-dir")).resolve()
@@ -64,6 +77,7 @@ def _working_tree_commit(scratch: Path) -> Path:
         "GIT_COMMITTER_EMAIL": "self-check@invalid",
     }
     _git("add", "-A", env=env)
+    _pin_src_root(scratch, env)
     tree = _git("write-tree", env=env)
     commit = _git("commit-tree", tree, "-m", "working tree", env=env)
     _git("update-ref", "HEAD", commit, env=env)

@@ -1,0 +1,32 @@
+# PRScope on its own pull requests, fork-safe half 2 of 2 (C8.7, ADR-0033).
+#
+# ADR-0032's reviewed shape exactly: one job, no checkout, one step running PRScope's
+# publish action pinned to the same SHA as dogfood.yml, two permissions. It verifies the
+# dogfood run through the API and creates or edits the one PRScope comment. Comments start
+# once this file is on main (workflow_run uses the default branch's copy).
+name: PRScope dogfood publish
+
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] https://github.com/asparagusD/PRScope/blob/main/docs/adr/ADR-0032-workflow-run-is-the-reviewed-trigger.md
+    workflows: [PRScope dogfood analyze]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  # A numeric repository id and a commit id: never case-folded text (ADR-0017).
+  group: prscope-publish-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      pull-requests: write
+    steps:
+      - uses: asparagusD/PRScope/actions/publish@efaf5ae2311c5ba486f670a99d7ca2c7c766bc68 # C8.6 commit, pre-release
+        with:
+          analyze-workflow-path: .github/workflows/dogfood.yml

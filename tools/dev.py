@@ -66,6 +66,13 @@ def workflows() -> int:
         if code != 0:
             print(f"workflows FAIL at {name}, exit code {code}")
             return 1
+    # ADR-0033: a pin GitHub could resolve through a fork (impostor commit) or that skips
+    # ahead of this history is refused; the dogfood pin must be one of our own commits.
+    for sha in sorted(workflow_rules.dogfood_pins(ROOT)):
+        ancestor = ["git", "merge-base", "--is-ancestor", sha, "HEAD"]
+        if subprocess.call(ancestor, cwd=ROOT, stderr=subprocess.DEVNULL) != 0:
+            print(f"workflows FAIL: dogfood pin {sha[:12]} is not an ancestor of HEAD")
+            return 1
     print(f"workflows OK: zizmor audited {len(audited)} files, then {len(steps)} more checks")
     return 0
 

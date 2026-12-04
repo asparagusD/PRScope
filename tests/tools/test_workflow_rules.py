@@ -4,6 +4,8 @@ fires on a small bad sample."""
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 import workflow_rules as rules
@@ -163,3 +165,33 @@ def test_no_zizmor_configuration_and_no_severity_flags() -> None:
     dev = (root / "tools" / "dev.py").read_text(encoding="utf-8")
     for flag in ("--min-severity", "--min-confidence", "--persona", "--config", "--no-config"):
         assert flag not in dev
+
+
+def _dogfood_pair(root: Path, analyze: str, publish: str) -> None:
+    folder = root / ".github" / "workflows"
+    folder.mkdir(parents=True)
+    for name, action, sha in (
+        ("dogfood.yml", "analyze", analyze),
+        ("dogfood-publish.yml", "publish", publish),
+    ):
+        line = f"      - uses: asparagusD/PRScope/actions/{action}@{sha}"
+        (folder / name).write_text("permissions: {}\n" + line + "\n", encoding="utf-8")
+
+
+def test_the_dogfood_pair_pins_one_sha(tmp_path: Path) -> None:
+    _dogfood_pair(tmp_path, "a" * 40, "a" * 40)
+    assert rules.check(tmp_path) == []
+    assert rules.dogfood_pins(tmp_path) == {"a" * 40}
+
+
+def test_the_dogfood_pair_refuses_two_shas(tmp_path: Path) -> None:
+    _dogfood_pair(tmp_path, "a" * 40, "b" * 40)
+    assert [f.rule for f in rules.check(tmp_path)] == [
+        "the dogfood pair pins both actions to one SHA"
+    ]
+
+
+def test_half_a_dogfood_pair_is_refused(tmp_path: Path) -> None:
+    _dogfood_pair(tmp_path, "a" * 40, "a" * 40)
+    (tmp_path / ".github" / "workflows" / "dogfood-publish.yml").unlink()
+    assert len(rules.check(tmp_path)) == 1

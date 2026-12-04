@@ -14,6 +14,9 @@ and examples/:
 5. Every ``actions/checkout`` sets ``persist-credentials: false``.
 6. Every workflow sets ``permissions`` at the top level.
 7. ``pip install`` appears nowhere under actions/ (ADR-0012).
+8. The dogfood pair (dogfood.yml, dogfood-publish.yml) pins PRScope's analyze and publish
+   actions to one and the same SHA (ADR-0033); ``dev.py workflows`` also checks that
+   this SHA is an ancestor of HEAD.
 
 Usage: python tools/workflow_rules.py [--root DIR]; exit 1 when any rule fails.
 """
@@ -186,12 +189,36 @@ def _ignores(name: str, lines: list[str], triggered_by_run: bool) -> list[Findin
     return found
 
 
+DOGFOOD = (".github/workflows/dogfood.yml", ".github/workflows/dogfood-publish.yml")
+_OWN_PIN = re.compile(r"uses:\s*asparagusD/PRScope/actions/(?:analyze|publish)@([0-9a-f]{40})")
+
+
+def dogfood_pins(root: Path = ROOT) -> set[str]:
+    """Every SHA the dogfood pair pins PRScope's own actions to (ADR-0033)."""
+    pins: set[str] = set()
+    for name in DOGFOOD:
+        path = root / name
+        if path.is_file():
+            pins.update(_OWN_PIN.findall(path.read_text(encoding="utf-8")))
+    return pins
+
+
+def _dogfood(root: Path) -> list[Finding]:
+    present = [name for name in DOGFOOD if (root / name).is_file()]
+    if not present:
+        return []
+    counts = [len(_OWN_PIN.findall((root / n).read_text(encoding="utf-8"))) for n in present]
+    if len(present) != 2 or counts != [1, 1] or len(dogfood_pins(root)) != 1:
+        return [Finding(present[0], 1, "the dogfood pair pins both actions to one SHA")]
+    return []
+
+
 def check(root: Path = ROOT) -> list[Finding]:
     findings: list[Finding] = []
     for path in files(root):
         name = path.relative_to(root).as_posix()
         findings += check_text(name, path.read_text(encoding="utf-8"))
-    return findings
+    return findings + _dogfood(root)
 
 
 def main(argv: list[str]) -> int:

@@ -223,6 +223,16 @@
       "purpose": "CI: tools/dev.py verify on ubuntu and windows with Python 3.11 and 3.15; read-only token, SHA-pinned actions, uv cache saved only on push"
     },
     {
+      "id": ".github/workflows/dogfood-publish.yml",
+      "layer": "actions",
+      "purpose": "Dogfood publish (workflow_run): ADR-0032's shape, PRScope's publish action pinned to the same SHA as dogfood.yml; posts the comment on PRScope's own PRs"
+    },
+    {
+      "id": ".github/workflows/dogfood.yml",
+      "layer": "actions",
+      "purpose": "Dogfood analyze (pull_request): PRScope's analyze action pinned by SHA, read-only token; runs PRScope on its own PRs without running their code (ADR-0033)"
+    },
+    {
       "id": ".gitignore",
       "layer": "meta",
       "purpose": "Git ignore rules: Python and Node build output, env files, editor/OS files, local-only third-party skill files and tool state"
@@ -456,6 +466,11 @@
       "id": "docs/adr/ADR-0032-workflow-run-is-the-reviewed-trigger.md",
       "layer": "docs",
       "purpose": "ADR: workflow_run stays the publish trigger; one zizmor dangerous-triggers ignore, allowed only on a publish-only workflow_run job in the shape workflow_rules.py enforces"
+    },
+    {
+      "id": "docs/adr/ADR-0033-dogfood-runs-pinned-actions.md",
+      "layer": "docs",
+      "purpose": "ADR: the dogfood pair runs PRScope's actions pinned to one SHA, never the PR's own code; protected paths stay .github/; supersedes ADR-0017's dogfood clause"
     },
     {
       "id": "docs/architecture/ARCHITECTURE.md",
@@ -2759,6 +2774,7 @@
       "modules": [
         "__future__",
         "__future__.annotations",
+        "pathlib",
         "pytest",
         "workflow_rules"
       ]
@@ -3796,6 +3812,11 @@
     {
       "from": ".github/workflows/ci.yml",
       "to": "tools/dev.py",
+      "kind": "command"
+    },
+    {
+      "from": ".github/workflows/dogfood.yml",
+      "to": "tools/workflow_rules.py",
       "kind": "command"
     },
     {
@@ -6640,6 +6661,11 @@
     },
     {
       "from": "tests/integration/test_self_graph.py",
+      "to": "pyproject.toml",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/integration/test_self_graph.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
     },
@@ -8951,6 +8977,16 @@
     {
       "from": "tools/sandbox.py",
       "to": "pyproject.toml",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tools/workflow_rules.py",
+      "to": ".github/workflows/dogfood-publish.yml",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tools/workflow_rules.py",
+      "to": ".github/workflows/dogfood.yml",
       "kind": "path-ref"
     }
   ]

@@ -140,3 +140,11 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 - Root cause: not isolated. The tool's command parsing rejected the quoted heredoc. Each attempt failed before running, so no file changed (checked with `git status` and `wc -l`).
 - Fix: long scripts are written to the scratchpad with the Write tool and run as `python -I <script> <file>`.
 - Recognize it next time: that exact error, with no output from earlier commands in the same call.
+
+## 2026-12-04 · C8.7 · test_self_graph failed after adding `[tool.prscope]` to pyproject.toml
+- Reproduce: `python tools/dev.py verify`, `tests/integration/test_self_graph.py`: 116 pairs PRScope finds that repo_graph does not, all `tests/...` importing `tests/support/...` or `tests/publish/...`.
+- Layer: resolver configuration (roots), not the engine.
+- Hypotheses: (1) the new `tests` root makes PRScope resolve the test helpers that repo_graph records only as `python-sibling` (18 pairs) or not at all: confirmed (every extra pair has a `tests/` target; `graph_at` reads the commit's own `[tool.prscope]`); (2) an engine change since C8.6: refuted (the test passed at efaf5ae with no config).
+- Root cause: the differential check compares under repo_graph's model (`src` the only root, IMPORT_RESOLUTION §1), and it silently inherited whatever roots this repository configures.
+- Fix: the test's temporary commit pins `source_roots = ["src"]` (its own pyproject blob in the scratch repository) and fails loudly if the dogfood line moves. Same commit as the configuration, since the configuration causes it. The dogfood keeps `tests`: with `src` alone, PRScope reports `roots-suspect` on this repository.
+- Recognize it next time: a self-graph failure confined to `tests/` targets right after a `[tool.prscope]` change.
