@@ -4529,6 +4529,11 @@
       "purpose": "HTML entry for the one-file explorer build; mounts src/explorer/main.ts"
     },
     {
+      "id": "web/lab/ControlSheet.svelte",
+      "layer": "web",
+      "purpose": "Lab sheet for the controls: buttons, segmented control, search field, checkbox, switch, filter chips and tabs in default, disabled and loading, live for mouse and keyboard"
+    },
+    {
       "id": "web/lab/Lab.svelte",
       "layer": "web",
       "purpose": "Soundings lab page: System, Day and Night theme switch, the token sheet, the component sheets and a dev-only Demo data / Worst case toggle"
@@ -4703,6 +4708,66 @@
       ]
     },
     {
+      "id": "web/src/ui/Button.svelte",
+      "layer": "web",
+      "purpose": "Button primitive: primary, secondary, ghost and icon, with hover, press, focus, disabled and loading (presses ignored while busy)",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/Checkbox.svelte",
+      "layer": "web",
+      "purpose": "Native checkbox drawn to the handoff, with hover, press, focus, disabled and loading",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/FilterChip.svelte",
+      "layer": "web",
+      "purpose": "Pressed toggle that shows or hides one basis, drawn with its LineStyle, word and count"
+    },
+    {
+      "id": "web/src/ui/Icon.svelte",
+      "layer": "web",
+      "purpose": "The 1 px icon family on a 16 px grid (copy, close, plot, list, search, check, chevrons, info, warning), ink only"
+    },
+    {
+      "id": "web/src/ui/SearchField.svelte",
+      "layer": "web",
+      "purpose": "Search box with a hidden label, the '/' shortcut as an attachment, Escape to clear then leave, disabled and loading",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/SegmentedControl.svelte",
+      "layer": "web",
+      "purpose": "A named group of pressed buttons (Plot · List, Day · Night); switching never animates"
+    },
+    {
+      "id": "web/src/ui/Spinner.svelte",
+      "layer": "web",
+      "purpose": "The loading arc; turns once per --duration-spinner and stands still under reduced motion"
+    },
+    {
+      "id": "web/src/ui/Switch.svelte",
+      "layer": "web",
+      "purpose": "Switch role button for settings only, with every state",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/Tabs.svelte",
+      "layer": "web",
+      "purpose": "APG tabs with automatic activation: roving tabindex, wrapping arrows, Home and End, disabled tabs skipped, counts and loading",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
       "id": "web/src/ui/VisuallyHidden.svelte",
       "layer": "web",
       "purpose": "Primitive: text for assistive technology only, clipped out of view",
@@ -4716,6 +4781,26 @@
       "purpose": "Component test: VisuallyHidden renders its text inside the clipped span",
       "modules": [
         "@testing-library/svelte",
+        "svelte",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/ui/controls.ssr.test.ts",
+      "layer": "web",
+      "purpose": "Server render test: every control renders with svelte/server in its stated state",
+      "modules": [
+        "svelte",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/ui/controls.test.ts",
+      "layer": "web",
+      "purpose": "Component tests: every control's states, roles and names, and keyboard operation (Enter, Space, arrows, Home, End, '/', Escape)",
+      "modules": [
+        "@testing-library/svelte",
+        "@testing-library/user-event",
         "svelte",
         "vitest"
       ]
@@ -4814,6 +4899,16 @@
       ]
     },
     {
+      "id": "web/src/ui/states.test.ts",
+      "layer": "web",
+      "purpose": "Source scan: every interactive component styles hover (fine pointers), press, disabled, loading and a 44 px touch size; base.css draws focus and reduced motion",
+      "modules": [
+        "node:fs",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
       "id": "web/src/ui/text.test.ts",
       "layer": "web",
       "purpose": "Unit tests: visible escapes, kept right-to-left text and emoji, middle truncation at every budget including a 400-character path",
@@ -4862,9 +4957,11 @@
     {
       "id": "web/tests/setup.ts",
       "layer": "web",
-      "purpose": "Vitest setup: the jest-dom matchers",
+      "purpose": "Vitest setup: jest-dom matchers and Testing Library cleanup after each test",
       "modules": [
-        "@testing-library/jest-dom"
+        "@testing-library/jest-dom",
+        "@testing-library/svelte",
+        "vitest"
       ]
     },
     {
@@ -10140,6 +10237,51 @@
       "kind": "js"
     },
     {
+      "from": "web/lab/ControlSheet.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ControlSheet.svelte",
+      "to": "web/src/ui/Checkbox.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ControlSheet.svelte",
+      "to": "web/src/ui/FilterChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ControlSheet.svelte",
+      "to": "web/src/ui/SearchField.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ControlSheet.svelte",
+      "to": "web/src/ui/SegmentedControl.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ControlSheet.svelte",
+      "to": "web/src/ui/Switch.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ControlSheet.svelte",
+      "to": "web/src/ui/Tabs.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ControlSheet.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
+      "to": "web/lab/ControlSheet.svelte",
+      "kind": "js"
+    },
+    {
       "from": "web/lab/Lab.svelte",
       "to": "web/lab/MarkSheet.svelte",
       "kind": "js"
@@ -10250,8 +10392,153 @@
       "kind": "js"
     },
     {
+      "from": "web/src/ui/Button.svelte",
+      "to": "web/src/ui/Icon.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Button.svelte",
+      "to": "web/src/ui/Spinner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Checkbox.svelte",
+      "to": "web/src/ui/Icon.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Checkbox.svelte",
+      "to": "web/src/ui/Spinner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/FilterChip.svelte",
+      "to": "web/src/ui/Spinner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/FilterChip.svelte",
+      "to": "web/src/ui/marks/LineStyle.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/FilterChip.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/SearchField.svelte",
+      "to": "web/src/ui/Icon.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/SearchField.svelte",
+      "to": "web/src/ui/Spinner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/SearchField.svelte",
+      "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/SegmentedControl.svelte",
+      "to": "web/src/ui/Icon.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/SegmentedControl.svelte",
+      "to": "web/src/ui/Spinner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Switch.svelte",
+      "to": "web/src/ui/Spinner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Tabs.svelte",
+      "to": "web/src/ui/Spinner.svelte",
+      "kind": "js"
+    },
+    {
       "from": "web/src/ui/VisuallyHidden.test.ts",
       "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.ssr.test.ts",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.ssr.test.ts",
+      "to": "web/src/ui/Checkbox.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.ssr.test.ts",
+      "to": "web/src/ui/FilterChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.ssr.test.ts",
+      "to": "web/src/ui/SearchField.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.ssr.test.ts",
+      "to": "web/src/ui/SegmentedControl.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.ssr.test.ts",
+      "to": "web/src/ui/Switch.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.ssr.test.ts",
+      "to": "web/src/ui/Tabs.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.test.ts",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.test.ts",
+      "to": "web/src/ui/Checkbox.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.test.ts",
+      "to": "web/src/ui/FilterChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.test.ts",
+      "to": "web/src/ui/SearchField.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.test.ts",
+      "to": "web/src/ui/SegmentedControl.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.test.ts",
+      "to": "web/src/ui/Switch.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.test.ts",
+      "to": "web/src/ui/Tabs.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.test.ts",
+      "to": "web/src/ui/marks/basis.ts",
       "kind": "js"
     },
     {

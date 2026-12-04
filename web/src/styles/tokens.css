@@ -194,6 +194,7 @@
   --duration-scroll-step: 280ms;
   --duration-reduced-fade: 100ms;
   --duration-reduced-crossfade: 120ms;
+  --duration-none: 0ms;
 
   /* ==== Semantic layer: what components use ==== */
   --surface: var(--p-ground);

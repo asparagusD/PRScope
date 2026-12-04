@@ -457,7 +457,7 @@
   "web/src/styles/base.css": "Imports the tokens; element defaults and themed browser surfaces (background, text, selection, caret, accent, focus ring, scrollbar, data numerals) from semantic tokens only",
   "web/src/ui/VisuallyHidden.svelte": "Primitive: text for assistive technology only, clipped out of view",
   "web/src/ui/VisuallyHidden.test.ts": "Component test: VisuallyHidden renders its text inside the clipped span",
-  "web/tests/setup.ts": "Vitest setup: the jest-dom matchers",
+  "web/tests/setup.ts": "Vitest setup: jest-dom matchers and Testing Library cleanup after each test",
   "web/tests/lint-rules.test.ts": "Proves the ESLint project rules fire: every network call in src, site and scripts, GSAP outside the site, React outside the demos island",
   "tests/tools/test_repo_graph_web.py": "Repo-graph tests for the web workspace: .svelte module and instance scripts, Astro frontmatter with CRLF and the site alias, the plot, ui, site and GSAP rules",
   "tests/tools/test_dev_web_step.py": "Tests that dev.py verify runs the web workspace verify unless PRSCOPE_SKIP_WEB=1 exactly",
@@ -503,5 +503,18 @@
   "web/src/ui/marks/PathLabel.svelte": "A report path rendered as text only: visible escapes, isolated directory names, middle truncation by characters or width, slanted for tests",
   "web/src/ui/marks/Key.svelte": "The Key, built from LineStyle, NodeMark and HopNumeral: the four bases, magenta for this pull request, source, test and ring",
   "web/src/ui/marks/marks.test.ts": "Component tests: every mark in every state, missing bases fail, PathLabel never produces markup, the Key lists exactly the four bases and magenta",
-  "web/src/ui/marks/marks.ssr.test.ts": "Server render tests: every mark and the Key render with svelte/server and no JavaScript"
+  "web/src/ui/marks/marks.ssr.test.ts": "Server render tests: every mark and the Key render with svelte/server and no JavaScript",
+  "web/lab/ControlSheet.svelte": "Lab sheet for the controls: buttons, segmented control, search field, checkbox, switch, filter chips and tabs in default, disabled and loading, live for mouse and keyboard",
+  "web/src/ui/Icon.svelte": "The 1 px icon family on a 16 px grid (copy, close, plot, list, search, check, chevrons, info, warning), ink only",
+  "web/src/ui/Spinner.svelte": "The loading arc; turns once per --duration-spinner and stands still under reduced motion",
+  "web/src/ui/Button.svelte": "Button primitive: primary, secondary, ghost and icon, with hover, press, focus, disabled and loading (presses ignored while busy)",
+  "web/src/ui/SegmentedControl.svelte": "A named group of pressed buttons (Plot · List, Day · Night); switching never animates",
+  "web/src/ui/Tabs.svelte": "APG tabs with automatic activation: roving tabindex, wrapping arrows, Home and End, disabled tabs skipped, counts and loading",
+  "web/src/ui/SearchField.svelte": "Search box with a hidden label, the '/' shortcut as an attachment, Escape to clear then leave, disabled and loading",
+  "web/src/ui/Checkbox.svelte": "Native checkbox drawn to the handoff, with hover, press, focus, disabled and loading",
+  "web/src/ui/Switch.svelte": "Switch role button for settings only, with every state",
+  "web/src/ui/FilterChip.svelte": "Pressed toggle that shows or hides one basis, drawn with its LineStyle, word and count",
+  "web/src/ui/controls.test.ts": "Component tests: every control's states, roles and names, and keyboard operation (Enter, Space, arrows, Home, End, '/', Escape)",
+  "web/src/ui/controls.ssr.test.ts": "Server render test: every control renders with svelte/server in its stated state",
+  "web/src/ui/states.test.ts": "Source scan: every interactive component styles hover (fine pointers), press, disabled, loading and a 44 px touch size; base.css draws focus and reduced motion"
 }
