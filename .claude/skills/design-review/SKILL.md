@@ -9,7 +9,7 @@ Run this before committing any change to the explorer, the site or another UI su
 
 1. **Load the design skills:**
    - **impeccable** and **emil-design-eng**.
-   - **design-taste-frontend:** it is `off` in `.claude/settings.json` until C9.1 decides its Stop hook. Until then, read its `SKILL.md` rules directly instead of invoking it, and apply them only to the landing page.
+   - **design-taste-frontend:** it stays `off` in `.claude/settings.json` (ADR-0038: its Stop hook launches Chrome for up to 600 s). Read its `SKILL.md` rules directly instead of invoking it, apply them only to the landing page, with the surface dials in DESIGN.md.
    - **design-language**, once C9.5 adds it.
 2. **Follow `docs/design/`** and the Claude Design handoff (CD1.5). Where the code disagrees with the handoff, the handoff wins, unless an ADR says otherwise.
 3. **Check the mark grammar.** It must be applied consistently and never used decoratively:
@@ -28,5 +28,5 @@ Run this before committing any change to the explorer, the site or another UI su
 8. **Both themes, 360 px to 1440 px.** Check light and dark at 360, 768, 1024 and 1440 px wide: no horizontal scroll, no clipped text, no overlap.
 9. **Every string from a report is rendered as text, never as markup.** In Svelte that means no `{@html}` on report data, and no `innerHTML`.
 10. **Screenshots** with `python tools/dev.py shots` once it exists. Until then, use the playwright MCP server at the four widths in both themes.
-11. **Run Impeccable's detector** on the changed files. In bash use `.claude/skills/impeccable/scripts/impeccable detect --json <files>`; on Windows use `impeccable.cmd`. Exit code 2 means findings.
+11. **Run Impeccable's detector** on the changed files. With `IMPECCABLE_NO_STALENESS_CHECK=1` set, in bash use `.claude/skills/impeccable/scripts/impeccable detect --json --no-config <files>` (`--no-config` so a local ignore cannot hide a finding; record every exception in the commit, never with `ignore-value`). Never run `impeccable hooks on` (ADR-0038); on Windows use `impeccable.cmd`. Exit code 2 means findings.
 12. **List the findings by severity** (blocker, major, minor) in the commit's "How verified", each with its fix or the reason it stays. Blockers are fixed before committing.

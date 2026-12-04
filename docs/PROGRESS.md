@@ -116,7 +116,19 @@ Time: planned 6 / actual —
 
 ## C9 design system
 Time: planned 8 / actual —
-- [ ] C9.1 web scaffold + context
+- [x] C9.1 web scaffold + context.
+  - **a, workspace:**
+    - `web/` is one npm workspace: Svelte 5 (runes forced), Vite 8, strict TypeScript 6, Vitest, ESLint and Prettier, plus an Astro 7 site sharing `web/src` through `$web`.
+    - ESLint refuses fetch, XMLHttpRequest, WebSocket, EventSource and sendBeacon everywhere in `web/`.
+    - Repo-graph rules: ui independent of plot and explorer; GSAP only on the site.
+    - `dev.py verify` step 8 runs the web checks; a CI web job runs them with `npm ci --ignore-scripts`.
+    - The singlefile spike passed on Vite 8: one 25,086 B explorer.html.
+    - ADR-0037: native dialog, Popover API and APG tabs. bits-ui measured +144 KB and melt +86 KB against the 150 KB budget.
+  - **b, design context:**
+    - `docs/design/BRIEF.md` is reconstructed from the record: the CD1.1 prompt text was not found.
+    - `PRODUCT.md` and `DESIGN.md` (Impeccable seed, with the authority order and taste dials per surface).
+    - ADR-0038: Impeccable's hooks and the taste skill's Stop hook stay off; the detector runs by hand with `--no-config`.
+  - Both second opinions: agree with changes, adopted.
 - [ ] C9.2 tokens + fonts
 - [ ] C9.3 mark grammar + primitives
 - [ ] C9.4 motion language
@@ -212,7 +224,10 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 - ~~Run `gh auth refresh -s workflow` before the first push that adds `.github/workflows/`~~ Done: `gh auth status` lists the `workflow` scope (C0 close).
 - ~~Decide in C1 whether to narrow the repo-graph `urllib` rule to `urllib.request`~~ Decided in C1.6: keep the stricter rule (ARCHITECTURE.md §5).
 - Create `prscope-sandbox` as a **public** repository holding fixtures only, before C8.6 (ADR-0012).
-- Add the `gsap` ban to tools/repo_graph/rules.json in its own commit in C9.1 (ADR-0013).
+- ~~Add the `gsap` ban to tools/repo_graph/rules.json in its own commit in C9.1 (ADR-0013).~~ Done in C9.1a, in the workspace commit (the C9.1 brief listed the rules there).
+- **Impeccable version age (HC8):** 4.13.1 was published 2026-12-02 and installed in C0, under two weeks old. On or after 2026-12-16, reinstall it pinned with `npx impeccable@4.13.1 install --providers=claude --scope=project`, or pin an older release; record which (ADR-0038).
+- **The CD1.1 brief text:** if the original prompt turns up, add it verbatim as an appendix to `docs/design/BRIEF.md`.
+- **Node on this machine:** 24.14.0, while `.nvmrc` says 24.22.3 and jsdom and astro-eslint-parser declare 24.15 or later. Every check passed, but the pinned version is exercised only in CI.
 - ~~Verify Django's default `tests.py` layout from Django's docs before C7.1 (ADR-0008).~~ Done in C7.0: ADR-0025.
 - Show the active test patterns in the report's configuration section, and add README lines on adding `*_tests.py` or removing `tests.py` (ADR-0025 second opinion). Not done in C7.5a (the brief's config section lists roots and projects); due with C13.5's README.
 - In C8.6, check whether `GET /pulls/{n}` needs Contents read under the publish permissions (ADR-0012).

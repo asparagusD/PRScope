@@ -462,5 +462,9 @@
   "tests/tools/test_repo_graph_web.py": "Repo-graph tests for the web workspace: .svelte module and instance scripts, Astro frontmatter with CRLF and the site alias, the plot, ui, site and GSAP rules",
   "tests/tools/test_dev_web_step.py": "Tests that dev.py verify runs the web workspace verify unless PRSCOPE_SKIP_WEB=1 exactly",
   "docs/adr/ADR-0037-native-ui-primitives.md": "ADR: accessible primitives on native dialog, the Popover API and the ARIA tabs pattern, no headless library (bits-ui and melt measured over the explorer's JS budget); the singlefile spike result",
-  "web/tests/fixtures/import-probes.json": "Source text of GSAP and React imports for tests/lint-rules.test.ts, kept as data so the repo graph does not read them as real imports"
+  "web/tests/fixtures/import-probes.json": "Source text of GSAP and React imports for tests/lint-rules.test.ts, kept as data so the repo graph does not read them as real imports",
+  "PRODUCT.md": "Impeccable product context: users, purpose, positioning, constraints and principles, written from SPEC, CLAUDE.md and the ADRs with every fact sourced",
+  "DESIGN.md": "Impeccable design context (seed): the Soundings system in short (colours, type, layout, depth, shapes), the taste dials per surface and the do's and don'ts; the handoff wins where they differ",
+  "docs/design/BRIEF.md": "The CD1.1 design brief, reconstructed from the record because the original prompt text is not in the repository; points to the handoff, which takes precedence",
+  "docs/adr/ADR-0038-design-hooks-stay-off.md": "ADR: Impeccable's design hooks and design-taste-frontend's Stop hook stay off (unsandboxed binary with network code that writes state); the detector runs by hand in design-review"
 }

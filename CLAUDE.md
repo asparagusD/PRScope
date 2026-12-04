@@ -151,7 +151,7 @@ Notes:
   - emil-design-eng, animate, review-animations (by name), animation-performance, find-animation-opportunities and improve-animations;
   - break-ui for worst-case data;
   - webapp-testing for Playwright.
-- **Landing page only, after C9.1:** design-taste-frontend (off).
+- **Landing page only:** design-taste-frontend (off; its rules read directly, ADR-0038).
 - **Isolated React island, C12.6:** stageshow (user-invocable only).
 - **Details:** docs/design/SKILL_NOTES.md.
 

@@ -19,7 +19,7 @@ Installed with `npx skills@1.10.0 add <source> --skill <name> -a claude-code --c
 Impeccable was installed with `npx impeccable install --providers=claude --scope=project`. To repeat it exactly: `npx impeccable@4.13.1 install --providers=claude --scope=project`. The installer also:
 
 - downloads a native engine to `~/.impeccable/bin/0.1.35/impeccable.exe`. Its SHA-256 `e1c43dcb3affab0c6a06e37ecdba4a81f10f05b904ae918164636542901e1bd8` matches `impeccable/scripts/engine-checksums.txt` (checked);
-- writes three hooks into `.claude/settings.local.json`. We moved them, unused, to `.claude/hooks-disabled/impeccable.hooks.json`. C9.1 decides.
+- writes three hooks into `.claude/settings.local.json`. We moved them, unused, to `.claude/hooks-disabled/impeccable.hooks.json`. C9.1 kept them off (ADR-0038); the detector runs by hand in design-review.
 
 Not committed (third-party terms, kept local, restored by `npx skills install`): `design-taste-frontend/assets/`, `stageshow/assets/app-icons.ts`, and the Linear, Amex and USDC logos in `stageshow/kit/brands/`. See `.claude/skills/THIRD_PARTY_NOTICES.md`.
 
@@ -27,11 +27,11 @@ Not committed (third-party terms, kept local, restored by `npx skills install`):
 
 | Skill | State | Why |
 |---|---|---|
-| design-taste-frontend | `off` | Its own frontmatter declares a Stop hook (`node scripts/gate.mjs --hook claude`, 600 s timeout, can block stopping). No hook runs before C9.1. It is also marketing-site only. |
+| design-taste-frontend | `off` | Its own frontmatter declares a Stop hook (`node scripts/gate.mjs --hook claude`, 600 s timeout, can block stopping). ADR-0038 keeps it off; its rules are read directly, for the landing page only. |
 | stageshow | `user-invocable-only` | React kit for marketing illustrations; used only in the isolated island (C12.6), never for the explorer. |
 | all others | on | |
 
-Only skills that suit the explorer load automatically. Turn design-taste-frontend back on for the landing page only, after C9.1 has decided its hook.
+Only skills that suit the explorer load automatically. design-taste-frontend stays off (ADR-0038): read its SKILL.md rules for the landing page and apply the surface dials in DESIGN.md.
 
 ## Impeccable (4.13.1)
 

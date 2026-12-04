@@ -253,9 +253,19 @@
       "purpose": "Session rules for Claude Code: project scope, roles, session start, hard constraints, working method, commit format, git workflow, shared concepts, skills and MCP routing"
     },
     {
+      "id": "DESIGN.md",
+      "layer": "meta",
+      "purpose": "Impeccable design context (seed): the Soundings system in short (colours, type, layout, depth, shapes), the taste dials per surface and the do's and don'ts; the handoff wins where they differ"
+    },
+    {
       "id": "LICENSE",
       "layer": "meta",
       "purpose": "MIT licence for PRScope"
+    },
+    {
+      "id": "PRODUCT.md",
+      "layer": "meta",
+      "purpose": "Impeccable product context: users, purpose, positioning, constraints and principles, written from SPEC, CLAUDE.md and the ADRs with every fact sourced"
     },
     {
       "id": "README.md",
@@ -1023,6 +1033,11 @@
       "purpose": "ADR: accessible primitives on native dialog, the Popover API and the ARIA tabs pattern, no headless library (bits-ui and melt measured over the explorer's JS budget); the singlefile spike result"
     },
     {
+      "id": "docs/adr/ADR-0038-design-hooks-stay-off.md",
+      "layer": "docs",
+      "purpose": "ADR: Impeccable's design hooks and design-taste-frontend's Stop hook stay off (unsandboxed binary with network code that writes state); the detector runs by hand in design-review"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -1056,6 +1071,11 @@
       "id": "docs/architecture/THREAT_MODEL.md",
       "layer": "docs",
       "purpose": "Threat model and GitHub Actions security model: assets, actors, trust boundaries, threat table with mitigations and proofs, the two workflows' permissions, PR verification, simple mode, out of scope and a README summary"
+    },
+    {
+      "id": "docs/design/BRIEF.md",
+      "layer": "docs",
+      "purpose": "The CD1.1 design brief, reconstructed from the record because the original prompt text is not in the repository; points to the handoff, which takes precedence"
     },
     {
       "id": "docs/design/CRITIQUE-0.md",
