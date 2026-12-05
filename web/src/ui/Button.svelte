@@ -10,8 +10,13 @@
     icon?: IconName;
     /** The accessible name; required for an icon button, which shows no words. */
     label?: string;
-    /** Working: the arc shows, aria-busy is set and presses are ignored until it ends. */
+    /** Working: the arc shows, aria-busy is set and presses are ignored until it ends. The arc
+     *  covers the content, which stays in place, so the button keeps its width (C12.4b). */
     loading?: boolean;
+    /** A confirmation's words ("Copied"): stacked under the label so the width holds, shown with
+     *  a check while `confirmed`, by a crossfade (storyboard 7). */
+    confirmLabel?: string;
+    confirmed?: boolean;
     children?: Snippet;
   }
 
@@ -23,9 +28,13 @@
     disabled = false,
     type = 'button',
     onclick,
+    confirmLabel,
+    confirmed = false,
     children,
     ...rest
   }: Props = $props();
+
+  const swapped = $derived(confirmed && confirmLabel !== undefined);
 
   const name = $derived.by(() => {
     if (variant === 'icon' && !label) throw new Error('Button: an icon button needs a label');
@@ -50,10 +59,21 @@
   aria-busy={loading || undefined}
   onclick={press}
 >
-  {#if loading}<Spinner />{/if}
-  <!-- 32 px holds one glyph: in an icon button the arc stands in for the icon. -->
-  {#if icon && !(loading && variant === 'icon')}<Icon name={icon} />{/if}
-  {#if variant !== 'icon'}<span class="text">{@render children?.()}</span>{/if}
+  <!-- The arc covers the content, which keeps its place: in an icon button it stands in for the
+       icon, in any other it holds the button's width. -->
+  {#if loading}<span class="busy"><Spinner /></span>{/if}
+  <span class={['content', { swapped }]}>
+    <span class="layer" aria-hidden={swapped || undefined}>
+      {#if icon}<Icon name={icon} />{/if}
+      {#if variant !== 'icon'}<span class="text">{@render children?.()}</span>{/if}
+    </span>
+    {#if confirmLabel !== undefined}
+      <span class="layer confirm" aria-hidden={!swapped || undefined}>
+        <Icon name="check" />
+        {#if variant !== 'icon'}<span class="text">{confirmLabel}</span>{/if}
+      </span>
+    {/if}
+  </span>
 </button>
 
 <style>
@@ -76,13 +96,54 @@
     white-space: nowrap;
     cursor: pointer;
     transition:
-      transform var(--duration-press) var(--easing-press),
+      transform var(--duration-press-release) var(--easing-press),
       background-color var(--duration-hover) var(--easing-hover),
       border-color var(--duration-hover) var(--easing-hover);
   }
 
   .text {
     min-inline-size: 0;
+  }
+
+  .button {
+    position: relative;
+  }
+
+  /* Both layers share one cell, so the button is as wide as the wider of the two. */
+  .content {
+    display: grid;
+    min-inline-size: 0;
+    transition: opacity var(--duration-busy) var(--easing-hover);
+  }
+
+  .layer {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--control-gap);
+    min-inline-size: 0;
+    transition: opacity var(--duration-copy) var(--easing-hover);
+  }
+
+  .confirm,
+  .swapped .layer:not(.confirm) {
+    opacity: 0;
+  }
+
+  .swapped .confirm {
+    opacity: 1;
+  }
+
+  .busy {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  .button[aria-busy] .content {
+    opacity: 0;
   }
 
   .primary {
@@ -117,8 +178,10 @@
     }
   }
 
-  .button:active:enabled:not([aria-busy]) {
+  /* A pointer's press: a key press makes the button :active too, and keys never move anything. */
+  .button:active:enabled:not([aria-busy], :focus-visible) {
     transform: scale(var(--press-scale));
+    transition-duration: var(--duration-press), var(--duration-hover), var(--duration-hover);
   }
 
   .secondary:active:enabled:not([aria-busy]),

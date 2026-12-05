@@ -87,7 +87,7 @@
     font-weight: var(--weight-medium);
     white-space: nowrap;
     cursor: pointer;
-    transition: transform var(--duration-press) var(--easing-press);
+    transition: transform var(--duration-press-release) var(--easing-press);
   }
 
   .segment[aria-pressed='true'] {
@@ -101,7 +101,8 @@
     }
   }
 
-  .segment:active:enabled:not([aria-busy]) {
+  .segment:active:enabled:not([aria-busy], :focus-visible) {
+    transition-duration: var(--duration-press);
     transform: scale(var(--press-scale));
   }
 

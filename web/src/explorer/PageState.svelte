@@ -68,8 +68,13 @@
         {/if}
         {#if message.copy}
           {@const what = message.copy}
-          <Button icon={copied ? 'check' : 'copy'} onclick={() => copy(what.text)}>
-            {copied ? 'Copied' : what.label}
+          <Button
+            icon="copy"
+            confirmLabel="Copied"
+            confirmed={copied}
+            onclick={() => copy(what.text)}
+          >
+            {what.label}
           </Button>
         {/if}
       {/snippet}

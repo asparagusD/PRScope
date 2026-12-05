@@ -80,6 +80,55 @@ export function ungatedHover(style: string): string[] {
   return out;
 }
 
+/** `:active` rules that move something (a press) but would also run on a keyboard press: Space
+ *  and Enter make a focused control :active, and keyboard actions never animate (ADR-0048). A
+ *  press is the pointer's when the control is not :focus-visible. */
+const MOVING = /(^|[;\s{])(transform|scale|translate|rotate)\s*:/;
+/** True when some `:not(...)` in the selector, nested parentheses included, names :focus-visible. */
+function keyboardSafe(selector: string): boolean {
+  for (let at = selector.indexOf(':not('); at !== -1; at = selector.indexOf(':not(', at + 1)) {
+    let depth = 0;
+    for (let k = at + 4; k < selector.length; k += 1) {
+      if (selector[k] === '(') depth += 1;
+      if (selector[k] === ')') depth -= 1;
+      if (depth === 0) {
+        if (selector.slice(at, k + 1).includes(':focus-visible')) return true;
+        break;
+      }
+    }
+  }
+  return false;
+}
+/** A selector list split at its top-level commas, not those inside :not(...) or :has(...). */
+function topLevel(selector: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let current = '';
+  for (const ch of selector) {
+    if (ch === '(') depth += 1;
+    if (ch === ')') depth -= 1;
+    if (ch === ',' && depth === 0) {
+      parts.push(current);
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  return [...parts, current];
+}
+
+export function keyboardPress(style: string): string[] {
+  const out: string[] = [];
+  for (const [, head, body] of style.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const selector = (head as string).trim();
+    if (!selector.includes(':active') || !MOVING.test(body as string)) continue;
+    for (const part of topLevel(selector)) {
+      if (part.includes(':active') && !keyboardSafe(part)) out.push(part.trim());
+    }
+  }
+  return out;
+}
+
 const sources = ROOTS.flatMap((root) => files(join(WEB, root)))
   .filter((path) => /\.(css|svelte|astro)$/.test(path))
   .map((path) => ({ rel: relative(WEB, path).split(sep).join('/'), style: css(path) }));
@@ -97,6 +146,10 @@ describe('motion rules hold in every stylesheet', () => {
   test.each(sources)('$rel gates every hover effect to fine pointers', ({ style }) => {
     expect(ungatedHover(style)).toEqual([]);
   });
+
+  test.each(sources)('$rel presses only for a pointer, never for a key', ({ style }) => {
+    expect(keyboardPress(style)).toEqual([]);
+  });
 });
 
 describe('the scans catch what they should', () => {
@@ -106,6 +159,19 @@ describe('the scans catch what they should', () => {
       'opacity',
     ]);
     expect(transitioned('a { transition-duration: var(--d); }')).toEqual([]);
+  });
+
+  test('a press that would move on a key, and one that would not', () => {
+    expect(keyboardPress('.b:active { transform: scale(0.97); }')).toEqual(['.b:active']);
+    expect(keyboardPress('.b:active:not(:focus-visible) { transform: scale(0.97); }')).toEqual([]);
+    expect(keyboardPress('.b:active { background: red; }')).toEqual([]);
+    expect(keyboardPress('.b:active:not([aria-busy], :focus-visible) { scale: 0.9; }')).toEqual([]);
+    expect(
+      keyboardPress('.c:not(.d, :has(:focus-visible)):active .e { transform: none; }'),
+    ).toEqual([]);
+    expect(keyboardPress('.c:not(.d):active .e { transform: none; }')).toEqual([
+      '.c:not(.d):active .e',
+    ]);
   });
 
   test('a hover outside the media query, and one inside it', () => {

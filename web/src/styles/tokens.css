@@ -201,6 +201,8 @@
   --duration-tab-panel: 120ms;
   --duration-copy: 160ms;
   --duration-copy-hold: 1600ms;
+  /* A busy button's content giving way to the arc (C12.4b). */
+  --duration-busy: 160ms;
   --duration-sort: 200ms;
   --duration-scroll-step: 280ms;
   --duration-reduced-fade: 100ms;

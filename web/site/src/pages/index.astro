@@ -296,7 +296,7 @@ const selectedName = splitPath(selected.path);
       transform var(--duration-press-release) var(--easing-press);
   }
 
-  .button-link:active {
+  .button-link:active:not(:focus-visible) {
     transform: scale(var(--press-scale));
     transition-duration: var(--duration-press);
   }

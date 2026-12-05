@@ -131,7 +131,7 @@
     white-space: nowrap;
     cursor: pointer;
     transition:
-      transform var(--duration-press) var(--easing-press),
+      transform var(--duration-press-release) var(--easing-press),
       border-color var(--duration-hover) var(--easing-hover),
       color var(--duration-hover) var(--easing-hover);
   }
@@ -156,7 +156,8 @@
     }
   }
 
-  .tab:active:enabled:not([aria-busy]) {
+  .tab:active:enabled:not([aria-busy], :focus-visible) {
+    transition-duration: var(--duration-press), var(--duration-hover), var(--duration-hover);
     transform: scale(var(--press-scale));
   }
 

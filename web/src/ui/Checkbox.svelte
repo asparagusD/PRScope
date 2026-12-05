@@ -59,7 +59,7 @@
     flex: none;
     inline-size: var(--checkbox-size);
     block-size: var(--checkbox-size);
-    transition: transform var(--duration-press) var(--easing-press);
+    transition: transform var(--duration-press-release) var(--easing-press);
   }
 
   input {
@@ -111,7 +111,8 @@
     }
   }
 
-  .checkbox:not(.disabled):active .box {
+  .checkbox:not(.disabled, :has(:focus-visible)):active .box {
+    transition-duration: var(--duration-press);
     transform: scale(var(--press-scale));
   }
 

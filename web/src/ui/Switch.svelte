@@ -67,7 +67,7 @@
     background: var(--control-fill);
     cursor: pointer;
     transition:
-      transform var(--duration-press) var(--easing-press),
+      transform var(--duration-press-release) var(--easing-press),
       background-color var(--duration-hover) var(--easing-hover);
   }
 
@@ -92,6 +92,10 @@
     border-radius: var(--radius-disc);
     background: var(--border-control);
     color: var(--text);
+  }
+
+  /* The thumb slides when a pointer flips the switch; a key flips it at once (ADR-0048). */
+  .track:not(:focus-visible) .thumb {
     transition: translate var(--duration-press) var(--easing-press);
   }
 
@@ -115,7 +119,8 @@
     }
   }
 
-  .track:active:enabled:not([aria-busy]) {
+  .track:active:enabled:not([aria-busy], :focus-visible) {
+    transition-duration: var(--duration-press), var(--duration-hover);
     transform: scale(var(--press-scale));
   }
 

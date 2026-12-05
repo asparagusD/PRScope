@@ -92,7 +92,7 @@
       transform var(--duration-press-release) var(--easing-press);
   }
 
-  .copy-button:active {
+  .copy-button:active:not(:focus-visible) {
     background: var(--control-press-fill);
     transform: scale(var(--press-scale));
     transition-duration: var(--duration-press);

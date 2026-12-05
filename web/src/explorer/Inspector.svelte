@@ -159,8 +159,13 @@
     {/each}
 
     <div class="actions">
-      <Button icon={copied ? 'check' : 'copy'} onclick={() => copy(inspection.path)}>
-        {copied ? 'Copied' : 'Copy path'}
+      <Button
+        icon="copy"
+        confirmLabel="Copied"
+        confirmed={copied}
+        onclick={() => copy(inspection.path)}
+      >
+        Copy path
       </Button>
       {#if inspection.link && inspection.repository}
         <a

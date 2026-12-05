@@ -211,7 +211,7 @@
   display: none;
 }
 
-.copy-code:active {
+.copy-code:active:not(:focus-visible) {
   background: var(--control-press-fill);
   transform: scale(var(--press-scale));
   transition-duration: var(--duration-press);
