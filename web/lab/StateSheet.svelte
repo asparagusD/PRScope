@@ -144,8 +144,19 @@
     line-height: var(--type-h2-line);
   }
 
+  /* A scroll cue (CRITIQUE-1 finding 24): an ink shade at an edge with more columns beyond it.
+     The ground-coloured covers scroll with the content and hide the shade at either end. */
   .scroll {
     overflow-x: auto;
+    background:
+      linear-gradient(to right, var(--surface), var(--surface)) left / var(--space-24) 100%
+        no-repeat local,
+      linear-gradient(to left, var(--surface), var(--surface)) right / var(--space-24) 100%
+        no-repeat local,
+      linear-gradient(to right, var(--mark-dimmed), transparent) left / var(--space-8) 100%
+        no-repeat scroll,
+      linear-gradient(to left, var(--mark-dimmed), transparent) right / var(--space-8) 100%
+        no-repeat scroll;
   }
 
   table {

@@ -9,9 +9,13 @@
     meta?: string[];
     /** Controls at the end, e.g. the Day · Night segmented control. */
     actions?: Snippet;
+    /** The title's heading level: 1 in the explorer; lower where the block sits inside a page
+     *  that has its own h1 (the lab, an embedding page; CRITIQUE-1 finding 22). */
+    level?: 1 | 2 | 3 | 4 | 5 | 6;
   }
 
-  let { title, meta = [], actions }: Props = $props();
+  let { title, meta = [], actions, level = 1 }: Props = $props();
+  const tag = $derived(`h${level}`);
 
   const shown = $derived(visible(title.trim()));
 </script>
@@ -27,9 +31,11 @@
   </svg>
   <div class="text">
     {#if shown}
-      <h1 class="title" dir="ltr" title={shown}><bdi dir="ltr">{shown}</bdi></h1>
+      <svelte:element this={tag} class="title" dir="ltr" title={shown}>
+        <bdi dir="ltr">{shown}</bdi>
+      </svelte:element>
     {:else}
-      <h1 class="title untitled">Untitled change</h1>
+      <svelte:element this={tag} class="title untitled">Untitled change</svelte:element>
     {/if}
     {#if meta.length > 0}
       <p class="meta">

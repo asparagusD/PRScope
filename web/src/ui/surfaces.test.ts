@@ -230,6 +230,12 @@ describe('CodeLine, CautionsBox, TitleBlock and EmptyState', () => {
     expect(screen.getByRole('heading', { name: 'Untitled change' })).toBeInTheDocument();
   });
 
+  test('title block: a lower heading level inside a page with its own h1 (CRITIQUE-1 22)', () => {
+    render(TitleBlock, { title: 'Change 50edf97', level: 4 });
+    expect(screen.getByRole('heading', { level: 4 })).toHaveTextContent('Change 50edf97');
+    expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+  });
+
   test('empty state: heading and one sentence, ink only', () => {
     const { container } = render(EmptyState, {
       title: 'No Python source changed',

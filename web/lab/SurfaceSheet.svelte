@@ -74,7 +74,7 @@
   <div class="stack">
     {#each blocks as block, i (i)}
       <div class="frame">
-        <TitleBlock title={block.title} meta={block.meta}>
+        <TitleBlock title={block.title} meta={block.meta} level={4}>
           {#snippet actions()}
             <SegmentedControl
               label="Theme"
@@ -150,23 +150,22 @@
         <div><Checkbox checked={basis !== 'heuristic'}>{basis}</Checkbox></div>
       {/each}
     </Popover>
-    <Button onclick={() => (dialogOpen = true)}>Download report.json</Button>
+    <Button onclick={() => (dialogOpen = true)}>Keyboard shortcuts</Button>
     <Button onclick={() => (toast = 'Path copied')} icon="copy">Copy path</Button>
   </p>
   <Dialog
     bind:open={dialogOpen}
-    title="Download report.json?"
-    description="The file holds paths and import lines from this pull request."
+    title="Keyboard shortcuts"
+    description="/ moves to the search field. Escape closes what it opened. Arrow keys move along a list."
   >
     {#snippet actions()}
-      <Button variant="ghost" onclick={() => (dialogOpen = false)}>Cancel</Button>
-      <Button variant="primary" onclick={() => (dialogOpen = false)}>Download</Button>
+      <Button variant="primary" onclick={() => (dialogOpen = false)}>Close</Button>
     {/snippet}
   </Dialog>
   <Toast bind:message={toast} detail="reporting/graph.py" />
 
   <h3>Banners</h3>
-  <div class="stack">
+  <div class="stack banners">
     <Banner>This report was made for head 3541022. Later commits are not in it.</Banner>
     <Banner tone="warning">
       src/hub.py could not be parsed. Its dependents are still found from their own imports.
@@ -229,6 +228,11 @@
   table {
     inline-size: 100%;
     border-collapse: collapse;
+  }
+
+  /* Banners span the explorer's main column, not the whole lab sheet (CRITIQUE-1 finding 24). */
+  .banners {
+    max-inline-size: calc(var(--space-96) * 11 + var(--space-48));
   }
 
   .tree {

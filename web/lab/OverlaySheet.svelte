@@ -31,12 +31,11 @@
   {#if dialog}
     <Dialog
       bind:open={dialogOpen}
-      title="Download report.json?"
-      description="The file holds paths and import lines from this pull request."
+      title="Keyboard shortcuts"
+      description="/ moves to the search field. Escape closes what it opened. Arrow keys move along a list."
     >
       {#snippet actions()}
-        <Button variant="ghost" onclick={() => (dialogOpen = false)}>Cancel</Button>
-        <Button variant="primary" onclick={() => (dialogOpen = false)}>Download</Button>
+        <Button variant="primary" onclick={() => (dialogOpen = false)}>Close</Button>
       {/snippet}
     </Dialog>
   {:else}
