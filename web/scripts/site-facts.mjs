@@ -8,6 +8,8 @@
 //   SVG text are left out: the plot is drawn from the same data by Plot.svelte).
 // - The plot classes the site's "centre only" figure hides are still in the rendered plot.
 // - No id is used twice on a page.
+// - Every internal link resolves: to a built page under the base, and a #fragment to an id on
+//   that page. Links to other sites are not followed (they are links, not requests).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -154,14 +156,62 @@ function homeFacts(doc) {
   return out;
 }
 
+/** The site's Pages base (astro.config.mjs). */
+const BASE = '/PRScope/';
+/** Pages linked before they exist, each with the subchunk that builds it. Empty once C11
+ *  is complete; C11.4 checks that it is. */
+export const PENDING = new Map([
+  ['demo/', 'C11.3'],
+  ['docs/fork-safe-setup/', 'C11.2b'],
+  ['docs/impact-score/', 'C11.2b'],
+  ['docs/security/', 'C11.2b'],
+]);
+
+/** A page's address (under the base) for a built file: "docs/cli/index.html" -> "docs/cli/". */
+const addressOf = (/** @type {string} */ rel) => rel.replace(/(^|\/)index\.html$/, '$1');
+
+/**
+ * Every internal link on every page, resolved against the page's own address.
+ * @param {Map<string, Document>} docs built pages by address
+ * @returns {string[]}
+ */
+function brokenLinks(docs) {
+  const out = [];
+  for (const [address, doc] of docs) {
+    const page = new URL(`${BASE}${address}`, 'https://site.invalid');
+    for (const a of doc.querySelectorAll('a[href]')) {
+      const raw = a.getAttribute('href') ?? '';
+      const url = new URL(raw, page);
+      if (url.origin !== page.origin) continue; // another site: a link, not checked
+      if (!url.pathname.startsWith(BASE)) {
+        out.push(`${address || 'index.html'}: link outside the base: ${raw}`);
+        continue;
+      }
+      const target = url.pathname.slice(BASE.length);
+      const doc2 = docs.get(target) ?? docs.get(`${target}`.replace(/\/?$/, '/'));
+      if (!doc2) {
+        if (!PENDING.has(target)) out.push(`${address || 'index.html'}: broken link ${raw}`);
+        continue;
+      }
+      const id = decodeURIComponent(url.hash.slice(1));
+      if (id && !doc2.getElementById(id))
+        out.push(`${address || 'index.html'}: link to a missing #${id}: ${raw}`);
+    }
+  }
+  return out;
+}
+
 /** @param {string} site the built site's directory @returns {string[]} problems */
 export function siteFacts(site) {
   const out = [];
+  const docs = new Map();
   for (const path of files(site).filter((f) => f.endsWith('.html'))) {
     const rel = relative(site, path).split(sep).join('/');
     const doc = new JSDOM(readFileSync(path, 'utf8')).window.document;
     out.push(...duplicateIds(rel, doc));
     if (rel === 'index.html') out.push(...homeFacts(doc));
+    if (rel !== '404.html') docs.set(addressOf(rel), doc);
   }
+  out.push(...brokenLinks(docs));
   return out;
 }

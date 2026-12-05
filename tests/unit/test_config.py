@@ -6,7 +6,15 @@ from __future__ import annotations
 
 import pytest
 
-from prscope.config import DEFAULT_CONFIG, Config, Source, changed_keys, load
+from prscope.config import (
+    CONFIG_KEYS,
+    DEFAULT_CONFIG,
+    RISK_KEYS,
+    Config,
+    Source,
+    changed_keys,
+    load,
+)
 from prscope.model.diagnostics import Code
 from prscope.model.policy import DEFAULT_RISK, IngestPolicy
 
@@ -180,3 +188,39 @@ def test_changed_keys_compare_only_tool_prscope() -> None:
     assert changed_keys(None, None) == ()
     assert changed_keys(None, b"[tool.prscope]\nexclude = []\n") == ("exclude",)
     assert changed_keys(base, b"[tool.prscope\n") == ("tool.prscope",)  # head unreadable
+
+
+def test_the_key_lists_are_the_keys_load_reads() -> None:
+    """CONFIG_KEYS and RISK_KEYS come from load()'s own checks (the site's configuration page
+    is made from them): every listed key is accepted with a valid value, and no other key is."""
+    valid_top = {
+        "exclude": '["build/**"]',
+        "max_conftest_tests": "10",
+        "max_file_bytes": "1000",
+        "projects": '[{ name = "a", roots = ["src"] }]',
+        "source_roots": '["src"]',
+        "test_patterns": '["test_*.py"]',
+        "risk": "{}",
+    }
+    valid_risk = {
+        "breadth_saturation": "8",
+        "direct_saturation": "8",
+        "flag_points": "{}",
+        "reach_min_denominator": "8",
+        "reach_saturation_percent": "50",
+        "test_gap_saturation": "2",
+        "weights": (
+            "{ direct_reach = 25, transitive_reach = 20, hub_position = 15, "
+            "change_breadth = 10, test_gap = 15, structural_flags = 15 }"
+        ),
+    }
+    assert set(CONFIG_KEYS) == set(valid_top)
+    assert set(RISK_KEYS) == set(valid_risk)
+    for key, value in valid_top.items():
+        config = load(f"[tool.prscope]\n{key} = {value}\n".encode(), "cli")
+        assert config.diagnostics == (), key
+    for key, value in valid_risk.items():
+        config = load(f"[tool.prscope.risk]\n{key} = {value}\n".encode(), "cli")
+        assert config.diagnostics == (), key
+    unknown = load(b"[tool.prscope]\nnot_a_key = 1\n", "cli")
+    assert [d.code.value for d in unknown.diagnostics] == ["config-invalid"]

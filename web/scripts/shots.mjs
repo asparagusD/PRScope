@@ -35,7 +35,13 @@ const SITE = join(WEB, 'dist', 'site');
 /** The site's GitHub Pages path (web/site/astro.config.mjs `base`). */
 const SITE_BASE = '/PRScope';
 /** Site pages by shot name: the address under the base. */
-const SITE_PAGES = { home: '/', 'not-found': '/404.html' };
+const SITE_PAGES = {
+  home: '/',
+  'not-found': '/404.html',
+  docs: '/docs/',
+  'docs-configuration': '/docs/configuration/',
+  'docs-cli': '/docs/cli/',
+};
 
 const at = process.argv.indexOf('--only');
 const only = at >= 0 ? (process.argv[at + 1] ?? null) : null;

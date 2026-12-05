@@ -66,6 +66,17 @@ function scriptsOf(html) {
   return seen;
 }
 
+/** gzip bytes of every script a page runs: its script files (followed through their imports)
+ *  and its inline scripts (the theme script, Astro's island loader, small bundled modules).
+ *  JSON data blocks are not scripts. @param {string} html */
+function jsBytes(html) {
+  const files = [...scriptsOf(html)].reduce((sum, f) => sum + gzipSync(readFileSync(f)).length, 0);
+  const inline = [...html.matchAll(/<script\b(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g)]
+    .filter((m) => !/type="application\/(?:ld\+)?json"/.test(m[1] ?? ''))
+    .reduce((sum, m) => sum + gzipSync(m[2] ?? '').length, 0);
+  return files + inline;
+}
+
 /** @param {string} rel @param {string} html @returns {string[]} */
 function checkPage(rel, html) {
   const out = [];
@@ -98,8 +109,7 @@ function checkPage(rel, html) {
     else if (!existsSync(file)) out.push(`a missing resource: ${url}`);
   }
 
-  const scripts = scriptsOf(html);
-  const bytes = [...scripts].reduce((sum, f) => sum + gzipSync(readFileSync(f)).length, 0);
+  const bytes = jsBytes(html);
   const budget = rel === 'index.html' ? BUDGETS.home : BUDGETS.other;
   if (bytes > budget) out.push(`JavaScript ${bytes} B gzip, over the ${budget} B budget`);
   return out;
@@ -117,7 +127,7 @@ for (const path of pages) {
   const rel = relative(SITE, path).split(sep).join('/');
   const html = readFileSync(path, 'utf8');
   for (const p of checkPage(rel, html)) problems.push(`${rel}: ${p}`);
-  const js = [...scriptsOf(html)].reduce((s, f) => s + gzipSync(readFileSync(f)).length, 0);
+  const js = jsBytes(html);
   sizes.push(`${rel} ${js} B`);
 }
 // Every outside stylesheet or font would also show in the CSS files.

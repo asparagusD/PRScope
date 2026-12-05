@@ -80,6 +80,7 @@ def workflows() -> int:
 
 GOLDENS_ABOUT = "rewrite golden files deliberately: goldens --update <case>... (via uv run)"
 SAMPLES_ABOUT = "real reports for the explorer into web/samples/: samples [<name>...] (via uv run)"
+DOCS_ABOUT = "the site's configuration and CLI reference into web/site/src/generated/ (via uv run)"
 SHOTS_ABOUT = "lab screenshots at 1440/1024/390, Day and Night, into design/shots/ (Chrome)"
 EXPLORER_ABOUT = "the packaged explorer in Chrome: no request, CSP holds, hostile reports as text"
 
@@ -184,7 +185,16 @@ def verify() -> int:
 
 
 def main(argv: list[str]) -> int:
-    known = (*TASKS, "verify", "goldens", "samples", "workflows", "shots", "explorer-browser")
+    known = (
+        *TASKS,
+        "verify",
+        "goldens",
+        "samples",
+        "docs-data",
+        "workflows",
+        "shots",
+        "explorer-browser",
+    )
     if not argv or argv[0] in ("-h", "--help", "help") or argv[0] not in known:
         print((__doc__ or "").strip())
         print("\nTasks:")
@@ -193,6 +203,7 @@ def main(argv: list[str]) -> int:
         print(f"  {'verify':<12} {VERIFY_ABOUT}")
         print(f"  {'goldens':<12} {GOLDENS_ABOUT}")
         print(f"  {'samples':<12} {SAMPLES_ABOUT}")
+        print(f"  {'docs-data':<12} {DOCS_ABOUT}")
         print(f"  {'workflows':<12} {WORKFLOWS_ABOUT}")
         print(f"  {'shots':<12} {SHOTS_ABOUT}")
         print(f"  {'explorer-browser':<12} {EXPLORER_ABOUT}")
@@ -205,12 +216,13 @@ def main(argv: list[str]) -> int:
         return shots(argv[1:])
     if argv[0] == "explorer-browser":
         return explorer_browser()
-    if argv[0] in ("goldens", "samples"):
+    if argv[0] in ("goldens", "samples", "docs-data"):
         uv = shutil.which("uv")
         if uv is None:
             print(f"{argv[0]} FAIL: `uv` is not on PATH")
             return 2
-        script = str(ROOT / "tools" / f"{argv[0]}.py")
+        tool = "site_docs" if argv[0] == "docs-data" else argv[0]
+        script = str(ROOT / "tools" / f"{tool}.py")
         return subprocess.call([uv, "run", "--locked", "python", script, *argv[1:]], cwd=ROOT)
     script, _ = TASKS[argv[0]]
     return subprocess.call([sys.executable, str(ROOT / script), *argv[1:]], cwd=ROOT)

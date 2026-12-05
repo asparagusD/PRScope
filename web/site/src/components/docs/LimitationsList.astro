@@ -1,0 +1,26 @@
+---
+// The limitation lines every report prints, in the explorer's and the comment's own words
+// (web/src/explorer/words.ts, the port of reporting/markdown.py), and the extra lines a
+// report adds for what went wrong in its own analysis.
+import { DIAGNOSTIC_TEXT, LIMITATION_TEXT } from '$web/explorer/words';
+
+interface Props {
+  /** "fixed": the lines in every report; "diagnostics": the lines a report may add. */
+  kind: string;
+}
+const { kind } = Astro.props;
+const words = (text: string) => (/[.]$/.test(text) ? text : `${text}.`);
+const lines =
+  kind === 'fixed'
+    ? Object.entries(LIMITATION_TEXT).map(([code, text]) => ({ code, text: words(text) }))
+    : Object.entries(DIAGNOSTIC_TEXT).map(([code, text]) => ({ code, text: words(text) }));
+if (kind !== 'fixed' && kind !== 'diagnostics') throw new Error(`docs: limitations "${kind}"`);
+---
+
+<ul class="limitation-list">
+  {lines.map((line) => (
+    <li>
+      <span>{line.text}</span> <code>{line.code}</code>
+    </li>
+  ))}
+</ul>

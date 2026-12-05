@@ -14,6 +14,9 @@ export default defineConfig({
   output: 'static',
   outDir: fileURLToPath(new URL('../dist/site', import.meta.url)),
   integrations: [svelte()],
+  // Docs code blocks get Prism's classes at build time, styled from tokens (styles/prose.css);
+  // no inline styles and no script.
+  markdown: { syntaxHighlight: 'prism' },
   devToolbar: { enabled: false },
   server: { host: '127.0.0.1' },
   vite: {

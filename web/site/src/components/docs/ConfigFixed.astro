@@ -1,0 +1,13 @@
+---
+// The values that are fixed and refused as configuration, from src/generated/config.json.
+import config from '../../generated/config.json';
+---
+
+<dl class="fixed-list">
+  {config.fixed.map((item) => (
+    <>
+      <dt>{item.name}</dt>
+      <dd>{item.value}</dd>
+    </>
+  ))}
+</dl>

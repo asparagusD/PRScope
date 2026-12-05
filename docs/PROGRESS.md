@@ -386,6 +386,8 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **d32d3f7 message and the C11.1 tick: JavaScript per page undercounted.** check-site measured script files only, not inline scripts (the theme script, Astro's island loader); with them (C11.2a) the home page is 20,212 B gzip of 60,000 and other pages 19,152 to 19,592 B of 20,000, not 17.7 and 16.9 KB.
+- **C11.2a over the ~200-line rule:** about 1,300 hand-written lines (docs layout and prose CSS 560, docs tests 170, site_docs tool and test 260, docs model 140, figures 170), plus the generated JSON, two pages and the graph. The C11.2 brief fixed one commit per part.
 - **C11.1b over the ~200-line rule:** about 900 hand-written lines (home page 420, site facts 160, data module 110, copy button and test 170, code block and plot figure 140), plus the graph. The C11.1 brief fixed one commit per part.
 - **C11.1a over the ~200-line rule:** about 950 hand-written lines (header 190, site check 150, page frame CSS 130, shots 95, theme tests 90, footer 80, 404 70, layout 55, theme module and island 100), plus the generated sample report and the graph. The C11.1 brief fixed one commit per part.
 - **98d0f0b message:** "299 mutations of the worked-example golden" was not counted; the corpus is 276 keys, each dropped, duplicated under a new name and retyped, so 828 refused mutations (`pytest -k mutation`: 276 passed).

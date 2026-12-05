@@ -47,7 +47,7 @@ MAX_KEY_LENGTH = 128  # code points of a key path in a diagnostic (ADR-0010)
 MAX_LIST_ITEMS = 1_024  # entries of one configured list
 MAX_ROOTS = 64  # roots in one list, and projects (ADR-0029: report.json shows them)
 MAX_PROJECT_NAME = 128  # code points; a longer name is refused, never cut (ADR-0029)
-_MAX_SATURATION = 1_000_000
+MAX_SATURATION = 1_000_000
 
 
 @dataclass(frozen=True, slots=True)
@@ -175,13 +175,12 @@ def _flag_points(reader: _Reader, value: object, base: RiskPolicy) -> tuple[tupl
 
 
 def _saturation(value: object) -> int:
-    return _int(value, 1, _MAX_SATURATION)
+    return _int(value, 1, MAX_SATURATION)
 
 
-def _risk(reader: _Reader, value: object) -> RiskPolicy:
-    if not isinstance(value, dict):
-        raise _Invalid
-    checks: dict[str, Callable[[object], object]] = {
+def _risk_checks(reader: _Reader) -> dict[str, Callable[[object], object]]:
+    """`[tool.prscope.risk]`'s keys and the check each value passes."""
+    return {
         "weights": _weights,
         "direct_saturation": _saturation,
         "reach_min_denominator": _saturation,
@@ -190,6 +189,12 @@ def _risk(reader: _Reader, value: object) -> RiskPolicy:
         "test_gap_saturation": _saturation,
         "flag_points": lambda v: _flag_points(reader, v, DEFAULT_RISK),
     }
+
+
+def _risk(reader: _Reader, value: object) -> RiskPolicy:
+    if not isinstance(value, dict):
+        raise _Invalid
+    checks = _risk_checks(reader)
     # Each value passed its check, so RiskPolicy only re-checks what spans keys.
     return replace(DEFAULT_RISK, **cast("dict[str, Any]", reader.take(value, checks, "risk.")))
 
@@ -209,6 +214,25 @@ def _prscope(document: Mapping[str, object]) -> object:
     return tool.get("prscope") if isinstance(tool, dict) else None
 
 
+def _checks(reader: _Reader, ingest: IngestPolicy) -> dict[str, Callable[[object], object]]:
+    """`[tool.prscope]`'s keys and the check each value passes."""
+    return {
+        "source_roots": _roots,
+        "projects": _projects,
+        "test_patterns": _patterns,
+        "exclude": _strings,
+        "max_file_bytes": lambda v: _int(v, 1, ingest.max_total_parse_bytes),
+        "max_conftest_tests": lambda v: _int(v, 1, MAX_CONFTEST_TESTS),
+        "risk": lambda v: _risk(reader, v),
+    }
+
+
+# The accepted keys, taken from the checks load() applies, so a list made from them (the
+# site's configuration page) cannot name a key the loader refuses or miss one it reads.
+CONFIG_KEYS: tuple[str, ...] = tuple(sorted(_checks(_Reader(), DEFAULT_INGEST)))
+RISK_KEYS: tuple[str, ...] = tuple(sorted(_risk_checks(_Reader())))
+
+
 def load(data: bytes | None, source: Source, ingest: IngestPolicy = DEFAULT_INGEST) -> Config:
     """The configuration in ``data`` (a pyproject.toml), over the policy defaults."""
     if data is None:
@@ -223,16 +247,7 @@ def load(data: bytes | None, source: Source, ingest: IngestPolicy = DEFAULT_INGE
     if not isinstance(table, dict):
         reader.invalid("tool.prscope")
         return Config("defaults", diagnostics=tuple(reader.notes))
-    checks: dict[str, Callable[[object], object]] = {
-        "source_roots": _roots,
-        "projects": _projects,
-        "test_patterns": _patterns,
-        "exclude": _strings,
-        "max_file_bytes": lambda v: _int(v, 1, ingest.max_total_parse_bytes),
-        "max_conftest_tests": lambda v: _int(v, 1, MAX_CONFTEST_TESTS),
-        "risk": lambda v: _risk(reader, v),
-    }
-    found = reader.take(table, checks)
+    found = reader.take(table, _checks(reader, ingest))
     # Each value below already passed the check registered for its key above.
     roots = RootsConfig(
         source_roots=cast("tuple[str, ...] | None", found.get("source_roots")),

@@ -3532,6 +3532,22 @@
       ]
     },
     {
+      "id": "tests/tools/test_site_docs.py",
+      "layer": "tests",
+      "purpose": "Tests the site's generated docs data against the code: config.json byte for byte, every configurable key documented once, cli.json's commands and each command's options",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "importlib.util",
+        "json",
+        "pathlib",
+        "prscope.config",
+        "re",
+        "sys",
+        "types"
+      ]
+    },
+    {
       "id": "tests/tools/test_subset_fonts.py",
       "layer": "tests",
       "purpose": "Offline tests of the committed fonts: families renamed with notices kept, exactly the subset's characters, tabular digits, LICENCES.md sizes and hashes, the 100 KB base64 budget, OFL.txt shipped",
@@ -4463,7 +4479,7 @@
     {
       "id": "tools/dev.py",
       "layer": "tools",
-      "purpose": "Standard-library task runner: graph, graph-query, graph-check, static-only, workflows, shots (node web/scripts/shots.mjs), explorer-browser (tools/explorer_pages.py, then web/scripts/explorer-browser.mjs) and verify (ruff, format, mypy, pytest, static-only, graph-check, workflows, then the web workspace verify and explorer-browser unless PRSCOPE_SKIP_WEB=1); goldens --update through uv run",
+      "purpose": "Standard-library task runner: graph, graph-query, graph-check, static-only, workflows, shots (node web/scripts/shots.mjs), explorer-browser (tools/explorer_pages.py, then web/scripts/explorer-browser.mjs) and verify (ruff, format, mypy, pytest, static-only, graph-check, workflows, then the web workspace verify and explorer-browser unless PRSCOPE_SKIP_WEB=1); goldens --update, samples and docs-data through uv run",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -4633,6 +4649,24 @@
         "tempfile",
         "time",
         "typing"
+      ]
+    },
+    {
+      "id": "tools/site_docs.py",
+      "layer": "tools",
+      "purpose": "Writes web/site/src/generated/config.json (every [tool.prscope] and [tool.prscope.risk] key from the loader's key lists, with defaults and ranges from policy and words checked to cover exactly those keys) and cli.json (each subcommand's --help, run as python -I -m prscope at a fixed width without colour); dev.py docs-data",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "json",
+        "os",
+        "pathlib",
+        "prscope.analysis.roots",
+        "prscope.config",
+        "prscope.model.policy",
+        "re",
+        "subprocess",
+        "sys"
       ]
     },
     {
@@ -4936,7 +4970,7 @@
     {
       "id": "web/scripts/check-site.mjs",
       "layer": "web",
-      "purpose": "Checks the built site (npm run build): the shell on every page (lang, OFL notice, head theme script, pre-release notice, skip link first), no outside or missing resource under the Pages base, and the gzip JavaScript budget per page (home 60 KB, others 20 KB); then the page facts from site-facts.mjs",
+      "purpose": "Checks the built site (npm run build): the shell on every page (lang, OFL notice, head theme script, pre-release notice, skip link first), no outside or missing resource under the Pages base, and the gzip JavaScript budget per page, inline scripts included (home 60 KB, others 20 KB); then the page facts from site-facts.mjs",
       "modules": [
         "node:fs",
         "node:path",
@@ -4988,7 +5022,7 @@
     {
       "id": "web/scripts/site-facts.mjs",
       "layer": "web",
-      "purpose": "Page facts for check-site.mjs, from the sample JSON itself: the home page's caption, changed files, counts by hop, legs with lines and limitation lines; every number in the prose is the report's; the plot classes the centre-only figure hides exist; no duplicate ids",
+      "purpose": "Page facts for check-site.mjs, from the sample JSON itself: the home page's caption, changed files, counts by hop, legs with lines and limitation lines; every number in the prose is the report's; the plot classes the centre-only figure hides exist; no duplicate ids; every internal link resolves to a built page and its #fragment to an id there, with pages still to come listed by subchunk",
       "modules": [
         "jsdom",
         "node:fs",
@@ -5063,14 +5097,99 @@
       ]
     },
     {
+      "id": "web/site/src/components/docs/CliCommand.astro",
+      "layer": "web",
+      "purpose": "Docs figure: one prscope command's --help text from generated/cli.json"
+    },
+    {
+      "id": "web/site/src/components/docs/ConfigFixed.astro",
+      "layer": "web",
+      "purpose": "Docs figure: the fixed, non-configurable values from generated/config.json"
+    },
+    {
+      "id": "web/site/src/components/docs/ConfigTable.astro",
+      "layer": "web",
+      "purpose": "Docs figure: one configuration table's keys from generated/config.json, each key on its own row with type, default, range and words"
+    },
+    {
+      "id": "web/site/src/components/docs/KeyFigure.astro",
+      "layer": "web",
+      "purpose": "Docs figure: the explorer's Key component rendered at build time"
+    },
+    {
+      "id": "web/site/src/components/docs/LimitationsList.astro",
+      "layer": "web",
+      "purpose": "Docs figure: the fixed limitation lines, or the diagnostic lines a report may add, in the explorer's own words with their codes"
+    },
+    {
+      "id": "web/site/src/components/docs/NavList.astro",
+      "layer": "web",
+      "purpose": "The docs navigation's groups and links, shared by the side column and the phone menu"
+    },
+    {
+      "id": "web/site/src/components/docs/WorkflowFigure.astro",
+      "layer": "web",
+      "purpose": "Docs figure: a workflow file from examples/ (the files dev.py workflows audits) through CodeBlock"
+    },
+    {
+      "id": "web/site/src/content.config.ts",
+      "layer": "web",
+      "purpose": "The docs content collection: Markdown in src/content/docs through the glob loader, schema title, order, summary and section",
+      "modules": [
+        "astro",
+        "astro:content"
+      ]
+    },
+    {
+      "id": "web/site/src/content/docs.test.ts",
+      "layer": "web",
+      "purpose": "Tests the docs sources: no raw HTML, only known figures, every prscope command and option exists in cli.json, every TOML key exists in config.json, no workflow YAML typed into a page; and lib/docs.ts's figure split, code wrap, callouts and navigation",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/site/src/content/docs/cli.md",
+      "layer": "web",
+      "purpose": "Docs page: Command-line reference, each prscope command with its generated --help"
+    },
+    {
+      "id": "web/site/src/content/docs/configuration.md",
+      "layer": "web",
+      "purpose": "Docs page: Configuration, how [tool.prscope] is read and checked, with the generated key tables and the fixed values"
+    },
+    {
       "id": "web/site/src/data/home.ts",
       "layer": "web",
       "purpose": "The home page's figures from one real report (web/samples/prscope-3541022.json) through the explorer's contract and view: counts, changed files, the selected module's legs, the limitations, and each plot state laid out at its two sizes"
     },
     {
+      "id": "web/site/src/generated/cli.json",
+      "layer": "web",
+      "purpose": "Generated by tools/site_docs.py: prscope's top-level help and each subcommand's --help text; the docs' command-line reference"
+    },
+    {
+      "id": "web/site/src/generated/config.json",
+      "layer": "web",
+      "purpose": "Generated by tools/site_docs.py: the configuration keys with type, default, range and words, and the fixed values; the docs' configuration tables"
+    },
+    {
+      "id": "web/site/src/layouts/DocsLayout.astro",
+      "layer": "web",
+      "purpose": "A docs page (S02): side navigation or a closed Docs menu below 1024 px, breadcrumb, title, summary, On this page as a rail or a disclosure, the prose, previous and next; runs only the Copy script"
+    },
+    {
       "id": "web/site/src/layouts/SiteLayout.astro",
       "layer": "web",
       "purpose": "Every site page: head with the OFL notice and the before-paint theme script, skip link, pre-release notice, header, the ruled sheet (main) and footer"
+    },
+    {
+      "id": "web/site/src/lib/docs.ts",
+      "layer": "web",
+      "purpose": "The docs' structure and the build-time treatment of rendered Markdown: sections, navigation, previous and next, figure slots, code headers with a hidden Copy, Note and Warning callouts"
     },
     {
       "id": "web/site/src/lib/paths.ts",
@@ -5124,9 +5243,35 @@
       "purpose": "The site's not-found page (handoff S04), served by GitHub Pages for any missing address"
     },
     {
+      "id": "web/site/src/pages/docs/[slug].astro",
+      "layer": "web",
+      "purpose": "Renders one docs page: its Markdown HTML cut at figure slots, each figure rendered from real data at build time",
+      "modules": [
+        "astro:content"
+      ]
+    },
+    {
+      "id": "web/site/src/pages/docs/index.astro",
+      "layer": "web",
+      "purpose": "The docs index: every page by section with its summary",
+      "modules": [
+        "astro:content"
+      ]
+    },
+    {
       "id": "web/site/src/pages/index.astro",
       "layer": "web",
       "purpose": "The site's home page (handoff S01): title block with the install snippet, the plot of a real report, three numbered steps in three plot states, the report's own limitations, both install sets and the security paragraph"
+    },
+    {
+      "id": "web/site/src/scripts/copy-code.ts",
+      "layer": "web",
+      "purpose": "The docs' Copy script: shows each code sample's Copy button, copies its text and says so in its status for the copy hold"
+    },
+    {
+      "id": "web/site/src/styles/prose.css",
+      "layer": "web",
+      "purpose": "The docs' prose from semantic tokens: headings, lists, tables, the configuration table, callouts, code samples and Copy, and Prism's token classes in ink weights only"
     },
     {
       "id": "web/site/src/styles/site.css",
@@ -9680,6 +9825,16 @@
       "kind": "path-ref"
     },
     {
+      "from": "tests/tools/test_site_docs.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/tools/test_site_docs.py",
+      "to": "src/prscope/config.py",
+      "kind": "python"
+    },
+    {
       "from": "tests/tools/test_workflow_rules.py",
       "to": "actions/analyze/action.yml",
       "kind": "path-ref"
@@ -11525,6 +11680,36 @@
       "kind": "path-ref"
     },
     {
+      "from": "tools/site_docs.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/site_docs.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/site_docs.py",
+      "to": "src/prscope/analysis/roots.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/site_docs.py",
+      "to": "src/prscope/config.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/site_docs.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/site_docs.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
       "from": "tools/workflow_rules.py",
       "to": ".github/workflows/dogfood-publish.yml",
       "kind": "path-ref"
@@ -12195,6 +12380,66 @@
       "kind": "js"
     },
     {
+      "from": "web/site/src/components/docs/CliCommand.astro",
+      "to": "web/site/src/generated/cli.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/ConfigFixed.astro",
+      "to": "web/site/src/generated/config.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/ConfigTable.astro",
+      "to": "web/site/src/generated/config.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/KeyFigure.astro",
+      "to": "web/src/ui/marks/Key.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/LimitationsList.astro",
+      "to": "web/src/explorer/words.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/NavList.astro",
+      "to": "web/site/src/lib/docs.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/NavList.astro",
+      "to": "web/site/src/lib/paths.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/WorkflowFigure.astro",
+      "to": "web/site/src/components/CodeBlock.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/content.config.ts",
+      "to": "web/site/src/lib/docs.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/content/docs.test.ts",
+      "to": "web/site/src/generated/cli.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/content/docs.test.ts",
+      "to": "web/site/src/generated/config.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/content/docs.test.ts",
+      "to": "web/site/src/lib/docs.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/site/src/data/home.ts",
       "to": "web/samples/prscope-3541022.json",
       "kind": "js"
@@ -12227,6 +12472,41 @@
     {
       "from": "web/site/src/data/home.ts",
       "to": "web/src/plot/names.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/DocsLayout.astro",
+      "to": "web/site/src/components/docs/NavList.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/DocsLayout.astro",
+      "to": "web/site/src/layouts/SiteLayout.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/DocsLayout.astro",
+      "to": "web/site/src/lib/docs.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/DocsLayout.astro",
+      "to": "web/site/src/lib/paths.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/DocsLayout.astro",
+      "to": "web/site/src/scripts/copy-code.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/DocsLayout.astro",
+      "to": "web/site/src/styles/prose.css",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/DocsLayout.astro",
+      "to": "web/src/ui/Icon.svelte",
       "kind": "js"
     },
     {
@@ -12306,6 +12586,61 @@
     },
     {
       "from": "web/site/src/pages/404.astro",
+      "to": "web/site/src/lib/paths.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/[slug].astro",
+      "to": "web/site/src/components/docs/CliCommand.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/[slug].astro",
+      "to": "web/site/src/components/docs/ConfigFixed.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/[slug].astro",
+      "to": "web/site/src/components/docs/ConfigTable.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/[slug].astro",
+      "to": "web/site/src/components/docs/KeyFigure.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/[slug].astro",
+      "to": "web/site/src/components/docs/LimitationsList.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/[slug].astro",
+      "to": "web/site/src/components/docs/WorkflowFigure.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/[slug].astro",
+      "to": "web/site/src/layouts/DocsLayout.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/[slug].astro",
+      "to": "web/site/src/lib/docs.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/index.astro",
+      "to": "web/site/src/layouts/DocsLayout.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/index.astro",
+      "to": "web/site/src/lib/docs.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/index.astro",
       "to": "web/site/src/lib/paths.ts",
       "kind": "js"
     },
