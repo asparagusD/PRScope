@@ -22,9 +22,24 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 from support.catalogue import CATALOGUE  # noqa: E402
 from support.goldens import cli, normalise_report  # noqa: E402
-from support.repo_builder import Fixture, build, large_synthetic  # noqa: E402
+from support.repo_builder import Fixture, Modify, build, large_synthetic  # noqa: E402
 
 OUT = ROOT / "web" / "samples"
+
+
+def fifty_findings(n: int = 50) -> Fixture:
+    """n modules that import `core`; the head change drops that import from each, so the
+    engine reports n `import-dropped-in-change` findings (the explorer's long findings list)."""
+    base: dict[bytes, bytes] = {b"src/core.py": b"VALUE = 1\n"}
+    for i in range(n):
+        base[f"src/feature_{i:02d}.py".encode()] = b"import core\n\nUSES = core.VALUE\n"
+    head = [
+        Modify(f"src/feature_{i:02d}.py".encode(), b"USES = 1\n")  # the import is gone
+        for i in range(n)
+    ]
+    return Fixture("fifty-findings", base=dict(sorted(base.items())), head=head)
+
+
 FIXTURES: dict[str, Fixture] = {
     "chain": CATALOGUE["chain"],
     "fan-in": CATALOGUE["fan-in"],
@@ -38,6 +53,9 @@ FIXTURES: dict[str, Fixture] = {
     "worked-example": CATALOGUE["worked-example"],
     "large-synthetic-150": large_synthetic(150, 7),  # handoff E11, hops 1 to 5
     "large-synthetic-2000": large_synthetic(2000, 7),
+    # More affected modules than the report graph's 2,000-node cap: `graph.truncated`.
+    "large-synthetic-2600": large_synthetic(2600, 7),
+    "fifty-findings": fifty_findings(),
 }
 # This repository's own history, as (base, head): the two parents of a chunk's merge.
 HISTORY: dict[str, tuple[str, str]] = {
@@ -48,6 +66,10 @@ HISTORY: dict[str, tuple[str, str]] = {
     "prscope-c8": (  # report, publisher and actions
         "7ea8fef879f982c2956edca850430b48b8440930",
         "5b21f805615a3ecc6673090ec1eff73dfc338fa0",
+    ),
+    "prscope-tests-only": (  # a change to one test file only (gate G5's end-to-end test)
+        "4d1aa12077b327590572301a4554038ac3a531ae",
+        "5c874368f50f0a1883bcd5e05ac5e6d7244f5890",
     ),
 }
 NAMES = (*FIXTURES, *HISTORY)

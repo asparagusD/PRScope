@@ -19,6 +19,10 @@
   let { view, onselect, level = 2 }: Props = $props();
 
   const findings = $derived(view.report.findings);
+  /** Findings shown before "Show all": a long list (fifty dropped imports) stays readable. */
+  const FIRST = 10;
+  let all = $state(false);
+  const shown = $derived(all ? findings : findings.slice(0, FIRST));
   const heading = $derived(`h${level}`);
   /** Evidence keys as words; values are report text, shown as text. */
   const EVIDENCE: Readonly<Record<string, string>> = {
@@ -47,7 +51,7 @@
     </p>
   {:else}
     <ol>
-      {#each findings as finding, i (i)}
+      {#each shown as finding, i (i)}
         {@const target = view.byPath.has(finding.subject) ? `m:${finding.subject}` : null}
         <li class="finding" data-code={finding.code}>
           <p class="head">
@@ -74,6 +78,11 @@
         </li>
       {/each}
     </ol>
+    {#if findings.length > FIRST}
+      <Button variant="secondary" onclick={() => (all = !all)}>
+        {all ? 'Show fewer' : `Show all ${findings.length} findings`}
+      </Button>
+    {/if}
   {/if}
 </section>
 

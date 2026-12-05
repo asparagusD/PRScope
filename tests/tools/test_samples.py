@@ -42,6 +42,10 @@ def test_the_samples_cover_the_c10_brief() -> None:
         "no-python-change",
         "syntax-error-hub",
         "large-synthetic-2000",
+        # C10.7 content states: a test-only change, a cut graph, fifty findings.
+        "prscope-tests-only",
+        "large-synthetic-2600",
+        "fifty-findings",
     }
     assert wanted <= set(samples.NAMES)
     assert any(name.startswith("prscope-") for name in samples.NAMES)
@@ -54,3 +58,9 @@ def test_history_samples_name_full_commit_ids() -> None:
 
 def test_a_sample_is_what_the_cli_makes_today(tmp_path: Path) -> None:
     assert samples.produce("chain", tmp_path) == (SAMPLES / "chain.json").read_bytes()
+
+
+def test_fifty_findings_is_fifty_dropped_imports() -> None:
+    fixture = samples.FIXTURES["fifty-findings"]
+    assert len(fixture.head) == 50
+    assert all(b"import core" not in change.content for change in fixture.head)

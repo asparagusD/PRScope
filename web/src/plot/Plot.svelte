@@ -36,6 +36,8 @@
     /** The explorer's search: marks whose path does not contain it are dimmed, never moved
      *  or removed, so the sheet keeps its shape while typing. Compared case-insensitively. */
     query?: string;
+    /** An opened sector's key ("source:pkg7"): every other sector is dimmed (E09). */
+    openSector?: string | null;
   }
 
   let {
@@ -46,6 +48,7 @@
     onselect,
     course = [],
     query = '',
+    openSector = null,
   }: Props = $props();
 
   const id = $props.id();
@@ -101,13 +104,15 @@
   const missed = (path: string) => needle !== '' && !path.toLowerCase().includes(needle);
   /** Off the selected path, off the emphasised ring or outside the search: drawn at 3:1,
    *  still selectable. */
-  const faded = (path: string, ring: number) =>
+  const faded = (path: string, ring: number, sector?: string) =>
     (onPath.size > 0 && !onPath.has(path)) ||
     (emphasis !== null && ring !== emphasis) ||
+    (openSector !== null && sector !== undefined && sector !== openSector) ||
     missed(path);
   const fadedGroup = (a: Aggregate) =>
     (onPath.size > 0 && !a.members.some((m) => onPath.has(m))) ||
     (emphasis !== null && a.ring !== emphasis) ||
+    (openSector !== null && a.sector !== openSector) ||
     (needle !== '' && a.members.every(missed));
 
   const elements = new SvelteMap<string, SVGGElement>();
@@ -141,7 +146,10 @@
   }
 
   function detailOf(mark: Mark): string {
-    if (mark.changed) return 'Changed in this pull request';
+    if (mark.changed)
+      return mark.status === 'not-analysed'
+        ? 'Changed in this pull request · not parsed'
+        : 'Changed in this pull request';
     const hops = mark.hops === 1 ? '1 hop' : `${mark.hops} hops`;
     const basis = mark.basis === 'not-analysed' ? 'not analysed' : mark.basis;
     return `${hops} · ${basis}`;
@@ -363,9 +371,10 @@
             kind={mark.kind}
             basis={mark.basis}
             changed={mark.changed}
+            unparsed={mark.status === 'not-analysed'}
             selected={selected === stop}
             focused={stop === tabStop && focusShown}
-            dimmed={faded(mark.path, mark.ring)}
+            dimmed={faded(mark.path, mark.ring, mark.changed ? undefined : mark.sector)}
             cx={mark.x}
             cy={mark.y}
           />

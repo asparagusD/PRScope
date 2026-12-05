@@ -85,8 +85,8 @@ describe.each(NAMES)('test impact for %s', (name) => {
   it('shows every finding in its words with its evidence, or the designed none line', () => {
     const { container } = render(FindingsPanel, { view, onselect: () => {} });
     const items = container.querySelectorAll('li.finding');
-    expect(items).toHaveLength(report.findings.length);
-    report.findings.forEach((f, i) => {
+    expect(items).toHaveLength(Math.min(10, report.findings.length));
+    report.findings.slice(0, 10).forEach((f, i) => {
       const item = items[i] as HTMLElement;
       expect(item.querySelector('.sentence')?.textContent).toBe(findingSentence(f));
       expect(item.querySelectorAll('dd')).toHaveLength(f.evidence.length);
@@ -214,5 +214,84 @@ describe('the theme', () => {
     await user.click(screen.getByRole('button', { name: 'Night' }));
     expect(document.documentElement.dataset['theme']).toBe('night');
     expect(localStorage.length + sessionStorage.length).toBe(0);
+  });
+});
+
+describe('content states in the shell (E09, E10a-c)', () => {
+  const wide = () => setMedia(WIDE, true);
+
+  it('no Python change: a designed message and the other files, never an empty sheet', () => {
+    wide();
+    render(Explorer, { view: buildView(read('no-python-change.json')), fragment: false });
+    expect(screen.getByRole('heading', { name: 'No Python source changed' })).toBeInTheDocument();
+    expect(screen.getByText('modified')).toBeInTheDocument();
+    expect(document.querySelector('svg.plot, [role="group"][aria-label^="Plot"]')).toBeNull();
+  });
+
+  it('nothing affected and tests only: one note each, honest about what is not traced', () => {
+    wide();
+    const { unmount } = render(Explorer, {
+      view: buildView(read('hostile-paths.json')),
+      fragment: false,
+    });
+    expect(screen.getByRole('heading', { name: 'Nothing affected' })).toBeInTheDocument();
+    unmount();
+    render(Explorer, { view: buildView(read('prscope-tests-only.json')), fragment: false });
+    expect(screen.getByRole('heading', { name: 'Only test files changed' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Nothing affected' })).toBeNull();
+  });
+
+  it('an unparsed change: a warning banner that leads to the finding, and a hatched mark', async () => {
+    wide();
+    const user = userEvent.setup();
+    const { container } = render(Explorer, {
+      view: buildView(read('syntax-error-hub.json')),
+      fragment: false,
+    });
+    expect(
+      screen.getByText(/\(syntax-error\)\. Its 3 dependents are still found/),
+    ).toBeInTheDocument();
+    expect(container.querySelector('.node.changed.unparsed')).not.toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Show the finding' }));
+    expect(document.activeElement?.id).toBe('explorer-findings');
+  });
+
+  it('a cut graph: a note above the page', () => {
+    wide();
+    render(Explorer, { view: buildView(read('large-synthetic-2600.json')), fragment: false });
+    expect(
+      screen.getByText(/import graph was cut at its size limit of 2,000 files/),
+    ).toBeInTheDocument();
+  });
+
+  it('fifty findings: the first ten, then all on request', async () => {
+    wide();
+    const user = userEvent.setup();
+    const { container } = render(Explorer, {
+      view: buildView(read('fifty-findings.json')),
+      fragment: false,
+    });
+    expect(container.querySelectorAll('li.finding')).toHaveLength(10);
+    await user.click(screen.getByRole('button', { name: 'Show all 50 findings' }));
+    expect(container.querySelectorAll('li.finding')).toHaveLength(50);
+  });
+
+  it('a plot in groups: the guide, and a sector opened from a group names its modules', async () => {
+    wide();
+    const user = userEvent.setup();
+    const view = buildView(read('large-synthetic-2000.json'));
+    const { container } = render(Explorer, { view, fragment: false });
+    expect(screen.getByRole('heading', { name: 'How to read a large report' })).toBeInTheDocument();
+    const group = container.querySelector<HTMLElement>('[data-stop="a:4:source:pkg7"]');
+    group?.focus();
+    await user.keyboard('{Enter}');
+    const panel = screen.getByRole('region', { name: /^Sector pkg7/ });
+    expect(within(panel).getAllByRole('row')).toHaveLength(6);
+    await user.click(within(panel).getByRole('button', { name: /more in the list/ }));
+    expect(screen.getByRole('searchbox', { name: 'Search paths' })).toHaveValue('pkg7/');
+    expect(screen.getByRole('tab', { name: /^Transitive/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
   });
 });

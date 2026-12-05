@@ -388,7 +388,12 @@ export function layoutPlot(input: PlotInput, options: LayoutOptions): Layout {
   const { items, unplotted } = collect(input, o.includeTests);
   for (const item of items) item.ring = item.changed ? 0 : Math.min(item.hops, o.maxRings);
 
-  const deepest = items.reduce((m, i) => Math.max(m, i.ring), 0);
+  // A change with no dependents still gets its first ring, drawn empty: "1 hop 0" (E10b).
+  const hasChange = items.some((i) => i.ring === 0);
+  const deepest = Math.max(
+    hasChange ? 1 : 0,
+    items.reduce((m, i) => Math.max(m, i.ring), 0),
+  );
   const counts = Array.from(
     { length: deepest },
     (_, k) => items.filter((i) => i.ring === k + 1).length,

@@ -26,6 +26,13 @@
   import { scoreModel } from './score';
   import ScorePanel from './ScorePanel.svelte';
   import TestsPanel from './TestsPanel.svelte';
+  import Banner from '$web/ui/Banner.svelte';
+  import EmptyState from '$web/ui/EmptyState.svelte';
+  import PathLabel from '$web/ui/marks/PathLabel.svelte';
+  import { visible } from '$web/ui/text';
+  import LargeGuide from './LargeGuide.svelte';
+  import SectorPanel from './SectorPanel.svelte';
+  import { contentState, largeGuide, openSector, plotCaption } from './states';
   import { limitationLines } from './words';
   import type { View } from './data/view';
   import { courseFor, inspect } from './inspect';
@@ -94,6 +101,10 @@
   });
   const size = $derived(width > 0 ? Math.min(width, LARGEST) : LARGEST);
   const layout = $derived(layoutPlot(plotInputFor(view, filters), { size, includeTests: tests }));
+  const states = $derived(contentState(view));
+  const guide = $derived(largeGuide(view, layout));
+  const sector = $derived(openSector(view, layout, selected));
+  const caption = $derived(plotCaption(layout, view.counts.changedPython));
   const inspection = $derived(selected ? inspect(view, selected) : null);
   const course = $derived(selected ? courseFor(view, layout, selected) : []);
   const chips = $derived(basisCounts(view, filters));
@@ -203,8 +214,30 @@
 {/snippet}
 
 {#snippet impact()}
+  {#if sector}
+    <SectorPanel
+      {sector}
+      onlist={() => {
+        query = `${sector.name}/`;
+        mode = 'list';
+        tab = 'transitive';
+        sort = null;
+        selected = null;
+      }}
+      onclose={() => (selected = null)}
+    />
+  {/if}
+  {#each [states.testsOnly, states.nothingAffected] as note, i (i)}
+    {#if note}
+      <section class="note" aria-labelledby="note-{i}">
+        <h2 id="note-{i}">{note.title}</h2>
+        <p>{visible(note.body)}</p>
+      </section>
+    {/if}
+  {/each}
   <ScorePanel model={score} />
-  <Inspector {inspection} onclose={() => (selected = null)} />
+  {#if guide && !wide.current}<LargeGuide {guide} />{/if}
+  {#if !sector}<Inspector {inspection} onclose={() => (selected = null)} />{/if}
 {/snippet}
 
 <div class={['explorer', wide.current ? 'wide' : 'medium']} {@attach syncFragment}>
@@ -265,12 +298,25 @@
     </div>
   </div>
 
+  {#each states.unparsed as u (u.path)}
+    <Banner tone="warning">
+      {visible(u.sentence)}
+      {#snippet action()}
+        <Button variant="secondary" onclick={showFindings}>Show the finding</Button>
+      {/snippet}
+    </Banner>
+  {/each}
+  {#if states.truncated}
+    <Banner tone="info">{states.truncated}</Banner>
+  {/if}
+
   {#if mode === 'key'}
     <KeyPage limitations={limits} onback={() => (mode = 'plot')} />
   {:else}
     <div class="body">
       {#if wide.current}
         <aside class="left" aria-label="Findings, tests and limits">
+          {#if guide}<LargeGuide {guide} />{/if}
           <FindingsPanel {view} onselect={select} />
           <TestsPanel {view} />
           <CautionsBox items={limits} level={2} />
@@ -278,8 +324,25 @@
       {/if}
       <div class="main" bind:clientWidth={width}>
         <FindingsStrip {view} onshow={showFindings} />
-        {#if mode === 'plot'}
+        {#if mode === 'plot' && states.noPython}
+          <div class="no-python">
+            <EmptyState
+              title="No Python source changed"
+              body="This pull request changes no Python files, so there is nothing for an import graph to show. PRScope reads Python imports only; other files are listed below and not read."
+            >
+              {#snippet action()}
+                <ul class="others">
+                  {#each states.otherFiles as file (file.path)}
+                    <li><PathLabel path={file.path} fit /> <span>{file.kind}</span></li>
+                  {/each}
+                </ul>
+              {/snippet}
+            </EmptyState>
+          </div>
+        {:else if mode === 'plot'}
+          <p class="caption">{caption}</p>
           <Plot
+            openSector={sector?.key ?? null}
             {layout}
             notAnalysed={view.report.stats.not_analysed}
             changedCount={view.counts.changedPython}
@@ -420,5 +483,63 @@
 
   .main {
     gap: var(--space-12);
+  }
+
+  .caption {
+    margin: 0;
+    font-family: var(--font-data);
+    font-size: var(--type-micro-size);
+    line-height: var(--type-micro-line);
+    color: var(--text-secondary);
+  }
+
+  .no-python {
+    display: grid;
+    place-items: center;
+    min-block-size: calc(var(--space-96) * 5);
+    padding: var(--space-24);
+    border: var(--border-hairline) solid var(--rule);
+  }
+
+  .others {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--type-micro-size);
+  }
+
+  .others li {
+    display: flex;
+    gap: var(--space-8);
+    min-inline-size: 0;
+  }
+
+  .others span {
+    flex: none;
+    color: var(--text-secondary);
+  }
+
+  .note {
+    display: grid;
+    gap: var(--space-4);
+    padding-block-start: var(--space-12);
+    border-block-start: var(--border-hairline) solid var(--rule);
+  }
+
+  .note h2 {
+    margin: 0;
+    font-family: var(--font-lettering);
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-line);
+    font-weight: var(--weight-semibold);
+  }
+
+  .note p {
+    margin: 0;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    color: var(--text-body);
   }
 </style>

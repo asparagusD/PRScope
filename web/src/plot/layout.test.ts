@@ -347,6 +347,46 @@ describe('layoutPlot', () => {
   });
 });
 
+describe('layoutPlot, C10.7 states', () => {
+  const many = (n: number, pkg: string, hops: number): PlotModuleInput[] =>
+    Array.from({ length: n }, (_, i) => ({
+      path: `${pkg}/m${String(i).padStart(3, '0')}.py`,
+      hops,
+      changed: false,
+      basis: 'confirmed' as const,
+      status: 'parsed' as const,
+      role: 'source' as const,
+      sector: pkg,
+    }));
+  const change: PlotModuleInput = {
+    path: 'core/changed.py',
+    hops: 0,
+    changed: true,
+    basis: null,
+    status: 'parsed',
+    role: 'source',
+    sector: 'core',
+  };
+  const big: PlotInput = {
+    rings: [
+      { modules: [change, ...many(120, 'aa', 1), ...many(120, 'bb', 1), ...many(120, 'cc', 2)] },
+    ],
+    tests: { importsChanged: [], importsAffected: [], nameMatch: [] },
+  };
+
+  it('draws one empty first ring when the change has no dependents, so "1 hop 0" shows', () => {
+    const alone = layoutPlot({ rings: [{ modules: [change] }], tests: big.tests }, { size: SIZE });
+    expect(alone.rings.map((r) => [r.label, r.count])).toEqual([['1', 0]]);
+    expect(alone.marks).toHaveLength(1);
+  });
+
+  it('draws no ring at all when nothing changed in Python', () => {
+    const none = layoutPlot({ rings: [], tests: big.tests }, { size: SIZE });
+    expect(none.rings).toEqual([]);
+    expect(none.marks).toEqual([]);
+  });
+});
+
 describe('courseLine', () => {
   it('draws legs from the change outward with each edge basis, and none it cannot place', () => {
     const input = toInput(
