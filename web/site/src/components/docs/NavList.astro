@@ -1,0 +1,28 @@
+---
+// The docs navigation's groups and links, used by the side column and the phone menu.
+import type { NavSection } from '../../lib/docs';
+import { href } from '../../lib/paths';
+
+interface Props {
+  nav: readonly NavSection[];
+  current: string | null;
+}
+const { nav, current } = Astro.props;
+---
+
+<div class="nav-groups">
+  {nav.map((group) => (
+    <div class="nav-group">
+      <p class="nav-heading">{group.name}</p>
+      <ul>
+        {group.pages.map((p) => (
+          <li>
+            <a href={href(`docs/${p.id}/`)} aria-current={p.id === current ? 'page' : undefined}>
+              {p.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</div>

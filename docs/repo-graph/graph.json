@@ -243,6 +243,11 @@
       "purpose": "Dogfood analyze (pull_request): PRScope's analyze action pinned by SHA, read-only token; runs PRScope on its own PRs without running their code (ADR-0033)"
     },
     {
+      "id": ".github/workflows/pages.yml",
+      "layer": "actions",
+      "purpose": "Builds and checks the site on every pull request and push to main (build:site); only a push to main uploads it and deploys to GitHub Pages (pages: write, id-token: write, github-pages environment), official Pages actions pinned by SHA"
+    },
+    {
       "id": ".gitignore",
       "layer": "meta",
       "purpose": "Git ignore rules: Python and Node build output, env files, editor/OS files, local-only third-party skill files and tool state"
@@ -2451,6 +2456,11 @@
       "purpose": "Golden report.json for the hostile-paths fixture (versions normalised)"
     },
     {
+      "id": "tests/golden/large-synthetic-2000/comment.md",
+      "layer": "tests",
+      "purpose": "Golden Markdown comment for the 2,000-module synthetic repository: the site demo's large sample (C11.3)"
+    },
+    {
       "id": "tests/golden/large-synthetic/comment.md",
       "layer": "tests",
       "purpose": "Golden Markdown comment for a 600-module synthetic repository: collapsed lists, '… and N more' and the byte budget"
@@ -2499,6 +2509,11 @@
       "id": "tests/golden/pair/report.json",
       "layer": "tests",
       "purpose": "Golden report.json for the pair fixture (versions normalised)"
+    },
+    {
+      "id": "tests/golden/prscope-pr11/comment.md",
+      "layer": "tests",
+      "purpose": "Golden Markdown comment for PRScope's own pull request #11 (C10), analysed on this repository's history: the site demo's own-PR sample"
     },
     {
       "id": "tests/golden/renamed-module/changes.txt",
@@ -3394,6 +3409,7 @@
         "pathlib",
         "pytest",
         "support.goldens",
+        "support.goldens.has_commits",
         "support.goldens.produce"
       ]
     },
@@ -3448,6 +3464,21 @@
         "check_static_only",
         "pathlib",
         "pytest"
+      ]
+    },
+    {
+      "id": "tests/tools/test_demo_samples.py",
+      "layer": "tests",
+      "purpose": "Ties each site demo sample to its golden comment: prscope render on the committed sample equals tests/golden/<case>/comment.md",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "json",
+        "pathlib",
+        "pytest",
+        "support.goldens",
+        "support.goldens.cli",
+        "support.goldens.normalise_comment"
       ]
     },
     {
@@ -3529,6 +3560,22 @@
         "__future__.annotations",
         "pytest",
         "sandbox"
+      ]
+    },
+    {
+      "id": "tests/tools/test_site_docs.py",
+      "layer": "tests",
+      "purpose": "Tests the site's generated docs data against the code: config.json byte for byte, every configurable key documented once, cli.json's commands and each command's options",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "importlib.util",
+        "json",
+        "pathlib",
+        "prscope.config",
+        "re",
+        "sys",
+        "types"
       ]
     },
     {
@@ -4463,7 +4510,7 @@
     {
       "id": "tools/dev.py",
       "layer": "tools",
-      "purpose": "Standard-library task runner: graph, graph-query, graph-check, static-only, workflows, shots (node web/scripts/shots.mjs), explorer-browser (tools/explorer_pages.py, then web/scripts/explorer-browser.mjs) and verify (ruff, format, mypy, pytest, static-only, graph-check, workflows, then the web workspace verify and explorer-browser unless PRSCOPE_SKIP_WEB=1); goldens --update through uv run",
+      "purpose": "Standard-library task runner: graph, graph-query, graph-check, static-only, workflows, shots (node web/scripts/shots.mjs), explorer-browser (tools/explorer_pages.py, then web/scripts/explorer-browser.mjs) and verify (ruff, format, mypy, pytest, static-only, graph-check, workflows, then the web workspace verify and explorer-browser unless PRSCOPE_SKIP_WEB=1); goldens --update, samples and docs-data through uv run",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -4633,6 +4680,24 @@
         "tempfile",
         "time",
         "typing"
+      ]
+    },
+    {
+      "id": "tools/site_docs.py",
+      "layer": "tools",
+      "purpose": "Writes web/site/src/generated/config.json (every [tool.prscope] and [tool.prscope.risk] key from the loader's key lists, with defaults and ranges from policy and words checked to cover exactly those keys) and cli.json (each subcommand's --help, run as python -I -m prscope at a fixed width without colour); dev.py docs-data",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "json",
+        "os",
+        "pathlib",
+        "prscope.analysis.roots",
+        "prscope.config",
+        "prscope.model.policy",
+        "re",
+        "subprocess",
+        "sys"
       ]
     },
     {
@@ -4875,6 +4940,16 @@
       "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the no-python-change fixture (nothing scored)"
     },
     {
+      "id": "web/samples/pair.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the pair fixture (1 changed, 1 direct): the demo's small pull request"
+    },
+    {
+      "id": "web/samples/prscope-3541022.json",
+      "layer": "web",
+      "purpose": "Explorer and site sample report.json (real CLI output, tools/samples.py) for this repository's 50edf97..3541022 change, the run-verification commit CD1.2 drew (12 changed, 37 reached, 68 High); the site's home page plot"
+    },
+    {
       "id": "web/samples/prscope-c7.json",
       "layer": "web",
       "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for this repository's C7 merge (test impact and the score)"
@@ -4883,6 +4958,11 @@
       "id": "web/samples/prscope-c8.json",
       "layer": "web",
       "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for this repository's C8 merge (report, publisher, actions)"
+    },
+    {
+      "id": "web/samples/prscope-pr11.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for PRScope's own pull request #11 (C10), with its repository and number"
     },
     {
       "id": "web/samples/prscope-tests-only.json",
@@ -4929,6 +5009,17 @@
       ]
     },
     {
+      "id": "web/scripts/check-site.mjs",
+      "layer": "web",
+      "purpose": "Checks the built site (npm run build): the shell on every page (lang, OFL notice, head theme script, pre-release notice, skip link first), no outside or missing resource under the Pages base, and the gzip JavaScript budget per page, inline scripts included (home 60 KB, others 20 KB); then the page facts from site-facts.mjs",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "node:zlib"
+      ]
+    },
+    {
       "id": "web/scripts/explorer-browser.mjs",
       "layer": "web",
       "purpose": "Opens the packaged explorer in Chrome: no request, no CSP violation, an injected inline script and handler do not run, and embedded hostile reports show as text (ADR-0046, T12)",
@@ -4939,6 +5030,11 @@
         "node:url",
         "playwright-core"
       ]
+    },
+    {
+      "id": "web/scripts/jsdom.d.ts",
+      "layer": "web",
+      "purpose": "Declares the part of jsdom site-facts.mjs uses (the JSDOM constructor and its window), since jsdom ships no types; avoids adding @types/jsdom"
     },
     {
       "id": "web/scripts/report-types.mjs",
@@ -4953,8 +5049,9 @@
     {
       "id": "web/scripts/shots.mjs",
       "layer": "web",
-      "purpose": "The shots harness (ADR-0041): builds and serves the lab, screenshots every page at 1440/1024/390 in Day and Night with reduced motion, forces control states, runs the motion contract, writes design/shots and a contact sheet; fails on console output, requests, sideways scroll",
+      "purpose": "The shots harness (ADR-0041): builds and serves the lab, screenshots every page at 1440/1024/390 in Day and Night with reduced motion, forces control states, runs the motion contract, writes design/shots and a contact sheet; fails on console output, requests, sideways scroll; builds and shoots the site's pages under its Pages base at the same widths and themes, and once with JavaScript off",
       "modules": [
+        "node:child_process",
         "node:fs",
         "node:http",
         "node:path",
@@ -4964,14 +5061,313 @@
       ]
     },
     {
+      "id": "web/scripts/site-facts.mjs",
+      "layer": "web",
+      "purpose": "Page facts for check-site.mjs, from the sample JSON itself: the home page's caption, changed files, counts by hop, legs with lines and limitation lines; every number in the prose is the report's; the plot classes the centre-only figure hides exist; no duplicate ids; every internal link resolves to a built page and its #fragment to an id there, with pages still to come listed by subchunk",
+      "modules": [
+        "jsdom",
+        "node:fs",
+        "node:path",
+        "node:url"
+      ]
+    },
+    {
       "id": "web/site/astro.config.mjs",
       "layer": "web",
-      "purpose": "Astro config for the site: static output, the Svelte integration, the $web alias, dev toolbar off",
+      "purpose": "Astro config for the site: static output under the GitHub Pages site and base (/PRScope, trailing slashes), the Svelte integration, the $web alias, dev toolbar off",
       "modules": [
         "@astrojs/svelte",
         "astro",
         "node:url"
       ]
+    },
+    {
+      "id": "web/site/public/favicon.svg",
+      "layer": "web",
+      "purpose": "The site's favicon: the PRScope mark in the Day and Night ink colours, switched by prefers-color-scheme"
+    },
+    {
+      "id": "web/site/public/social-image.png",
+      "layer": "web",
+      "purpose": "The social card (handoff X01, 1280 x 640), named by every page's og:image"
+    },
+    {
+      "id": "web/site/src/components/CodeBlock.astro",
+      "layer": "web",
+      "purpose": "A workflow file on the site: name, the Copy island (copies the whole file), and its lines with real line numbers through CodeLine; scrolls sideways on its own"
+    },
+    {
+      "id": "web/site/src/components/CopyButton.svelte",
+      "layer": "web",
+      "purpose": "The Copy island (client:visible): writes the whole file to the clipboard, shows a check and a status line for the copy hold, or a failure line; hidden without JavaScript",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/site/src/components/Footer.astro",
+      "layer": "web",
+      "purpose": "Site footer: what PRScope costs and does not collect, and links to the docs, the demo, the source and the security page"
+    },
+    {
+      "id": "web/site/src/components/Header.astro",
+      "layer": "web",
+      "purpose": "Site header: the mark and name, Demo, Docs and GitHub, and the theme switch island; below 768 px the links sit in a native popover menu that needs no JavaScript"
+    },
+    {
+      "id": "web/site/src/components/Mark.astro",
+      "layer": "web",
+      "purpose": "The PRScope mark (a course line in the double neatline, ink only) as an inline SVG for the site, the same geometry as the title block's"
+    },
+    {
+      "id": "web/site/src/components/PlotFigure.astro",
+      "layer": "web",
+      "purpose": "A plot of the home page sample rendered to SVG at build time by Plot.svelte (no JavaScript), at two sizes chosen by a container query, inert, with the plot's summary as its text alternative; show=centre hides all but the change"
+    },
+    {
+      "id": "web/site/src/components/ThemeSwitch.astro",
+      "layer": "web",
+      "purpose": "The site's Day/Night switch: SegmentedControl rendered at build time and wired by a module script (lib/theme.ts wireThemeSwitch), so pages ship no Svelte runtime for it; hidden without JavaScript"
+    },
+    {
+      "id": "web/site/src/components/copy.test.ts",
+      "layer": "web",
+      "purpose": "Tests CopyButton: copies the whole file by keyboard (Enter and Space) and says so; a refused clipboard says to select the text",
+      "modules": [
+        "@testing-library/svelte",
+        "@testing-library/user-event",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/site/src/components/demo/DemoExplorer.svelte",
+      "layer": "web",
+      "purpose": "The demo's client-only island: the real explorer reading the page's prscope-report block through its schema check, no fragment, no theme toggle"
+    },
+    {
+      "id": "web/site/src/components/docs/CliCommand.astro",
+      "layer": "web",
+      "purpose": "Docs figure: one prscope command's --help text from generated/cli.json"
+    },
+    {
+      "id": "web/site/src/components/docs/ConfigFixed.astro",
+      "layer": "web",
+      "purpose": "Docs figure: the fixed, non-configurable values from generated/config.json"
+    },
+    {
+      "id": "web/site/src/components/docs/ConfigTable.astro",
+      "layer": "web",
+      "purpose": "Docs figure: one configuration table's keys from generated/config.json, each key on its own row with type, default, range and words"
+    },
+    {
+      "id": "web/site/src/components/docs/FactorTable.astro",
+      "layer": "web",
+      "purpose": "Docs figure: the six factors with weight, full-at, the sample report's reason and points, the sum and the score, through the explorer's score model"
+    },
+    {
+      "id": "web/site/src/components/docs/KeyFigure.astro",
+      "layer": "web",
+      "purpose": "Docs figure: the explorer's Key component rendered at build time"
+    },
+    {
+      "id": "web/site/src/components/docs/LevelsFigure.astro",
+      "layer": "web",
+      "purpose": "Docs figure: the three levels with the explorer's LevelMark and the fixed thresholds"
+    },
+    {
+      "id": "web/site/src/components/docs/LimitationsList.astro",
+      "layer": "web",
+      "purpose": "Docs figure: the fixed limitation lines, or the diagnostic lines a report may add, in the explorer's own words with their codes"
+    },
+    {
+      "id": "web/site/src/components/docs/NavList.astro",
+      "layer": "web",
+      "purpose": "The docs navigation's groups and links, shared by the side column and the phone menu"
+    },
+    {
+      "id": "web/site/src/components/docs/PipelineDiagram.astro",
+      "layer": "web",
+      "purpose": "Docs figure: the pipeline as an ordered list grouped by what each stage may touch (git, pure, the report), drawn with hairlines and no script"
+    },
+    {
+      "id": "web/site/src/components/docs/StatementFigure.astro",
+      "layer": "web",
+      "purpose": "Docs figure: RISK_MODEL section 1's statement, verbatim, as every report prints it"
+    },
+    {
+      "id": "web/site/src/components/docs/WorkflowFigure.astro",
+      "layer": "web",
+      "purpose": "Docs figure: a workflow file from examples/ (the files dev.py workflows audits) in the docs' code-sample markup, with the docs Copy script"
+    },
+    {
+      "id": "web/site/src/content.config.ts",
+      "layer": "web",
+      "purpose": "The docs content collection: Markdown in src/content/docs through the glob loader, schema title, order, summary and section",
+      "modules": [
+        "astro",
+        "astro:content",
+        "node:fs/promises"
+      ]
+    },
+    {
+      "id": "web/site/src/content/docs.test.ts",
+      "layer": "web",
+      "purpose": "Tests the docs sources: no raw HTML, only known figures, every prscope command and option exists in cli.json, every TOML key exists in config.json, no workflow YAML typed into a page; and lib/docs.ts's figure split, code wrap, callouts and navigation",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/site/src/content/docs/cli.md",
+      "layer": "web",
+      "purpose": "Docs page: Command-line reference, each prscope command with its generated --help"
+    },
+    {
+      "id": "web/site/src/content/docs/configuration.md",
+      "layer": "web",
+      "purpose": "Docs page: Configuration, how [tool.prscope] is read and checked, with the generated key tables and the fixed values"
+    },
+    {
+      "id": "web/site/src/content/docs/fork-safe-setup.md",
+      "layer": "web",
+      "purpose": "Docs page: Fork-safe setup: the two workflows, each one's trigger and permissions, the publish job's checks on which pull request a report belongs to, its inputs, and what not to change"
+    },
+    {
+      "id": "web/site/src/content/docs/how-it-works.md",
+      "layer": "web",
+      "purpose": "Docs page: How it works: the pipeline diagram, diagnostics instead of stops, the four rules, and the commands that print one stage"
+    },
+    {
+      "id": "web/site/src/content/docs/impact-score.md",
+      "layer": "web",
+      "purpose": "Docs page: The impact score: the verbatim statement, the six factors with the sample's real points, levels, floors, what moves the score, changing the weights (RISK_MODEL.md)"
+    },
+    {
+      "id": "web/site/src/content/docs/import-resolution.md",
+      "layer": "web",
+      "purpose": "Docs page: How imports are resolved: source roots, one import step by step, the basis of each context, re-exports, and the unsupported import forms (IMPORT_RESOLUTION.md)"
+    },
+    {
+      "id": "web/site/src/content/docs/limitations.md",
+      "layer": "web",
+      "purpose": "Docs page: Limitations: the lines every report prints and the lines a report adds, in the explorer's own words"
+    },
+    {
+      "id": "web/site/src/content/docs/quick-start.md",
+      "layer": "web",
+      "purpose": "Docs page: Quick start: copy the two fork-safe workflows, what the first pull request shows, the simple single-workflow set and its tradeoff"
+    },
+    {
+      "id": "web/site/src/content/docs/reading-the-report.md",
+      "layer": "web",
+      "purpose": "Docs page: Reading the report: the change at the centre, rings as hops, the four bases with the real Key, why a module is listed, related tests and findings"
+    },
+    {
+      "id": "web/site/src/content/docs/security.md",
+      "layer": "web",
+      "purpose": "Docs page: Security model: never runs code, two workflows split by privilege, no pull_request_target, pins, hostile names, configuration from the base, what is not protected, reporting"
+    },
+    {
+      "id": "web/site/src/data/demo.json",
+      "layer": "web",
+      "purpose": "The demo's five samples: address, sample, golden case, label and one 'what to look for' line (read by the site and by test_demo_samples.py)"
+    },
+    {
+      "id": "web/site/src/data/demo.test.ts",
+      "layer": "web",
+      "purpose": "The demo samples: the five the brief names, look lines state only numbers from their report, embedded JSON is safe and reads back the same",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/site/src/data/demo.ts",
+      "layer": "web",
+      "purpose": "The demo's samples read through the explorer's contract: switcher meta, the embedded data block (escaped JSON) and the numbers a look line may state"
+    },
+    {
+      "id": "web/site/src/data/home.ts",
+      "layer": "web",
+      "purpose": "The home page's figures from the sample report (data/sample.ts): counts, changed files, the selected module's legs, the limitations, and each plot state laid out at its two sizes"
+    },
+    {
+      "id": "web/site/src/data/sample.ts",
+      "layer": "web",
+      "purpose": "The site's one sample report (web/samples/prscope-3541022.json) read through the explorer's contract and view, with its short commit names; the home page and the docs' figures read it"
+    },
+    {
+      "id": "web/site/src/generated/cli.json",
+      "layer": "web",
+      "purpose": "Generated by tools/site_docs.py: prscope's top-level help and each subcommand's --help text; the docs' command-line reference"
+    },
+    {
+      "id": "web/site/src/generated/config.json",
+      "layer": "web",
+      "purpose": "Generated by tools/site_docs.py: the configuration keys with type, default, range and words, and the fixed values; the docs' configuration tables"
+    },
+    {
+      "id": "web/site/src/layouts/DocsLayout.astro",
+      "layer": "web",
+      "purpose": "A docs page (S02): side navigation or a closed Docs menu below 1024 px, breadcrumb, title, summary, On this page as a rail or a disclosure, the prose, previous and next; runs only the Copy script"
+    },
+    {
+      "id": "web/site/src/layouts/SiteLayout.astro",
+      "layer": "web",
+      "purpose": "Every site page: head with the OFL notice and the before-paint theme script, skip link, pre-release notice, header, the ruled sheet (main) and footer"
+    },
+    {
+      "id": "web/site/src/lib/docs.ts",
+      "layer": "web",
+      "purpose": "The docs' structure and the build-time treatment of rendered Markdown: sections, navigation, previous and next, figure slots, code headers with a hidden Copy, Note and Warning callouts"
+    },
+    {
+      "id": "web/site/src/lib/paths.ts",
+      "layer": "web",
+      "purpose": "Site links under the GitHub Pages base (href), and the repository URL the site links to"
+    },
+    {
+      "id": "web/site/src/lib/release.test.ts",
+      "layer": "web",
+      "purpose": "The release switch: the notice's words, and every PRScope action pin in examples/ shown as the placeholder before the release and unchanged after",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/site/src/lib/release.ts",
+      "layer": "web",
+      "purpose": "The site's one release switch (PRE_RELEASE): the pre-release notice on every page and the placeholder in place of PRScope's action pins in install snippets; C13.7 turns it off"
+    },
+    {
+      "id": "web/site/src/lib/section.ts",
+      "layer": "web",
+      "purpose": "The site's top-level sections, for the header's current-page mark"
+    },
+    {
+      "id": "web/site/src/lib/theme.test.ts",
+      "layer": "web",
+      "purpose": "Tests the theme choice, the head script (applies a stored theme, ignores anything else), the ThemeSwitch island by keyboard, and site paths",
+      "modules": [
+        "@testing-library/svelte",
+        "@testing-library/user-event",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/site/src/lib/theme.ts",
+      "layer": "web",
+      "purpose": "The site's theme choice: parse, apply and remember Day or Night in localStorage, and THEME_BOOT, the head script that applies it before first paint"
+    },
+    {
+      "id": "web/site/src/lib/words.ts",
+      "layer": "web",
+      "purpose": "Wording helpers for the site's copy: a hop distance as a word, counts by hop, a path split into directory and file name"
     },
     {
       "id": "web/site/src/motion/gsap-engine.test.ts",
@@ -4990,9 +5386,53 @@
       ]
     },
     {
+      "id": "web/site/src/pages/404.astro",
+      "layer": "web",
+      "purpose": "The site's not-found page (handoff S04), served by GitHub Pages for any missing address"
+    },
+    {
+      "id": "web/site/src/pages/demo/[...sample].astro",
+      "layer": "web",
+      "purpose": "The demo page per sample (S03): banner, sample switcher (links), look line, the explorer island full-bleed, and the golden comment rendered at build time with its source",
+      "modules": [
+        "astro:content"
+      ]
+    },
+    {
+      "id": "web/site/src/pages/docs/[slug].astro",
+      "layer": "web",
+      "purpose": "Renders one docs page: its Markdown HTML cut at figure slots, each figure rendered from real data at build time",
+      "modules": [
+        "astro:content"
+      ]
+    },
+    {
+      "id": "web/site/src/pages/docs/index.astro",
+      "layer": "web",
+      "purpose": "The docs index: every page by section with its summary",
+      "modules": [
+        "astro:content"
+      ]
+    },
+    {
       "id": "web/site/src/pages/index.astro",
       "layer": "web",
-      "purpose": "Site home placeholder that imports shared styles and a shared component through $web, so a broken alias fails the build; C11 builds the site"
+      "purpose": "The site's home page (handoff S01): title block with the install snippet, the plot of a real report, three numbered steps in three plot states, the report's own limitations, both install sets and the security paragraph"
+    },
+    {
+      "id": "web/site/src/scripts/copy-code.ts",
+      "layer": "web",
+      "purpose": "The docs' Copy script: shows each code sample's Copy button, copies its text and says so in its status for the copy hold"
+    },
+    {
+      "id": "web/site/src/styles/prose.css",
+      "layer": "web",
+      "purpose": "The docs' prose from semantic tokens: headings, lists, tables, the configuration table, callouts, code samples and Copy, and Prism's token classes in ink weights only"
+    },
+    {
+      "id": "web/site/src/styles/site.css",
+      "layer": "web",
+      "purpose": "The site's page frame from semantic tokens: sheet and gutter sizes, the ruled margin from 1024 px, the skip link, the pre-release notice, text links; the theme switch hidden without JavaScript"
     },
     {
       "id": "web/site/svelte.config.js",
@@ -5975,7 +6415,7 @@
     {
       "id": "web/tests/honest-words.test.ts",
       "layer": "web",
-      "purpose": "Tests: honest-impact 6 forbidden words absent from every string in web/src (sources whole, test files by quoted strings), with probes",
+      "purpose": "Tests: honest-impact 6 forbidden words absent from every string in web/src (sources whole, test files by quoted strings), with probes; also the site's sources under web/site/src, .astro included",
       "modules": [
         "node:fs",
         "node:path",
@@ -9512,6 +9952,11 @@
     },
     {
       "from": "tests/tools/test_repo_graph_web.py",
+      "to": "examples/simple/prscope.yml",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/tools/test_repo_graph_web.py",
       "to": "web/site/src/pages/index.astro",
       "kind": "path-ref"
     },
@@ -9534,6 +9979,16 @@
       "from": "tests/tools/test_repo_graph_web.py",
       "to": "web/tsconfig.json",
       "kind": "path-ref"
+    },
+    {
+      "from": "tests/tools/test_site_docs.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/tools/test_site_docs.py",
+      "to": "src/prscope/config.py",
+      "kind": "python"
     },
     {
       "from": "tests/tools/test_workflow_rules.py",
@@ -11381,6 +11836,36 @@
       "kind": "path-ref"
     },
     {
+      "from": "tools/site_docs.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/site_docs.py",
+      "to": "src/prscope/analysis/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/site_docs.py",
+      "to": "src/prscope/analysis/roots.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/site_docs.py",
+      "to": "src/prscope/config.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/site_docs.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/site_docs.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
       "from": "tools/workflow_rules.py",
       "to": ".github/workflows/dogfood-publish.yml",
       "kind": "path-ref"
@@ -11976,6 +12461,381 @@
       "kind": "js"
     },
     {
+      "from": "web/scripts/check-site.mjs",
+      "to": "web/scripts/site-facts.mjs",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/CodeBlock.astro",
+      "to": "web/site/src/components/CopyButton.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/CodeBlock.astro",
+      "to": "web/src/ui/CodeLine.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/CopyButton.svelte",
+      "to": "web/src/ui/Icon.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/Footer.astro",
+      "to": "web/site/src/components/Mark.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/Footer.astro",
+      "to": "web/site/src/lib/paths.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/Header.astro",
+      "to": "web/site/src/components/Mark.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/Header.astro",
+      "to": "web/site/src/components/ThemeSwitch.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/Header.astro",
+      "to": "web/site/src/lib/paths.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/Header.astro",
+      "to": "web/site/src/lib/section.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/PlotFigure.astro",
+      "to": "web/site/src/data/home.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/PlotFigure.astro",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/ThemeSwitch.astro",
+      "to": "web/site/src/lib/theme.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/ThemeSwitch.astro",
+      "to": "web/src/ui/SegmentedControl.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/copy.test.ts",
+      "to": "web/site/src/components/CopyButton.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/demo/DemoExplorer.svelte",
+      "to": "web/src/explorer/Explorer.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/demo/DemoExplorer.svelte",
+      "to": "web/src/explorer/PageState.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/demo/DemoExplorer.svelte",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/demo/DemoExplorer.svelte",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/CliCommand.astro",
+      "to": "web/site/src/generated/cli.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/ConfigFixed.astro",
+      "to": "web/site/src/generated/config.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/ConfigTable.astro",
+      "to": "web/site/src/generated/config.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/FactorTable.astro",
+      "to": "web/site/src/data/sample.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/FactorTable.astro",
+      "to": "web/src/explorer/score.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/KeyFigure.astro",
+      "to": "web/src/ui/marks/Key.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/LevelsFigure.astro",
+      "to": "web/src/explorer/score.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/LevelsFigure.astro",
+      "to": "web/src/ui/marks/LevelMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/LimitationsList.astro",
+      "to": "web/src/explorer/words.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/NavList.astro",
+      "to": "web/site/src/lib/docs.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/NavList.astro",
+      "to": "web/site/src/lib/paths.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/StatementFigure.astro",
+      "to": "web/src/explorer/score.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/WorkflowFigure.astro",
+      "to": "web/site/src/lib/release.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/content.config.ts",
+      "to": "web/site/src/data/demo.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/content.config.ts",
+      "to": "web/site/src/lib/docs.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/content/docs.test.ts",
+      "to": "web/site/src/generated/cli.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/content/docs.test.ts",
+      "to": "web/site/src/generated/config.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/content/docs.test.ts",
+      "to": "web/site/src/lib/docs.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/demo.test.ts",
+      "to": "web/site/src/data/demo.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/demo.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/demo.ts",
+      "to": "web/samples/deleted-module.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/demo.ts",
+      "to": "web/samples/fan-in.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/demo.ts",
+      "to": "web/samples/large-synthetic-2000.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/demo.ts",
+      "to": "web/samples/pair.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/demo.ts",
+      "to": "web/samples/prscope-pr11.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/demo.ts",
+      "to": "web/site/src/data/demo.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/demo.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/demo.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/home.ts",
+      "to": "web/site/src/data/sample.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/home.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/home.ts",
+      "to": "web/src/explorer/inspect.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/home.ts",
+      "to": "web/src/explorer/words.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/home.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/home.ts",
+      "to": "web/src/plot/names.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/sample.ts",
+      "to": "web/samples/prscope-3541022.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/sample.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/sample.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/DocsLayout.astro",
+      "to": "web/site/src/components/docs/NavList.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/DocsLayout.astro",
+      "to": "web/site/src/layouts/SiteLayout.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/DocsLayout.astro",
+      "to": "web/site/src/lib/docs.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/DocsLayout.astro",
+      "to": "web/site/src/lib/paths.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/DocsLayout.astro",
+      "to": "web/site/src/scripts/copy-code.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/DocsLayout.astro",
+      "to": "web/site/src/styles/prose.css",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/DocsLayout.astro",
+      "to": "web/src/ui/Icon.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/SiteLayout.astro",
+      "to": "web/site/src/components/Footer.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/SiteLayout.astro",
+      "to": "web/site/src/components/Header.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/SiteLayout.astro",
+      "to": "web/site/src/lib/paths.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/SiteLayout.astro",
+      "to": "web/site/src/lib/release.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/SiteLayout.astro",
+      "to": "web/site/src/lib/section.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/SiteLayout.astro",
+      "to": "web/site/src/lib/theme.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/SiteLayout.astro",
+      "to": "web/site/src/styles/site.css",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/SiteLayout.astro",
+      "to": "web/src/styles/base.css",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/lib/release.test.ts",
+      "to": "web/site/src/lib/release.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/lib/theme.test.ts",
+      "to": "web/site/src/lib/paths.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/lib/theme.test.ts",
+      "to": "web/site/src/lib/theme.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/lib/theme.test.ts",
+      "to": "web/src/ui/SegmentedControl.svelte",
+      "kind": "js"
+    },
+    {
       "from": "web/site/src/motion/gsap-engine.test.ts",
       "to": "web/site/src/motion/gsap-engine.ts",
       "kind": "js"
@@ -11996,13 +12856,168 @@
       "kind": "js"
     },
     {
-      "from": "web/site/src/pages/index.astro",
-      "to": "web/src/styles/base.css",
+      "from": "web/site/src/pages/404.astro",
+      "to": "web/site/src/layouts/SiteLayout.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/404.astro",
+      "to": "web/site/src/lib/paths.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/demo/[...sample].astro",
+      "to": "web/site/src/components/demo/DemoExplorer.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/demo/[...sample].astro",
+      "to": "web/site/src/data/demo.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/demo/[...sample].astro",
+      "to": "web/site/src/layouts/SiteLayout.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/demo/[...sample].astro",
+      "to": "web/site/src/lib/paths.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/demo/[...sample].astro",
+      "to": "web/src/ui/Banner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/[slug].astro",
+      "to": "web/site/src/components/docs/CliCommand.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/[slug].astro",
+      "to": "web/site/src/components/docs/ConfigFixed.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/[slug].astro",
+      "to": "web/site/src/components/docs/ConfigTable.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/[slug].astro",
+      "to": "web/site/src/components/docs/FactorTable.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/[slug].astro",
+      "to": "web/site/src/components/docs/KeyFigure.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/[slug].astro",
+      "to": "web/site/src/components/docs/LevelsFigure.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/[slug].astro",
+      "to": "web/site/src/components/docs/LimitationsList.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/[slug].astro",
+      "to": "web/site/src/components/docs/PipelineDiagram.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/[slug].astro",
+      "to": "web/site/src/components/docs/StatementFigure.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/[slug].astro",
+      "to": "web/site/src/components/docs/WorkflowFigure.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/[slug].astro",
+      "to": "web/site/src/layouts/DocsLayout.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/[slug].astro",
+      "to": "web/site/src/lib/docs.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/index.astro",
+      "to": "web/site/src/layouts/DocsLayout.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/index.astro",
+      "to": "web/site/src/lib/docs.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/index.astro",
+      "to": "web/site/src/lib/paths.ts",
       "kind": "js"
     },
     {
       "from": "web/site/src/pages/index.astro",
-      "to": "web/src/ui/VisuallyHidden.svelte",
+      "to": "examples/fork-safe/prscope-analyze.yml",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "examples/fork-safe/prscope-publish.yml",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "examples/simple/prscope.yml",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "web/site/src/components/CodeBlock.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "web/site/src/components/PlotFigure.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "web/site/src/data/home.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "web/site/src/layouts/SiteLayout.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "web/site/src/lib/paths.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "web/site/src/lib/release.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "web/site/src/lib/words.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "web/src/ui/CautionsBox.svelte",
       "kind": "js"
     },
     {

@@ -65,7 +65,7 @@ export function relationSentence(t: Test): string {
   return `${t.path}: its file name matches ${t.subject}; no import found`;
 }
 
-const LIMITATION_TEXT: Readonly<Record<string, string>> = {
+export const LIMITATION_TEXT: Readonly<Record<string, string>> = {
   'dynamic-not-traced': 'Dynamic imports, plugins and framework registration are not traced.',
   'merge-base-only': 'The pull request is compared with its merge-base, not the latest base',
   'python-version': 'Files using syntax newer than the analysing Python are not parsed.',
@@ -73,7 +73,7 @@ const LIMITATION_TEXT: Readonly<Record<string, string>> = {
   'unsupported-imports': 'Some import forms are not supported.',
 };
 
-const DIAGNOSTIC_TEXT: Readonly<Record<string, string>> = {
+export const DIAGNOSTIC_TEXT: Readonly<Record<string, string>> = {
   'shallow-history': 'No merge-base was found in this clone',
   'ignored-status': 'Changes with a status PRScope does not handle were ignored',
   'path-rejected': 'Files whose names cannot be shown safely were skipped',

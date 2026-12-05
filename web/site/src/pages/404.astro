@@ -1,0 +1,76 @@
+---
+// The site's not-found page (S04). GitHub Pages serves 404.html for any address it has no
+// file for.
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { href } from '../lib/paths';
+---
+
+<SiteLayout title="No page here" description="There is no PRScope page at this address.">
+  <section class="not-found">
+    <p class="code">404</p>
+    <h1>There is no page here</h1>
+    <p class="lede">
+      The address may be from an older version of the docs. Every page is listed on the docs index.
+    </p>
+    <ul>
+      <li>
+        <a class="text-link" href={href('')}>
+          Home
+        </a>
+      </li>
+      <li>
+        <a class="text-link" href={href('docs/')}>
+          Docs index
+        </a>
+      </li>
+      <li>
+        <a class="text-link" href={href('demo/')}>
+          Demo
+        </a>
+      </li>
+    </ul>
+  </section>
+</SiteLayout>
+
+<style>
+  .not-found {
+    padding-block: var(--space-96);
+  }
+
+  .code {
+    margin: 0 0 var(--space-12);
+    font-family: var(--font-data);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    color: var(--text-secondary);
+  }
+
+  h1 {
+    margin: 0 0 var(--space-16);
+    font-size: var(--type-display-s-size);
+    line-height: var(--type-display-s-line);
+  }
+
+  .lede {
+    max-inline-size: var(--site-measure);
+    margin: 0 0 var(--space-32);
+    font-size: var(--type-read-size);
+    line-height: var(--type-read-line);
+    color: var(--text-secondary);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8) var(--space-24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--hit-target-touch);
+  }
+</style>

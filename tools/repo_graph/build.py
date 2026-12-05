@@ -463,6 +463,8 @@ def load_aliases(g: Graph, files: list[str]) -> list[Alias]:
 
 
 def resolve_js(g: Graph, path: str, spec: str, aliases: list[Alias]) -> str | None:
+    # A Vite query ("./file.yml?raw", "./x.svg?url") names the same file.
+    spec = spec.split("?", 1)[0]
     base: str | None = None
     if spec.startswith("."):
         base = posixpath.normpath(posixpath.join(posixpath.dirname(path), spec))

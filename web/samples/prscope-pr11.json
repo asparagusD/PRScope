@@ -1,0 +1,2021 @@
+{
+  "affected": [
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 4,
+      "origins": [
+        "src/prscope/cli.py",
+        "src/prscope/github/artifacts.py",
+        "src/prscope/reporting/html.py",
+        "src/prscope/reporting/markdown.py"
+      ],
+      "package_init_only": false,
+      "path": "src/prscope/__main__.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/prscope/__main__.py",
+        "src/prscope/cli.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 1,
+      "origins": [
+        "src/prscope/github/artifacts.py"
+      ],
+      "package_init_only": false,
+      "path": "src/prscope/github/run.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/prscope/github/run.py",
+        "src/prscope/github/artifacts.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 1,
+      "origins": [
+        "src/prscope/reporting/markdown.py"
+      ],
+      "package_init_only": false,
+      "path": "src/prscope/reporting/notices.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/prscope/reporting/notices.py",
+        "src/prscope/reporting/markdown.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 1,
+      "origins": [
+        "src/prscope/reporting/markdown.py"
+      ],
+      "package_init_only": false,
+      "path": "src/prscope/reporting/summary.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/prscope/reporting/summary.py",
+        "src/prscope/reporting/markdown.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    }
+  ],
+  "ambiguous_name_matches": [],
+  "changed": [
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 3,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": ".gitattributes",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 19,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": ".github/workflows/ci.yml",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 18,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "actions/analyze/action.yml",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 5,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "actions/publish/action.yml",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 8,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "docs/DEBUG_LOG.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 69,
+      "lines_removed": 8,
+      "old_path": null,
+      "path": "docs/PROGRESS.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "docs/adr/ADR-0013-frontend-stack-and-embedding.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 40,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "docs/adr/ADR-0043-property-tests-for-the-web.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 58,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "docs/adr/ADR-0044-one-github-link-in-the-explorer.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 32,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "docs/adr/ADR-0045-explorer-size-budgets-measured.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 35,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "docs/adr/ADR-0046-explorer-csp-and-drift-check.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 35,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "docs/adr/ADR-0047-explorer-link-in-the-comment.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "docs/architecture/ARCHITECTURE.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "docs/architecture/TEST_STRATEGY.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "docs/architecture/THREAT_MODEL.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 281,
+      "lines_removed": 79,
+      "old_path": null,
+      "path": "docs/repo-graph/REPO_MAP.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 5266,
+      "lines_removed": 3064,
+      "old_path": null,
+      "path": "docs/repo-graph/graph.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 108,
+      "lines_removed": 9,
+      "old_path": null,
+      "path": "docs/repo-graph/purposes.json",
+      "role": "other"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 53,
+      "lines_removed": 5,
+      "old_path": null,
+      "path": "src/prscope/cli.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 25,
+      "lines_removed": 4,
+      "old_path": null,
+      "path": "src/prscope/github/artifacts.py",
+      "role": "source"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 35,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "src/prscope/reporting/assets/explorer.html",
+      "role": "other"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 57,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "src/prscope/reporting/html.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 43,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "src/prscope/reporting/markdown.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 30,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/integration/test_wheel.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 113,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "tests/publish/test_run.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 34,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/test_cli_render.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 11,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/tools/test_dev_web_step.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 66,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/tools/test_samples.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 73,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/unit/reporting/test_explorer_template.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 75,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/unit/reporting/test_html.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 37,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/unit/reporting/test_markdown.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 37,
+      "lines_removed": 4,
+      "old_path": null,
+      "path": "tools/dev.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 57,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tools/explorer_pages.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 117,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tools/samples.py",
+      "role": "source"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 3,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/.prettierignore",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 4,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/explorer.html",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 67,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/lab/InspectSheet.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 11,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/lab/Lab.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 26,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/lab/ListSheet.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 39,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/lab/PageStateSheet.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 57,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/lab/PlotSheet.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 69,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/lab/ScoreSheet.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 5,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "web/lab/main.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 99,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "web/lab/pages.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 41,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/package-lock.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 5,
+      "lines_removed": 2,
+      "old_path": null,
+      "path": "web/package.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 428,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/samples/chain.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 8490,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/samples/conditional-imports.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 348,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/samples/cycle.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 371,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/samples/deleted-module.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 456,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/samples/fan-in.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 2413,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/samples/fifty-findings.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 451,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/samples/hostile-paths.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 8864,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/samples/large-synthetic-150.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 117763,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/samples/large-synthetic-2000.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 130295,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/samples/large-synthetic-2600.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 218,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/samples/no-python-change.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 5527,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/samples/prscope-c7.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 6392,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/samples/prscope-c8.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 306,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/samples/prscope-tests-only.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 417,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/samples/syntax-error-hub.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 514,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/samples/worked-example.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 87,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/scripts/build-explorer.mjs",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 100,
+      "lines_removed": 41,
+      "old_path": null,
+      "path": "web/scripts/check-explorer.mjs",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 128,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/scripts/explorer-browser.mjs",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 195,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/scripts/report-types.mjs",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 123,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "web/scripts/shots.mjs",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 26,
+      "lines_removed": 5,
+      "old_path": null,
+      "path": "web/src/explorer/App.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 622,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/Explorer.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 186,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/FindingsPanel.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 81,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/FindingsStrip.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 350,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/Inspector.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 257,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/KeyPage.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 103,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/LargeGuide.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 437,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/ListTable.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 156,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/ListView.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 103,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/PageState.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 109,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/PrintSummary.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 322,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/ScorePanel.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 109,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/SectorPanel.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 241,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/TestsPanel.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 45,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/__snapshots__/layout.test.ts.snap",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 5,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/__snapshots__/plot.ssr.test.ts.snap",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 115,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/data/check.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 18,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/data/contract.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 139,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/data/read.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 83,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/data/read.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 187,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/data/report.gen.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 23,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/data/shape.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 112,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/data/view.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 175,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/data/view.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 157,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/inspect.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 279,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/inspect.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 104,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/inspector.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 102,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/layout.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 47,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/link.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 35,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/link.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 199,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/list.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 369,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/list.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 217,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/listview.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 88,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/pagestate.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 47,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/plot.ssr.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 195,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/plot.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 160,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/score.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 225,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/score.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 114,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/scorepanel.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 340,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/shell.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 91,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/state.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 94,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/state.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 107,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/states.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 153,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/states.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 78,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/words.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 173,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/explorer/words.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 738,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/plot/Plot.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 139,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/plot/PlotTooltip.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 260,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/plot/anchors.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 53,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/plot/course.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 88,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/plot/keyboard.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 104,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/plot/keyboard.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 420,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/plot/layout.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 592,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/plot/layout.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 187,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/plot/names.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 100,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/plot/names.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 46,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/plot/plot-boundary.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 139,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/plot/sheet.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 114,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/plot/sheet.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 70,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/plot/trig.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 19,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/styles/tokens.css",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 234,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/ui/ScoreScale.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 7,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "web/src/ui/Tabs.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 23,
+      "lines_removed": 2,
+      "old_path": null,
+      "path": "web/src/ui/marks/Key.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 24,
+      "lines_removed": 6,
+      "old_path": null,
+      "path": "web/src/ui/marks/NodeGlyph.svelte",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 8,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/ui/marks/marks.ssr.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 2,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/src/ui/marks/marks.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 90,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/tests/honest-words.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 73,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "web/tests/links.test.ts",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 9,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "web/vite.explorer.config.ts",
+      "role": "other"
+    }
+  ],
+  "changed_dependencies": [
+    {
+      "depends_on": [
+        "src/prscope/github/artifacts.py",
+        "src/prscope/reporting/html.py",
+        "src/prscope/reporting/markdown.py"
+      ],
+      "depends_on_count": 3,
+      "path": "src/prscope/cli.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/cli.py",
+        "src/prscope/github/artifacts.py",
+        "src/prscope/reporting/html.py",
+        "src/prscope/reporting/markdown.py"
+      ],
+      "depends_on_count": 4,
+      "path": "tests/publish/test_run.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/cli.py",
+        "src/prscope/github/artifacts.py",
+        "src/prscope/reporting/html.py",
+        "src/prscope/reporting/markdown.py"
+      ],
+      "depends_on_count": 4,
+      "path": "tests/test_cli_render.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/reporting/html.py"
+      ],
+      "depends_on_count": 1,
+      "path": "tests/unit/reporting/test_html.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/reporting/markdown.py"
+      ],
+      "depends_on_count": 1,
+      "path": "tests/unit/reporting/test_markdown.py"
+    }
+  ],
+  "config": {
+    "changed_in_pr": false,
+    "changed_keys": [],
+    "projects": [],
+    "roots": [
+      "src",
+      "tests",
+      "."
+    ],
+    "source": "merge-base:pyproject.toml"
+  },
+  "conftest_scopes": [],
+  "diagnostics": [],
+  "findings": [],
+  "graph": {
+    "edges": [
+      [
+        0,
+        1,
+        "import",
+        "confirmed",
+        [],
+        [
+          3
+        ],
+        1
+      ],
+      [
+        1,
+        2,
+        "import",
+        "confirmed",
+        [],
+        [
+          24
+        ],
+        1
+      ],
+      [
+        1,
+        3,
+        "import",
+        "confirmed",
+        [],
+        [
+          33
+        ],
+        1
+      ],
+      [
+        1,
+        4,
+        "import",
+        "confirmed",
+        [],
+        [
+          58
+        ],
+        1
+      ],
+      [
+        1,
+        5,
+        "import",
+        "confirmed",
+        [],
+        [
+          58
+        ],
+        1
+      ],
+      [
+        1,
+        6,
+        "import",
+        "confirmed",
+        [],
+        [
+          58
+        ],
+        1
+      ],
+      [
+        1,
+        7,
+        "import",
+        "confirmed",
+        [],
+        [
+          58
+        ],
+        1
+      ],
+      [
+        3,
+        2,
+        "import",
+        "confirmed",
+        [],
+        [
+          33
+        ],
+        1
+      ],
+      [
+        6,
+        5,
+        "import",
+        "confirmed",
+        [],
+        [
+          11
+        ],
+        1
+      ],
+      [
+        7,
+        5,
+        "import",
+        "confirmed",
+        [],
+        [
+          15
+        ],
+        1
+      ],
+      [
+        9,
+        1,
+        "import",
+        "confirmed",
+        [],
+        [
+          17
+        ],
+        1
+      ],
+      [
+        9,
+        2,
+        "import",
+        "confirmed",
+        [],
+        [
+          18
+        ],
+        1
+      ],
+      [
+        9,
+        3,
+        "import",
+        "confirmed",
+        [],
+        [
+          20
+        ],
+        1
+      ],
+      [
+        9,
+        5,
+        "import",
+        "confirmed",
+        [],
+        [
+          22
+        ],
+        1
+      ],
+      [
+        10,
+        1,
+        "import",
+        "confirmed",
+        [],
+        [
+          12
+        ],
+        1
+      ],
+      [
+        10,
+        4,
+        "import",
+        "confirmed",
+        [],
+        [
+          14
+        ],
+        1
+      ],
+      [
+        10,
+        7,
+        "import",
+        "confirmed",
+        [],
+        [
+          15
+        ],
+        1
+      ],
+      [
+        14,
+        4,
+        "import",
+        "confirmed",
+        [],
+        [
+          10
+        ],
+        1
+      ],
+      [
+        15,
+        5,
+        "import",
+        "confirmed",
+        [],
+        [
+          15,
+          17
+        ],
+        2
+      ]
+    ],
+    "nodes": [
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.__main__",
+          "src.prscope.__main__"
+        ],
+        "path": "src/prscope/__main__.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.cli",
+          "src.prscope.cli"
+        ],
+        "path": "src/prscope/cli.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.github.artifacts",
+          "src.prscope.github.artifacts"
+        ],
+        "path": "src/prscope/github/artifacts.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.github.run",
+          "src.prscope.github.run"
+        ],
+        "path": "src/prscope/github/run.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.reporting.html",
+          "src.prscope.reporting.html"
+        ],
+        "path": "src/prscope/reporting/html.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.reporting.markdown",
+          "src.prscope.reporting.markdown"
+        ],
+        "path": "src/prscope/reporting/markdown.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.reporting.notices",
+          "src.prscope.reporting.notices"
+        ],
+        "path": "src/prscope/reporting/notices.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.reporting.summary",
+          "src.prscope.reporting.summary"
+        ],
+        "path": "src/prscope/reporting/summary.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "integration.test_wheel",
+          "tests.integration.test_wheel"
+        ],
+        "path": "tests/integration/test_wheel.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "publish.test_run",
+          "tests.publish.test_run"
+        ],
+        "path": "tests/publish/test_run.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "test_cli_render",
+          "tests.test_cli_render"
+        ],
+        "path": "tests/test_cli_render.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "tests.tools.test_dev_web_step",
+          "tools.test_dev_web_step"
+        ],
+        "path": "tests/tools/test_dev_web_step.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "tests.tools.test_samples",
+          "tools.test_samples"
+        ],
+        "path": "tests/tools/test_samples.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "tests.unit.reporting.test_explorer_template",
+          "unit.reporting.test_explorer_template"
+        ],
+        "path": "tests/unit/reporting/test_explorer_template.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "tests.unit.reporting.test_html",
+          "unit.reporting.test_html"
+        ],
+        "path": "tests/unit/reporting/test_html.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "tests.unit.reporting.test_markdown",
+          "unit.reporting.test_markdown"
+        ],
+        "path": "tests/unit/reporting/test_markdown.py",
+        "role": "test",
+        "status": "parsed"
+      }
+    ],
+    "truncated": false
+  },
+  "limitations": [
+    {
+      "code": "dynamic-not-traced",
+      "count": 1
+    },
+    {
+      "code": "merge-base-only",
+      "count": 0
+    },
+    {
+      "code": "python-version",
+      "count": 1
+    },
+    {
+      "code": "static-only",
+      "count": 1
+    },
+    {
+      "code": "unsupported-imports",
+      "count": 1
+    }
+  ],
+  "no_importing_test": [],
+  "no_related_test": [
+    "src/prscope/__main__.py"
+  ],
+  "pull_request": {
+    "base": "98586aea169212f8b6e321d2f65fd744d00f7008",
+    "behind_base": 0,
+    "head": "f58c5f6e6d46660c2e32ea9f444354dce6682ef9",
+    "merge_base": "98586aea169212f8b6e321d2f65fd744d00f7008",
+    "number": 11,
+    "repository": "asparagusD/PRScope"
+  },
+  "risk": {
+    "factors": [
+      {
+        "detail": {
+          "conditional": "0",
+          "direct": "4",
+          "package_init_only": "0",
+          "type_checking_only": "0"
+        },
+        "id": "direct_reach",
+        "normalised": 500,
+        "points": 12,
+        "raw": 4,
+        "reason": "direct-reach",
+        "saturation": 32,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 25
+      },
+      {
+        "detail": {
+          "affected": "4",
+          "denominator": "65",
+          "package_init_only": "0",
+          "population": "65",
+          "through_package_init": "0",
+          "type_checking_only": "0"
+        },
+        "id": "transitive_reach",
+        "normalised": 246,
+        "points": 4,
+        "raw": 4,
+        "reason": "transitive-reach",
+        "saturation": 17,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 20
+      },
+      {
+        "detail": {
+          "also_changed": "0",
+          "below": "42",
+          "fan_in": "3",
+          "others": "64",
+          "population": "65"
+        },
+        "id": "hub_position",
+        "normalised": 656,
+        "points": 9,
+        "raw": 42,
+        "reason": "hub-position",
+        "saturation": 64,
+        "subject_count": 1,
+        "subjects": [
+          "src/prscope/reporting/markdown.py"
+        ],
+        "weight": 15
+      },
+      {
+        "detail": {
+          "changed": "7",
+          "deleted": "0",
+          "renamed": "0"
+        },
+        "id": "change_breadth",
+        "normalised": 600,
+        "points": 6,
+        "raw": 7,
+        "reason": "change-breadth",
+        "saturation": 16,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 10
+      },
+      {
+        "detail": {
+          "live": "7",
+          "untested": "0"
+        },
+        "id": "test_gap",
+        "normalised": 0,
+        "points": 0,
+        "raw": 0,
+        "reason": "test-gap",
+        "saturation": 3,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 15
+      },
+      {
+        "detail": {},
+        "id": "structural_flags",
+        "normalised": 0,
+        "points": 0,
+        "raw": 0,
+        "reason": "structural-flags",
+        "saturation": 15,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 15
+      }
+    ],
+    "floors": [
+      {
+        "applied": false,
+        "id": "analysis-truncated",
+        "minimum": 30,
+        "minimum_level": "medium"
+      },
+      {
+        "applied": false,
+        "id": "import-no-longer-resolves",
+        "minimum": 30,
+        "minimum_level": "medium"
+      }
+    ],
+    "level": "medium",
+    "lower_bound": false,
+    "note": null,
+    "pre_floor": 31,
+    "score": 31
+  },
+  "schema_version": "1.1",
+  "stats": {
+    "changed_other": 122,
+    "changed_python": 15,
+    "cycles": 0,
+    "diagnostics_by_code": {},
+    "direct": 4,
+    "edges": 1008,
+    "edges_by_basis": {
+      "conditional": 2,
+      "confirmed": 1006
+    },
+    "modules": 161,
+    "no_importing_test": 0,
+    "no_related_test": 1,
+    "not_analysed": 0,
+    "package_init_only": 0,
+    "parsed": 165,
+    "python_files": 165,
+    "python_source_changed": true,
+    "related_tests": 2,
+    "transitive": 0,
+    "unresolved_imports": 0
+  },
+  "status": "complete",
+  "tests": [
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/integration/test_gate_g5.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/reporting/markdown.py",
+      "via": null,
+      "why": [
+        "tests/integration/test_gate_g5.py",
+        "src/prscope/reporting/markdown.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/test_cli_publish.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/cli.py",
+      "via": null,
+      "why": [
+        "tests/test_cli_publish.py",
+        "src/prscope/cli.py"
+      ]
+    }
+  ],
+  "tool": {
+    "git": "<normalised>",
+    "name": "prscope",
+    "python": "<normalised>",
+    "version": "<normalised>"
+  },
+  "truncation": {}
+}

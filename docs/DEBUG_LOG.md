@@ -179,3 +179,11 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 - Cause: ADR-0013's budgets were C1.6 estimates, made before any explorer code; the gate had only ever measured the stub.
 - Fix: a decision, not a loosened check: ADR-0045 (second opinion: agree with changes) first optimises (6-character scoped-class hashes: −2,963 B JS, −4,262 B CSS), then rebases the budgets on the optimised build plus about 15% and enforces the shell budget now; its own commit.
 - Recognize it next time: a budget gate that has only ever measured a stub.
+
+## 2026-12-05 · C11.1a · lint-rules probe times out once inside `npm run verify`
+- Reproduce: `npm --prefix web run verify` (the test step) failed once: `tests/lint-rules.test.ts > network calls are refused everywhere in web/ > fetch in src/ui/probe.ts`, `TestTimeoutError: Test timed out in 5000ms`. Expected the probe (ESLint on a one-line string) to finish in well under a second.
+- Not reproduced: the file alone three times (26 passed, 3.16 s each), the whole Vitest suite (1485 passed) and the whole web verify again (exit 0).
+- Layer: web (Vitest), the first test of the file, which builds the ESLint instance (TypeScript, Svelte and Astro parsers) the later probes reuse.
+- Hypotheses: (1) a cold ESLint start under load (44 jsdom files in parallel workers, right after `eslint .` and `astro check`) passed 5 s once: consistent with every rerun at about 3 s and with the timeout landing on the first probe only; not proven, since it did not recur; (2) C11.1a's site files made the probe slower: refuted, the probe lints a string, not the tree, and reruns with those files present take the same 3.16 s; (3) a hang in the Astro parser: refuted, it would recur.
+- Cause: not established (no recurrence). No change: the test is not weakened and its timeout is not raised on one occurrence.
+- Recognize it next time: a timeout on the first probe of tests/lint-rules.test.ts only. If it recurs, measure the ESLint construction alone and decide then whether the instance belongs in a `beforeAll` with its own timeout.

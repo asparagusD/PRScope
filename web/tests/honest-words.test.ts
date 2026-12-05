@@ -1,5 +1,5 @@
 // @vitest-environment node
-// honest-impact 6: no string in web/src says the change will break something, finds a bug,
+// honest-impact 6: no string in web/src or the site (web/site/src) says the change will break something, finds a bug,
 // gives a probability or a likelihood, calls a merge safe or code covered, or names a risk
 // of failure. Source files are read whole (strings, markup and comments: a comment is often
 // copied into copy); test files by their quoted strings, so a test may still assert that a
@@ -10,8 +10,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 
 const WEB = fileURLToPath(new URL('..', import.meta.url));
-const SRC = join(WEB, 'src');
-const EXTENSIONS = ['.ts', '.svelte', '.js', '.css', '.json'];
+const ROOTS = [join(WEB, 'src'), join(WEB, 'site', 'src')];
+const EXTENSIONS = ['.ts', '.svelte', '.astro', '.js', '.css', '.json'];
 
 export const FORBIDDEN: readonly [string, RegExp][] = [
   ['will break', /\bwill\s+break\b/i],
@@ -51,14 +51,15 @@ export function forbiddenIn(rel: string, text: string): string[] {
   return FORBIDDEN.filter(([, re]) => re.test(scanned)).map(([word]) => word);
 }
 
-const sources = files(SRC)
+const sources = ROOTS.flatMap(files)
   .map((path) => relative(WEB, path).split(sep).join('/'))
   .filter((rel) => EXTENSIONS.some((ext) => rel.endsWith(ext)));
 
-describe('no forbidden words in web/src (honest-impact 6)', () => {
-  test('the scan reaches the explorer, the plot, the motion module and the components', () => {
-    for (const dir of ['src/explorer/', 'src/plot/', 'src/motion/', 'src/ui/'])
+describe('no forbidden words in web/src and the site (honest-impact 6)', () => {
+  test('the scan reaches the explorer, the plot, the motion module, the components and the site', () => {
+    for (const dir of ['src/explorer/', 'src/plot/', 'src/motion/', 'src/ui/', 'site/src/pages/'])
       expect(sources.some((rel) => rel.startsWith(dir))).toBe(true);
+    expect(sources).toContain('site/src/pages/index.astro');
   });
 
   test.each(sources)('%s', (rel) => {

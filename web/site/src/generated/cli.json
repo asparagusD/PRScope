@@ -1,0 +1,49 @@
+{
+  "usage": "usage: prscope [-h] [--version] command ...\n\nPotential blast radius of a pull request.\n\npositional arguments:\n  command\n    analyze     analyse two commits and write the report\n    changes     list the changed files (for debugging)\n    imports     print one file's import records (debugging)\n    graph       print one commit's import graph (debugging)\n    why         explain why one file is or is not affected\n    explain-risk\n                show how the impact score was computed\n    validate    check a report.json against its schema\n    render      validate a report.json, then render it\n    gate        optional: exit 4 when the impact level reaches --fail-on (ADR-0030)\n    publish     validate a report.json, render it, then create or edit the comment\n    publish-run\n                the privileged job: verify the workflow_run, then publish\n\noptions:\n  -h, --help    show this help message and exit\n  --version     show program's version number and exit\n",
+  "commands": [
+    {
+      "name": "analyze",
+      "help": "usage: prscope analyze [-h] [--repo REPO] --base BASE --head HEAD [--json JSON]\n                       [--markdown MARKDOWN] [--html HTML] [--summary]\n                       [--repository REPOSITORY] [--pr-number PR_NUMBER]\n                       [--config CONFIG] [--debug]\n\noptions:\n  -h, --help            show this help message and exit\n  --repo REPO           the repository (default .)\n  --base BASE           base commit id\n  --head HEAD           head commit id\n  --json JSON           write report.json here (default: stdout)\n  --markdown MARKDOWN   write the Markdown comment here\n  --html HTML           write the one-file HTML explorer here\n  --summary             append the report to the file named by GITHUB_STEP_SUMMARY,\n                        when it is set\n  --repository REPOSITORY\n                        owner/name, carried into report.json\n  --pr-number PR_NUMBER\n                        the pull request number, carried into report.json\n  --config CONFIG       local use: read [tool.prscope] from this file instead of the\n                        merge-base\n  --debug               print a traceback on failure\n"
+    },
+    {
+      "name": "changes",
+      "help": "usage: prscope changes [-h] [--repo REPO] --base BASE --head HEAD [--json] [--debug]\n\noptions:\n  -h, --help   show this help message and exit\n  --repo REPO  the repository\n  --base BASE  base commit id\n  --head HEAD  head commit id\n  --json       print JSON instead of lines\n  --debug      print a traceback on failure\n"
+    },
+    {
+      "name": "imports",
+      "help": "usage: prscope imports [-h] --at AT [--repo REPO] [--json] [--debug] path\n\npositional arguments:\n  path         the repository path of a .py file\n\noptions:\n  -h, --help   show this help message and exit\n  --at AT      commit id\n  --repo REPO  the repository\n  --json       print JSON instead of lines\n  --debug      print a traceback on failure\n"
+    },
+    {
+      "name": "graph",
+      "help": "usage: prscope graph [-h] --at AT [--repo REPO] [--format {text,json,mermaid}]\n                     [--explain PATH] [--debug]\n\noptions:\n  -h, --help            show this help message and exit\n  --at AT               commit id\n  --repo REPO           the repository\n  --format {text,json,mermaid}\n                        output format\n  --explain PATH        show how each import of one file resolves\n  --debug               print a traceback on failure\n"
+    },
+    {
+      "name": "why",
+      "help": "usage: prscope why [-h] [--repo REPO] --base BASE --head HEAD [--debug] path\n\npositional arguments:\n  path         the repository path of a .py file at head\n\noptions:\n  -h, --help   show this help message and exit\n  --repo REPO  the repository\n  --base BASE  base commit id\n  --head HEAD  head commit id\n  --debug      print a traceback on failure\n"
+    },
+    {
+      "name": "explain-risk",
+      "help": "usage: prscope explain-risk [-h] [--repo REPO] --base BASE --head HEAD\n                            [--config CONFIG] [--debug]\n\noptions:\n  -h, --help       show this help message and exit\n  --repo REPO      the repository\n  --base BASE      base commit id\n  --head HEAD      head commit id\n  --config CONFIG  local use: [tool.prscope] from this file\n  --debug          print a traceback on failure\n"
+    },
+    {
+      "name": "validate",
+      "help": "usage: prscope validate [-h] file\n\npositional arguments:\n  file        the report.json to check\n\noptions:\n  -h, --help  show this help message and exit\n"
+    },
+    {
+      "name": "render",
+      "help": "usage: prscope render [-h] --from SOURCE [--markdown MARKDOWN] [--html HTML]\n                      [--summary]\n\noptions:\n  -h, --help           show this help message and exit\n  --from SOURCE        report.json\n  --markdown MARKDOWN  write the comment here\n  --html HTML          write the one-file HTML explorer here\n  --summary            also append the job summary (GITHUB_STEP_SUMMARY)\n"
+    },
+    {
+      "name": "gate",
+      "help": "usage: prscope gate [-h] --from SOURCE [--fail-on {high,medium,never}]\n\noptions:\n  -h, --help            show this help message and exit\n  --from SOURCE         report.json\n  --fail-on {high,medium,never}\n"
+    },
+    {
+      "name": "publish",
+      "help": "usage: prscope publish [-h] --pr PR [--author AUTHOR] [--dry-run] source\n\npositional arguments:\n  source           the report.json to publish\n\noptions:\n  -h, --help       show this help message and exit\n  --pr PR          pull request number\n  --author AUTHOR  the bot login that owns the comment (default github-actions[bot])\n  --dry-run        read, never write\n"
+    },
+    {
+      "name": "publish-run",
+      "help": "usage: prscope publish-run [-h] --analyze-path ANALYZE_PATH\n                           [--base-branch BASE_BRANCH]\n                           [--protected-path PROTECTED_PATH] [--author AUTHOR]\n                           [--run-id RUN_ID] [--dry-run]\n\noptions:\n  -h, --help            show this help message and exit\n  --analyze-path ANALYZE_PATH\n                        the analyze workflow file the run must come from (ADR-0017)\n  --base-branch BASE_BRANCH\n                        a base branch to publish for (repeatable; default: the default\n                        branch)\n  --protected-path PROTECTED_PATH\n                        a path prefix whose change gets only a notice (repeatable;\n                        default .github/)\n  --author AUTHOR       the bot login\n  --run-id RUN_ID       the triggering run's id: the footer then names its explorer\n                        artifact, if any\n  --dry-run             read, never write\n"
+    }
+  ]
+}

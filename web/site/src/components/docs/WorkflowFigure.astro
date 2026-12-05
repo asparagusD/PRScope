@@ -1,0 +1,37 @@
+---
+// A workflow file shown on a docs page. Workflows on the site come only from examples/, the
+// files `python tools/dev.py workflows` audits (workflow rules, actionlint, zizmor), so every
+// workflow the docs show passes those checks; docs.test.ts refuses workflow YAML typed into a
+// page. It uses the docs' own code-sample markup, so its Copy is scripts/copy-code.ts (no
+// island: a docs page keeps to its JavaScript budget). Before the release its action pins
+// show the placeholder (lib/release.ts).
+import { installSnippet } from '../../lib/release';
+
+interface Props {
+  /** A path under examples/, e.g. "examples/fork-safe/prscope-analyze.yml". */
+  path: string;
+}
+const { path } = Astro.props;
+const files = import.meta.glob<string>('../../../../../examples/**/*.yml', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const raw = files[`../../../../../${path}`];
+if (raw === undefined) throw new Error(`docs: no workflow ${path} under examples/`);
+// A Windows checkout may give CRLF; the page shows and copies LF either way.
+const text = installSnippet(raw.replace(/\r\n?/g, '\n').replace(/\n+$/, ''));
+const name = path.slice(path.lastIndexOf('/') + 1);
+const id = `wf-${path.replace(/[^a-z0-9]+/gi, '-')}`;
+---
+
+<div class="code-sample workflow">
+  <div class="code-head">
+    <span class="code-lang">{name}</span>
+    <button type="button" class="copy-code" data-copy={id} hidden>
+      Copy<span class="visually-hidden"> {name}</span>
+    </button>
+    <span class="copy-status" role="status"></span>
+  </div>
+  <pre class="language-yaml" tabindex="0" data-code={id}><code>{text}</code></pre>
+</div>

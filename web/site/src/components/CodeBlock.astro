@@ -1,0 +1,76 @@
+---
+// A workflow file as the site shows it (S01 install): the file's name, Copy, and its lines
+// with their real line numbers (web/src/ui/CodeLine.svelte, rendered at build time). It may
+// show part of the file; Copy always copies the whole file, comments included. The box
+// scrolls sideways on its own, so a long `uses:` line never widens the page.
+import CodeLine from '$web/ui/CodeLine.svelte';
+import CopyButton from './CopyButton.svelte';
+
+interface Props {
+  /** The name shown in the header: "prscope-analyze.yml". */
+  name: string;
+  /** The whole file. */
+  file: string;
+  /** The first line shown (1-based); by default the first line that is not a comment. */
+  from?: number;
+  /** The last line shown (1-based); by default the last line. */
+  to?: number;
+  /** Makes the block's id unique when one file is shown twice on a page. */
+  key?: string;
+}
+const { name, file, from, to, key = '' } = Astro.props;
+// A Windows checkout may give CRLF; the site shows and copies LF either way.
+const text = file.replace(/\r\n?/g, '\n');
+const lines = text.replace(/\n$/, '').split('\n');
+const firstCode = lines.findIndex((line) => line.trim() !== '' && !line.startsWith('#')) + 1;
+const start = from ?? Math.max(firstCode, 1);
+const end = to ?? lines.length;
+const shown = lines.slice(start - 1, end).map((code, i) => ({ line: start + i, code }));
+const id = `code-${key ? `${key}-` : ''}${name.replace(/[^a-z0-9]+/gi, '-')}`;
+---
+
+<div class="code-block">
+  <div class="head">
+    <span class="name" id={id}>
+      {name}
+    </span>
+    <span class="needs-js">
+      <CopyButton client:visible {text} what={name} />
+    </span>
+  </div>
+  <div class="lines" role="region" aria-labelledby={id} tabindex="0">
+    {shown.map(({ line, code }) => (
+      <CodeLine {line} {code} />
+    ))}
+  </div>
+</div>
+
+<style>
+  .code-block {
+    border: var(--border-ink) solid var(--border-strong-color);
+    background: var(--surface);
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12);
+    min-block-size: var(--space-48);
+    padding-inline: var(--space-12) var(--space-4);
+    border-block-end: var(--border-hairline) solid var(--rule);
+  }
+
+  .name {
+    font-family: var(--font-data);
+    font-size: var(--type-micro-size);
+    line-height: var(--type-micro-line);
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .lines {
+    padding-block: var(--space-12);
+    overflow-x: auto;
+  }
+</style>

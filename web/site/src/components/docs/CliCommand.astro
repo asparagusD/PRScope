@@ -1,0 +1,21 @@
+---
+// One subcommand's own `--help`, from src/generated/cli.json, which tools/site_docs.py
+// makes by running `python -I -m prscope <command> --help`. Shown as it prints.
+import cli from '../../generated/cli.json';
+
+interface Props {
+  /** A subcommand name, or "prscope" for the top-level help. */
+  name: string;
+}
+const { name } = Astro.props;
+const text =
+  name === 'prscope' ? cli.usage : cli.commands.find((command) => command.name === name)?.help;
+if (text === undefined) throw new Error(`docs: no command "${name}" in cli.json`);
+---
+
+<div class="code-sample">
+  <div class="code-head">
+    <span class="code-lang">prscope {name === 'prscope' ? '' : name} --help</span>
+  </div>
+  <pre class="help" tabindex="0"><code>{text.replace(/\n+$/, '')}</code></pre>
+</div>

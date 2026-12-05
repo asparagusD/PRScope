@@ -87,6 +87,19 @@ def test_astro_frontmatter_with_crlf_line_ends_resolves_the_site_alias(tmp_path:
     assert check.rule_violations(g, RULES) == []
 
 
+def test_a_vite_query_import_resolves_to_its_file(tmp_path: Path) -> None:
+    page = '---\nimport file from "../../../../examples/simple/prscope.yml?raw";\n---\n'
+    g = _graph(
+        tmp_path,
+        {
+            "web/site/src/pages/index.astro": page,
+            "examples/simple/prscope.yml": "name: PRScope\n",
+        },
+    )
+    assert ("web/site/src/pages/index.astro", "examples/simple/prscope.yml", "js") in g.edges
+    assert g.warnings == []
+
+
 def test_web_layer_rules_refuse_the_forbidden_edges(tmp_path: Path) -> None:
     g = _graph(
         tmp_path,

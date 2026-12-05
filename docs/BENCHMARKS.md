@@ -95,6 +95,14 @@ Job times are the jobs API's `started_at` to `completed_at` (whole seconds); "PR
 | Section 2 example | | | | |
 | 5,000-module repository | | | | |
 
+## Site home page
+
+| Scenario | Requests | Transferred (B) | Decoded (B) | JavaScript, gzip (B) | FCP (ms) | LCP (ms) | CLS | Load (ms) | Commit |
+|---|---|---|---|---|---|---|---|---|---|
+| Slow 4G, 4x CPU, 390 x 844 at 3x, cold cache | 12 | 108,540 | 371,421 | 23,949 | 1,360 | 1,359 | 0.07 | 2,185 | C11.4 (parent ade8f2a) |
+
+The production build (`npm --prefix web run build:site`) served by `astro preview` at /PRScope/, measured with chrome-devtools (performance trace with network and CPU throttling; resource and paint timing entries), Chrome 158, 2026-12-05. `astro preview` does not compress, so "Transferred" is uncompressed: HTML 25,237, CSS 9,072, fonts 51,268 (four woff2 faces), scripts 22,663, favicon 300. GitHub Pages serves gzip, so the live page transfers less. "JavaScript, gzip" is check-site's per-page measure. Every request is to the site's own origin. LCP breakdown: TTFB 564 ms, render delay 795 ms (render-blocking CSS). CLS 0.07 (under 0.1) is the webfonts replacing the fallback (two shifts at about 2.2 s); see PROGRESS C11.4 follow-ups.
+
 ## Animation frame times
 
 | Animation | Median frame (ms) | p95 frame (ms) | Long frames | Device / throttling | Commit |

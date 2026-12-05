@@ -3,7 +3,16 @@
 // design/shots/ (git-ignored) with a contact sheet. Fails on any console error or warning, page
 // error, CSP violation, sideways scroll, or request outside the harness's own server.
 // Usage: node scripts/shots.mjs [--only <page>]
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,7 +36,49 @@ const TYPES = {
   '.js': 'text/javascript',
   '.css': 'text/css',
   '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
 };
+const SITE = join(WEB, 'dist', 'site');
+/** The site's GitHub Pages path (web/site/astro.config.mjs `base`). */
+const SITE_BASE = '/PRScope';
+/** The demo's sample pages (web/site/src/data/demo.json): demo/ is the first. */
+const DEMO_PAGES = JSON.parse(
+  readFileSync(join(WEB, 'site', 'src', 'data', 'demo.json'), 'utf8'),
+).map((/** @type {{ id: string }} */ s, /** @type {number} */ i) =>
+  i === 0 ? '/demo/' : `/demo/${s.id}/`,
+);
+/**
+ * Every page of the built site, by shot name: the address under the base. Read from the build
+ * itself (C11.4), so a new page is shot without a list to keep: "index.html" is home,
+ * "404.html" not-found, "docs/cli/index.html" docs-cli, "demo/hub-change/index.html"
+ * demo-hub-change.
+ * @returns {Record<string, string>}
+ */
+function sitePages() {
+  /** @param {string} dir @returns {string[]} */
+  const walk = (dir) =>
+    readdirSync(dir, { withFileTypes: true })
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
+  /** @type {Record<string, string>} */
+  const pages = {};
+  for (const file of walk(SITE).filter((f) => f.endsWith('.html'))) {
+    const rel = file
+      .slice(SITE.length + 1)
+      .split(sep)
+      .join('/');
+    const path = rel === '404.html' ? '/404.html' : `/${rel.replace(/index\.html$/, '')}`;
+    const name =
+      rel === 'index.html'
+        ? 'home'
+        : rel === '404.html'
+          ? 'not-found'
+          : rel.replace(/\/index\.html$/, '').replace(/\//g, '-');
+    pages[name] = path;
+  }
+  return pages;
+}
 
 const at = process.argv.indexOf('--only');
 const only = at >= 0 ? (process.argv[at + 1] ?? null) : null;
@@ -39,10 +90,20 @@ const problems = [];
  * @param {string} root
  * @returns {Promise<{ server: import('node:http').Server, origin: string }>}
  */
-function serve(root) {
+function serve(root, prefix = '') {
   const server = createServer((req, res) => {
-    const path = normalize(decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname));
-    const file = join(root, path === sep || path === '/' ? 'index.html' : path);
+    let pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
+    if (prefix) {
+      if (!pathname.startsWith(`${prefix}/`)) {
+        res.writeHead(404).end();
+        return;
+      }
+      pathname = pathname.slice(prefix.length);
+    }
+    // A directory's address serves its index.html, as GitHub Pages does.
+    if (pathname.endsWith('/')) pathname += 'index.html';
+    const path = normalize(pathname);
+    const file = join(root, path);
     const inside = file === root || file.startsWith(root + sep);
     if (!inside || !existsSync(file) || !statSync(file).isFile()) {
       res.writeHead(404).end();
@@ -241,7 +302,7 @@ async function regionsAndKeys(page, label) {
   const total = await page.evaluate(() => {
     const focusable = [
       ...document.querySelectorAll(
-        'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]',
+        'a[href], button:not([disabled]), input:not([disabled]), select, textarea, summary, [tabindex]',
       ),
     ].filter((el) =>
       el instanceof HTMLElement || el instanceof SVGElement
@@ -283,6 +344,146 @@ async function regionsAndKeys(page, label) {
       `${label}: Tab reached ${reached.size} of ${total} controls; not: ${names.join(', ')}`,
     );
   }
+}
+
+/**
+ * The site (C11): every page at each width in Day and Night from the production build, served
+ * under its Pages base; then each page once at 1440 with JavaScript off, which must still show
+ * its heading and must not show the theme switch.
+ * @param {Browser} browser
+ * @returns {Promise<Shot[]>}
+ */
+async function siteShots(browser) {
+  console.log('shots: building the site (production)');
+  const built = spawnSync(process.execPath, [join(WEB, 'scripts', 'astro.mjs'), 'build'], {
+    stdio: ['ignore', 'ignore', 'inherit'],
+  });
+  if (built.status !== 0) {
+    problems.push('site: astro build failed');
+    return [];
+  }
+  const { server, origin } = await serve(SITE, SITE_BASE);
+  /** @type {Shot[]} */
+  const shots = [];
+  try {
+    for (const theme of THEMES) {
+      for (const width of WIDTHS) {
+        const context = await browser.newContext({
+          viewport: { width, height: 900 },
+          deviceScaleFactor: 1,
+          colorScheme: theme === 'night' ? 'dark' : 'light',
+          reducedMotion: 'reduce',
+          serviceWorkers: 'block',
+        });
+        for (const [id, path] of Object.entries(sitePages())) {
+          const name = `site-${id}-${theme}-${width}`;
+          shots.push(await sitePage(context, origin, path, name));
+        }
+        await context.close();
+      }
+    }
+    await demoSmoke(browser, origin);
+    const off = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      javaScriptEnabled: false,
+      reducedMotion: 'reduce',
+    });
+    for (const [id, path] of Object.entries(sitePages())) {
+      const name = `site-${id}-nojs-1440`;
+      shots.push(await sitePage(off, origin, path, name));
+      const page = await off.newPage();
+      await page.goto(`${origin}${SITE_BASE}${path}`);
+      const seen = await page.evaluate(() => ({
+        heading: document.querySelector('h1')?.textContent?.trim() ?? '',
+        switchShown: [...document.querySelectorAll('.theme-switch')].some(
+          (el) => getComputedStyle(el).display !== 'none',
+        ),
+      }));
+      if (!seen.heading) problems.push(`${name}: no heading without JavaScript`);
+      if (seen.switchShown) problems.push(`${name}: the theme switch shows without JavaScript`);
+      await page.close();
+    }
+    await off.close();
+  } finally {
+    server.close();
+  }
+  return shots;
+}
+
+/**
+ * The explorer's smoke test inside the site (C11.3): every demo sample page at each width in
+ * both themes, watched for console output, page errors and outside requests; the explorer
+ * must mount from the page's data block (its title block), never the error state, with no
+ * sideways scroll. At 1440 Day the main regions and the full Tab walk are checked too, with
+ * the site's own header, switcher and comment on the same page.
+ * @param {Browser} browser
+ * @param {string} origin
+ */
+async function demoSmoke(browser, origin) {
+  for (const theme of THEMES) {
+    for (const width of WIDTHS) {
+      const context = await browser.newContext({
+        viewport: { width, height: 900 },
+        deviceScaleFactor: 1,
+        colorScheme: theme === 'night' ? 'dark' : 'light',
+        reducedMotion: 'reduce',
+        serviceWorkers: 'block',
+      });
+      for (const path of DEMO_PAGES) {
+        const label = `demo-smoke-${path.replace(/\W+/g, '-')}${theme}-${width}`;
+        const page = await context.newPage();
+        watch(page, origin, label);
+        await page.goto(`${origin}${SITE_BASE}${path}`);
+        try {
+          await page.waitForSelector('.explorer .title-block', { timeout: 15_000 });
+        } catch {
+          problems.push(`${label}: the explorer did not mount`);
+          await page.close();
+          continue;
+        }
+        await page.evaluate(() => document.fonts.ready);
+        const state = await page.evaluate(() => document.querySelector('.page-state') !== null);
+        if (state) problems.push(`${label}: the explorer shows a page state, not the report`);
+        const extra = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        if (extra > 0) problems.push(`${label}: the page scrolls sideways by ${extra} px`);
+        if (theme === 'day' && width === 1440) await regionsAndKeys(page, label);
+        await page.close();
+      }
+      await context.close();
+    }
+  }
+}
+
+/**
+ * One site page: watched, fonts loaded, no sideways scroll, a full-page shot.
+ * @param {BrowserContext} context
+ * @param {string} origin
+ * @param {string} path
+ * @param {string} name
+ * @returns {Promise<Shot>}
+ */
+async function sitePage(context, origin, path, name) {
+  const page = await context.newPage();
+  watch(page, origin, name);
+  // GitHub Pages answers a missing address with 404.html and status 404; so does this server
+  // for /404.html itself, which is a real file here.
+  await page.goto(`${origin}${SITE_BASE}${path}`);
+  // A demo page is shot once its explorer island has mounted; without JavaScript it never does.
+  if (
+    path.startsWith('/demo/') &&
+    (await page.evaluate(() => 'js' in document.documentElement.dataset))
+  )
+    await page.waitForSelector('.explorer .title-block', { timeout: 15_000 });
+  await page.evaluate(() => document.fonts.ready);
+  const extra = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  if (extra > 0) problems.push(`${name}: the page scrolls sideways by ${extra} px`);
+  await page.screenshot({ path: join(OUT, `${name}.png`), fullPage: true, animations: 'disabled' });
+  await page.close();
+  return { name, file: `${name}.png` };
 }
 
 async function main() {
@@ -361,6 +562,7 @@ async function main() {
     return names;
   })();
   const smoked = !only || only === 'explorer' ? await smoke(browser, origin, samples) : 0;
+  if (!only || only === 'site') shots.push(...(await siteShots(browser)));
 
   /** @type {Record<string, string | null>} */
   const contracts = {};

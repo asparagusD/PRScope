@@ -1,0 +1,73 @@
+# The site (web/site) on GitHub Pages, published from Actions (C11.4).
+#
+# - Every pull request and every push to main builds the site and runs its checks
+#   (`npm --prefix web run build:site`): a broken site fails the pull request.
+# - Only a push to main deploys. Pull requests never upload a Pages artifact and never reach
+#   the deploy job, so a fork cannot publish anything.
+# - The build job reads the repository and nothing else. The deploy job checks nothing out and
+#   runs no repository code; it has the two permissions GitHub's Pages docs require of it
+#   ("a minimum of pages: write and id-token: write") and deploys to the github-pages
+#   environment.
+# - The same hostile-input rules as ci.yml: the plain pull_request trigger, no token kept in
+#   .git, no ${{ }} inside a run: script, npm runs no install scripts, nothing is cached.
+name: pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+# One deployment at a time; a newer push to main waits rather than cancelling one mid-deploy.
+# A pull request's older build is cancelled by its newer one.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: build the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read # to check out the repository
+    env:
+      ASTRO_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: web/.nvmrc
+          package-manager-cache: false
+
+      - name: Install the locked web dependencies
+        run: npm ci --prefix web --ignore-scripts --no-fund --no-audit
+
+      - name: Build and check the site
+        run: npm --prefix web run build:site
+
+      - name: Upload the site for Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: web/dist/site
+
+  deploy:
+    name: deploy to GitHub Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write # to deploy the uploaded artifact to Pages
+      id-token: write # to prove the deployment's origin (OIDC), as deploy-pages requires
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

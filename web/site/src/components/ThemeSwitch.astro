@@ -1,0 +1,36 @@
+---
+// The site's Day · Night switch. The segmented control is rendered at build time and wired by
+// a small module script (lib/theme.ts wireThemeSwitch), with no Svelte runtime: a docs page
+// then ships no framework code at all, and the demo's explorer island does not grow every
+// page's shared chunk (C11.3). Without JavaScript it is not shown (site.css), and the system
+// preference applies.
+import SegmentedControl from '$web/ui/SegmentedControl.svelte';
+---
+
+<div class="theme-switch" data-theme-switch>
+  <SegmentedControl
+    label="Theme"
+    options={[
+      { value: 'day', label: 'Day' },
+      { value: 'night', label: 'Night' },
+    ]}
+    value="day"
+  />
+</div>
+
+<script>
+  import { wireThemeSwitch } from '../lib/theme';
+
+  function storageOrNull(): Storage | null {
+    try {
+      return window.localStorage;
+    } catch {
+      return null;
+    }
+  }
+
+  const system = window.matchMedia('(prefers-color-scheme: dark)');
+  for (const group of document.querySelectorAll<HTMLElement>('[data-theme-switch]')) {
+    wireThemeSwitch(group, document.documentElement, system, storageOrNull());
+  }
+</script>

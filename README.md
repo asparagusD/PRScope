@@ -4,6 +4,8 @@ PRScope will be an open-source GitHub Action and Python CLI that statically anal
 
 > **Pre-release: under active construction, not ready for use. The actions and their inputs will change.**
 
+**Website:** <https://asparagusd.github.io/PRScope/> (documentation and a live demo; it shows the same pre-release notice until v0.1.0).
+
 The product specification is in [docs/SPEC.md](docs/SPEC.md).
 
 **What exists so far:**

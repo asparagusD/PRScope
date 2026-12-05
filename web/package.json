@@ -11,7 +11,8 @@
   "scripts": {
     "dev": "vite --config vite.config.ts",
     "dev:site": "node scripts/astro.mjs dev",
-    "build": "vite build --config vite.explorer.config.ts && node scripts/build-explorer.mjs --check && node scripts/astro.mjs build",
+    "build": "vite build --config vite.explorer.config.ts && node scripts/build-explorer.mjs --check && npm run build:site",
+    "build:site": "node scripts/astro.mjs build && node scripts/check-site.mjs",
     "build:explorer": "vite build --config vite.explorer.config.ts && node scripts/build-explorer.mjs --write",
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && node scripts/astro.mjs check",
     "test": "vitest run",

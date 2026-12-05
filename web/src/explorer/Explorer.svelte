@@ -58,9 +58,11 @@
     fragment?: boolean;
     /** The title's heading level: 1 in the explorer page, lower inside another page. */
     titleLevel?: 1 | 2 | 3;
+    /** Day · Night in the title block; off where the host page has its own switch (S03). */
+    themeToggle?: boolean;
   }
 
-  let { view, fragment = true, titleLevel = 1 }: Props = $props();
+  let { view, fragment = true, titleLevel = 1, themeToggle = true }: Props = $props();
 
   /** Three columns from 1440 (E01 1440); one side column with tabs below it (E01 1024). */
   const wide = new MediaQuery('min-width: 1440px', false);
@@ -292,20 +294,20 @@
   />
 {/snippet}
 
+{#snippet themeSwitch()}
+  <SegmentedControl
+    label="Theme"
+    options={[
+      { value: 'day', label: 'Day' },
+      { value: 'night', label: 'Night' },
+    ]}
+    value={theme}
+    onchange={setTheme}
+  />
+{/snippet}
+
 <div class={['explorer', shape]} {@attach syncFragment}>
-  <TitleBlock {title} {meta} level={titleLevel}>
-    {#snippet actions()}
-      <SegmentedControl
-        label="Theme"
-        options={[
-          { value: 'day', label: 'Day' },
-          { value: 'night', label: 'Night' },
-        ]}
-        value={theme}
-        onchange={setTheme}
-      />
-    {/snippet}
-  </TitleBlock>
+  <TitleBlock {title} {meta} level={titleLevel} actions={themeToggle ? themeSwitch : undefined} />
 
   <div class="toolbar" role="group" aria-label="View and filters">
     {#if !narrow.current}

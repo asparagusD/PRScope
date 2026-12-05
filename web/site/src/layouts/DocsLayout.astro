@@ -1,0 +1,369 @@
+---
+// A documentation page (handoff S02): side navigation, the column, an "On this page" rail,
+// previous and next. Below 1024 px the navigation and the rail are native disclosures
+// (<details>), so they work with JavaScript off. The page's only script is Copy for its code
+// samples (scripts/copy-code.ts); the theme switch comes from the shell.
+import type { NavSection, DocMeta } from '../lib/docs';
+import { href } from '../lib/paths';
+import Icon from '$web/ui/Icon.svelte';
+import NavList from '../components/docs/NavList.astro';
+import '../styles/prose.css';
+import SiteLayout from './SiteLayout.astro';
+
+interface Props {
+  title: string;
+  summary: string;
+  /** The page's id ("quick-start"), or null on the docs index. */
+  current: string | null;
+  section: string | null;
+  nav: readonly NavSection[];
+  headings: readonly { depth: number; slug: string; text: string }[];
+  previous?: DocMeta | null;
+  next?: DocMeta | null;
+}
+const {
+  title,
+  summary,
+  current,
+  section,
+  nav,
+  headings,
+  previous = null,
+  next = null,
+} = Astro.props;
+const onThisPage = headings.filter((h) => h.depth === 2);
+const page = (id: string) => href(`docs/${id}/`);
+---
+
+<SiteLayout title={current === null ? 'Docs' : title} description={summary} current="docs">
+  <div class="docs">
+    <nav class="docs-nav side" aria-label="Docs">
+      <NavList {nav} {current} />
+    </nav>
+    <details class="docs-nav menu">
+      <summary>
+        <Icon name="chevron-right" /> Docs menu
+      </summary>
+      <nav aria-label="Docs">
+        <NavList {nav} {current} />
+      </nav>
+    </details>
+
+    <article class="docs-column" aria-labelledby="doc-title">
+      <p class="crumbs">
+        <a class="text-link" href={href('docs/')}>
+          Docs
+        </a>
+        {section && <span> / {section}</span>}
+      </p>
+      <h1 id="doc-title">{title}</h1>
+      <p class="lede">{summary}</p>
+      {onThisPage.length > 0 && (
+        <details class="toc-inline">
+          <summary>
+            <Icon name="chevron-right" /> On this page
+          </summary>
+          <ul>
+            {onThisPage.map((h) => (
+              <li>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      <div class="prose">
+        <slot />
+      </div>
+      {(previous || next) && (
+        <nav class="pager" aria-label="Previous and next">
+          {previous ? (
+            <a class="pager-link previous" href={page(previous.id)}>
+              <span class="pager-label">Previous</span>
+              <span class="pager-title">{previous.title}</span>
+            </a>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <a class="pager-link next" href={page(next.id)}>
+              <span class="pager-label">Next</span>
+              <span class="pager-title">{next.title}</span>
+            </a>
+          )}
+        </nav>
+      )}
+    </article>
+
+    {onThisPage.length > 0 && (
+      <nav class="toc" aria-label="On this page">
+        <p class="nav-heading">On this page</p>
+        <ul>
+          {onThisPage.map((h) => (
+            <li>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+  </div>
+</SiteLayout>
+
+<script>
+  import { enableCopy } from '../scripts/copy-code';
+  enableCopy(document);
+</script>
+
+<style>
+  .docs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-32);
+    padding-block: var(--space-32) var(--space-96);
+  }
+
+  @media (min-width: 1024px) {
+    .docs {
+      grid-template-columns: calc(var(--space-96) * 2 + var(--space-48)) minmax(0, 1fr);
+      gap: var(--space-48);
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .docs {
+      grid-template-columns:
+        calc(var(--space-96) * 2 + var(--space-48)) minmax(0, var(--site-measure))
+        minmax(0, calc(var(--space-96) * 2 + var(--space-24)));
+      gap: var(--space-64);
+    }
+  }
+
+  /* ---- Navigation: a side column from 1024 px, a closed disclosure below ---- */
+  .menu {
+    display: none;
+  }
+
+  .docs-nav :global(.nav-group + .nav-group) {
+    margin-block-start: var(--space-24);
+  }
+
+  .docs-nav :global(.nav-heading),
+  .nav-heading {
+    margin: 0 0 var(--space-8);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    font-weight: var(--weight-semibold);
+    color: var(--text-secondary);
+  }
+
+  .docs-nav :global(ul),
+  .toc ul,
+  .toc-inline ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .docs-nav :global(a) {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--hit-target);
+    padding-inline: var(--space-12);
+    border-radius: var(--radius-control);
+    color: var(--text);
+    text-decoration: none;
+    transition: background-color var(--duration-hover) var(--easing-hover);
+  }
+
+  /* The current page: a selected row, as the explorer marks one (ADR-0042). */
+  .docs-nav :global(a[aria-current='page']) {
+    background: var(--row-selected-fill);
+    box-shadow: inset var(--row-selected-rule-width) 0 0 var(--row-selected-rule);
+    font-weight: var(--weight-semibold);
+  }
+
+  .docs-nav :global(a:active) {
+    background: var(--row-press-fill);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .docs-nav :global(a:hover) {
+      background: var(--row-hover-fill);
+    }
+
+    .toc a:hover,
+    .pager-link:hover {
+      text-decoration: underline;
+      text-decoration-thickness: var(--border-ink);
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .side {
+      display: none;
+    }
+
+    .menu {
+      display: block;
+    }
+
+    .menu > summary {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-8);
+      min-block-size: var(--hit-target-touch);
+      padding-inline: var(--space-16);
+      border: var(--border-hairline) solid var(--border-control);
+      border-radius: var(--radius-control);
+      font-weight: var(--weight-medium);
+      cursor: pointer;
+    }
+
+    .menu[open] > summary {
+      margin-block-end: var(--space-16);
+    }
+
+    .docs-nav :global(a) {
+      min-block-size: var(--hit-target-touch);
+    }
+  }
+
+  /* ---- The column ---- */
+  .docs-column {
+    min-inline-size: 0;
+    max-inline-size: var(--site-measure);
+  }
+
+  .crumbs {
+    margin: 0 0 var(--space-8);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    color: var(--text-secondary);
+  }
+
+  h1 {
+    margin: 0 0 var(--space-16);
+    font-size: var(--type-display-s-size);
+    line-height: var(--type-display-s-line);
+    text-wrap: balance;
+  }
+
+  .lede {
+    margin: 0 0 var(--space-32);
+    font-size: var(--type-read-size);
+    line-height: var(--type-read-line);
+    color: var(--text-secondary);
+  }
+
+  .toc-inline {
+    margin-block-end: var(--space-32);
+    border: var(--border-hairline) solid var(--rule);
+  }
+
+  /* A disclosure says it opens: the chevron points down when it is open (not animated). */
+  summary {
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary :global(svg) {
+    flex: none;
+  }
+
+  details[open] > summary :global(svg) {
+    transform: rotate(90deg);
+  }
+
+  .toc-inline summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-block-size: var(--hit-target-touch);
+    padding-inline: var(--space-12);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+  }
+
+  .toc-inline ul {
+    padding: 0 var(--space-12) var(--space-12);
+  }
+
+  .toc-inline a {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--hit-target-touch);
+    color: var(--text);
+  }
+
+  @media (min-width: 1280px) {
+    .toc-inline {
+      display: none;
+    }
+  }
+
+  /* ---- On this page ---- */
+  .toc {
+    display: none;
+  }
+
+  @media (min-width: 1280px) {
+    .toc {
+      display: block;
+      position: sticky;
+      inset-block-start: var(--space-24);
+      align-self: start;
+      padding-inline-start: var(--space-16);
+      border-inline-start: var(--border-hairline) solid var(--rule);
+    }
+  }
+
+  .toc a {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--hit-target);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    color: var(--text);
+    text-decoration: none;
+    text-underline-offset: var(--space-4);
+  }
+
+  /* ---- Previous and next ---- */
+  .pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-16);
+    margin-block-start: var(--space-64);
+    padding-block-start: var(--space-24);
+    border-block-start: var(--border-hairline) solid var(--rule);
+  }
+
+  .pager-link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-block: var(--space-8);
+    color: var(--text);
+    text-decoration: none;
+    text-underline-offset: var(--space-4);
+  }
+
+  .next {
+    grid-column: 2;
+    text-align: end;
+  }
+
+  .pager-label {
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    color: var(--text-secondary);
+  }
+
+  .pager-title {
+    font-weight: var(--weight-semibold);
+  }
+</style>

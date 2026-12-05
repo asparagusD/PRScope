@@ -1,0 +1,78 @@
+---
+// One documentation page: its Markdown, rendered by Astro at build time, cut at its figure
+// slots (lib/docs.ts), with each figure rendered from real data. The HTML set here is the
+// Markdown renderer's own output for our pages; raw HTML in a page is refused by
+// docs.test.ts before it can reach this.
+import { getCollection } from 'astro:content';
+import CliCommand from '../../components/docs/CliCommand.astro';
+import ConfigFixed from '../../components/docs/ConfigFixed.astro';
+import ConfigTable from '../../components/docs/ConfigTable.astro';
+import KeyFigure from '../../components/docs/KeyFigure.astro';
+import FactorTable from '../../components/docs/FactorTable.astro';
+import LevelsFigure from '../../components/docs/LevelsFigure.astro';
+import LimitationsList from '../../components/docs/LimitationsList.astro';
+import PipelineDiagram from '../../components/docs/PipelineDiagram.astro';
+import StatementFigure from '../../components/docs/StatementFigure.astro';
+import WorkflowFigure from '../../components/docs/WorkflowFigure.astro';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { docParts, navigation, neighbours, type DocMeta } from '../../lib/docs';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('docs');
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const entries = await getCollection('docs');
+const metas: DocMeta[] = entries.map((e) => ({ id: e.id, ...e.data }));
+const html = entry.rendered?.html;
+if (html === undefined) throw new Error(`docs: ${entry.id} has no rendered HTML`);
+const headings = (entry.rendered?.metadata?.headings ?? []) as {
+  depth: number;
+  slug: string;
+  text: string;
+}[];
+const parts = docParts(html);
+const { previous, next } = neighbours(metas, entry.id);
+const need = (arg: string | null, what: string): string => {
+  if (arg === null) throw new Error(`docs: ${entry.id}: the ${what} figure needs an argument`);
+  return arg;
+};
+---
+
+<DocsLayout
+  title={entry.data.title}
+  summary={entry.data.summary}
+  current={entry.id}
+  section={entry.data.section}
+  nav={navigation(metas)}
+  {headings}
+  {previous}
+  {next}
+>
+  {parts.map((part) =>
+    part.kind === 'html' ? (
+      <Fragment set:html={part.html} />
+    ) : part.name === 'config' ? (
+      <ConfigTable table={need(part.arg, 'config')} />
+    ) : part.name === 'config-fixed' ? (
+      <ConfigFixed />
+    ) : part.name === 'cli' ? (
+      <CliCommand name={need(part.arg, 'cli')} />
+    ) : part.name === 'key' ? (
+      <KeyFigure />
+    ) : part.name === 'workflow' ? (
+      <WorkflowFigure path={need(part.arg, 'workflow')} />
+    ) : part.name === 'limitations' ? (
+      <LimitationsList kind={need(part.arg, 'limitations')} />
+    ) : part.name === 'pipeline' ? (
+      <PipelineDiagram />
+    ) : part.name === 'factors' ? (
+      <FactorTable />
+    ) : part.name === 'levels' ? (
+      <LevelsFigure />
+    ) : (
+      <StatementFigure />
+    ),
+  )}
+</DocsLayout>

@@ -1,0 +1,138 @@
+{
+  "keys": [
+    {
+      "table": "tool.prscope",
+      "key": "exclude",
+      "type": "list of patterns",
+      "default": "none",
+      "allowed": "non-empty strings",
+      "about": "Path patterns PRScope does not read at all."
+    },
+    {
+      "table": "tool.prscope",
+      "key": "max_conftest_tests",
+      "type": "whole number",
+      "default": "200",
+      "allowed": "1 to 1,000",
+      "about": "The most tests listed under one changed conftest.py."
+    },
+    {
+      "table": "tool.prscope",
+      "key": "max_file_bytes",
+      "type": "whole number",
+      "default": "1,000,000",
+      "allowed": "1 to 200,000,000",
+      "about": "A Python file larger than this is not parsed and is named as not analysed."
+    },
+    {
+      "table": "tool.prscope",
+      "key": "projects",
+      "type": "list of { name, roots }",
+      "default": "none",
+      "allowed": "at most 64; a name of at most 128 characters",
+      "about": "Named groups of roots for a monorepo. A file's imports search its own project's roots first, then the shared roots, then the repository root; never another project's."
+    },
+    {
+      "table": "tool.prscope",
+      "key": "risk",
+      "type": "table",
+      "default": "the defaults below",
+      "allowed": "the keys below",
+      "about": "The impact score's table: weights, saturation points and flag points."
+    },
+    {
+      "table": "tool.prscope",
+      "key": "source_roots",
+      "type": "list of directories",
+      "default": "unset",
+      "allowed": "at most 64; relative paths without .. or a backslash",
+      "about": "Directories that import names resolve against, in order. Unset: src is a root when it holds .py files and has no src/__init__.py, and the repository root is always last."
+    },
+    {
+      "table": "tool.prscope",
+      "key": "test_patterns",
+      "type": "list of patterns",
+      "default": "test_*.py, *_test.py, tests.py, tests/**, test/**",
+      "allowed": "non-empty strings",
+      "about": "File-name patterns that make a file a test. A test is drawn as a square and listed under related tests, not counted as reach."
+    },
+    {
+      "table": "tool.prscope.risk",
+      "key": "breadth_saturation",
+      "type": "whole number",
+      "default": "16",
+      "allowed": "whole number, 1 to 1,000,000",
+      "about": "Changed source modules at which change breadth is full."
+    },
+    {
+      "table": "tool.prscope.risk",
+      "key": "direct_saturation",
+      "type": "whole number",
+      "default": "32",
+      "allowed": "whole number, 1 to 1,000,000",
+      "about": "Modules importing a changed file directly at which direct reach is full."
+    },
+    {
+      "table": "tool.prscope.risk",
+      "key": "flag_points",
+      "type": "table of flags",
+      "default": "import_no_longer_resolves = 8, init_changed_with_dependents = 5, init_changed_active = 8, packaging_changed = 4, parse_failed_in_change = 5, dynamic_import_in_change = 3",
+      "allowed": "import_no_longer_resolves, init_changed_with_dependents, init_changed_active, packaging_changed, parse_failed_in_change, dynamic_import_in_change; each 0 to 100",
+      "about": "Points for each structural flag present, by name; the flags together give at most 15."
+    },
+    {
+      "table": "tool.prscope.risk",
+      "key": "reach_min_denominator",
+      "type": "whole number",
+      "default": "40",
+      "allowed": "whole number, 1 to 1,000,000",
+      "about": "The smallest population transitive reach is a share of."
+    },
+    {
+      "table": "tool.prscope.risk",
+      "key": "reach_saturation_percent",
+      "type": "whole number",
+      "default": "25",
+      "allowed": "1 to 100",
+      "about": "The share of that population at which transitive reach is full."
+    },
+    {
+      "table": "tool.prscope.risk",
+      "key": "test_gap_saturation",
+      "type": "whole number",
+      "default": "3",
+      "allowed": "whole number, 1 to 1,000,000",
+      "about": "Changed source modules with no importing test at which test gap is full."
+    },
+    {
+      "table": "tool.prscope.risk",
+      "key": "weights",
+      "type": "table of six factors",
+      "default": "direct_reach = 25, transitive_reach = 20, hub_position = 15, change_breadth = 10, test_gap = 15, structural_flags = 15",
+      "allowed": "direct_reach, transitive_reach, hub_position, change_breadth, test_gap, structural_flags; each 0 to 100, summing to 100",
+      "about": "The six factors' maximum points. All six, whole numbers, summing to exactly 100, or the whole table is refused and the defaults are kept."
+    }
+  ],
+  "fixed": [
+    {
+      "name": "level thresholds",
+      "value": "Medium from 30, High from 60"
+    },
+    {
+      "name": "floor minimum",
+      "value": "30"
+    },
+    {
+      "name": "structural flags cap",
+      "value": "15"
+    },
+    {
+      "name": "factors",
+      "value": "direct_reach, transitive_reach, hub_position, change_breadth, test_gap, structural_flags"
+    },
+    {
+      "name": "followed bases",
+      "value": "confirmed, conditional"
+    }
+  ]
+}

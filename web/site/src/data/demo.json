@@ -1,0 +1,37 @@
+[
+  {
+    "id": "small-change",
+    "sample": "pair",
+    "golden": "pair",
+    "label": "A small pull request",
+    "look": "One changed file and the one module that imports it: a single mark on the first ring."
+  },
+  {
+    "id": "hub-change",
+    "sample": "fan-in",
+    "golden": "fan-in",
+    "label": "A hub change",
+    "look": "src/auth.py is imported by 3 modules, more than any of the other 5 source modules, so Hub position takes its full 15 points."
+  },
+  {
+    "id": "deleted-module",
+    "sample": "deleted-module",
+    "golden": "deleted-module",
+    "label": "A deleted module, still imported",
+    "look": "src/auth.py is deleted while 2 modules still import it: each is a finding that says the import no longer resolves."
+  },
+  {
+    "id": "large-repository",
+    "sample": "large-synthetic-2000",
+    "golden": "large-synthetic-2000",
+    "label": "A large repository",
+    "look": "One change reaches 1999 of 2100 modules, up to 8 hops away. The plot groups them by package: open a sector to see its modules."
+  },
+  {
+    "id": "prscope-pr11",
+    "sample": "prscope-pr11",
+    "golden": "prscope-pr11",
+    "label": "PRScope pull request #11",
+    "look": "PRScope on its own explorer pull request: 15 Python files changed, 4 modules import them and 2 tests import a changed file."
+  }
+]
