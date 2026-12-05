@@ -9,6 +9,7 @@
   import OverlaySheet from './OverlaySheet.svelte';
   import InspectSheet from './InspectSheet.svelte';
   import ListSheet from './ListSheet.svelte';
+  import ScoreSheet from './ScoreSheet.svelte';
   import PlotSheet from './PlotSheet.svelte';
   import { PAGES, type LabPage } from './pages';
   import StateSheet from './StateSheet.svelte';
@@ -48,6 +49,7 @@
   {:else if page.id === 'plot-large'}<PlotSheet sample="large-synthetic-2000" />
   {:else if page.id === 'inspector'}<InspectSheet />
   {:else if page.id === 'list'}<ListSheet />
+  {:else if page.id === 'score'}<ScoreSheet />
   {:else}<MotionSheet />
   {/if}
 {/snippet}

@@ -4662,6 +4662,11 @@
       "purpose": "Lab sheet: the plot of a real sample, laid out at its container width, through the contract, view-model and layout"
     },
     {
+      "id": "web/lab/ScoreSheet.svelte",
+      "layer": "web",
+      "purpose": "Lab page: potential change impact on a real sample, summary and full; ?floor=1 a labelled constructed floor case"
+    },
+    {
       "id": "web/lab/StateSheet.svelte",
       "layer": "web",
       "purpose": "Lab sheet: each control, tab, tree row and table row in all six states (n/a where C03 says a state cannot happen); hover, active and focus-visible cells are marked for the shots harness to force"
@@ -4888,6 +4893,11 @@
       "purpose": "The List view (E05): five tabs of tables with shown-of-total counts, a caption per sort, and designed empty and filtered states"
     },
     {
+      "id": "web/src/explorer/ScorePanel.svelte",
+      "layer": "web",
+      "purpose": "Potential change impact (E01, E06): number, level cells and word, the scale, what the score is not; in full the six-factor table, floors, configuration and method note"
+    },
+    {
       "id": "web/src/explorer/__snapshots__/layout.test.ts.snap",
       "layer": "web",
       "purpose": "Pinned plot positions (rings, sectors, marks, labels) for the chain and fan-in samples"
@@ -5073,6 +5083,37 @@
       "modules": [
         "@testing-library/svelte",
         "@testing-library/user-event",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/score.test.ts",
+      "layer": "web",
+      "purpose": "Tests: segment lengths equal factor points and sum to the score on every sample and golden; floor lift; thresholds and words equal policy.py and the goldens",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/score.ts",
+      "layer": "web",
+      "purpose": "The score as data: segments by points, the floor lift, bands at the fixed thresholds, factor rows with inputs, and the Python reporter's words for factors and floors",
+      "modules": [
+        ";\n  switch (factor.id) {\n    case "
+      ]
+    },
+    {
+      "id": "web/src/explorer/scorepanel.test.ts",
+      "layer": "web",
+      "purpose": "Tests: score panel in jsdom: the is-not sentence always shown, six factor rows, drawn segments sum to the score, floor lift, repository weights, no score",
+      "modules": [
+        "@testing-library/svelte",
         "node:fs",
         "node:path",
         "node:url",
@@ -5383,6 +5424,11 @@
       "modules": [
         "svelte"
       ]
+    },
+    {
+      "id": "web/src/ui/ScoreScale.svelte",
+      "layer": "web",
+      "purpose": "The ruled 0-100 score scale: bands, factor segments sized by points, a hollow floor lift, the ink marker and ticks; a linear scale, never a dial"
     },
     {
       "id": "web/src/ui/SearchField.svelte",
@@ -11132,6 +11178,11 @@
     },
     {
       "from": "web/lab/Lab.svelte",
+      "to": "web/lab/ScoreSheet.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
       "to": "web/lab/StateSheet.svelte",
       "kind": "js"
     },
@@ -11303,6 +11354,26 @@
     {
       "from": "web/lab/PlotSheet.svelte",
       "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ScoreSheet.svelte",
+      "to": "web/src/explorer/ScorePanel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ScoreSheet.svelte",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ScoreSheet.svelte",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ScoreSheet.svelte",
+      "to": "web/src/explorer/score.ts",
       "kind": "js"
     },
     {
@@ -11483,6 +11554,16 @@
     {
       "from": "web/lab/pages.ts",
       "to": "design/screens/explorer-plot-selected-day-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-score-day-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-score-night-1440.png",
       "kind": "js"
     },
     {
@@ -11718,6 +11799,46 @@
     {
       "from": "web/src/explorer/ListView.svelte",
       "to": "web/src/ui/Tabs.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ScorePanel.svelte",
+      "to": "web/src/explorer/score.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ScorePanel.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ScorePanel.svelte",
+      "to": "web/src/ui/Dialog.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ScorePanel.svelte",
+      "to": "web/src/ui/ScoreScale.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ScorePanel.svelte",
+      "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ScorePanel.svelte",
+      "to": "web/src/ui/marks/LevelMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ScorePanel.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ScorePanel.svelte",
+      "to": "web/src/ui/text.ts",
       "kind": "js"
     },
     {
@@ -12013,6 +12134,46 @@
     {
       "from": "web/src/explorer/plot.test.ts",
       "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/score.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/score.test.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/score.test.ts",
+      "to": "web/src/explorer/score.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/score.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/scorepanel.test.ts",
+      "to": "web/src/explorer/ScorePanel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/scorepanel.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/scorepanel.test.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/scorepanel.test.ts",
+      "to": "web/src/explorer/score.ts",
       "kind": "js"
     },
     {

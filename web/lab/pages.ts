@@ -13,6 +13,8 @@ import stress from '../../design/screens/explorer-stress-150-day-1024.png';
 import selectedShot from '../../design/screens/explorer-plot-selected-day-1440.png';
 import listDay from '../../design/screens/explorer-list-transitive-day-1440.png';
 import listNight from '../../design/screens/explorer-list-transitive-night-1440.png';
+import scoreDay from '../../design/screens/explorer-score-day-1440.png';
+import scoreNight from '../../design/screens/explorer-score-night-1440.png';
 
 export interface Reference {
   src: string;
@@ -33,7 +35,8 @@ export interface LabPage {
     | 'plot'
     | 'plot-large'
     | 'inspector'
-    | 'list';
+    | 'list'
+    | 'score';
   title: string;
   about: string;
   references: Reference[];
@@ -136,6 +139,16 @@ export const PAGES: readonly LabPage[] = [
     references: [
       { src: listDay, caption: 'E05 List transitive, Day 1440' },
       { src: listNight, caption: 'E05 List transitive, Night 1440' },
+    ],
+  },
+  {
+    id: 'score',
+    title: 'Score',
+    about:
+      'Potential change impact: the side-column summary and the full explanation. ?sample= picks the sample; ?floor=1 shows a constructed floor case.',
+    references: [
+      { src: scoreDay, caption: 'E06 Score, Day 1440' },
+      { src: scoreNight, caption: 'E06 Score, Night 1440' },
     ],
   },
 ];

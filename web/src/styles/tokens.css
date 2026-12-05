@@ -225,6 +225,12 @@
   --focus: var(--p-ink);
   --level-filled: var(--p-ink);
   --level-empty: var(--p-ground);
+  /* Score scale (E06): factor segments alternate two depth tints so neighbours part; the
+     floor's lift is hollow; the marker is ink. CD1.4 "tinted segments". */
+  --score-segment-a: var(--p-d1);
+  --score-segment-b: var(--p-d3);
+  --score-segment-border: var(--p-ink2);
+  --score-floor-border: var(--p-ink4);
   --selection-bg: var(--p-ink);
   --selection-text: var(--p-ground);
   --shadow: var(--p-shadow);
@@ -329,6 +335,9 @@
   --list-row-height: 36px;
   --list-max-height: 640px;
   --list-min-width: 600px;
+  --score-bar-height: 18px;
+  --score-marker-width: 2px;
+  --score-tick: 6px;
   --code-gutter: 44px;
   --tooltip-pad-block: 5px;
   --tooltip-arrow: 8px;
@@ -433,6 +442,10 @@
     --focus: Highlight;
     --level-filled: CanvasText;
     --level-empty: Canvas;
+    --score-segment-a: Canvas;
+    --score-segment-b: Canvas;
+    --score-segment-border: CanvasText;
+    --score-floor-border: GrayText;
     --selection-bg: Highlight;
     --selection-text: HighlightText;
     --basis-not-analysed-stroke: CanvasText;
