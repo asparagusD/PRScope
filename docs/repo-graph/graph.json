@@ -6168,7 +6168,10 @@
     {
       "id": "web/src/ui/ScoreScale.svelte",
       "layer": "web",
-      "purpose": "The ruled 0-100 score scale: bands, factor segments sized by points, a hollow floor lift, the ink marker and ticks; a linear scale, never a dial"
+      "purpose": "The ruled 0-100 score scale: bands, factor segments sized by points, a hollow floor lift, the ink marker and ticks; a linear scale, never a dial",
+      "modules": [
+        "svelte"
+      ]
     },
     {
       "id": "web/src/ui/SearchField.svelte",
@@ -6391,6 +6394,16 @@
       "id": "web/src/ui/position.ts",
       "layer": "web",
       "purpose": "Places a floating surface beside its trigger inside the viewport (flip and clamp), and reads px and ms tokens for JS"
+    },
+    {
+      "id": "web/src/ui/score-assembly.test.ts",
+      "layer": "web",
+      "purpose": "Tests: the score assembling (C12.4a); fills held empty until the cue, then in order of contribution 50 ms apart with each number, the floor last, under 700 ms, opacity and transform only, numbers final from the first frame, skipped by any input, nothing under reduced motion",
+      "modules": [
+        "@testing-library/svelte",
+        "svelte",
+        "vitest"
+      ]
     },
     {
       "id": "web/src/ui/states.test.ts",
@@ -14531,6 +14544,16 @@
       "kind": "js"
     },
     {
+      "from": "web/src/ui/ScoreScale.svelte",
+      "to": "web/src/motion/reduced.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/ScoreScale.svelte",
+      "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/ui/SearchField.svelte",
       "to": "web/src/ui/Icon.svelte",
       "kind": "js"
@@ -14938,6 +14961,26 @@
     {
       "from": "web/src/ui/position.test.ts",
       "to": "web/src/ui/position.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/score-assembly.test.ts",
+      "to": "web/src/ui/ScoreScale.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/score-assembly.test.ts",
+      "to": "web/tests/support/animations.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/score-assembly.test.ts",
+      "to": "web/tests/support/browser.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/score-assembly.test.ts",
+      "to": "web/tests/support/motion-tokens.ts",
       "kind": "js"
     },
     {

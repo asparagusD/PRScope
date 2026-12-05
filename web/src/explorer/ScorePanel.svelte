@@ -20,9 +20,20 @@
     full?: boolean;
     /** The heading level the surrounding page needs. */
     level?: 2 | 3;
+    /** The summary's scale assembles on first sight (C12.4a); passed to ScoreScale. */
+    assemble?: boolean;
+    go?: boolean;
+    onassembled?: () => void;
   }
 
-  let { model, full = false, level = 2 }: Props = $props();
+  let {
+    model,
+    full = false,
+    level = 2,
+    assemble = false,
+    go = false,
+    onassembled,
+  }: Props = $props();
 
   let explaining = $state(false);
   const heading = $derived(`h${level}`);
@@ -76,7 +87,16 @@
     {#if !scored}
       <p class="note">{NO_SOURCE_CHANGE}</p>
     {:else}
-      <ScoreScale {segments} lift={model.lift} score={model.score} {bands} label={scaleLabel} />
+      <ScoreScale
+        {segments}
+        lift={model.lift}
+        score={model.score}
+        {bands}
+        label={scaleLabel}
+        assemble={assemble && !full}
+        {go}
+        {onassembled}
+      />
     {/if}
 
     {#if full}

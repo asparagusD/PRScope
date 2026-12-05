@@ -655,6 +655,7 @@
   "web/src/explorer/states.ts": "The explorer's content states from report records: no Python change, nothing affected, tests only, unparsed changes, a cut graph, the plot caption, the large-report guide, an opened sector",
   "web/src/explorer/words.test.ts": "Tests: findings, test relations, heuristic and untested lines and limitations equal the golden comment.md lines for every golden",
   "web/src/explorer/words.ts": "The report's words for findings, test relations, heuristic lines, untested modules and limitations, as reporting/markdown.py prints them",
+  "web/src/ui/score-assembly.test.ts": "Tests: the score assembling (C12.4a); fills held empty until the cue, then in order of contribution 50 ms apart with each number, the floor last, under 700 ms, opacity and transform only, numbers final from the first frame, skipped by any input, nothing under reduced motion",
   "web/src/ui/ScoreScale.svelte": "The ruled 0-100 score scale: bands, factor segments sized by points, a hollow floor lift, the ink marker and ticks; a linear scale, never a dial",
   "web/tests/honest-words.test.ts": "Tests: honest-impact 6 forbidden words absent from every string in web/src (sources whole, test files by quoted strings), with probes; also the site's sources under web/site/src, .astro included",
   "docs/adr/ADR-0046-explorer-csp-and-drift-check.md": "ADR: the explorer's hash-only CSP written after the build, and a byte drift check of the packaged copy wherever verify runs (Linux build authoritative); supersedes ADR-0013's two-level check",

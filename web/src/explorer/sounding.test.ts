@@ -201,7 +201,7 @@ describe('the explorer plays it once per load', () => {
     const user = userEvent.setup();
     render(Explorer, { view: viewOf('fan-in.json'), fragment: false });
     flushSync();
-    const first = Recorded.all.length;
+    const first = Recorded.all.filter((a) => a.target.hasAttribute('data-sound')).length;
     expect(first).toBeGreaterThan(0);
     Recorded.all.forEach((a) => a.finish());
     await tick();

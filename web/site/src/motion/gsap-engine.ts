@@ -10,6 +10,7 @@ function vars(frame: Frame, keys: Set<keyof Frame>, length: number): gsap.TweenV
   if (keys.has('opacity')) v.opacity = f.opacity;
   if (keys.has('x') || keys.has('y') || keys.has('scale'))
     Object.assign(v, { x: f.x, y: f.y, scale: f.scale });
+  if (keys.has('scaleX')) v.scaleX = f.scaleX;
   if (keys.has('draw')) v['strokeDashoffset'] = length * (1 - f.draw);
   return v;
 }

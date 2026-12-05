@@ -338,6 +338,7 @@ Gate: G7
   - **Not as asked:** Enter does not animate (ADR-0048 amends storyboard 2; the brief said "click or Enter"). The hint shows for the load, not across a browser session: nothing is stored. The rows use `course-leg`, not `course-detail`, so they arrive in step under the cap.
   - **Still open from the C10 shots follow-up:** the page states are shot only as lab sheets, not as explorer pages (C12.8).
 - [ ] C12.4 score + micro-interactions
+  - **C12.4a score assembly:** once per load, after the sounding and once the scale is on screen (IntersectionObserver), each factor's fill extends from its start in order of contribution. Timing: `score-segment` 120 each, `score-stagger` 50 apart, so 440 ms on chain and under 700 ms for any report. Each fill is a separate span from its number, so the number fades in and is never squashed. A floor's hollow lift and the marker come last. The score, level and every printed value are final from the first frame (ADR-0048, not the brief's "steps up"). Any input skips it; reduced motion shows the scale whole. The sequencer gains `scaleX`, and the GSAP engine maps it.
 - [ ] C12.5 scroll narrative
 - [ ] C12.6 Stageshow demos
 - [ ] C12.7 motion review
@@ -432,6 +433,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **384c975 message:** its Alternatives line says "no storage (ADR-0044 era rule)"; the explorer keeps no storage by C10.5's decision (fragment state, "No storage"), not ADR-0044.
 - **C12.3 over the ~200-line rule:** about 640 hand-written lines (course-motion tests 240, frame harness 170, explorer orchestration 120, course motion module 90, plot 60, sequencer and intent 60, inspector 15), plus the rebuilt explorer and the graph. The C12.3 brief fixed it as one commit.
 - **C12.2 over the ~200-line rule:** about 520 hand-written lines (frame harness in shots 190, sounding tests 230, Plot 70 net plus re-indentation, sequencer 25, sounding module 30, docs 25), plus the rebuilt explorer, the snapshots and the graph. The C12.2 brief fixed it as one commit.
 - **d32d3f7 message and the C11.1 tick: JavaScript per page undercounted.** check-site measured script files only, not inline scripts (the theme script, Astro's island loader); with them (C11.2a) the home page is 20,212 B gzip of 60,000 and other pages 19,152 to 19,592 B of 20,000, not 17.7 and 16.9 KB.

@@ -8,6 +8,8 @@ export class Recorded {
   currentTime: number | null = 0;
   rate = 1;
   cancelled = false;
+  /** Asked to play at least once. */
+  played = false;
   readonly finished: Promise<Recorded>;
   #done!: (a: Recorded) => void;
   #fail!: (e: Error) => void;
@@ -34,7 +36,9 @@ export class Recorded {
     return [...new Set(this.keyframes.flatMap((k) => Object.keys(k)))];
   }
   pause() {}
-  play() {}
+  play() {
+    this.played = true;
+  }
   updatePlaybackRate(rate: number) {
     this.rate = rate;
   }

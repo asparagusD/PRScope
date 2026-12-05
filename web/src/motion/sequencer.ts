@@ -15,6 +15,8 @@ export interface Frame {
   /** px */
   y?: number;
   scale?: number;
+  /** Along the inline axis only: a bar extending from its start (the score, C12.4a). */
+  scaleX?: number;
   /** Share of the stroke drawn; the engine sets stroke-dasharray once and moves the offset. */
   draw?: number;
 }
@@ -209,7 +211,7 @@ export function useSequencer(steps: Steps, options: SequencerOptions = {}): Sequ
 
 /** Fills a frame's missing values with the element's resting state. */
 export function full(frame: Frame): Required<Frame> {
-  return { opacity: 1, x: 0, y: 0, scale: 1, draw: 1, ...frame };
+  return { opacity: 1, x: 0, y: 0, scale: 1, scaleX: 1, draw: 1, ...frame };
 }
 
 /** The stroke length to dash by, whole pixels so no hairline gap remains at the end. */
@@ -222,8 +224,9 @@ function keyframe(frame: Frame, keys: Set<keyof Frame>, length: number): Keyfram
   const f = full(frame);
   const k: Keyframe = {};
   if (keys.has('opacity')) k['opacity'] = f.opacity;
-  if (keys.has('x') || keys.has('y') || keys.has('scale')) {
-    k['transform'] = `translate(${f.x}px, ${f.y}px) scale(${f.scale})`;
+  if (keys.has('x') || keys.has('y') || keys.has('scale') || keys.has('scaleX')) {
+    const along = keys.has('scaleX') ? ` scaleX(${f.scaleX})` : '';
+    k['transform'] = `translate(${f.x}px, ${f.y}px) scale(${f.scale})${along}`;
   }
   if (keys.has('draw')) k['strokeDashoffset'] = `${length * (1 - f.draw)}`;
   return k;

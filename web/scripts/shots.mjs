@@ -386,6 +386,90 @@ async function soundingFrames(browser, origin) {
   return shots;
 }
 
+/**
+ * The score assembling in Chrome (C12.4a): held, then pinned frames of the side column's
+ * scale; only opacity and transform move, it ends within 700 ms, and once released it settles
+ * with nothing animating and every fill whole.
+ * @param {Browser} browser
+ * @param {string} origin
+ * @returns {Promise<Shot[]>}
+ */
+async function scoreFrames(browser, origin) {
+  /** @type {Shot[]} */
+  const shots = [];
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    deviceScaleFactor: 1,
+    reducedMotion: 'no-preference',
+  });
+  await context.addInitScript(() => {
+    const play = Animation.prototype.play;
+    Animation.prototype.play = function () {
+      if (Reflect.get(window, '__hold')) return;
+      play.call(this);
+    };
+    Reflect.set(window, '__hold', true);
+  });
+  const page = await context.newPage();
+  const label = 'score chain';
+  watch(page, origin, label);
+  await page.goto(`${origin}/index.html?page=explorer&bare=1&theme=day&sample=chain`);
+  await page.waitForSelector('.score .scale');
+  const timing = await page.evaluate(() => {
+    const live = document.getAnimations().filter((a) => {
+      const t = a.effect instanceof KeyframeEffect ? a.effect.target : null;
+      return t?.closest('.score .bar');
+    });
+    const keys = new Set();
+    let end = 0;
+    for (const a of live) {
+      const effect = /** @type {KeyframeEffect} */ (a.effect);
+      for (const k of effect.getKeyframes()) for (const key of Object.keys(k)) keys.add(key);
+      const t = effect.getTiming();
+      end = Math.max(end, Number(t.delay) + Number(t.duration));
+    }
+    return { count: live.length, keys: [...keys].map(String), end };
+  });
+  const allowed = ['offset', 'computedOffset', 'easing', 'composite', 'opacity', 'transform'];
+  const bad = timing.keys.filter((k) => !allowed.includes(k));
+  if (timing.count === 0) problems.push(`${label}: nothing assembles`);
+  if (bad.length) problems.push(`${label}: animates ${bad.join(', ')}`);
+  if (timing.end >= 700) problems.push(`${label}: lasts ${timing.end} ms`);
+  for (const ms of [0, 60, 120, 170, 250, 370]) {
+    await page.evaluate((t) => {
+      for (const a of document.getAnimations()) {
+        a.pause();
+        a.currentTime = t;
+      }
+    }, ms);
+    const name = `frames/score-chain-${String(ms).padStart(3, '0')}`;
+    await page
+      .locator('.score')
+      .first()
+      .screenshot({ path: join(OUT, `${name}.png`) });
+    shots.push({ name, file: `${name}.png` });
+  }
+  await page.evaluate(() => {
+    Reflect.set(window, '__hold', false);
+    for (const a of document.getAnimations()) a.play();
+  });
+  await page.waitForTimeout(900);
+  const settled = await page.evaluate(() => ({
+    animating: document.getAnimations().length,
+    hidden: [...document.querySelectorAll('.score .fill, .score .label, .score .marker')].filter(
+      (el) => getComputedStyle(el).opacity !== '1' || getComputedStyle(el).transform !== 'none',
+    ).length,
+  }));
+  if (settled.animating || settled.hidden) {
+    problems.push(
+      `${label}: settled with ${settled.animating} animating, ${settled.hidden} not whole`,
+    );
+  }
+  console.log(`shots: ${label}: ${timing.count} animations over ${timing.end} ms`);
+  await context.close();
+  return shots;
+}
+
 /** The course line's samples: two confirmed legs, one dashed leg, five legs. */
 const COURSE_CASES = [
   { sample: 'chain', path: 'src/main.py', other: 'src/users.py' },
@@ -905,6 +989,7 @@ async function main() {
     contracts['no-preference'] = await contract(browser, origin, 'no-preference');
     shots.push(...(await soundingFrames(browser, origin)));
     shots.push(...(await courseFrames(browser, origin)));
+    shots.push(...(await scoreFrames(browser, origin)));
   }
 
   writeFileSync(

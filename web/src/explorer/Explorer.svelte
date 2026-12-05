@@ -99,6 +99,8 @@
   /** The sounding plays once per load (ADR-0048): not again after a view switch remounts the
    *  plot, and never for a page opened with a selection already in its fragment. */
   let sounded = $state(start.selected !== null);
+  /** The score assembles once per load, after the sounding (C12.4a). */
+  let assembled = $state(false);
 
   // The course line's motion (C12.3, ADR-0048). A pointer selection draws it; a pointer
   // deselect plays it back at double speed while `retract` keeps its legs drawn; a key, a list
@@ -363,7 +365,12 @@
       </section>
     {/if}
   {/each}
-  {#if !narrow.current}<ScorePanel model={score} />{/if}
+  {#if !narrow.current}<ScorePanel
+      model={score}
+      assemble={!assembled}
+      go={sounded}
+      onassembled={() => (assembled = true)}
+    />{/if}
   {#if guide && !wide.current}<LargeGuide {guide} />{/if}
   {#if wide.current && !sector}<Inspector
       {inspection}
@@ -511,7 +518,12 @@
       <div class="main" bind:clientWidth={width}>
         <FindingsStrip {view} onshow={showFindings} />
         {#if narrow.current}
-          <ScorePanel model={score} />
+          <ScorePanel
+            model={score}
+            assemble={!assembled}
+            go={sounded}
+            onassembled={() => (assembled = true)}
+          />
           {@render listView()}
           <section class="plot-section" aria-labelledby="plot-section-title">
             <h2 id="plot-section-title">Plot</h2>
