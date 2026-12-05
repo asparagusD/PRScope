@@ -1078,6 +1078,11 @@
       "purpose": "ADR: the explorer builds one link from report data, the inspector GitHub file link, from a re-validated slug, a 40-hex commit and an encoded path; amends THREAT_MODEL T13"
     },
     {
+      "id": "docs/adr/ADR-0045-explorer-size-budgets-measured.md",
+      "layer": "docs",
+      "purpose": "ADR: the explorer's size budgets rebased on the built explorer (optimised, +15%): JS 222,000, CSS 72,500, fonts 100,000, shell 400,000 B; supersedes ADR-0013's estimates"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -4809,7 +4814,8 @@
       "purpose": "Checks the built explorer: one self-contained file, a data: icon, no GSAP, every CSS url() inlined, six woff2 faces, JS, CSS and font bytes inside the ADR-0013 budgets",
       "modules": [
         "node:fs",
-        "node:url"
+        "node:url",
+        "node:zlib"
       ]
     },
     {

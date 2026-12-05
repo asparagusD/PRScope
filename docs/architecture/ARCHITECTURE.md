@@ -156,7 +156,7 @@ The git layer reads `merge-base(base, head)` and `head` with `ls-tree -r -l -z -
 - **Site.** Astro static output deployed to GitHub Pages. Its live demo embeds a real `report.json` produced by PRScope from a fixture or from this repository, labelled as a demo (honest-impact 12).
 - **No server needed.** The explorer is a file opened from disk. The site is static files. The only data is `report.json`, which is already in the artifact.
 
-> **Tradeoff: one prebuilt HTML file in the wheel (ADR-0013).** Gain: zero runtime deps, works offline, no hosting, and the same bytes for every user. Pay: a Node toolchain at build time, a committed build output that must be checked for staleness in `verify`, and a wheel larger by the explorer size. Budgets: JS ≤ 150 KB minified, CSS ≤ 30 KB, fonts ≤ 100 KB as base64, and the shell ≤ 350 KB without data. Checked (npm registry): vite-plugin-singlefile 2.3.4 is MIT and peers on Vite 8 and Rollup 4.
+> **Tradeoff: one prebuilt HTML file in the wheel (ADR-0013).** Gain: zero runtime deps, works offline, no hosting, and the same bytes for every user. Pay: a Node toolchain at build time, a committed build output that must be checked for staleness in `verify`, and a wheel larger by the explorer size. Budgets (ADR-0045): JS ≤ 222,000 B minified, CSS ≤ 72,500 B, fonts ≤ 100,000 B as base64, and the shell ≤ 400,000 B without data. Checked (npm registry): vite-plugin-singlefile 2.3.4 is MIT and peers on Vite 8 and Rollup 4.
 
 ## 9. Performance budgets
 

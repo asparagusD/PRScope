@@ -236,6 +236,6 @@ Targets come from ARCHITECTURE §9. They are measured, never estimated (HC8), an
 | Memory | bench on Linux | peak RSS from `resource.getrusage` (Linux only, so Windows reports "not measured") |
 | Comment ≤ 60,000 UTF-8 bytes | golden worst-case render at every cap | the test asserts the size |
 | Explorer usable < 1 s after load | chrome-devtools trace on `hub-900` and the 2,000-node cap | time to first interaction with 4× CPU throttling; median of 5 |
-| Explorer JS ≤ 150 KB, CSS ≤ 30 KB, fonts ≤ 100 KB base64, shell ≤ 350 KB | the explorer build script | byte counts of the inlined sections; the build fails over budget |
+| Explorer JS ≤ 222,000 B, CSS ≤ 72,500 B, fonts ≤ 100,000 B base64, shell ≤ 400,000 B without data (ADR-0045) | the explorer build script | byte counts of the inlined sections; the build fails over budget |
 
 If a target is missed, the bench output is recorded, the debug-protocol skill runs, and either the code changes or an ADR changes the target. A target is never quietly relaxed.

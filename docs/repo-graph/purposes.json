@@ -604,6 +604,7 @@
   "web/src/plot/names.test.ts": "Accessible names and the summary: hops, basis, the change, aggregates, merged rings, tests apart, no verdict words",
   "web/src/plot/PlotTooltip.svelte": "One tooltip for the whole plot, anchored to the hovered or keyboard-focused stop: full path, hops and basis, as text",
   "docs/adr/ADR-0044-one-github-link-in-the-explorer.md": "ADR: the explorer builds one link from report data, the inspector GitHub file link, from a re-validated slug, a 40-hex commit and an encoded path; amends THREAT_MODEL T13",
+  "docs/adr/ADR-0045-explorer-size-budgets-measured.md": "ADR: the explorer's size budgets rebased on the built explorer (optimised, +15%): JS 222,000, CSS 72,500, fonts 100,000, shell 400,000 B; supersedes ADR-0013's estimates",
   "web/src/explorer/link.ts": "githubFileUrl: the one URL built from report data (ADR-0044); any doubt gives no link",
   "web/src/explorer/link.test.ts": "githubFileUrl with hostile paths, bad slugs and commits (no link), and a SHA-256 commit",
   "web/tests/links.test.ts": "Boundary: web/src builds no link from report data except the inspector GitHub link (href, xlink:href, setAttribute, window.open, location, spreads)",

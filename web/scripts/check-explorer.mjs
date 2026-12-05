@@ -1,10 +1,16 @@
 // Checks the built explorer (ADR-0013): one self-contained file, no GSAP, inside the budgets.
-// Budgets in bytes: JS <= 150 KB minified, CSS <= 30 KB without the fonts, fonts <= 100 KB as
-// inlined base64 (all six faces, ADR-0039). The 350 KB shell joins in C10.8. Exit 1 on failure.
+// Budgets in bytes (ADR-0045, superseding ADR-0013's pre-code estimates): JS <= 222,000
+// minified, CSS <= 72,500 without the fonts, fonts <= 100,000 as inlined base64 (all six faces,
+// ADR-0039), and the shell without report data <= 400,000. Gzip sizes are printed for
+// information only: the file is opened locally, so parse and style cost follow raw bytes.
+// Exit 1 on failure.
 import { readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
-const BUDGET = { js: 150_000, css: 30_000, fonts: 100_000 };
+const BUDGET = { js: 222_000, css: 72_500, fonts: 100_000, shell: 400_000 };
+/** The embedded report, which C10.8 adds; the shell is the file without it. */
+const DATA_BLOCK = /<script\b[^>]*\bid=["']prscope-report["'][^>]*>[\s\S]*?<\/script>/i;
 const FACES = 6;
 const path = fileURLToPath(new URL('../dist/explorer/explorer.html', import.meta.url));
 
@@ -52,11 +58,16 @@ const css = Buffer.byteLength(styles, 'utf8') - fonts;
 if (js > BUDGET.js) problems.push(`JS ${js} B is over the ${BUDGET.js} B budget`);
 if (css > BUDGET.css) problems.push(`CSS ${css} B is over the ${BUDGET.css} B budget`);
 if (fonts > BUDGET.fonts) problems.push(`fonts ${fonts} B is over the ${BUDGET.fonts} B budget`);
+const shell = Buffer.byteLength(html.replace(DATA_BLOCK, ''), 'utf8');
+if (shell > BUDGET.shell)
+  problems.push(`the shell ${shell} B is over the ${BUDGET.shell} B budget`);
+const gz = (/** @type {string} */ text) => gzipSync(text, { level: 9 }).length;
 
 for (const p of problems) console.log(`check-explorer: ${p}`);
 console.log(
-  `check-explorer ${problems.length ? 'FAIL' : 'OK'}: ${Buffer.byteLength(html, 'utf8')} B file, ` +
+  `check-explorer ${problems.length ? 'FAIL' : 'OK'}: shell ${shell}/${BUDGET.shell} B, ` +
     `JS ${js}/${BUDGET.js} B, CSS ${css}/${BUDGET.css} B, ` +
-    `fonts ${fonts}/${BUDGET.fonts} B in ${fontData.length} faces`,
+    `fonts ${fonts}/${BUDGET.fonts} B in ${fontData.length} faces; ` +
+    `gzip (information only) file ${gz(html)} B, JS ${gz(inline(html, 'script'))} B`,
 );
 process.exit(problems.length ? 1 : 0);
