@@ -1,6 +1,6 @@
 # ADR-0013 Frontend: Svelte 5 + Vite + Astro; GSAP on the site only
 
-Status: accepted, amended by ADR-0040 (the explorer's sequencer engine); size budgets superseded by ADR-0045 · Date: 2026-12-03 · Chunk: C1.6
+Status: accepted, amended by ADR-0040 (the explorer's sequencer engine); size budgets superseded by ADR-0045; the two-level drift check superseded by ADR-0046 · Date: 2026-12-03 · Chunk: C1.6
 
 ## Context
 D13 asks what builds the explorer and the site, and how the explorer ships. The owner's position: Svelte 5 + TS via Vite; Astro static with Svelte islands; GSAP for sequenced and scroll motion; React only in one Stageshow island or not at all; a single-file explorer with inlined subsetted fonts and a strict CSP, committed in the package with a drift check. Applicable constraints: HC6 (no network), HC8 (dependency age and licence), rules.json rules 6–8. This also settles explorer delivery (the old D14 in PROGRESS).

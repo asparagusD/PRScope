@@ -1083,6 +1083,11 @@
       "purpose": "ADR: the explorer's size budgets rebased on the built explorer (optimised, +15%): JS 222,000, CSS 72,500, fonts 100,000, shell 400,000 B; supersedes ADR-0013's estimates"
     },
     {
+      "id": "docs/adr/ADR-0046-explorer-csp-and-drift-check.md",
+      "layer": "docs",
+      "purpose": "ADR: the explorer's hash-only CSP written after the build, and a byte drift check of the packaged copy wherever verify runs (Linux build authoritative); supersedes ADR-0013's two-level check"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -2037,6 +2042,11 @@
       "id": "src/prscope/reporting/__init__.py",
       "layer": "reporting",
       "purpose": "Layer docstring: pure renderers from a validated report; imports only prscope.model and the stdlib"
+    },
+    {
+      "id": "src/prscope/reporting/assets/explorer.html",
+      "layer": "reporting",
+      "purpose": "The one-file HTML explorer template, built from web/ and committed byte for byte, with a hash-only CSP and one empty report data block (ADR-0013, ADR-0046)"
     },
     {
       "id": "src/prscope/reporting/changes.py",
@@ -4077,6 +4087,19 @@
       ]
     },
     {
+      "id": "tests/unit/reporting/test_explorer_template.py",
+      "layer": "tests",
+      "purpose": "Packaged explorer template tests on every Python leg: the CSP hashes exactly its inline script and style, comes first, one empty data block, no handlers, git keeps its bytes",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "base64",
+        "hashlib",
+        "pathlib",
+        "re"
+      ]
+    },
+    {
       "id": "tests/unit/reporting/test_markdown.py",
       "layer": "tests",
       "purpose": "Comment tests: marker and verdict, every fixture renders with limitations under budget, hostile paths form no markup, zero and no-Python cases, collapse and budget trimming",
@@ -4814,13 +4837,35 @@
       ]
     },
     {
+      "id": "web/scripts/build-explorer.mjs",
+      "layer": "web",
+      "purpose": "Finishes the one-file explorer after vite build: writes the hash-only CSP, runs check-explorer, then --write copies it into the Python package or --check fails on any byte difference (ADR-0046)",
+      "modules": [
+        "node:crypto",
+        "node:fs",
+        "node:url"
+      ]
+    },
+    {
       "id": "web/scripts/check-explorer.mjs",
       "layer": "web",
-      "purpose": "Checks the built explorer: one self-contained file, a data: icon, no GSAP, every CSS url() inlined, six woff2 faces, JS, CSS and font bytes inside the ADR-0013 budgets",
+      "purpose": "Checks the built explorer: one self-contained file, a data: icon, no GSAP, every CSS url() inlined, six woff2 faces, a hash-only CSP before any code, one empty report data block, no inline handlers or style attributes, JS, CSS and font bytes inside the ADR-0045 budgets",
       "modules": [
         "node:fs",
         "node:url",
         "node:zlib"
+      ]
+    },
+    {
+      "id": "web/scripts/explorer-browser.mjs",
+      "layer": "web",
+      "purpose": "Opens the packaged explorer in Chrome: no request, no CSP violation, an injected inline script and handler do not run, and embedded hostile reports show as text (ADR-0046, T12)",
+      "modules": [
+        "node:fs",
+        "node:os",
+        "node:path",
+        "node:url",
+        "playwright-core"
       ]
     },
     {
@@ -10629,6 +10674,11 @@
       "kind": "python"
     },
     {
+      "from": "tests/unit/reporting/test_explorer_template.py",
+      "to": ".gitattributes",
+      "kind": "path-ref"
+    },
+    {
       "from": "tests/unit/reporting/test_markdown.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -11786,6 +11836,11 @@
     {
       "from": "web/lab/pages.ts",
       "to": "design/screens/system-tokens-both-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/scripts/build-explorer.mjs",
+      "to": "web/scripts/check-explorer.mjs",
       "kind": "js"
     },
     {

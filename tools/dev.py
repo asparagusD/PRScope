@@ -80,6 +80,7 @@ def workflows() -> int:
 GOLDENS_ABOUT = "rewrite golden files deliberately: goldens --update <case>... (via uv run)"
 SAMPLES_ABOUT = "real reports for the explorer into web/samples/: samples [<name>...] (via uv run)"
 SHOTS_ABOUT = "lab screenshots at 1440/1024/390, Day and Night, into design/shots/ (Chrome)"
+EXPLORER_ABOUT = "the packaged explorer in Chrome: no request, CSP holds, hostile reports as text"
 
 
 def _shots_command(node: str, args: list[str]) -> tuple[list[str], Path]:
@@ -97,6 +98,19 @@ def shots(args: list[str]) -> int:
         return 2
     command, cwd = _shots_command(node, args)
     return subprocess.call(command, cwd=cwd)
+
+
+def explorer_browser() -> int:
+    """web/scripts/explorer-browser.mjs on the packaged explorer (ADR-0046, THREAT_MODEL T12)."""
+    node = shutil.which("node")
+    if node is None:
+        print("explorer-browser FAIL: `node` is not on PATH")
+        return 2
+    if not (ROOT / "web" / "node_modules" / "playwright-core").is_dir():
+        print("explorer-browser FAIL: playwright-core is missing; run `npm ci --prefix web`")
+        return 2
+    script = str(ROOT / "web" / "scripts" / "explorer-browser.mjs")
+    return subprocess.call([node, script], cwd=ROOT / "web")
 
 
 def _verify_steps(uv: str) -> list[tuple[str, list[str]]]:
@@ -144,6 +158,12 @@ def verify() -> int:
         return 2
     else:
         steps.append(web)
+        steps.append(
+            (
+                "explorer-browser",
+                [sys.executable, str(ROOT / "tools" / "dev.py"), "explorer-browser"],
+            )
+        )
     for number, (name, command) in enumerate(steps, start=1):
         print(f"--- verify {number}/{len(steps)}: {name}", flush=True)
         code = subprocess.call(command, cwd=ROOT)
@@ -156,7 +176,7 @@ def verify() -> int:
 
 
 def main(argv: list[str]) -> int:
-    known = (*TASKS, "verify", "goldens", "samples", "workflows", "shots")
+    known = (*TASKS, "verify", "goldens", "samples", "workflows", "shots", "explorer-browser")
     if not argv or argv[0] in ("-h", "--help", "help") or argv[0] not in known:
         print((__doc__ or "").strip())
         print("\nTasks:")
@@ -167,6 +187,7 @@ def main(argv: list[str]) -> int:
         print(f"  {'samples':<12} {SAMPLES_ABOUT}")
         print(f"  {'workflows':<12} {WORKFLOWS_ABOUT}")
         print(f"  {'shots':<12} {SHOTS_ABOUT}")
+        print(f"  {'explorer-browser':<12} {EXPLORER_ABOUT}")
         return 0 if argv and argv[0] in ("-h", "--help", "help") else 2
     if argv[0] == "verify":
         return verify()
@@ -174,6 +195,8 @@ def main(argv: list[str]) -> int:
         return workflows()
     if argv[0] == "shots":
         return shots(argv[1:])
+    if argv[0] == "explorer-browser":
+        return explorer_browser()
     if argv[0] in ("goldens", "samples"):
         uv = shutil.which("uv")
         if uv is None:

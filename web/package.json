@@ -11,13 +11,14 @@
   "scripts": {
     "dev": "vite --config vite.config.ts",
     "dev:site": "node scripts/astro.mjs dev",
-    "build": "vite build --config vite.explorer.config.ts && node scripts/astro.mjs build",
+    "build": "vite build --config vite.explorer.config.ts && node scripts/build-explorer.mjs --check && node scripts/astro.mjs build",
+    "build:explorer": "vite build --config vite.explorer.config.ts && node scripts/build-explorer.mjs --write",
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && node scripts/astro.mjs check",
     "test": "vitest run",
     "lint": "eslint --max-warnings 0 . && prettier --check .",
     "format": "prettier --write .",
     "report-types": "node scripts/report-types.mjs",
-    "verify": "npm run lint && npm run check && npm run test && npm run build && node scripts/check-explorer.mjs"
+    "verify": "npm run lint && npm run check && npm run test && npm run build"
   },
   "dependencies": {
     "gsap": "3.15.1",

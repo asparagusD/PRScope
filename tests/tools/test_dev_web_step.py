@@ -37,3 +37,14 @@ def test_web_step_is_skipped_only_by_the_exact_flag(monkeypatch: pytest.MonkeyPa
     assert dev._web_step("npm") is None
     monkeypatch.setenv("PRSCOPE_SKIP_WEB", "true")
     assert dev._web_step("npm") is not None
+
+
+def test_explorer_browser_needs_node(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(dev.shutil, "which", lambda name: None)
+    assert dev.explorer_browser() == 2
+
+
+def test_verify_runs_the_browser_check_after_the_web_step() -> None:
+    source = (TOOLS / "dev.py").read_text(encoding="utf-8")
+    web = source.index("steps.append(web)")
+    assert source.index('"explorer-browser",', web) > web

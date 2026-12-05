@@ -445,7 +445,7 @@
   "web/lab/main.ts": "Mounts the Soundings lab: ?page picks the page, ?bare=1 renders one sheet alone with ?theme and ?zoom=2 or 4, ?data=worst swaps in the worst cases; exposes the page ids to the shots harness",
   "web/lab/Lab.svelte": "Soundings lab shell: page navigation, each page's sheet in Day and Night at 1x and 2x (bare frames) beside its handoff artboard, and the Demo data / Worst case toggle",
   "web/scripts/astro.mjs": "Runs the Astro CLI on web/site with ASTRO_TELEMETRY_DISABLED=1, the same on every OS",
-  "web/scripts/check-explorer.mjs": "Checks the built explorer: one self-contained file, a data: icon, no GSAP, every CSS url() inlined, six woff2 faces, JS, CSS and font bytes inside the ADR-0013 budgets",
+  "web/scripts/check-explorer.mjs": "Checks the built explorer: one self-contained file, a data: icon, no GSAP, every CSS url() inlined, six woff2 faces, a hash-only CSP before any code, one empty report data block, no inline handlers or style attributes, JS, CSS and font bytes inside the ADR-0045 budgets",
   "web/site/astro.config.mjs": "Astro config for the site: static output, the Svelte integration, the $web alias, dev toolbar off",
   "web/site/svelte.config.js": "Re-exports the workspace Svelte config where Astro's Svelte integration looks for it",
   "web/site/tsconfig.json": "Astro strictest TypeScript for the site, with the $web alias to the shared code",
@@ -649,5 +649,10 @@
   "web/src/explorer/words.test.ts": "Tests: findings, test relations, heuristic and untested lines and limitations equal the golden comment.md lines for every golden",
   "web/src/explorer/words.ts": "The report's words for findings, test relations, heuristic lines, untested modules and limitations, as reporting/markdown.py prints them",
   "web/src/ui/ScoreScale.svelte": "The ruled 0-100 score scale: bands, factor segments sized by points, a hollow floor lift, the ink marker and ticks; a linear scale, never a dial",
-  "web/tests/honest-words.test.ts": "Tests: honest-impact 6 forbidden words absent from every string in web/src (sources whole, test files by quoted strings), with probes"
+  "web/tests/honest-words.test.ts": "Tests: honest-impact 6 forbidden words absent from every string in web/src (sources whole, test files by quoted strings), with probes",
+  "docs/adr/ADR-0046-explorer-csp-and-drift-check.md": "ADR: the explorer's hash-only CSP written after the build, and a byte drift check of the packaged copy wherever verify runs (Linux build authoritative); supersedes ADR-0013's two-level check",
+  "src/prscope/reporting/assets/explorer.html": "The one-file HTML explorer template, built from web/ and committed byte for byte, with a hash-only CSP and one empty report data block (ADR-0013, ADR-0046)",
+  "tests/unit/reporting/test_explorer_template.py": "Packaged explorer template tests on every Python leg: the CSP hashes exactly its inline script and style, comes first, one empty data block, no handlers, git keeps its bytes",
+  "web/scripts/build-explorer.mjs": "Finishes the one-file explorer after vite build: writes the hash-only CSP, runs check-explorer, then --write copies it into the Python package or --check fails on any byte difference (ADR-0046)",
+  "web/scripts/explorer-browser.mjs": "Opens the packaged explorer in Chrome: no request, no CSP violation, an injected inline script and handler do not run, and embedded hostile reports show as text (ADR-0046, T12)"
 }
