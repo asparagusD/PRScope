@@ -33,6 +33,9 @@
     onselect?: (id: string | null) => void;
     /** The selected module's course line (inspect.ts courseFor); empty when nothing is. */
     course?: readonly Leg[];
+    /** The explorer's search: marks whose path does not contain it are dimmed, never moved
+     *  or removed, so the sheet keeps its shape while typing. Compared case-insensitively. */
+    query?: string;
   }
 
   let {
@@ -42,6 +45,7 @@
     selected = $bindable(null),
     onselect,
     course = [],
+    query = '',
   }: Props = $props();
 
   const id = $props.id();
@@ -93,12 +97,18 @@
   const emphasis = $derived(pinnedRing ?? focusedRing);
   const legs = $derived(courseOf(course));
   const onPath = $derived(onCourse(course));
-  /** Off the selected path, or off the emphasised ring: drawn at 3:1, still selectable. */
+  const needle = $derived(query.trim().toLowerCase());
+  const missed = (path: string) => needle !== '' && !path.toLowerCase().includes(needle);
+  /** Off the selected path, off the emphasised ring or outside the search: drawn at 3:1,
+   *  still selectable. */
   const faded = (path: string, ring: number) =>
-    (onPath.size > 0 && !onPath.has(path)) || (emphasis !== null && ring !== emphasis);
+    (onPath.size > 0 && !onPath.has(path)) ||
+    (emphasis !== null && ring !== emphasis) ||
+    missed(path);
   const fadedGroup = (a: Aggregate) =>
     (onPath.size > 0 && !a.members.some((m) => onPath.has(m))) ||
-    (emphasis !== null && a.ring !== emphasis);
+    (emphasis !== null && a.ring !== emphasis) ||
+    (needle !== '' && a.members.every(missed));
 
   const elements = new SvelteMap<string, SVGGElement>();
   const register =

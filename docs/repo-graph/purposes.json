@@ -613,10 +613,15 @@
   "web/src/explorer/inspector.test.ts": "The course line dims and restores marks and aggregates; the inspector lists legs, the reason, the strongest path, the truncated notice and the link",
   "web/src/plot/course.ts": "Where the course line is drawn: legs with a hop badge at the middle and file:line beside it, and the set of files on the path",
   "web/lab/InspectSheet.svelte": "Lab sheet: the plot and the inspector together on a real sample (?sample=), selection bound",
+  "web/lab/ListSheet.svelte": "Lab page: the explorer's working surface (Plot, List, chips, search, inspector) on a real sample, state in the URL fragment",
   "web/samples/large-synthetic-150.json": "Explorer sample report.json (real CLI output, tools/samples.py) for a 150-module synthetic repository, hops 1 to 5 (handoff E11)",
   "web/samples/conditional-imports.json": "Explorer sample report.json (real CLI output, tools/samples.py) for the conditional-imports fixture: TYPE_CHECKING and local imports, and a stronger longer path",
+  "web/src/explorer/Explorer.svelte": "The explorer's working surface: toolbar (Plot or List, search, basis chips, Show tests), the plot or the list, the inspector; one state kept in the URL fragment",
+  "web/src/explorer/ListTable.svelte": "One List table: a sortable, windowed grid of report rows with roving row focus, aria-rowcount and aria-rowindex",
+  "web/src/explorer/ListView.svelte": "The List view (E05): five tabs of tables with shown-of-total counts, a caption per sort, and designed empty and filtered states",
   "web/src/explorer/list.test.ts": "Tests: list counts after each filter equal a recomputation from the report; chip counts; sort orders; plot input never drops the change",
   "web/src/explorer/list.ts": "The List view's data: rows per tab from report records, via and origin, filters by basis, tests and search, counts, deterministic sorting, the plot's filtered input",
+  "web/src/explorer/listview.test.ts": "Tests: List view in jsdom: selection kept across Plot and List, sorting, filters, search keys, roving focus, fragment round trip, windowing, a hostile path",
   "web/src/explorer/state.test.ts": "Tests: the fragment round-trips every state, is empty for defaults, has one field order and turns hostile or stale values into defaults",
   "web/src/explorer/state.ts": "The explorer's shareable state in the URL fragment: parse with every value checked against closed sets or the report, write only non-defaults in a fixed order"
 }

@@ -325,6 +325,10 @@
   --table-cell-pad-block: 6px;
   --table-hops-width: 56px;
   --table-basis-width: 120px;
+  /* List view (E05): one line per row, so a 2,000-row table can be windowed by height. */
+  --list-row-height: 36px;
+  --list-max-height: 640px;
+  --list-min-width: 600px;
   --code-gutter: 44px;
   --tooltip-pad-block: 5px;
   --tooltip-arrow: 8px;

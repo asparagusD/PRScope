@@ -4631,6 +4631,11 @@
       "purpose": "Soundings lab shell: page navigation, each page's sheet in Day and Night at 1x and 2x (bare frames) beside its handoff artboard, and the Demo data / Worst case toggle"
     },
     {
+      "id": "web/lab/ListSheet.svelte",
+      "layer": "web",
+      "purpose": "Lab page: the explorer's working surface (Plot, List, chips, search, inspector) on a real sample, state in the URL fragment"
+    },
+    {
       "id": "web/lab/MarkSheet.svelte",
       "layer": "web",
       "purpose": "Lab sheet for the mark grammar: line styles at 1x and 2x, node marks in every state, chips, numerals, levels, path labels (demo or worst case) and the Key"
@@ -4857,9 +4862,30 @@
       "purpose": "Explorer root component, a stub until C10"
     },
     {
+      "id": "web/src/explorer/Explorer.svelte",
+      "layer": "web",
+      "purpose": "The explorer's working surface: toolbar (Plot or List, search, basis chips, Show tests), the plot or the list, the inspector; one state kept in the URL fragment",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
       "id": "web/src/explorer/Inspector.svelte",
       "layer": "web",
       "purpose": "The inspector panel (E02): the path, kind and hops, each leg with file:line and basis, the change, the reason, notices, Copy path and the GitHub link"
+    },
+    {
+      "id": "web/src/explorer/ListTable.svelte",
+      "layer": "web",
+      "purpose": "One List table: a sortable, windowed grid of report rows with roving row focus, aria-rowcount and aria-rowindex",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/explorer/ListView.svelte",
+      "layer": "web",
+      "purpose": "The List view (E05): five tabs of tables with shown-of-total counts, a caption per sort, and designed empty and filtered states"
     },
     {
       "id": "web/src/explorer/__snapshots__/layout.test.ts.snap",
@@ -5006,6 +5032,19 @@
       "id": "web/src/explorer/list.ts",
       "layer": "web",
       "purpose": "The List view's data: rows per tab from report records, via and origin, filters by basis, tests and search, counts, deterministic sorting, the plot's filtered input"
+    },
+    {
+      "id": "web/src/explorer/listview.test.ts",
+      "layer": "web",
+      "purpose": "Tests: List view in jsdom: selection kept across Plot and List, sorting, filters, search keys, roving focus, fragment round trip, windowing, a hostile path",
+      "modules": [
+        "@testing-library/svelte",
+        "@testing-library/user-event",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
     },
     {
       "id": "web/src/explorer/main.ts",
@@ -11068,6 +11107,11 @@
     },
     {
       "from": "web/lab/Lab.svelte",
+      "to": "web/lab/ListSheet.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
       "to": "web/lab/MarkSheet.svelte",
       "kind": "js"
     },
@@ -11109,6 +11153,21 @@
     {
       "from": "web/lab/Lab.svelte",
       "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ListSheet.svelte",
+      "to": "web/src/explorer/Explorer.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ListSheet.svelte",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ListSheet.svelte",
+      "to": "web/src/explorer/data/view.ts",
       "kind": "js"
     },
     {
@@ -11408,6 +11467,16 @@
     },
     {
       "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-list-transitive-day-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-list-transitive-night-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
       "to": "design/screens/explorer-plot-calm-day-1440.png",
       "kind": "js"
     },
@@ -11487,6 +11556,71 @@
       "kind": "js"
     },
     {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/Inspector.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/ListView.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/inspect.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/list.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/state.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/Checkbox.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/FilterChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/SearchField.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/SegmentedControl.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/explorer/Inspector.svelte",
       "to": "web/src/explorer/inspect.ts",
       "kind": "js"
@@ -11519,6 +11653,71 @@
     {
       "from": "web/src/explorer/Inspector.svelte",
       "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListTable.svelte",
+      "to": "web/src/explorer/list.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListTable.svelte",
+      "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListTable.svelte",
+      "to": "web/src/ui/marks/BasisChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListTable.svelte",
+      "to": "web/src/ui/marks/HopNumeral.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListTable.svelte",
+      "to": "web/src/ui/marks/NodeMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListTable.svelte",
+      "to": "web/src/ui/marks/PathLabel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListTable.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListView.svelte",
+      "to": "web/src/explorer/ListTable.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListView.svelte",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListView.svelte",
+      "to": "web/src/explorer/list.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListView.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListView.svelte",
+      "to": "web/src/ui/EmptyState.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListView.svelte",
+      "to": "web/src/ui/Tabs.svelte",
       "kind": "js"
     },
     {
@@ -11729,6 +11928,36 @@
     {
       "from": "web/src/explorer/list.ts",
       "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/listview.test.ts",
+      "to": "web/src/explorer/Explorer.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/listview.test.ts",
+      "to": "web/src/explorer/ListTable.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/listview.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/listview.test.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/listview.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/listview.test.ts",
+      "to": "web/src/explorer/list.ts",
       "kind": "js"
     },
     {

@@ -11,6 +11,8 @@ import plotCalm from '../../design/screens/explorer-plot-calm-day-1440.png';
 import plotLarge from '../../design/screens/explorer-large-2000-day-1440.png';
 import stress from '../../design/screens/explorer-stress-150-day-1024.png';
 import selectedShot from '../../design/screens/explorer-plot-selected-day-1440.png';
+import listDay from '../../design/screens/explorer-list-transitive-day-1440.png';
+import listNight from '../../design/screens/explorer-list-transitive-night-1440.png';
 
 export interface Reference {
   src: string;
@@ -30,7 +32,8 @@ export interface LabPage {
     | 'motion'
     | 'plot'
     | 'plot-large'
-    | 'inspector';
+    | 'inspector'
+    | 'list';
   title: string;
   about: string;
   references: Reference[];
@@ -124,6 +127,16 @@ export const PAGES: readonly LabPage[] = [
     about:
       'Select a module: its course line on the plot and why it is here beside it. ?sample= picks the sample.',
     references: [{ src: selectedShot, caption: 'E02 Plot selected, Day 1440' }],
+  },
+  {
+    id: 'list',
+    title: 'List',
+    about:
+      'Plot · List, basis chips, Show tests and search on one state, shared through the URL fragment. ?sample= picks the sample.',
+    references: [
+      { src: listDay, caption: 'E05 List transitive, Day 1440' },
+      { src: listNight, caption: 'E05 List transitive, Night 1440' },
+    ],
   },
 ];
 
