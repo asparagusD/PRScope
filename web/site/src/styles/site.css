@@ -63,6 +63,12 @@ body {
   }
 }
 
+/* A full-bleed sheet (the demo, S03): the application takes the window's width; the
+   ruled margins stay. */
+.sheet.bleed {
+  max-inline-size: none;
+}
+
 /* The skip link: the first stop on every page, shown at once on focus, never under the
    header. */
 .skip-link {
@@ -103,6 +109,12 @@ body {
 :root:not([data-js]) .theme-switch,
 :root:not([data-js]) .needs-js {
   display: none;
+}
+
+/* Until its script has set the pressed segment to the theme in effect (lib/theme.ts), the
+   switch keeps its place but is not shown, so a stored Night never shows Day pressed. */
+.theme-switch:not([data-wired]) {
+  visibility: hidden;
 }
 
 /* Text links in running copy: ink, underlined, a heavier rule under the pointer. */

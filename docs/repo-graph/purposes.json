@@ -667,7 +667,6 @@
   "web/site/src/components/Footer.astro": "Site footer: what PRScope costs and does not collect, and links to the docs, the demo, the source and the security page",
   "web/site/src/components/Header.astro": "Site header: the mark and name, Demo, Docs and GitHub, and the theme switch island; below 768 px the links sit in a native popover menu that needs no JavaScript",
   "web/site/src/components/Mark.astro": "The PRScope mark (a course line in the double neatline, ink only) as an inline SVG for the site, the same geometry as the title block's",
-  "web/site/src/components/ThemeSwitch.svelte": "The site's Day/Night switch, the shell's only island (client:load): applies and remembers the choice through lib/theme.ts, follows the system while none is stored, hidden without JavaScript",
   "web/site/src/layouts/SiteLayout.astro": "Every site page: head with the OFL notice and the before-paint theme script, skip link, pre-release notice, header, the ruled sheet (main) and footer",
   "web/site/src/lib/paths.ts": "Site links under the GitHub Pages base (href), and the repository URL the site links to",
   "web/site/src/lib/section.ts": "The site's top-level sections, for the header's current-page mark",
@@ -715,5 +714,16 @@
   "web/site/src/components/docs/PipelineDiagram.astro": "Docs figure: the pipeline as an ordered list grouped by what each stage may touch (git, pure, the report), drawn with hairlines and no script",
   "web/site/src/components/docs/FactorTable.astro": "Docs figure: the six factors with weight, full-at, the sample report's reason and points, the sum and the score, through the explorer's score model",
   "web/site/src/components/docs/LevelsFigure.astro": "Docs figure: the three levels with the explorer's LevelMark and the fixed thresholds",
-  "web/site/src/components/docs/StatementFigure.astro": "Docs figure: RISK_MODEL section 1's statement, verbatim, as every report prints it"
+  "web/site/src/components/docs/StatementFigure.astro": "Docs figure: RISK_MODEL section 1's statement, verbatim, as every report prints it",
+  "web/site/src/components/ThemeSwitch.astro": "The site's Day/Night switch: SegmentedControl rendered at build time and wired by a module script (lib/theme.ts wireThemeSwitch), so pages ship no Svelte runtime for it; hidden without JavaScript",
+  "tests/golden/large-synthetic-2000/comment.md": "Golden Markdown comment for the 2,000-module synthetic repository: the site demo's large sample (C11.3)",
+  "tests/golden/prscope-pr11/comment.md": "Golden Markdown comment for PRScope's own pull request #11 (C10), analysed on this repository's history: the site demo's own-PR sample",
+  "tests/tools/test_demo_samples.py": "Ties each site demo sample to its golden comment: prscope render on the committed sample equals tests/golden/<case>/comment.md",
+  "web/samples/pair.json": "Explorer sample report.json (real CLI output, tools/samples.py) for the pair fixture (1 changed, 1 direct): the demo's small pull request",
+  "web/samples/prscope-pr11.json": "Explorer sample report.json (real CLI output, tools/samples.py) for PRScope's own pull request #11 (C10), with its repository and number",
+  "web/site/src/components/demo/DemoExplorer.svelte": "The demo's client-only island: the real explorer reading the page's prscope-report block through its schema check, no fragment, no theme toggle",
+  "web/site/src/data/demo.json": "The demo's five samples: address, sample, golden case, label and one 'what to look for' line (read by the site and by test_demo_samples.py)",
+  "web/site/src/data/demo.test.ts": "The demo samples: the five the brief names, look lines state only numbers from their report, embedded JSON is safe and reads back the same",
+  "web/site/src/data/demo.ts": "The demo's samples read through the explorer's contract: switcher meta, the embedded data block (escaped JSON) and the numbers a look line may state",
+  "web/site/src/pages/demo/[...sample].astro": "The demo page per sample (S03): banner, sample switcher (links), look line, the explorer island full-bleed, and the golden comment rendered at build time with its source"
 }

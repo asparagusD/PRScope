@@ -1,8 +1,8 @@
 ---
 // Every site page: head, skip link, the pre-release notice, header, the ruled sheet, footer.
 // The theme is applied in <head> before the body is parsed (THEME_BOOT), so a stored Night
-// never flashes Day. Content pages need no JavaScript; the theme switch is the shell's only
-// island (Header.astro).
+// never flashes Day. Content pages need no JavaScript; the theme switch's small module
+// script is the shell's only script besides it (ThemeSwitch.astro).
 import '$web/styles/base.css';
 import '../styles/site.css';
 import Footer from '../components/Footer.astro';
@@ -16,8 +16,10 @@ interface Props {
   title: string;
   description: string;
   current?: Section;
+  /** The sheet spans the window, for a page that holds an application (the demo, S03). */
+  bleed?: boolean;
 }
-const { title, description, current = null } = Astro.props;
+const { title, description, current = null, bleed = false } = Astro.props;
 const fullTitle = current === 'home' ? `PRScope: ${title}` : `${title} · PRScope`;
 ---
 
@@ -44,7 +46,7 @@ const fullTitle = current === 'home' ? `PRScope: ${title}` : `${title} · PRScop
       </p>
     </div>
     <Header current={current} />
-    <main id="main" class="sheet" tabindex="-1">
+    <main id="main" class:list={['sheet', { bleed }]} tabindex="-1">
       <slot />
     </main>
     <Footer />

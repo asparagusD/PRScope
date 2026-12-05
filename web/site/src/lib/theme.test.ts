@@ -4,9 +4,16 @@
 import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import ThemeSwitch from '../components/ThemeSwitch.svelte';
+import SegmentedControl from '$web/ui/SegmentedControl.svelte';
 import { href } from './paths';
-import { chooseTheme, currentTheme, parseTheme, THEME_BOOT, THEME_KEY } from './theme';
+import {
+  chooseTheme,
+  currentTheme,
+  parseTheme,
+  THEME_BOOT,
+  THEME_KEY,
+  wireThemeSwitch,
+} from './theme';
 
 const root = document.documentElement;
 
@@ -58,10 +65,34 @@ describe('theme choice', () => {
   });
 });
 
-describe('ThemeSwitch', () => {
+describe('the theme switch', () => {
+  /** The switch as ThemeSwitch.astro builds it: the control rendered once, then wired. */
+  function mountSwitch(prefersDark = false) {
+    const listeners: ((e: MediaQueryListEvent) => void)[] = [];
+    const system = {
+      matches: prefersDark,
+      addEventListener: (_: string, f: (e: MediaQueryListEvent) => void) => listeners.push(f),
+      removeEventListener: () => {},
+    } as unknown as MediaQueryList;
+    const { container } = render(SegmentedControl, {
+      label: 'Theme',
+      options: [
+        { value: 'day', label: 'Day' },
+        { value: 'night', label: 'Night' },
+      ],
+      value: 'day',
+    });
+    // Build-time markup has no Svelte handlers: wire a static copy of it.
+    const group = document.createElement('div');
+    group.innerHTML = container.innerHTML;
+    container.replaceChildren(group);
+    const unwire = wireThemeSwitch(group, root, system, localStorage);
+    return { listeners, unwire };
+  }
+
   test('pressing Night by keyboard applies and remembers it', async () => {
     const user = userEvent.setup();
-    render(ThemeSwitch);
+    mountSwitch();
     const night = screen.getByRole('button', { name: 'Night' });
     expect(screen.getByRole('group', { name: 'Theme' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Day' })).toHaveAttribute('aria-pressed', 'true');
@@ -70,14 +101,36 @@ describe('ThemeSwitch', () => {
     expect(night).toHaveFocus();
     await user.keyboard('{Enter}');
     expect(night).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Day' })).toHaveAttribute('aria-pressed', 'false');
     expect(root.dataset['theme']).toBe('night');
     expect(localStorage.getItem(THEME_KEY)).toBe('night');
   });
 
   test('starts from the theme the head script applied', () => {
     root.dataset['theme'] = 'night';
-    render(ThemeSwitch);
+    mountSwitch();
     expect(screen.getByRole('button', { name: 'Night' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('is marked wired once its pressed segment is true, and refuses unknown buttons', () => {
+    mountSwitch();
+    expect(screen.getByRole('group', { name: 'Theme' }).parentElement).toHaveAttribute(
+      'data-wired',
+    );
+    const group = document.createElement('div');
+    group.innerHTML = '<button>Day</button><button>Dusk</button>';
+    const system = { matches: false, addEventListener() {} } as unknown as MediaQueryList;
+    expect(() => wireThemeSwitch(group, root, system, null)).toThrow(/Day and a Night/);
+  });
+
+  test('follows the system preference while nothing is chosen, and can be removed', () => {
+    const { listeners, unwire } = mountSwitch(true);
+    expect(screen.getByRole('button', { name: 'Night' })).toHaveAttribute('aria-pressed', 'true');
+    for (const f of listeners) f({ matches: false } as MediaQueryListEvent);
+    expect(screen.getByRole('button', { name: 'Day' })).toHaveAttribute('aria-pressed', 'true');
+    unwire();
+    screen.getByRole('button', { name: 'Night' }).click();
+    expect(root.dataset['theme']).toBeUndefined();
   });
 });
 

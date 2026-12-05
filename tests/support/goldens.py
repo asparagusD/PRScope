@@ -32,6 +32,9 @@ CASES = (
     "deleted-module",
     "fan-in",
     "worked-example",
+    # The site's demo (C11.3): its 2,000-module sample and PRScope's own pull request 11.
+    "large-synthetic-2000",
+    "prscope-pr11",
 )
 # Cases that hold `prscope imports` output for one file instead of a full analysis.
 IMPORTS_CASES = {"conditional-imports": "src/report.py"}
@@ -43,9 +46,23 @@ WHY_CASES = {"chain": "src/main.py", "deleted-module": "src/admin.py"}
 # DATA_MODEL §11 cross-check (worked-example), a chain, and an applied floor.
 EXPLAIN_CASES = frozenset({"chain", "deleted-module", "fan-in", "worked-example"})
 # Cases whose report.json is too large to review: only comment.md is kept.
-COMMENT_ONLY = frozenset({"large-synthetic"})
+COMMENT_ONLY = frozenset({"large-synthetic", "large-synthetic-2000", "prscope-pr11"})
 # 600 modules: enough for collapsed lists, "… and N more" and the byte budget.
-FIXTURES: dict[str, Fixture] = {**CATALOGUE, "large-synthetic": large_synthetic(600, 7)}
+FIXTURES: dict[str, Fixture] = {
+    **CATALOGUE,
+    "large-synthetic": large_synthetic(600, 7),
+    "large-synthetic-2000": large_synthetic(2000, 7),  # web/samples/large-synthetic-2000.json
+}
+ROOT = Path(__file__).resolve().parents[2]
+# Cases analysed on this repository's own history, not a fixture: (base, head, extra CLI
+# arguments). The base and head are the two parents of the pull request's merge commit.
+HISTORY_CASES: dict[str, tuple[str, str, tuple[str, ...]]] = {
+    "prscope-pr11": (  # C10: Explorer, merged as bbc39fa
+        "98586aea169212f8b6e321d2f65fd744d00f7008",
+        "f58c5f6e6d46660c2e32ea9f444354dce6682ef9",
+        ("--repository", "asparagusD/PRScope", "--pr-number", "11"),
+    ),
+}
 VERSION_FIELDS = ("version", "python", "git")
 _FOOTER_VERSION = re.compile(rb"PRScope <code>[^<]*</code>")
 NORMALISED = "<normalised>"
@@ -70,11 +87,36 @@ def normalise_report(raw: bytes) -> bytes:
     return (text + "\n").encode("utf-8")
 
 
+def normalise_comment(raw: bytes) -> bytes:
+    """The comment with the footer's PRScope version normalised, as in every golden."""
+    return _FOOTER_VERSION.sub(b"PRScope <code>normalised</code>", raw)
+
+
+def has_commits(*shas: str) -> bool:
+    """Whether this checkout holds every commit (a shallow clone may not)."""
+    for sha in shas:
+        probe = subprocess.run(
+            ["git", "-C", str(ROOT), "cat-file", "-e", f"{sha}^{{commit}}"],
+            capture_output=True,
+            check=False,
+        )
+        if probe.returncode != 0:
+            return False
+    return True
+
+
 def produce(case: str, workdir: Path) -> dict[str, bytes]:
     """The golden files for ``case``, made in the empty directory ``workdir``."""
-    built = build(FIXTURES[case], workdir / "repo")
     cwd = workdir / "cwd"
     cwd.mkdir()
+    if case in HISTORY_CASES:
+        base_sha, head_sha, extra_args = HISTORY_CASES[case]
+        own = ["--repo", str(ROOT), "--base", base_sha, "--head", head_sha, *extra_args]
+        run = cli(cwd, "analyze", *own, "--json", "report.json", "--markdown", "comment.md")
+        if run.returncode != 0:
+            raise RuntimeError(f"prscope failed: {run.stderr.decode(errors='replace')}")
+        return {"comment.md": normalise_comment((cwd / "comment.md").read_bytes())}
+    built = build(FIXTURES[case], workdir / "repo")
     if case in IMPORTS_CASES:
         one = ["imports", IMPORTS_CASES[case], "--repo", str(built.path), "--at", built.head]
         text, data = cli(cwd, *one), cli(cwd, *one, "--json")
@@ -91,8 +133,7 @@ def produce(case: str, workdir: Path) -> dict[str, bytes]:
     for result in (analyze, changes):
         if result.returncode != 0:
             raise RuntimeError(f"prscope failed: {result.stderr.decode(errors='replace')}")
-    raw_comment = (cwd / "comment.md").read_bytes()
-    comment = _FOOTER_VERSION.sub(b"PRScope <code>normalised</code>", raw_comment)
+    comment = normalise_comment((cwd / "comment.md").read_bytes())
     if case in COMMENT_ONLY:
         return {"comment.md": comment}
     files = {

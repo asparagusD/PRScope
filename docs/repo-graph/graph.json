@@ -2451,6 +2451,11 @@
       "purpose": "Golden report.json for the hostile-paths fixture (versions normalised)"
     },
     {
+      "id": "tests/golden/large-synthetic-2000/comment.md",
+      "layer": "tests",
+      "purpose": "Golden Markdown comment for the 2,000-module synthetic repository: the site demo's large sample (C11.3)"
+    },
+    {
       "id": "tests/golden/large-synthetic/comment.md",
       "layer": "tests",
       "purpose": "Golden Markdown comment for a 600-module synthetic repository: collapsed lists, '… and N more' and the byte budget"
@@ -2499,6 +2504,11 @@
       "id": "tests/golden/pair/report.json",
       "layer": "tests",
       "purpose": "Golden report.json for the pair fixture (versions normalised)"
+    },
+    {
+      "id": "tests/golden/prscope-pr11/comment.md",
+      "layer": "tests",
+      "purpose": "Golden Markdown comment for PRScope's own pull request #11 (C10), analysed on this repository's history: the site demo's own-PR sample"
     },
     {
       "id": "tests/golden/renamed-module/changes.txt",
@@ -3394,6 +3404,7 @@
         "pathlib",
         "pytest",
         "support.goldens",
+        "support.goldens.has_commits",
         "support.goldens.produce"
       ]
     },
@@ -3448,6 +3459,21 @@
         "check_static_only",
         "pathlib",
         "pytest"
+      ]
+    },
+    {
+      "id": "tests/tools/test_demo_samples.py",
+      "layer": "tests",
+      "purpose": "Ties each site demo sample to its golden comment: prscope render on the committed sample equals tests/golden/<case>/comment.md",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "json",
+        "pathlib",
+        "pytest",
+        "support.goldens",
+        "support.goldens.cli",
+        "support.goldens.normalise_comment"
       ]
     },
     {
@@ -4909,6 +4935,11 @@
       "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the no-python-change fixture (nothing scored)"
     },
     {
+      "id": "web/samples/pair.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the pair fixture (1 changed, 1 direct): the demo's small pull request"
+    },
+    {
       "id": "web/samples/prscope-3541022.json",
       "layer": "web",
       "purpose": "Explorer and site sample report.json (real CLI output, tools/samples.py) for this repository's 50edf97..3541022 change, the run-verification commit CD1.2 drew (12 changed, 37 reached, 68 High); the site's home page plot"
@@ -4922,6 +4953,11 @@
       "id": "web/samples/prscope-c8.json",
       "layer": "web",
       "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for this repository's C8 merge (report, publisher, actions)"
+    },
+    {
+      "id": "web/samples/prscope-pr11.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for PRScope's own pull request #11 (C10), with its repository and number"
     },
     {
       "id": "web/samples/prscope-tests-only.json",
@@ -5079,12 +5115,9 @@
       "purpose": "A plot of the home page sample rendered to SVG at build time by Plot.svelte (no JavaScript), at two sizes chosen by a container query, inert, with the plot's summary as its text alternative; show=centre hides all but the change"
     },
     {
-      "id": "web/site/src/components/ThemeSwitch.svelte",
+      "id": "web/site/src/components/ThemeSwitch.astro",
       "layer": "web",
-      "purpose": "The site's Day/Night switch, the shell's only island (client:load): applies and remembers the choice through lib/theme.ts, follows the system while none is stored, hidden without JavaScript",
-      "modules": [
-        "svelte"
-      ]
+      "purpose": "The site's Day/Night switch: SegmentedControl rendered at build time and wired by a module script (lib/theme.ts wireThemeSwitch), so pages ship no Svelte runtime for it; hidden without JavaScript"
     },
     {
       "id": "web/site/src/components/copy.test.ts",
@@ -5095,6 +5128,11 @@
         "@testing-library/user-event",
         "vitest"
       ]
+    },
+    {
+      "id": "web/site/src/components/demo/DemoExplorer.svelte",
+      "layer": "web",
+      "purpose": "The demo's client-only island: the real explorer reading the page's prscope-report block through its schema check, no fragment, no theme toggle"
     },
     {
       "id": "web/site/src/components/docs/CliCommand.astro",
@@ -5157,7 +5195,8 @@
       "purpose": "The docs content collection: Markdown in src/content/docs through the glob loader, schema title, order, summary and section",
       "modules": [
         "astro",
-        "astro:content"
+        "astro:content",
+        "node:fs/promises"
       ]
     },
     {
@@ -5220,6 +5259,24 @@
       "id": "web/site/src/content/docs/security.md",
       "layer": "web",
       "purpose": "Docs page: Security model: never runs code, two workflows split by privilege, no pull_request_target, pins, hostile names, configuration from the base, what is not protected, reporting"
+    },
+    {
+      "id": "web/site/src/data/demo.json",
+      "layer": "web",
+      "purpose": "The demo's five samples: address, sample, golden case, label and one 'what to look for' line (read by the site and by test_demo_samples.py)"
+    },
+    {
+      "id": "web/site/src/data/demo.test.ts",
+      "layer": "web",
+      "purpose": "The demo samples: the five the brief names, look lines state only numbers from their report, embedded JSON is safe and reads back the same",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/site/src/data/demo.ts",
+      "layer": "web",
+      "purpose": "The demo's samples read through the explorer's contract: switcher meta, the embedded data block (escaped JSON) and the numbers a look line may state"
     },
     {
       "id": "web/site/src/data/home.ts",
@@ -5306,6 +5363,14 @@
       "id": "web/site/src/pages/404.astro",
       "layer": "web",
       "purpose": "The site's not-found page (handoff S04), served by GitHub Pages for any missing address"
+    },
+    {
+      "id": "web/site/src/pages/demo/[...sample].astro",
+      "layer": "web",
+      "purpose": "The demo page per sample (S03): banner, sample switcher (links), look line, the explorer island full-bleed, and the golden comment rendered at build time with its source",
+      "modules": [
+        "astro:content"
+      ]
     },
     {
       "id": "web/site/src/pages/docs/[slug].astro",
@@ -12406,7 +12471,7 @@
     },
     {
       "from": "web/site/src/components/Header.astro",
-      "to": "web/site/src/components/ThemeSwitch.svelte",
+      "to": "web/site/src/components/ThemeSwitch.astro",
       "kind": "js"
     },
     {
@@ -12430,18 +12495,38 @@
       "kind": "js"
     },
     {
-      "from": "web/site/src/components/ThemeSwitch.svelte",
+      "from": "web/site/src/components/ThemeSwitch.astro",
       "to": "web/site/src/lib/theme.ts",
       "kind": "js"
     },
     {
-      "from": "web/site/src/components/ThemeSwitch.svelte",
+      "from": "web/site/src/components/ThemeSwitch.astro",
       "to": "web/src/ui/SegmentedControl.svelte",
       "kind": "js"
     },
     {
       "from": "web/site/src/components/copy.test.ts",
       "to": "web/site/src/components/CopyButton.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/demo/DemoExplorer.svelte",
+      "to": "web/src/explorer/Explorer.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/demo/DemoExplorer.svelte",
+      "to": "web/src/explorer/PageState.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/demo/DemoExplorer.svelte",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/demo/DemoExplorer.svelte",
+      "to": "web/src/explorer/data/view.ts",
       "kind": "js"
     },
     {
@@ -12506,6 +12591,11 @@
     },
     {
       "from": "web/site/src/content.config.ts",
+      "to": "web/site/src/data/demo.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/content.config.ts",
       "to": "web/site/src/lib/docs.ts",
       "kind": "js"
     },
@@ -12522,6 +12612,56 @@
     {
       "from": "web/site/src/content/docs.test.ts",
       "to": "web/site/src/lib/docs.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/demo.test.ts",
+      "to": "web/site/src/data/demo.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/demo.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/demo.ts",
+      "to": "web/samples/deleted-module.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/demo.ts",
+      "to": "web/samples/fan-in.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/demo.ts",
+      "to": "web/samples/large-synthetic-2000.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/demo.ts",
+      "to": "web/samples/pair.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/demo.ts",
+      "to": "web/samples/prscope-pr11.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/demo.ts",
+      "to": "web/site/src/data/demo.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/demo.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/demo.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
       "kind": "js"
     },
     {
@@ -12641,17 +12781,17 @@
     },
     {
       "from": "web/site/src/lib/theme.test.ts",
-      "to": "web/site/src/components/ThemeSwitch.svelte",
-      "kind": "js"
-    },
-    {
-      "from": "web/site/src/lib/theme.test.ts",
       "to": "web/site/src/lib/paths.ts",
       "kind": "js"
     },
     {
       "from": "web/site/src/lib/theme.test.ts",
       "to": "web/site/src/lib/theme.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/lib/theme.test.ts",
+      "to": "web/src/ui/SegmentedControl.svelte",
       "kind": "js"
     },
     {
@@ -12682,6 +12822,31 @@
     {
       "from": "web/site/src/pages/404.astro",
       "to": "web/site/src/lib/paths.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/demo/[...sample].astro",
+      "to": "web/site/src/components/demo/DemoExplorer.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/demo/[...sample].astro",
+      "to": "web/site/src/data/demo.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/demo/[...sample].astro",
+      "to": "web/site/src/layouts/SiteLayout.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/demo/[...sample].astro",
+      "to": "web/site/src/lib/paths.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/demo/[...sample].astro",
+      "to": "web/src/ui/Banner.svelte",
       "kind": "js"
     },
     {

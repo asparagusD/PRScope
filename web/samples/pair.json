@@ -1,0 +1,289 @@
+{
+  "affected": [
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 1,
+      "origins": [
+        "a.py"
+      ],
+      "package_init_only": false,
+      "path": "b.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "b.py",
+        "a.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    }
+  ],
+  "ambiguous_name_matches": [],
+  "changed": [
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "a.py",
+      "role": "source"
+    }
+  ],
+  "changed_dependencies": [],
+  "config": {
+    "changed_in_pr": false,
+    "changed_keys": [],
+    "projects": [],
+    "roots": [
+      "."
+    ],
+    "source": "defaults"
+  },
+  "conftest_scopes": [],
+  "diagnostics": [],
+  "findings": [],
+  "graph": {
+    "edges": [
+      [
+        1,
+        0,
+        "import",
+        "confirmed",
+        [],
+        [
+          1
+        ],
+        1
+      ]
+    ],
+    "nodes": [
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "a"
+        ],
+        "path": "a.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "b"
+        ],
+        "path": "b.py",
+        "role": "source",
+        "status": "parsed"
+      }
+    ],
+    "truncated": false
+  },
+  "limitations": [
+    {
+      "code": "dynamic-not-traced",
+      "count": 1
+    },
+    {
+      "code": "merge-base-only",
+      "count": 0
+    },
+    {
+      "code": "python-version",
+      "count": 1
+    },
+    {
+      "code": "static-only",
+      "count": 1
+    },
+    {
+      "code": "unsupported-imports",
+      "count": 1
+    }
+  ],
+  "no_importing_test": [
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "a.py"
+    }
+  ],
+  "no_related_test": [
+    "a.py",
+    "b.py"
+  ],
+  "pull_request": {
+    "base": "e7e550ce0a9a0c224fc5fdf2318ad3e9ff75a07f",
+    "behind_base": 0,
+    "head": "d867ac342c155dd046ca1598d4bbf984efabde3b",
+    "merge_base": "e7e550ce0a9a0c224fc5fdf2318ad3e9ff75a07f",
+    "number": null,
+    "repository": null
+  },
+  "risk": {
+    "factors": [
+      {
+        "detail": {
+          "conditional": "0",
+          "direct": "1",
+          "package_init_only": "0",
+          "type_checking_only": "0"
+        },
+        "id": "direct_reach",
+        "normalised": 166,
+        "points": 4,
+        "raw": 1,
+        "reason": "direct-reach",
+        "saturation": 32,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 25
+      },
+      {
+        "detail": {
+          "affected": "1",
+          "denominator": "40",
+          "package_init_only": "0",
+          "population": "2",
+          "through_package_init": "0",
+          "type_checking_only": "0"
+        },
+        "id": "transitive_reach",
+        "normalised": 100,
+        "points": 2,
+        "raw": 1,
+        "reason": "transitive-reach",
+        "saturation": 10,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 20
+      },
+      {
+        "detail": {
+          "also_changed": "0",
+          "below": "1",
+          "fan_in": "1",
+          "others": "1",
+          "population": "2"
+        },
+        "id": "hub_position",
+        "normalised": 1000,
+        "points": 15,
+        "raw": 1,
+        "reason": "hub-position",
+        "saturation": 1,
+        "subject_count": 1,
+        "subjects": [
+          "a.py"
+        ],
+        "weight": 15
+      },
+      {
+        "detail": {
+          "changed": "1",
+          "deleted": "0",
+          "renamed": "0"
+        },
+        "id": "change_breadth",
+        "normalised": 200,
+        "points": 2,
+        "raw": 1,
+        "reason": "change-breadth",
+        "saturation": 16,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 10
+      },
+      {
+        "detail": {
+          "live": "1",
+          "untested": "1"
+        },
+        "id": "test_gap",
+        "normalised": 333,
+        "points": 5,
+        "raw": 1,
+        "reason": "test-gap",
+        "saturation": 3,
+        "subject_count": 1,
+        "subjects": [
+          "a.py"
+        ],
+        "weight": 15
+      },
+      {
+        "detail": {},
+        "id": "structural_flags",
+        "normalised": 0,
+        "points": 0,
+        "raw": 0,
+        "reason": "structural-flags",
+        "saturation": 15,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 15
+      }
+    ],
+    "floors": [
+      {
+        "applied": false,
+        "id": "analysis-truncated",
+        "minimum": 30,
+        "minimum_level": "medium"
+      },
+      {
+        "applied": false,
+        "id": "import-no-longer-resolves",
+        "minimum": 30,
+        "minimum_level": "medium"
+      }
+    ],
+    "level": "low",
+    "lower_bound": false,
+    "note": null,
+    "pre_floor": 28,
+    "score": 28
+  },
+  "schema_version": "1.1",
+  "stats": {
+    "changed_other": 0,
+    "changed_python": 1,
+    "cycles": 0,
+    "diagnostics_by_code": {},
+    "direct": 1,
+    "edges": 1,
+    "edges_by_basis": {
+      "conditional": 0,
+      "confirmed": 1
+    },
+    "modules": 2,
+    "no_importing_test": 1,
+    "no_related_test": 2,
+    "not_analysed": 0,
+    "package_init_only": 0,
+    "parsed": 2,
+    "python_files": 2,
+    "python_source_changed": true,
+    "related_tests": 0,
+    "transitive": 0,
+    "unresolved_imports": 0
+  },
+  "status": "complete",
+  "tests": [],
+  "tool": {
+    "git": "<normalised>",
+    "name": "prscope",
+    "python": "<normalised>",
+    "version": "<normalised>"
+  },
+  "truncation": {}
+}

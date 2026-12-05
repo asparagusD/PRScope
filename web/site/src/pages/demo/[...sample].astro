@@ -1,0 +1,280 @@
+---
+// The demo (handoff S03, C11.3): the real explorer, mounted client-only, on one sample report
+// per page. demo/ is the first sample and demo/<id>/ each of the others, so the switcher is
+// plain links that work without JavaScript and every sample has an address. The report sits
+// in the page as the explorer's own data block and is read through its schema check; nothing
+// is fetched. Below it, the comment PRScope posts for the same report: the renderer's golden
+// Markdown (tests/golden/<case>/comment.md), rendered at build time, with its source.
+import { getEntry, render } from 'astro:content';
+import Banner from '$web/ui/Banner.svelte';
+import DemoExplorer from '../../components/demo/DemoExplorer.svelte';
+import { DEMO, type DemoSample } from '../../data/demo';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { href } from '../../lib/paths';
+
+export function getStaticPaths() {
+  return DEMO.map((sample, i) => ({
+    params: { sample: i === 0 ? undefined : sample.id },
+    props: { sample },
+  }));
+}
+
+interface Props {
+  sample: DemoSample;
+}
+const { sample } = Astro.props;
+const pathOf = (s: DemoSample) => (s === DEMO[0] ? 'demo/' : `demo/${s.id}/`);
+const comment = await getEntry('comments', sample.golden);
+if (!comment) throw new Error(`demo: no golden comment for ${sample.golden}`);
+const { Content } = await render(comment);
+---
+
+<SiteLayout
+  title={sample === DEMO[0] ? 'Demo' : `Demo: ${sample.label}`}
+  description="The PRScope explorer running in the page on real sample reports, with the pull request comment PRScope writes for each."
+  current="demo"
+  bleed
+>
+  <div class="demo-head">
+    <h1 class="visually-hidden">Demo: {sample.label}</h1>
+    <Banner>
+      Sample data. These reports were produced by running PRScope on fixture repositories, on a
+      generated one and on PRScope's own pull request #11, with tool versions normalised. The
+      explorer runs in this page; nothing is sent anywhere.
+    </Banner>
+    <nav class="samples" aria-label="Samples">
+      <span class="samples-label" aria-hidden="true">
+        Sample
+      </span>
+      <ul>
+        {DEMO.map((s) => (
+          <li>
+            <a href={href(pathOf(s))} aria-current={s === sample ? 'page' : undefined}>
+              <span class="sample-name">{s.label}</span>
+              <span class="sample-meta">{s.meta}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <p class="look">
+      <strong>What to look for:</strong> {sample.look}
+    </p>
+  </div>
+
+  <div class="explorer-host">
+    <DemoExplorer client:only="svelte">
+      <p slot="fallback" class="waiting opening">
+        Opening the explorer…
+      </p>
+    </DemoExplorer>
+    <noscript>
+      <p class="waiting">
+        The explorer needs JavaScript. The comment below is the same report, as the pull request
+        shows it.
+      </p>
+    </noscript>
+  </div>
+  <script type="application/json" id="prscope-report" is:inline set:html={sample.embedded} />
+  <section class="comment" aria-labelledby="comment-title">
+    <div class="comment-head">
+      <h2 id="comment-title">The pull request comment</h2>
+      <p>
+        The comment PRScope would write on the pull request for this report: the renderer's own
+        Markdown, rendered here at build time. GitHub draws the Mermaid block as a graph; here it is
+        shown as its source.
+      </p>
+    </div>
+    <div class="comment-frame prose">
+      <Content />
+    </div>
+    <details class="comment-source">
+      <summary>Markdown source</summary>
+      <pre tabindex="0">{comment.data.source}</pre>
+    </details>
+  </section>
+</SiteLayout>
+
+<style>
+  .demo-head {
+    /* One column that never grows past the sheet for a wide table or code line. */
+    grid-template-columns: minmax(0, 1fr);
+    display: grid;
+    gap: var(--space-16);
+    padding-block: var(--space-24) var(--space-16);
+  }
+
+  .samples {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-12) var(--space-16);
+  }
+
+  .samples-label {
+    font-weight: var(--weight-medium);
+  }
+
+  .samples ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .samples a {
+    display: grid;
+    gap: var(--space-2);
+    min-block-size: var(--hit-target-touch);
+    padding: var(--space-8) var(--space-12);
+    border: var(--border-hairline) solid var(--border-strong-color);
+    border-radius: var(--radius-control);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .samples a:hover {
+      background: var(--control-hover-fill);
+    }
+  }
+
+  /* The sample on show: the selected-row language (ADR-0042), a fill and an ink rule on the
+     leading edge, so the fill is not its only cue. */
+  .samples a[aria-current='page'] {
+    background: var(--row-selected-fill);
+    box-shadow: inset var(--row-selected-rule-width) 0 0 var(--row-selected-rule);
+  }
+
+  /* Forced colours drop fills and shadows: the current sample keeps a heavier frame. */
+  @media (forced-colors: active) {
+    .samples a[aria-current='page'] {
+      border-width: var(--row-selected-rule-width);
+    }
+  }
+
+  .samples a:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .sample-name {
+    font-weight: var(--weight-medium);
+  }
+
+  .sample-meta {
+    color: var(--text-secondary);
+    font-family: var(--font-data);
+    font-size: var(--type-small-size);
+  }
+
+  .look {
+    max-inline-size: var(--type-read-measure);
+    margin: 0;
+  }
+
+  .explorer-host {
+    /* The explorer is drawn at its own measures; the sheet's rules frame it. */
+    min-block-size: 480px;
+    padding-block: var(--space-16) var(--space-48);
+    border-block-start: var(--border-hairline) solid var(--rule);
+  }
+
+  .waiting {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  /* Without JavaScript the island never opens: only the noscript line is shown. */
+  :global(:root:not([data-js])) .opening {
+    display: none;
+  }
+
+  .comment {
+    /* One column that never grows past the sheet for a wide table or code line. */
+    grid-template-columns: minmax(0, 1fr);
+    display: grid;
+    gap: var(--space-16);
+    padding-block: var(--space-32) var(--space-64);
+    border-block-start: var(--border-ink) solid var(--border-strong-color);
+  }
+
+  .comment-head {
+    max-inline-size: var(--type-read-measure);
+  }
+
+  .comment-head h2 {
+    margin: 0 0 var(--space-8);
+  }
+
+  .comment-head p {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  .comment-frame {
+    max-inline-size: 72rem;
+    padding: var(--space-24);
+    border: var(--border-hairline) solid var(--border-strong-color);
+    border-radius: var(--radius-control);
+    background: var(--surface-raised);
+    overflow-wrap: anywhere;
+  }
+
+  /* The comment's tables are wider than a phone: they scroll inside their frame, never the
+     page. */
+  .comment-frame :global(table) {
+    display: block;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+
+  /* Headings and figures stay whole; the last column (a reason, a sentence) wraps. */
+  .comment-frame :global(:is(th, td:not(:last-child))) {
+    white-space: nowrap;
+  }
+
+  /* The wrapping column keeps a readable measure; the table scrolls inside its frame. */
+  .comment-frame :global(td:last-child) {
+    min-inline-size: 24ch;
+  }
+
+  .comment-frame :global(:is(th, td)) {
+    padding: var(--space-4) var(--space-8);
+    border: var(--border-hairline) solid var(--rule);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .comment-frame :global(pre) {
+    overflow-x: auto;
+  }
+
+  .comment-source {
+    max-inline-size: 72rem;
+  }
+
+  .comment-source summary {
+    cursor: pointer;
+    font-weight: var(--weight-medium);
+  }
+
+  .comment-source pre {
+    max-block-size: 32rem;
+    margin: var(--space-8) 0 0;
+    padding: var(--space-16);
+    overflow: auto;
+    border: var(--border-hairline) solid var(--rule);
+    font-family: var(--font-data);
+    font-size: var(--type-small-size);
+    white-space: pre;
+  }
+
+  .comment-source pre:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+</style>

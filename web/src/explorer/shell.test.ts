@@ -215,6 +215,12 @@ describe('the theme', () => {
     expect(document.documentElement.dataset['theme']).toBe('night');
     expect(localStorage.length + sessionStorage.length).toBe(0);
   });
+
+  it('leaves the theme to the host page when embedded (handoff S03)', () => {
+    render(Explorer, { view: buildView(read('chain.json')), fragment: false, themeToggle: false });
+    expect(screen.queryByRole('group', { name: 'Theme' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Night' })).toBeNull();
+  });
 });
 
 describe('content states in the shell (E09, E10a-c)', () => {

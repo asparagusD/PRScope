@@ -6,7 +6,7 @@
 //   under its Pages base (HC6). Links to GitHub are anchors, never loaded;
 // - every local resource the page names exists;
 // - the JavaScript budget: the gzip size of every script the page loads, islands and their
-//   imports included (home 60 KB, other pages 20 KB; see BUDGETS).
+//   imports included (home 60 KB, demo pages 75 KB, other pages 20 KB; see BUDGETS).
 // Page-specific facts (the home page's numbers against its sample) are checked by
 // site-facts.mjs, imported below. Usage: node scripts/check-site.mjs
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -20,7 +20,11 @@ const SITE = join(WEB, 'dist', 'site');
 const BASE = '/PRScope/';
 /** gzip bytes of JavaScript per page: the C11 brief's "home page under 60 KB, documentation
  *  pages under 20 KB", measured as the bytes a browser transfers (GitHub Pages serves gzip). */
-const BUDGETS = { home: 60_000, other: 20_000 };
+const BUDGETS = { home: 60_000, demo: 75_000, other: 20_000 };
+/** The demo's pages hold the whole explorer (C11.3): its island and the Svelte runtime are
+ *  about 70 KB gzip. The same code as one offline file is held to its own budget
+ *  (build-explorer.mjs); here the cap keeps the island from growing unnoticed. */
+const DEMO_PAGE = /^demo\/(?:[a-z0-9-]+\/)?index\.html$/;
 const PRE_RELEASE = 'Pre-release: not ready for use yet.';
 const OFL = 'Licensed under the SIL Open Font License, Version 1.1';
 
@@ -110,7 +114,8 @@ function checkPage(rel, html) {
   }
 
   const bytes = jsBytes(html);
-  const budget = rel === 'index.html' ? BUDGETS.home : BUDGETS.other;
+  const budget =
+    rel === 'index.html' ? BUDGETS.home : DEMO_PAGE.test(rel) ? BUDGETS.demo : BUDGETS.other;
   if (bytes > budget) out.push(`JavaScript ${bytes} B gzip, over the ${budget} B budget`);
   return out;
 }

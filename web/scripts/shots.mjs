@@ -34,9 +34,16 @@ const TYPES = {
 const SITE = join(WEB, 'dist', 'site');
 /** The site's GitHub Pages path (web/site/astro.config.mjs `base`). */
 const SITE_BASE = '/PRScope';
+/** The demo's sample pages (web/site/src/data/demo.json): demo/ is the first. */
+const DEMO_PAGES = JSON.parse(
+  readFileSync(join(WEB, 'site', 'src', 'data', 'demo.json'), 'utf8'),
+).map((/** @type {{ id: string }} */ s, /** @type {number} */ i) =>
+  i === 0 ? '/demo/' : `/demo/${s.id}/`,
+);
 /** Site pages by shot name: the address under the base. */
 const SITE_PAGES = {
   home: '/',
+  demo: '/demo/',
   'not-found': '/404.html',
   docs: '/docs/',
   'docs-quick-start': '/docs/quick-start/',
@@ -273,7 +280,7 @@ async function regionsAndKeys(page, label) {
   const total = await page.evaluate(() => {
     const focusable = [
       ...document.querySelectorAll(
-        'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]',
+        'a[href], button:not([disabled]), input:not([disabled]), select, textarea, summary, [tabindex]',
       ),
     ].filter((el) =>
       el instanceof HTMLElement || el instanceof SVGElement
@@ -353,6 +360,7 @@ async function siteShots(browser) {
         await context.close();
       }
     }
+    await demoSmoke(browser, origin);
     const off = await browser.newContext({
       viewport: { width: 1440, height: 900 },
       javaScriptEnabled: false,
@@ -381,6 +389,52 @@ async function siteShots(browser) {
 }
 
 /**
+ * The explorer's smoke test inside the site (C11.3): every demo sample page at each width in
+ * both themes, watched for console output, page errors and outside requests; the explorer
+ * must mount from the page's data block (its title block), never the error state, with no
+ * sideways scroll. At 1440 Day the main regions and the full Tab walk are checked too, with
+ * the site's own header, switcher and comment on the same page.
+ * @param {Browser} browser
+ * @param {string} origin
+ */
+async function demoSmoke(browser, origin) {
+  for (const theme of THEMES) {
+    for (const width of WIDTHS) {
+      const context = await browser.newContext({
+        viewport: { width, height: 900 },
+        deviceScaleFactor: 1,
+        colorScheme: theme === 'night' ? 'dark' : 'light',
+        reducedMotion: 'reduce',
+        serviceWorkers: 'block',
+      });
+      for (const path of DEMO_PAGES) {
+        const label = `demo-smoke-${path.replace(/\W+/g, '-')}${theme}-${width}`;
+        const page = await context.newPage();
+        watch(page, origin, label);
+        await page.goto(`${origin}${SITE_BASE}${path}`);
+        try {
+          await page.waitForSelector('.explorer .title-block', { timeout: 15_000 });
+        } catch {
+          problems.push(`${label}: the explorer did not mount`);
+          await page.close();
+          continue;
+        }
+        await page.evaluate(() => document.fonts.ready);
+        const state = await page.evaluate(() => document.querySelector('.page-state') !== null);
+        if (state) problems.push(`${label}: the explorer shows a page state, not the report`);
+        const extra = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        if (extra > 0) problems.push(`${label}: the page scrolls sideways by ${extra} px`);
+        if (theme === 'day' && width === 1440) await regionsAndKeys(page, label);
+        await page.close();
+      }
+      await context.close();
+    }
+  }
+}
+
+/**
  * One site page: watched, fonts loaded, no sideways scroll, a full-page shot.
  * @param {BrowserContext} context
  * @param {string} origin
@@ -394,6 +448,12 @@ async function sitePage(context, origin, path, name) {
   // GitHub Pages answers a missing address with 404.html and status 404; so does this server
   // for /404.html itself, which is a real file here.
   await page.goto(`${origin}${SITE_BASE}${path}`);
+  // A demo page is shot once its explorer island has mounted; without JavaScript it never does.
+  if (
+    path.startsWith('/demo/') &&
+    (await page.evaluate(() => 'js' in document.documentElement.dataset))
+  )
+    await page.waitForSelector('.explorer .title-block', { timeout: 15_000 });
   await page.evaluate(() => document.fonts.ready);
   const extra = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

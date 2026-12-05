@@ -4,7 +4,7 @@
 // menu opens, closes on Escape and dismisses on an outside click with no JavaScript at all.
 import { href, REPOSITORY } from '../lib/paths';
 import Mark from './Mark.astro';
-import ThemeSwitch from './ThemeSwitch.svelte';
+import ThemeSwitch from './ThemeSwitch.astro';
 
 import type { Section } from '../lib/section';
 interface Props {
@@ -47,7 +47,7 @@ const links: { label: string; path: string; section: Section }[] = [
           <a href={REPOSITORY}>GitHub</a>
         </li>
       </ul>
-      <ThemeSwitch client:load />
+      <ThemeSwitch />
     </nav>
   </div>
 </header>

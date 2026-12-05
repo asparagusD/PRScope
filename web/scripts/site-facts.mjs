@@ -7,6 +7,10 @@
 // - Every number in the page's prose is one the report gives (code blocks and the plot's own
 //   SVG text are left out: the plot is drawn from the same data by Plot.svelte).
 // - The plot classes the site's "centre only" figure hides are still in the rendered plot.
+// - Each demo page (demo/ and demo/<id>/, C11.3) embeds exactly its sample report, says it is
+//   sample data and what to look for, marks itself in the switcher, and shows the golden
+//   comment for that sample: its source byte for byte, rendered with only the tags GitHub's
+//   comment renderer would keep.
 // - No id is used twice on a page.
 // - Every internal link resolves: to a built page under the base, and a #fragment to an id on
 //   that page. Links to other sites are not followed (they are links, not requests).
@@ -17,6 +21,17 @@ import { JSDOM } from 'jsdom';
 
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const SAMPLE = join(WEB, 'samples', 'prscope-3541022.json');
+const DEMO_LIST = join(WEB, 'site', 'src', 'data', 'demo.json');
+const GOLDEN = join(WEB, '..', 'tests', 'golden');
+/** Elements a rendered comment may hold: what the Markdown renderer writes for the comment's
+ *  Markdown, plus the few tags PRScope's renderer writes itself (code, sub, details). */
+/** Attributes those elements may carry, besides an aligned style and a checked href. */
+const COMMENT_ATTRS = new Set(['id', 'class', 'open', 'data-language']);
+const COMMENT_TAGS = new Set(
+  'p h2 h3 h4 ul ol li a code pre span strong em blockquote table thead tbody tr th td sub details summary br hr div'.split(
+    ' ',
+  ),
+);
 /** Plot.svelte classes PlotFigure.astro's `show="centre"` relies on. */
 const CENTRE_CLASSES = ['band', 'tick', 'sectors', 'aggregates', 'ring-labels', 'marks'];
 
@@ -156,11 +171,75 @@ function homeFacts(doc) {
   return out;
 }
 
+/**
+ * The demo's pages against their samples and golden comments.
+ * @param {Map<string, Document>} docs built pages by address
+ * @returns {string[]}
+ */
+function demoFacts(docs) {
+  /** @type {string[]} */
+  const out = [];
+  /** @type {{ id: string, sample: string, golden: string, label: string, look: string }[]} */
+  const list = JSON.parse(readFileSync(DEMO_LIST, 'utf8'));
+  list.forEach((entry, i) => {
+    const address = i === 0 ? 'demo/' : `demo/${entry.id}/`;
+    const doc = docs.get(address);
+    if (!doc) {
+      out.push(`${address}: no demo page for ${entry.id}`);
+      return;
+    }
+    const block = doc.getElementById('prscope-report');
+    if (block?.getAttribute('type') !== 'application/json')
+      out.push(`${address}: no report data block`);
+    else {
+      const want = JSON.parse(readFileSync(join(WEB, 'samples', `${entry.sample}.json`), 'utf8'));
+      if (JSON.stringify(JSON.parse(block.textContent ?? '')) !== JSON.stringify(want))
+        out.push(`${address}: the embedded report is not ${entry.sample}.json`);
+    }
+    if (doc.querySelectorAll('script[type="application/json"]').length !== 1)
+      out.push(`${address}: not exactly one data block`);
+    const text = squash(doc.querySelector('main')?.textContent ?? '');
+    if (!text.includes('Sample data.') || !text.includes('fixture repositories'))
+      out.push(`${address}: no sample-data banner`);
+    if (!text.includes(squash(entry.look))) out.push(`${address}: no "what to look for" line`);
+    const links = [...doc.querySelectorAll('nav[aria-label="Samples"] a')];
+    const current = links.filter((a) => a.getAttribute('aria-current') === 'page');
+    if (links.length !== list.length) out.push(`${address}: ${links.length} sample links`);
+    if (current.length !== 1 || !current[0]?.getAttribute('href')?.endsWith(`/${address}`))
+      out.push(`${address}: the switcher does not mark this page`);
+    const golden = readFileSync(join(GOLDEN, entry.golden, 'comment.md'), 'utf8');
+    if (doc.querySelector('.comment-source pre')?.textContent !== golden)
+      out.push(`${address}: the comment source is not tests/golden/${entry.golden}/comment.md`);
+    const frame = doc.querySelector('.comment-frame');
+    if (!frame) out.push(`${address}: no rendered comment`);
+    for (const el of frame?.querySelectorAll('*') ?? []) {
+      if (!COMMENT_TAGS.has(el.localName)) out.push(`${address}: <${el.localName}> in the comment`);
+      for (const attr of el.getAttributeNames()) {
+        const value = el.getAttribute(attr) ?? '';
+        // A table column's alignment ("---:") is the only style the renderer writes; a link
+        // may only go to a fragment, a relative path or https.
+        const ok =
+          COMMENT_ATTRS.has(attr) ||
+          (attr === 'style' && /^text-align: (?:left|right|center)$/.test(value)) ||
+          // https, or no scheme at all and not protocol-relative (a fragment or a path).
+          (attr === 'href' &&
+            (/^https:\/\//.test(value) || !/^(?:[a-z][\w+.-]*:|\/\/)/i.test(value)));
+        if (!ok) out.push(`${address}: ${attr}="${value.slice(0, 40)}" in the comment`);
+      }
+    }
+    // The verdict line is bold in the Markdown: rendered, its words are text in the frame.
+    const verdict = golden.match(/\*\*(Potential change impact: [^*]+)\*\*/)?.[1];
+    if (verdict && !squash(frame?.textContent ?? '').includes(verdict))
+      out.push(`${address}: the rendered comment lost its verdict line`);
+  });
+  return out;
+}
+
 /** The site's Pages base (astro.config.mjs). */
 const BASE = '/PRScope/';
 /** Pages linked before they exist, each with the subchunk that builds it. Empty once C11
  *  is complete; C11.4 checks that it is. */
-export const PENDING = new Map([['demo/', 'C11.3']]);
+export const PENDING = new Map();
 
 /** A page's address (under the base) for a built file: "docs/cli/index.html" -> "docs/cli/". */
 const addressOf = (/** @type {string} */ rel) => rel.replace(/(^|\/)index\.html$/, '$1');
@@ -208,5 +287,6 @@ export function siteFacts(site) {
     if (rel !== '404.html') docs.set(addressOf(rel), doc);
   }
   out.push(...brokenLinks(docs));
+  out.push(...demoFacts(docs));
   return out;
 }

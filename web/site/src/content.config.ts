@@ -1,9 +1,11 @@
 // The site's documentation: Markdown files in src/content/docs, read at build time (glob
 // loader) against a typed schema. The pages render into DocsLayout.astro; nothing in them
 // runs in the browser.
+import { readFile } from 'node:fs/promises';
 import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { glob, type Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
+import demo from './data/demo.json';
 import { SECTIONS } from './lib/docs';
 
 const docs = defineCollection({
@@ -20,4 +22,28 @@ const docs = defineCollection({
   }),
 });
 
-export const collections = { docs };
+/** The demo's comments (C11.3): each sample's golden comment, tests/golden/<case>/comment.md,
+ *  exactly as the real renderer wrote it, rendered to HTML at build time by Astro's own
+ *  Markdown pipeline. `source` keeps the Markdown byte for byte for the page's source view. */
+const commentLoader: Loader = {
+  name: 'golden-comments',
+  async load({ config, renderMarkdown, store }) {
+    store.clear();
+    for (const entry of demo) {
+      const file = new URL(`../../tests/golden/${entry.golden}/comment.md`, config.root);
+      const source = await readFile(file, 'utf8');
+      store.set({
+        id: entry.golden,
+        data: { source },
+        rendered: await renderMarkdown(source, { fileURL: file }),
+      });
+    }
+  },
+};
+
+const comments = defineCollection({
+  loader: commentLoader,
+  schema: z.object({ source: z.string().min(1) }),
+});
+
+export const collections = { docs, comments };
