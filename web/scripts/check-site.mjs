@@ -1,4 +1,4 @@
-// Checks the built site in web/dist/site (run by `npm run build` after `astro build`). For
+// Checks the built site in web/dist/site (`npm run build:site` runs it after `astro build`). For
 // every page:
 // - the shell: lang, the OFL notice, the theme script in <head> before the body, the
 //   pre-release notice, and the skip link as the first focusable element;
@@ -6,7 +6,14 @@
 //   under its Pages base (HC6). Links to GitHub are anchors, never loaded;
 // - every local resource the page names exists;
 // - the JavaScript budget: the gzip size of every script the page loads, islands and their
-//   imports included (home 60 KB, demo pages 75 KB, other pages 20 KB; see BUDGETS).
+//   imports included (home 60 KB, demo pages 75 KB, other pages 20 KB; see BUDGETS);
+// - no absolute URL that would be requested at load: in the page (src, srcset, poster, data,
+//   <link href>, url()), its CSS (url(), @import) and its scripts (import, fetch and the
+//   other request APIs). A <meta> naming the social image and <a> links are not requests;
+// - every <img> has alt text and every <svg role="img"> an accessible name;
+// - React only on a demo page (the page that may hold a React island, C12.6);
+// - before the release (lib/release.ts): the release notice, and no real PRScope action pin
+//   in any install snippet, only the placeholder.
 // Page-specific facts (the home page's numbers against its sample) are checked by
 // site-facts.mjs, imported below. Usage: node scripts/check-site.mjs
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -18,6 +25,8 @@ import { siteFacts } from './site-facts.mjs';
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const SITE = join(WEB, 'dist', 'site');
 const BASE = '/PRScope/';
+/** The live address (astro.config.mjs `site` + `base`). */
+const SITE_URL = `https://asparagusd.github.io${BASE}`;
 /** gzip bytes of JavaScript per page: the C11 brief's "home page under 60 KB, documentation
  *  pages under 20 KB", measured as the bytes a browser transfers (GitHub Pages serves gzip). */
 const BUDGETS = { home: 60_000, demo: 75_000, other: 20_000 };
@@ -25,7 +34,15 @@ const BUDGETS = { home: 60_000, demo: 75_000, other: 20_000 };
  *  about 70 KB gzip. The same code as one offline file is held to its own budget
  *  (build-explorer.mjs); here the cap keeps the island from growing unnoticed. */
 const DEMO_PAGE = /^demo\/(?:[a-z0-9-]+\/)?index\.html$/;
-const PRE_RELEASE = 'Pre-release: not ready for use yet.';
+/** lib/release.ts PRE_RELEASE_NOTICE; the notice and the placeholder go together. */
+const PRE_RELEASE = 'PRScope is not released yet; the install steps below will work from v0.1.0.';
+const REAL_PIN = /asparagusD\/PRScope\/actions\/[a-z-]+@[0-9a-f]{40}/;
+/** React's runtime marks its elements with these symbols; any React build carries one. */
+const REACT = /Symbol\.for\(\s*["'`]react\.|react-dom|renderer-url="[^"]*react/;
+/** An absolute address a script would request: a static or dynamic import, or a request API
+ *  called with a literal absolute URL. */
+const SCRIPT_REQUEST =
+  /(?:\bimport\s*\(?|\bfrom)\s*["'`](?:https?:)?\/\/|\b(?:fetch|sendBeacon|EventSource|WebSocket|importScripts)\s*\(\s*["'`](?:https?:|wss?:)?\/\//;
 const OFL = 'Licensed under the SIL Open Font License, Version 1.1';
 
 /** @param {string} dir @returns {string[]} */
@@ -90,6 +107,11 @@ function checkPage(rel, html) {
   if (!/<script>\(function\(\)\{var r=document\.documentElement;/.test(head))
     out.push('the theme script is not in <head>');
   if (!html.includes(PRE_RELEASE)) out.push('no pre-release notice');
+  if (REAL_PIN.test(html)) out.push('a real PRScope action pin before the release');
+  // The social card (handoff X01): an absolute address for link previews, never loaded here.
+  const card = head.match(/<meta property="og:image" content="([^"]*)"/)?.[1] ?? '';
+  const cardFile = card.startsWith(SITE_URL) ? fileOf(BASE + card.slice(SITE_URL.length)) : null;
+  if (!cardFile || !existsSync(cardFile)) out.push(`no social image the site holds: ${card}`);
   const body = html.slice(html.indexOf('<body'));
   const firstFocusable = body.match(/<(a|button|input|select|textarea)\b[^>]*>/);
   if (!firstFocusable || !/class="skip-link"/.test(firstFocusable[0]))
@@ -98,7 +120,15 @@ function checkPage(rel, html) {
   // Resources: <script src>, <link href> (stylesheet, icon, preload), <img src>, url(...) in
   // inline styles. Anchors (<a href>) are links, not requests, and are not checked here.
   const resources = [
-    ...[...html.matchAll(/<(?:script|img|source|iframe)\b[^>]*\bsrc="([^"]*)"/g)].map((m) => m[1]),
+    ...[
+      ...html.matchAll(
+        /<(?:script|img|source|iframe|video|audio|track|embed)\b[^>]*\bsrc="([^"]*)"/g,
+      ),
+    ].map((m) => m[1]),
+    ...[...html.matchAll(/\b(?:srcset|imagesrcset)="([^"]*)"/g)].flatMap((m) =>
+      (m[1] ?? '').split(',').map((part) => part.trim().split(/\s+/)[0]),
+    ),
+    ...[...html.matchAll(/<(?:video|object)\b[^>]*\b(?:poster|data)="([^"]*)"/g)].map((m) => m[1]),
     ...[...html.matchAll(/<link\b([^>]*)>/g)]
       .filter((m) => !/\brel="canonical"/.test(m[1] ?? ''))
       .map((m) => (m[1] ?? '').match(/\bhref="([^"]*)"/)?.[1]),
@@ -112,6 +142,21 @@ function checkPage(rel, html) {
     if (file === null) out.push(`a resource outside the site: ${url}`);
     else if (!existsSync(file)) out.push(`a missing resource: ${url}`);
   }
+
+  for (const img of html.matchAll(/<img\b[^>]*>/g))
+    if (!/\balt="/.test(img[0])) out.push(`an image without alt text: ${img[0].slice(0, 60)}`);
+  for (const svg of html.matchAll(/<svg\b([^>]*\brole="img"[^>]*)>([\s\S]{0,400})/g)) {
+    const named = /\baria-label(?:ledby)?="[^"]+"/.test(svg[1] ?? '');
+    if (!named && !/^\s*<title\b/.test(svg[2] ?? ''))
+      out.push(`an image (svg) without a name: ${svg[0].slice(0, 60)}`);
+  }
+  const scripts = [...scriptsOf(html)].map((f) => readFileSync(f, 'utf8'));
+  for (const code of [html, ...scripts]) {
+    const request = code.match(SCRIPT_REQUEST);
+    if (request) out.push(`a script requests an absolute URL: ${request[0].slice(0, 60)}`);
+  }
+  if (!DEMO_PAGE.test(rel) && [html, ...scripts].some((code) => REACT.test(code)))
+    out.push('React on a page that holds no demo island');
 
   const bytes = jsBytes(html);
   const budget =
@@ -137,10 +182,16 @@ for (const path of pages) {
 }
 // Every outside stylesheet or font would also show in the CSS files.
 for (const css of files(SITE).filter((f) => f.endsWith('.css'))) {
-  for (const m of readFileSync(css, 'utf8').matchAll(/url\(\s*['"]?([^'")]+)/g)) {
+  const text = readFileSync(css, 'utf8');
+  for (const m of text.matchAll(/(?:url\(|@import)\s*['"]?([^'")\s;]+)/g)) {
     const url = m[1] ?? '';
     if (/^(?:https?:)?\/\//.test(url)) problems.push(`${relative(SITE, css)}: outside url ${url}`);
   }
+}
+// The same scan over every script file the build wrote, whether or not a page loads it.
+for (const js of files(SITE).filter((f) => f.endsWith('.js'))) {
+  const request = readFileSync(js, 'utf8').match(SCRIPT_REQUEST);
+  if (request) problems.push(`${relative(SITE, js)}: requests ${request[0].slice(0, 60)}`);
 }
 problems.push(...siteFacts(SITE));
 

@@ -725,5 +725,9 @@
   "web/site/src/data/demo.json": "The demo's five samples: address, sample, golden case, label and one 'what to look for' line (read by the site and by test_demo_samples.py)",
   "web/site/src/data/demo.test.ts": "The demo samples: the five the brief names, look lines state only numbers from their report, embedded JSON is safe and reads back the same",
   "web/site/src/data/demo.ts": "The demo's samples read through the explorer's contract: switcher meta, the embedded data block (escaped JSON) and the numbers a look line may state",
-  "web/site/src/pages/demo/[...sample].astro": "The demo page per sample (S03): banner, sample switcher (links), look line, the explorer island full-bleed, and the golden comment rendered at build time with its source"
+  "web/site/src/pages/demo/[...sample].astro": "The demo page per sample (S03): banner, sample switcher (links), look line, the explorer island full-bleed, and the golden comment rendered at build time with its source",
+  ".github/workflows/pages.yml": "Builds and checks the site on every pull request and push to main (build:site); only a push to main uploads it and deploys to GitHub Pages (pages: write, id-token: write, github-pages environment), official Pages actions pinned by SHA",
+  "web/site/src/lib/release.ts": "The site's one release switch (PRE_RELEASE): the pre-release notice on every page and the placeholder in place of PRScope's action pins in install snippets; C13.7 turns it off",
+  "web/site/src/lib/release.test.ts": "The release switch: the notice's words, and every PRScope action pin in examples/ shown as the placeholder before the release and unchanged after",
+  "web/site/public/social-image.png": "The social card (handoff X01, 1280 x 640), named by every page's og:image"
 }

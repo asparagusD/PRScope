@@ -4,7 +4,15 @@
 // error, CSP violation, sideways scroll, or request outside the harness's own server.
 // Usage: node scripts/shots.mjs [--only <page>]
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,23 +48,37 @@ const DEMO_PAGES = JSON.parse(
 ).map((/** @type {{ id: string }} */ s, /** @type {number} */ i) =>
   i === 0 ? '/demo/' : `/demo/${s.id}/`,
 );
-/** Site pages by shot name: the address under the base. */
-const SITE_PAGES = {
-  home: '/',
-  demo: '/demo/',
-  'not-found': '/404.html',
-  docs: '/docs/',
-  'docs-quick-start': '/docs/quick-start/',
-  'docs-fork-safe-setup': '/docs/fork-safe-setup/',
-  'docs-how-it-works': '/docs/how-it-works/',
-  'docs-reading-the-report': '/docs/reading-the-report/',
-  'docs-import-resolution': '/docs/import-resolution/',
-  'docs-impact-score': '/docs/impact-score/',
-  'docs-limitations': '/docs/limitations/',
-  'docs-configuration': '/docs/configuration/',
-  'docs-security': '/docs/security/',
-  'docs-cli': '/docs/cli/',
-};
+/**
+ * Every page of the built site, by shot name: the address under the base. Read from the build
+ * itself (C11.4), so a new page is shot without a list to keep: "index.html" is home,
+ * "404.html" not-found, "docs/cli/index.html" docs-cli, "demo/hub-change/index.html"
+ * demo-hub-change.
+ * @returns {Record<string, string>}
+ */
+function sitePages() {
+  /** @param {string} dir @returns {string[]} */
+  const walk = (dir) =>
+    readdirSync(dir, { withFileTypes: true })
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
+  /** @type {Record<string, string>} */
+  const pages = {};
+  for (const file of walk(SITE).filter((f) => f.endsWith('.html'))) {
+    const rel = file
+      .slice(SITE.length + 1)
+      .split(sep)
+      .join('/');
+    const path = rel === '404.html' ? '/404.html' : `/${rel.replace(/index\.html$/, '')}`;
+    const name =
+      rel === 'index.html'
+        ? 'home'
+        : rel === '404.html'
+          ? 'not-found'
+          : rel.replace(/\/index\.html$/, '').replace(/\//g, '-');
+    pages[name] = path;
+  }
+  return pages;
+}
 
 const at = process.argv.indexOf('--only');
 const only = at >= 0 ? (process.argv[at + 1] ?? null) : null;
@@ -353,7 +375,7 @@ async function siteShots(browser) {
           reducedMotion: 'reduce',
           serviceWorkers: 'block',
         });
-        for (const [id, path] of Object.entries(SITE_PAGES)) {
+        for (const [id, path] of Object.entries(sitePages())) {
           const name = `site-${id}-${theme}-${width}`;
           shots.push(await sitePage(context, origin, path, name));
         }
@@ -366,7 +388,7 @@ async function siteShots(browser) {
       javaScriptEnabled: false,
       reducedMotion: 'reduce',
     });
-    for (const [id, path] of Object.entries(SITE_PAGES)) {
+    for (const [id, path] of Object.entries(sitePages())) {
       const name = `site-${id}-nojs-1440`;
       shots.push(await sitePage(off, origin, path, name));
       const page = await off.newPage();

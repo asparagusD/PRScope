@@ -7,7 +7,7 @@ section: Getting started
 
 PRScope is two GitHub Actions workflows. The first reads each pull request and writes a report; the second posts it as one comment and keeps it up to date. Both run on GitHub's own runners with the workflow's own token. There is nothing to sign up for and no secret to add.
 
-> **Note:** PRScope is a pre-release. The actions and their inputs will change before v0.1.0, and the examples below are pinned to a pre-release commit.
+> **Note:** PRScope is not released yet. Until v0.1.0, each action's pin below shows a placeholder, `<v0.1.0-commit-sha>`, that the release replaces with its full commit SHA.
 
 ## 1. Copy the two workflows
 
@@ -31,7 +31,7 @@ The comment says, for the pull request's head commit:
 - a potential change impact from 0 to 100, with every factor that makes it up;
 - what the analysis could not see.
 
-The [demo](../../demo/) shows the explorer, one HTML file that draws the same report as a plot. Newer versions of the analyze action upload it with each run and the comment links it; the pre-release the examples are pinned to does not upload it yet.
+The [demo](../../demo/) shows the explorer, one HTML file that draws the same report as a plot. From v0.1.0 the analyze action uploads it with each run and the comment links it.
 
 ## 3. If the comment looks wrong
 

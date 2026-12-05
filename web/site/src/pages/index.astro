@@ -5,17 +5,23 @@
 // Islands: the shell's theme switch, and Copy on each snippet (client:visible). The plots
 // are rendered at build time and ship no JavaScript. No scroll effects here: the page is
 // complete as it stands (the scroll narrative is cut, PROGRESS "Cuts", C8 close).
-import analyzeFile from '../../../../examples/fork-safe/prscope-analyze.yml?raw';
-import publishFile from '../../../../examples/fork-safe/prscope-publish.yml?raw';
-import simpleFile from '../../../../examples/simple/prscope.yml?raw';
+import analyzeRaw from '../../../../examples/fork-safe/prscope-analyze.yml?raw';
+import publishRaw from '../../../../examples/fork-safe/prscope-publish.yml?raw';
+import simpleRaw from '../../../../examples/simple/prscope.yml?raw';
 import CautionsBox from '$web/ui/CautionsBox.svelte';
 import CodeBlock from '../components/CodeBlock.astro';
 import PlotFigure from '../components/PlotFigure.astro';
 import { home } from '../data/home';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { href, repositoryFile } from '../lib/paths';
+import { installSnippet } from '../lib/release';
 import { hopCounts, hopWord, splitPath } from '../lib/words';
 
+/** The install files as the site shows them: before the release, the action pins are the
+ *  placeholder the release fills (lib/release.ts). */
+const analyzeFile = installSnippet(analyzeRaw);
+const publishFile = installSnippet(publishRaw);
+const simpleFile = installSnippet(simpleRaw);
 const { plots, changedPython, reached, legs, selected } = home;
 const plotProps = { changedCount: changedPython, notAnalysed: home.notAnalysed };
 /** The hero snippet: the analyze workflow from `jobs:` to its end. */

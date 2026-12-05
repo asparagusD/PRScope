@@ -243,6 +243,11 @@
       "purpose": "Dogfood analyze (pull_request): PRScope's analyze action pinned by SHA, read-only token; runs PRScope on its own PRs without running their code (ADR-0033)"
     },
     {
+      "id": ".github/workflows/pages.yml",
+      "layer": "actions",
+      "purpose": "Builds and checks the site on every pull request and push to main (build:site); only a push to main uploads it and deploys to GitHub Pages (pages: write, id-token: write, github-pages environment), official Pages actions pinned by SHA"
+    },
+    {
       "id": ".gitignore",
       "layer": "meta",
       "purpose": "Git ignore rules: Python and Node build output, env files, editor/OS files, local-only third-party skill files and tool state"
@@ -5082,6 +5087,11 @@
       "purpose": "The site's favicon: the PRScope mark in the Day and Night ink colours, switched by prefers-color-scheme"
     },
     {
+      "id": "web/site/public/social-image.png",
+      "layer": "web",
+      "purpose": "The social card (handoff X01, 1280 x 640), named by every page's og:image"
+    },
+    {
       "id": "web/site/src/components/CodeBlock.astro",
       "layer": "web",
       "purpose": "A workflow file on the site: name, the Copy island (copies the whole file), and its lines with real line numbers through CodeLine; scrolls sideways on its own"
@@ -5317,6 +5327,22 @@
       "id": "web/site/src/lib/paths.ts",
       "layer": "web",
       "purpose": "Site links under the GitHub Pages base (href), and the repository URL the site links to"
+    },
+    {
+      "id": "web/site/src/lib/release.test.ts",
+      "layer": "web",
+      "purpose": "The release switch: the notice's words, and every PRScope action pin in examples/ shown as the placeholder before the release and unchanged after",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/site/src/lib/release.ts",
+      "layer": "web",
+      "purpose": "The site's one release switch (PRE_RELEASE): the pre-release notice on every page and the placeholder in place of PRScope's action pins in install snippets; C13.7 turns it off"
     },
     {
       "id": "web/site/src/lib/section.ts",
@@ -12590,6 +12616,11 @@
       "kind": "js"
     },
     {
+      "from": "web/site/src/components/docs/WorkflowFigure.astro",
+      "to": "web/site/src/lib/release.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/site/src/content.config.ts",
       "to": "web/site/src/data/demo.json",
       "kind": "js"
@@ -12761,6 +12792,11 @@
     },
     {
       "from": "web/site/src/layouts/SiteLayout.astro",
+      "to": "web/site/src/lib/release.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/SiteLayout.astro",
       "to": "web/site/src/lib/section.ts",
       "kind": "js"
     },
@@ -12777,6 +12813,11 @@
     {
       "from": "web/site/src/layouts/SiteLayout.astro",
       "to": "web/src/styles/base.css",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/lib/release.test.ts",
+      "to": "web/site/src/lib/release.ts",
       "kind": "js"
     },
     {
@@ -12962,6 +13003,11 @@
     {
       "from": "web/site/src/pages/index.astro",
       "to": "web/site/src/lib/paths.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "web/site/src/lib/release.ts",
       "kind": "js"
     },
     {
