@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { layoutPlot, type Layout, type PlotInput } from '$web/plot/layout';
+import { aggregateName } from '$web/plot/names';
 import { parseReport } from './data/read';
 import { buildView } from './data/view';
 
@@ -79,6 +80,13 @@ describe('the hub fixture (ADR-0014: 900 direct dependents)', () => {
     expect(layout.marks.length).toBeLessThanOrEqual(300);
     expect(layout.aggregates.every((a) => a.ring === 1 && a.weakest === 'confirmed')).toBe(true);
     expect(layout.rings.map((band) => band.label)).toEqual(['1']);
+  });
+
+  it('names each aggregate by package, count and weakest basis (the ADR-0014 legibility gate)', () => {
+    const layout = layoutPlot(input, { size: 720 });
+    const names = layout.aggregates.map((a) => aggregateName(a, '1'));
+    expect(names).toContain('pkg3, 1 hop: 75 modules, 75 confirmed; weakest confirmed');
+    expect(new Set(names).size).toBe(12);
   });
 
   it('gives ring 1 the whole plot, and shows each overfull package as one counted aggregate', () => {

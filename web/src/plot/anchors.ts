@@ -11,6 +11,10 @@ export interface Line {
   readonly x2: number;
   readonly y2: number;
 }
+export interface Point {
+  readonly x: number;
+  readonly y: number;
+}
 export interface Rect {
   readonly x: number;
   readonly y: number;
@@ -28,13 +32,21 @@ export interface SectorLabel {
 export interface PlotAnchors {
   /** Double neatline: 1.5 px outer at inset 0.75, 0.75 px inner at inset 7 (handoff §1). */
   readonly frame: { readonly outer: Rect; readonly inner: Rect };
-  readonly ringLabels: readonly { readonly ring: number; readonly x: number; readonly y: number }[];
+  /** Ring labels, each with the box its focus ring is drawn around. */
+  readonly ringLabels: readonly {
+    readonly ring: number;
+    readonly x: number;
+    readonly y: number;
+    readonly box: Rect;
+  }[];
   /** Short ticks outside the outer ring at every sector boundary. */
   readonly ticks: readonly Line[];
   /** Sector labels that fit; a label that would collide is left to the list. */
   readonly sectorLabels: readonly SectorLabel[];
   /** One radial bar per aggregate, its length linear in the count (E09). */
-  readonly bars: readonly (Line & { readonly key: string })[];
+  readonly bars: readonly (Line & { readonly key: string; readonly mid: Point })[];
+  /** Where an aggregate's focus and selection rings are drawn, by aggregate key. */
+  readonly aggregateFocus: readonly (Point & { readonly key: string })[];
   /** The not-analysed place in the bottom-right corner: a hatched swatch and its words. */
   readonly notAnalysed: {
     readonly swatch: Rect;
@@ -106,11 +118,12 @@ export function anchorsFor(layout: Layout): PlotAnchors {
       height: size - 2 * FRAME_INNER,
     },
   };
-  const ringLabels = layout.rings.map((band) => ({
-    ring: band.ring,
-    x: centre,
-    y: centre - Math.floor((band.inner + band.outer) / 2),
-  }));
+  const ringLabels = layout.rings.map((band) => {
+    const y = centre - Math.floor((band.inner + band.outer) / 2);
+    const half = Math.ceil(((RING_TEXT_CHARS + String(band.count).length) * RING_ADVANCE) / 2);
+    const box = { x: centre - half, y: y - LINE_HEIGHT / 2, width: 2 * half, height: LINE_HEIGHT };
+    return { ring: band.ring, x: centre, y, box };
+  });
 
   const boundaries = layout.sectors.flatMap((s, i) => (i === 0 ? [s.start, s.end] : [s.end]));
   const ticks = boundaries.map((units) => {
@@ -133,16 +146,12 @@ export function anchorsFor(layout: Layout): PlotAnchors {
     right: swatch.x + SWATCH_W,
     bottom: placeText.y + LINE_HEIGHT / 2,
   };
-  const ringBoxes = layout.rings.map((band, k) => {
-    const at = ringLabels[k] as { x: number; y: number };
-    const half = Math.ceil(((RING_TEXT_CHARS + String(band.count).length) * RING_ADVANCE) / 2);
-    return {
-      left: at.x - half,
-      top: at.y - LINE_HEIGHT / 2,
-      right: at.x + half,
-      bottom: at.y + LINE_HEIGHT / 2,
-    };
-  });
+  const ringBoxes: Box[] = ringLabels.map(({ box }) => ({
+    left: box.x,
+    top: box.y,
+    right: box.x + box.width,
+    bottom: box.y + box.height,
+  }));
   const markBoxes: Box[] = layout.marks.map((m) => ({
     left: m.x - MARK_HALF,
     top: m.y - MARK_HALF,
@@ -199,7 +208,15 @@ export function anchorsFor(layout: Layout): PlotAnchors {
       const mid = (a.start + a.end) / 2;
       const from = point(centre, a.inner + BAR_PAD, mid);
       const to = point(centre, a.inner + BAR_PAD + length, mid);
-      return { key: barKey(a), x1: from.x, y1: from.y, x2: to.x, y2: to.y };
+      const centreOfBar = point(centre, a.inner + BAR_PAD + Math.floor(length / 2), mid);
+      return {
+        key: barKey(a),
+        x1: from.x,
+        y1: from.y,
+        x2: to.x,
+        y2: to.y,
+        mid: { x: centreOfBar.x, y: centreOfBar.y },
+      };
     });
 
   const changedMarks = layout.marks.filter((m) => m.ring === 0).length;
@@ -226,6 +243,10 @@ export function anchorsFor(layout: Layout): PlotAnchors {
     ticks,
     sectorLabels,
     bars,
+    aggregateFocus: layout.aggregates.map((a) => {
+      const bar = bars.find((b) => b.key === barKey(a));
+      return { key: barKey(a), ...(bar ? bar.mid : { x: a.x, y: a.y }) };
+    }),
     notAnalysed: { swatch, text: placeText },
     caption,
   };

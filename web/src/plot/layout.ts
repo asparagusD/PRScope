@@ -76,6 +76,8 @@ export interface Mark {
   readonly x: number;
   readonly y: number;
   readonly label: Label | null;
+  /** Direction from the centre in turn units (0 at north, clockwise): the keyboard's order. */
+  readonly bearing: number;
 }
 export interface Aggregate {
   readonly ring: number;
@@ -87,6 +89,8 @@ export interface Aggregate {
   readonly byBasis: Readonly<Record<Basis, number>>;
   /** The weakest member basis: an aggregate never upgrades a claim (ADR-0014). */
   readonly weakest: Basis | null;
+  /** Direction of the aggregate's centre in turn units; 0 for the change at the centre. */
+  readonly bearing: number;
   /** Holds members farther than the ring's number (the merged final ring). */
   readonly farther: boolean;
   readonly x: number;
@@ -309,6 +313,7 @@ function aggregateOf(
     changed: items.filter((i) => i.changed).length,
     byBasis,
     weakest: present.at(-1) ?? null,
+    bearing: ring === 0 ? 0 : (geometry.start + geometry.end) / 2,
     farther: items.some((i) => i.hops > ring && ring > 0),
     x,
     y,
@@ -495,7 +500,8 @@ export function layoutPlot(input: PlotInput, options: LayoutOptions): Layout {
     }
     segment.items.forEach((item, i) => {
       const p = segment.points?.[i] as Point;
-      directions.set(item.path, segment.ring === 0 && segment.items.length === 1 ? 0 : p.units);
+      const bearing = segment.ring === 0 && segment.items.length === 1 ? 0 : p.units;
+      directions.set(item.path, bearing);
       const { path, kind, changed: isChanged, hops, ring, basis, status, sector } = item;
       marks.push({
         path,
@@ -509,6 +515,7 @@ export function layoutPlot(input: PlotInput, options: LayoutOptions): Layout {
         x: p.x,
         y: p.y,
         label: null,
+        bearing,
       });
     });
   }

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { render } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { anchorsFor } from '$web/plot/anchors';
 import { layoutPlot, type Layout } from '$web/plot/layout';
@@ -31,6 +32,108 @@ describe('Plot in the browser', () => {
     await rerender(props(fewer));
     expect(container.querySelector('[data-path="src/users.py"]')).toBe(before);
     expect(container.querySelectorAll('g.mark')).toHaveLength(fewer.marks.length);
+  });
+});
+
+describe('the keyboard path on fan-in (the plot is one tab stop)', () => {
+  const layout = () => layoutPlot(viewOf('fan-in.json'), { size: 720, includeTests: true });
+  const focused = () => document.activeElement?.getAttribute('data-stop') ?? null;
+
+  it('has exactly one stop in the tab order', () => {
+    const { container } = render(Plot, props(layout()));
+    expect(container.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
+    expect(container.querySelector('[tabindex="0"]')?.getAttribute('data-stop')).toBe(
+      'm:src/auth.py',
+    );
+  });
+
+  it.each([
+    [['Tab'], 'm:src/auth.py'],
+    [['Tab', 'ArrowUp'], 'r:1'],
+    [['Tab', 'ArrowUp', 'ArrowRight'], 'm:src/admin.py'],
+    [['Tab', 'ArrowUp', 'ArrowRight', 'ArrowRight'], 'm:src/payments.py'],
+    [['Tab', 'ArrowUp', 'ArrowRight', 'ArrowRight', 'ArrowUp'], 'm:src/main.py'],
+    [['Tab', 'ArrowUp', 'ArrowRight', 'ArrowRight', 'ArrowUp', 'ArrowDown'], 'm:src/payments.py'],
+    [['Tab', 'ArrowUp', 'ArrowLeft'], 'm:tests/test_auth.py'],
+    [['Tab', 'ArrowUp', 'ArrowRight', 'Home'], 'm:src/auth.py'],
+  ])('%j focuses %s', async (keys, stop) => {
+    const user = userEvent.setup();
+    render(Plot, props(layout()));
+    for (const key of keys) await user.keyboard(key === 'Tab' ? '{Tab}' : `{${key}}`);
+    expect(focused()).toBe(stop);
+  });
+
+  it('selects with Enter, keeps focus and selection apart, and clears with Escape', async () => {
+    const user = userEvent.setup();
+    const { container } = render(Plot, props(layout()));
+    await user.keyboard('{Tab}{ArrowUp}{ArrowRight}{Enter}');
+    const admin = container.querySelector('[data-stop="m:src/admin.py"]');
+    expect(admin?.getAttribute('aria-pressed')).toBe('true');
+    await user.keyboard('{ArrowRight}');
+    expect(focused()).toBe('m:src/payments.py');
+    expect(admin?.getAttribute('aria-pressed')).toBe('true');
+    expect(
+      container.querySelector('[data-stop="m:src/payments.py"]')?.getAttribute('aria-pressed'),
+    ).toBe('false');
+    await user.keyboard('{Escape}');
+    expect(admin?.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('emphasises a ring from its label, and Enter pins it until Escape', async () => {
+    const user = userEvent.setup();
+    const { container } = render(Plot, props(layout()));
+    const svg = container.querySelector('svg.plot');
+    await user.keyboard('{Tab}{ArrowUp}');
+    expect(svg?.getAttribute('data-emphasis')).toBe('1');
+    await user.keyboard('{Enter}{ArrowRight}');
+    expect(svg?.getAttribute('data-emphasis')).toBe('1');
+    expect(container.querySelector('[data-stop="r:1"]')?.getAttribute('aria-pressed')).toBe('true');
+    await user.keyboard('{Escape}');
+    expect(svg?.getAttribute('data-emphasis')).toBeNull();
+  });
+
+  it('selects with a click, and moves the roving focus there', async () => {
+    const user = userEvent.setup();
+    const { container } = render(Plot, props(layout()));
+    const users = container.querySelector('[data-stop="m:src/users.py"]') as Element;
+    await user.click(users);
+    expect(users.getAttribute('aria-pressed')).toBe('true');
+    expect(users.getAttribute('tabindex')).toBe('0');
+  });
+});
+
+describe('accessible names and the summary', () => {
+  it('names every stop, and describes the plot in words', () => {
+    const { container } = render(
+      Plot,
+      props(layoutPlot(viewOf('fan-in.json'), { size: 720, includeTests: true })),
+    );
+    const name = (stop: string) =>
+      container.querySelector(`[data-stop="${stop}"]`)?.getAttribute('aria-label');
+    expect(name('m:src/users.py')).toBe('src/users.py, source module, 1 hop, confirmed');
+    expect(name('m:tests/test_users.py')).toBe(
+      'tests/test_users.py, test module, 2 hops, confirmed',
+    );
+    expect(name('m:src/auth.py')).toBe('src/auth.py, source module, changed in this pull request');
+    expect(name('r:2')).toBe('Ring 2 hops: 3 modules');
+    for (const stop of container.querySelectorAll('[data-stop]'))
+      expect(stop.getAttribute('aria-label')).toBeTruthy();
+    const svg = container.querySelector('svg.plot');
+    const desc = container.querySelector(`#${svg?.getAttribute('aria-describedby')}`);
+    expect(desc?.textContent).toBe(
+      'The change, 1 changed file, is at the centre. 7 files sit on 2 rings by hops: 4 at 1 hop, 3 at 2 hops: 4 potentially affected modules and 3 related tests.',
+    );
+  });
+
+  it('names an aggregate by its place, count and weakest basis', () => {
+    const { container } = render(
+      Plot,
+      props(layoutPlot(viewOf('large-synthetic-2000.json'), { size: 720 })),
+    );
+    const aggregate = container.querySelector('[data-stop^="a:4:"]');
+    expect(aggregate?.getAttribute('aria-label')).toMatch(
+      /^pkg\d+, 4 hops: \d+ modules?, \d+ confirmed; weakest confirmed$/,
+    );
   });
 });
 

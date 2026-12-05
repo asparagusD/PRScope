@@ -32,7 +32,7 @@ describe('the plot on the server', () => {
 
   it('draws one mark per placed module, keyed by path, and every ring label', () => {
     const { layout, body } = plotOf('fan-in.json');
-    expect(body.match(/<g class="mark" data-path=/g)).toHaveLength(layout.marks.length);
+    expect(body.match(/ data-path="/g)).toHaveLength(layout.marks.length);
     const text = body.replace(/<!--[\s\S]*?-->/g, '');
     for (const band of layout.rings) {
       expect(text).toContain(`${band.label} ${band.label === '1' ? 'hop' : 'hops'} ${band.count}`);

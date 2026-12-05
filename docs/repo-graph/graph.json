@@ -4943,6 +4943,7 @@
       "purpose": "The plot in jsdom keeps mark elements across a filter (keyed by path); anchors stay inside the sheet on real samples",
       "modules": [
         "@testing-library/svelte",
+        "@testing-library/user-event",
         "node:fs",
         "node:path",
         "node:url",
@@ -5006,7 +5007,18 @@
     {
       "id": "web/src/plot/Plot.svelte",
       "layer": "web",
-      "purpose": "The Soundings plot in SVG: ring tints and rules, sector labels, aggregate bars, node marks and labels, ring labels, the not-analysed place and the neatline; draws layout data only and renders on the server"
+      "purpose": "The Soundings plot in SVG: ring tints and rules, sector labels, aggregate bars, node marks and labels, ring labels, the not-analysed place and the neatline; draws layout data only and renders on the server",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/plot/PlotTooltip.svelte",
+      "layer": "web",
+      "purpose": "One tooltip for the whole plot, anchored to the hovered or keyboard-focused stop: full path, hops and basis, as text",
+      "modules": [
+        "svelte"
+      ]
     },
     {
       "id": "web/src/plot/README.md",
@@ -5017,6 +5029,19 @@
       "id": "web/src/plot/anchors.ts",
       "layer": "web",
       "purpose": "Drawing anchors for the plot as data: double neatline, ring labels in the north gap, sector ticks and labels (dropped on collision), aggregate bars as linear counts, the not-analysed place, the centre caption"
+    },
+    {
+      "id": "web/src/plot/keyboard.test.ts",
+      "layer": "web",
+      "purpose": "The keyboard model as a table of from-stop, key and focused stop on a hand-built plot",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/plot/keyboard.ts",
+      "layer": "web",
+      "purpose": "The plot's keyboard model, pure: stops by ring and bearing, a ring's label first; Left and Right along a ring, Up and Down to the nearest bearing, Home to the change"
     },
     {
       "id": "web/src/plot/layout.test.ts",
@@ -5031,6 +5056,19 @@
       "id": "web/src/plot/layout.ts",
       "layer": "web",
       "purpose": "The radial plot layout: positions, sub-rings, aggregates, labels and course-line legs as data, from the plotted modules and a size (ADR-0014)"
+    },
+    {
+      "id": "web/src/plot/names.test.ts",
+      "layer": "web",
+      "purpose": "Accessible names and the summary: hops, basis, the change, aggregates, merged rings, tests apart, no verdict words",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/plot/names.ts",
+      "layer": "web",
+      "purpose": "Accessible names for marks, aggregates and rings, and the plot's text summary, in honest-impact words (related tests counted apart)"
     },
     {
       "id": "web/src/plot/plot-boundary.test.ts",
@@ -11351,6 +11389,11 @@
       "kind": "js"
     },
     {
+      "from": "web/src/explorer/layout.test.ts",
+      "to": "web/src/plot/names.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/explorer/main.ts",
       "to": "web/src/explorer/App.svelte",
       "kind": "js"
@@ -11477,12 +11520,27 @@
     },
     {
       "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/plot/PlotTooltip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
       "to": "web/src/plot/anchors.ts",
       "kind": "js"
     },
     {
       "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/plot/keyboard.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
       "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/plot/names.ts",
       "kind": "js"
     },
     {
@@ -11502,6 +11560,21 @@
     },
     {
       "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/ui/position.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/PlotTooltip.svelte",
+      "to": "web/src/ui/position.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/PlotTooltip.svelte",
       "to": "web/src/ui/text.ts",
       "kind": "js"
     },
@@ -11512,6 +11585,16 @@
     },
     {
       "from": "web/src/plot/anchors.ts",
+      "to": "web/src/plot/trig.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/keyboard.test.ts",
+      "to": "web/src/plot/keyboard.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/keyboard.ts",
       "to": "web/src/plot/trig.ts",
       "kind": "js"
     },
@@ -11543,6 +11626,21 @@
     {
       "from": "web/src/plot/layout.ts",
       "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/names.test.ts",
+      "to": "web/src/plot/names.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/names.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/names.ts",
+      "to": "web/src/ui/text.ts",
       "kind": "js"
     },
     {
