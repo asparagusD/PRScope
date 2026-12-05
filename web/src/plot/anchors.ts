@@ -1,0 +1,260 @@
+// Where Plot.svelte draws everything that is not a mark: the double neatline, ring labels in
+// the north gap, sector ticks and labels in the margin, aggregate bars, the not-analysed place
+// and the centre caption. Pure and deterministic like the layout; the component only draws
+// these numbers (handoff §1 "Node and ring geometry", E01, E09).
+import type { Aggregate, Layout, Sector } from './layout';
+import { sinCosTurn } from './trig';
+
+export interface Line {
+  readonly x1: number;
+  readonly y1: number;
+  readonly x2: number;
+  readonly y2: number;
+}
+export interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+export interface Rect {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+export interface SectorLabel {
+  readonly key: string;
+  readonly text: string;
+  readonly changed: number;
+  readonly x: number;
+  readonly y: number;
+  readonly anchor: 'start' | 'middle' | 'end';
+}
+export interface PlotAnchors {
+  /** Double neatline: 1.5 px outer at inset 0.75, 0.75 px inner at inset 7 (handoff §1). */
+  readonly frame: { readonly outer: Rect; readonly inner: Rect };
+  /** Ring labels, each with the box its focus ring is drawn around. */
+  readonly ringLabels: readonly {
+    readonly ring: number;
+    readonly x: number;
+    readonly y: number;
+    readonly box: Rect;
+  }[];
+  /** Short ticks outside the outer ring at every sector boundary. */
+  readonly ticks: readonly Line[];
+  /** Sector labels that fit; a label that would collide is left to the list. */
+  readonly sectorLabels: readonly SectorLabel[];
+  /** One radial bar per aggregate, its length linear in the count (E09). */
+  readonly bars: readonly (Line & { readonly key: string; readonly mid: Point })[];
+  /** Where an aggregate's focus and selection rings are drawn, by aggregate key. */
+  readonly aggregateFocus: readonly (Point & { readonly key: string })[];
+  /** The not-analysed place in the bottom-right corner: a hatched swatch and its words. */
+  readonly notAnalysed: {
+    readonly swatch: Rect;
+    readonly text: { readonly x: number; readonly y: number };
+  };
+  /** The "n changed" caption at the centre, when the change is more than one mark. */
+  readonly caption: { readonly x: number; readonly y: number } | null;
+}
+
+const FRAME_OUTER = 0.75;
+const FRAME_INNER = 7;
+const TICK_FROM = 4;
+const TICK_TO = 10;
+const SECTOR_LABEL_GAP = 18;
+const LETTER_ADVANCE = 6.5; // Plex Sans Condensed at 12 px, per code point, generously
+const LINE_HEIGHT = 16;
+const FRAME_PAD = 4;
+const BAR_PAD = 4;
+const CAPTION_BELOW = 18;
+const CAPTION_HALF_WIDTH = 28; // "changed" or a four-digit count at 12 px
+const MARK_HALF = 6;
+const PLACE_TEXT_WIDTH = 96; // "Not analysed 2000"
+const RING_TEXT_CHARS = 8; // "8+ hops " before the count
+const RING_ADVANCE = 7;
+
+interface Box {
+  readonly left: number;
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+}
+
+const apart = (a: Box, b: Box): boolean =>
+  a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+const PLACE_INSET = 20;
+const SWATCH_W = 22;
+const SWATCH_H = 10;
+const SWATCH_GAP = 6;
+const SIDE = 0.25; // |sin| below this reads as top or bottom: centre the label
+
+const point = (centre: number, r: number, units: number) => {
+  const [s, c] = sinCosTurn(units);
+  return { x: centre + Math.round(r * s), y: centre - Math.round(r * c), s };
+};
+
+/** The words a sector label shows: the name (or "top level") and its module count. */
+export function sectorText(sector: Pick<Sector, 'name' | 'modules'>): string {
+  return `${sector.name === '' ? 'top level' : sector.name} ${sector.modules}`;
+}
+
+function barKey(a: Pick<Aggregate, 'ring' | 'sector'>): string {
+  return `${a.ring}:${a.sector}`;
+}
+
+export function anchorsFor(layout: Layout): PlotAnchors {
+  const { size, centre } = layout;
+  const rH = layout.rings.at(-1)?.outer ?? layout.r0;
+  const frame = {
+    outer: {
+      x: FRAME_OUTER,
+      y: FRAME_OUTER,
+      width: size - 2 * FRAME_OUTER,
+      height: size - 2 * FRAME_OUTER,
+    },
+    inner: {
+      x: FRAME_INNER,
+      y: FRAME_INNER,
+      width: size - 2 * FRAME_INNER,
+      height: size - 2 * FRAME_INNER,
+    },
+  };
+  const ringLabels = layout.rings.map((band) => {
+    const y = centre - Math.floor((band.inner + band.outer) / 2);
+    const half = Math.ceil(((RING_TEXT_CHARS + String(band.count).length) * RING_ADVANCE) / 2);
+    const box = { x: centre - half, y: y - LINE_HEIGHT / 2, width: 2 * half, height: LINE_HEIGHT };
+    return { ring: band.ring, x: centre, y, box };
+  });
+
+  const boundaries = layout.sectors.flatMap((s, i) => (i === 0 ? [s.start, s.end] : [s.end]));
+  const ticks = boundaries.map((units) => {
+    const a = point(centre, rH + TICK_FROM, units);
+    const b = point(centre, rH + TICK_TO, units);
+    return { x1: a.x, y1: a.y, x2: b.x, y2: b.y };
+  });
+
+  const swatch = {
+    x: size - PLACE_INSET - SWATCH_W,
+    y: size - PLACE_INSET - SWATCH_H,
+    width: SWATCH_W,
+    height: SWATCH_H,
+  };
+  const placeText = { x: swatch.x - SWATCH_GAP, y: swatch.y + SWATCH_H / 2 };
+  // The not-analysed place and the ring labels are fixed: sector labels give way to them.
+  const placeBox = {
+    left: placeText.x - PLACE_TEXT_WIDTH,
+    top: placeText.y - LINE_HEIGHT / 2,
+    right: swatch.x + SWATCH_W,
+    bottom: placeText.y + LINE_HEIGHT / 2,
+  };
+  const ringBoxes: Box[] = ringLabels.map(({ box }) => ({
+    left: box.x,
+    top: box.y,
+    right: box.x + box.width,
+    bottom: box.y + box.height,
+  }));
+  const markBoxes: Box[] = layout.marks.map((m) => ({
+    left: m.x - MARK_HALF,
+    top: m.y - MARK_HALF,
+    right: m.x + MARK_HALF,
+    bottom: m.y + MARK_HALF,
+  }));
+  const markLabels: Box[] = layout.marks.flatMap((m) => (m.label ? [m.label.box] : []));
+  const placed: Box[] = [placeBox, ...ringBoxes, ...markBoxes, ...markLabels];
+  const bySize = [...layout.sectors].sort(
+    (a, b) => b.modules - a.modules || (a.key < b.key ? -1 : 1),
+  );
+  const labels = new Map<string, SectorLabel>();
+  for (const sector of bySize) {
+    const text = sectorText(sector);
+    const p = point(centre, rH + SECTOR_LABEL_GAP, (sector.start + sector.end) / 2);
+    const anchor = p.s > SIDE ? 'start' : p.s < -SIDE ? 'end' : 'middle';
+    // Both lines count: "a< 1" may sit over a wider "1 changed" (break-ui at 390, C10.7).
+    const longest = Math.max(
+      [...text].length,
+      sector.changed > 0 ? [...`${sector.changed} changed`].length : 0,
+    );
+    const width = Math.ceil(longest * LETTER_ADVANCE);
+    const height = sector.changed > 0 ? 2 * LINE_HEIGHT : LINE_HEIGHT;
+    const left0 =
+      anchor === 'start' ? p.x : anchor === 'end' ? p.x - width : p.x - Math.ceil(width / 2);
+    const top0 = p.y - LINE_HEIGHT / 2;
+    // A label too wide for the margin is pulled back inside the inner neatline, not dropped.
+    const lo = FRAME_INNER + FRAME_PAD;
+    const hi = size - FRAME_INNER - FRAME_PAD;
+    const dx = left0 < lo ? lo - left0 : left0 + width > hi ? hi - (left0 + width) : 0;
+    const dy = top0 < lo ? lo - top0 : top0 + height > hi ? hi - (top0 + height) : 0;
+    const box = {
+      left: left0 + dx,
+      top: top0 + dy,
+      right: left0 + dx + width,
+      bottom: top0 + dy + height,
+    };
+    const inside = box.left >= lo && box.top >= lo && box.right <= hi && box.bottom <= hi;
+    const clear = placed.every((o) => apart(box, o));
+    if (!inside || !clear) continue;
+    placed.push(box);
+    labels.set(sector.key, {
+      key: sector.key,
+      text,
+      changed: sector.changed,
+      x: p.x + dx,
+      y: p.y + dy,
+      anchor,
+    });
+  }
+  const sectorLabels = layout.sectors.flatMap((s) => labels.get(s.key) ?? []);
+
+  const most = layout.aggregates.reduce((m, a) => (a.ring > 0 ? Math.max(m, a.count) : m), 0);
+  const bars = layout.aggregates
+    .filter((a) => a.ring > 0)
+    .map((a) => {
+      const room = Math.max(1, a.outer - a.inner - 2 * BAR_PAD);
+      const length = Math.max(2, Math.round((room * a.count) / most));
+      const mid = (a.start + a.end) / 2;
+      const from = point(centre, a.inner + BAR_PAD, mid);
+      const to = point(centre, a.inner + BAR_PAD + length, mid);
+      const centreOfBar = point(centre, a.inner + BAR_PAD + Math.floor(length / 2), mid);
+      return {
+        key: barKey(a),
+        x1: from.x,
+        y1: from.y,
+        x2: to.x,
+        y2: to.y,
+        mid: { x: centreOfBar.x, y: centreOfBar.y },
+      };
+    });
+
+  const changedMarks = layout.marks.filter((m) => m.ring === 0).length;
+  const changedAggregate = layout.aggregates.some((a) => a.ring === 0);
+  // Several changed marks leave the centre to the caption; an aggregated change keeps its
+  // filled mark at the centre and the caption sits below it. A caption that would touch a
+  // mark or a label is dropped: the count is also in the plot's summary and the title block.
+  const at = changedAggregate
+    ? { x: centre, y: centre + CAPTION_BELOW }
+    : changedMarks > 1
+      ? { x: centre, y: centre }
+      : null;
+  const captionBox = at && {
+    left: at.x - CAPTION_HALF_WIDTH,
+    top: at.y - LINE_HEIGHT / 2,
+    right: at.x + CAPTION_HALF_WIDTH,
+    bottom: at.y + LINE_HEIGHT * 1.5,
+  };
+  const taken: Box[] = [...ringBoxes, ...markBoxes, ...markLabels];
+  const caption = captionBox && taken.every((o) => apart(captionBox, o)) ? at : null;
+  return {
+    frame,
+    ringLabels,
+    ticks,
+    sectorLabels,
+    bars,
+    aggregateFocus: layout.aggregates.map((a) => {
+      const bar = bars.find((b) => b.key === barKey(a));
+      return { key: barKey(a), ...(bar ? bar.mid : { x: a.x, y: a.y }) };
+    }),
+    notAnalysed: { swatch, text: placeText },
+    caption,
+  };
+}
+
+export { barKey };

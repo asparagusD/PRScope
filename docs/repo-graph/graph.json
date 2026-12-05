@@ -285,12 +285,12 @@
     {
       "id": "actions/analyze/action.yml",
       "layer": "actions",
-      "purpose": "Composite action, unprivileged: checks out the PR as data only, installs PRScope from its own source with no pip, runs analyze with -I from RUNNER_TEMP, uploads prscope-report-<attempt> even on failure"
+      "purpose": "Composite action, unprivileged: checks out the PR as data only, installs PRScope from its own source with no pip, runs analyze with -I from RUNNER_TEMP, uploads prscope-report-<attempt> even on failure and, with the explorer input (default true), prscope-explorer-<attempt>"
     },
     {
       "id": "actions/publish/action.yml",
       "layer": "actions",
-      "purpose": "Composite action, privileged: no checkout, PRScope from its own source, runs publish-run (verify the workflow_run, then report, notice or nothing)"
+      "purpose": "Composite action, privileged: no checkout, PRScope from its own source, runs publish-run with the triggering run's id (verify the workflow_run, then report, notice or nothing; the footer names the run's explorer artifact when there is one)"
     },
     {
       "id": "design/HANDOFF_SUMMARY.md",
@@ -1068,6 +1068,31 @@
       "purpose": "ADR: control and row state fills use three neutral ink-into-ground steps, not the plot's ring tints, and a selected row carries a leading ink rule (CRITIQUE-1 finding 15)"
     },
     {
+      "id": "docs/adr/ADR-0043-property-tests-for-the-web.md",
+      "layer": "docs",
+      "purpose": "ADR: fast-check 4.10.3 (MIT, with pure-rand 8.4.2) as an exact-pinned web dev dependency for property tests, run with fixed seeds beside explicit boundary examples"
+    },
+    {
+      "id": "docs/adr/ADR-0044-one-github-link-in-the-explorer.md",
+      "layer": "docs",
+      "purpose": "ADR: the explorer builds one link from report data, the inspector GitHub file link, from a re-validated slug, a 40-hex commit and an encoded path; amends THREAT_MODEL T13"
+    },
+    {
+      "id": "docs/adr/ADR-0045-explorer-size-budgets-measured.md",
+      "layer": "docs",
+      "purpose": "ADR: the explorer's size budgets rebased on the built explorer (optimised, +15%): JS 222,000, CSS 72,500, fonts 100,000, shell 400,000 B; supersedes ADR-0013's estimates"
+    },
+    {
+      "id": "docs/adr/ADR-0046-explorer-csp-and-drift-check.md",
+      "layer": "docs",
+      "purpose": "ADR: the explorer's hash-only CSP written after the build, and a byte drift check of the packaged copy wherever verify runs (Linux build authoritative); supersedes ADR-0013's two-level check"
+    },
+    {
+      "id": "docs/adr/ADR-0047-explorer-link-in-the-comment.md",
+      "layer": "docs",
+      "purpose": "ADR: the comment footer names the analyze run's explorer artifact only with --run-id equal to the triggering run, on github.com, and when that attempt uploaded exactly one prscope-explorer-<attempt>; link from the slug and numeric id"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -1499,7 +1524,7 @@
     {
       "id": "src/prscope/cli.py",
       "layer": "cli",
-      "purpose": "Command-line entry point: analyze, changes, imports, graph and why subcommands, --version, one-line errors, exit codes 0/1/2 (SPEC 6, A17); hands PATH and SYSTEMROOT to the git runner (ADR-0018)",
+      "purpose": "Command-line entry point: analyze (--json, --markdown, --html), render, publish, publish-run (--run-id), gate and the debugging subcommands, --version, one-line errors, exit codes 0/1/2 (SPEC 6, A17); hands PATH and SYSTEMROOT to the git runner (ADR-0018)",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1511,6 +1536,8 @@
         "prscope.git",
         "prscope.git.runner",
         "prscope.github",
+        "prscope.github.artifacts",
+        "prscope.github.artifacts.has_explorer",
         "prscope.github.client",
         "prscope.github.context",
         "prscope.github.context.event_path",
@@ -1535,6 +1562,7 @@
         "prscope.reporting.changes",
         "prscope.reporting.explain_risk",
         "prscope.reporting.graph",
+        "prscope.reporting.html",
         "prscope.reporting.imports",
         "prscope.reporting.markdown",
         "prscope.reporting.notices",
@@ -1651,13 +1679,14 @@
     {
       "id": "src/prscope/github/artifacts.py",
       "layer": "github",
-      "purpose": "Reads report.json from the triggering attempt's artifact: one match only, downloaded through the 302 without the token, zip entries and sizes capped, never extracted",
+      "purpose": "Reads report.json from the triggering attempt's artifact: one match only, downloaded through the 302 without the token, zip entries and sizes capped, never extracted; checks by name only that the attempt uploaded its explorer artifact (ADR-0047)",
       "modules": [
         "__future__",
         "__future__.annotations",
         "io",
         "prscope.github.client",
         "prscope.model.policy",
+        "typing",
         "urllib.parse",
         "urllib.parse.quote",
         "zipfile",
@@ -2024,6 +2053,11 @@
       "purpose": "Layer docstring: pure renderers from a validated report; imports only prscope.model and the stdlib"
     },
     {
+      "id": "src/prscope/reporting/assets/explorer.html",
+      "layer": "reporting",
+      "purpose": "The one-file HTML explorer template, built from web/ and committed byte for byte, with a hash-only CSP and one empty report data block (ADR-0013, ADR-0046)"
+    },
+    {
       "id": "src/prscope/reporting/changes.py",
       "layer": "reporting",
       "purpose": "Output of prscope changes: one escaped, tab-separated line per changed file, diagnostics and a source-change summary, or the same facts as JSON",
@@ -2093,6 +2127,17 @@
       ]
     },
     {
+      "id": "src/prscope/reporting/html.py",
+      "layer": "reporting",
+      "purpose": "The one-file HTML explorer page: reads the packaged template, writes the validated report.json into its one empty data block with <, >, &, U+2028 and U+2029 as backslash-u escapes, changes nothing else (ADR-0046, T12)",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "importlib.resources",
+        "importlib.resources.files"
+      ]
+    },
+    {
       "id": "src/prscope/reporting/imports.py",
       "layer": "reporting",
       "purpose": "Output of prscope imports: one file's records with basis and reasons, flags and diagnostics as escaped tab-separated lines or JSON",
@@ -2113,7 +2158,7 @@
     {
       "id": "src/prscope/reporting/markdown.py",
       "layer": "reporting",
-      "purpose": "Markdown comment (pre-C8.2): marker, honesty sentences, commit ids, changed Python files, potential change impact with the verbatim statement, factor table and floors, findings, affected modules with basis, related tests with the Related-means sentence and untested lists, limitations; every path escaped",
+      "purpose": "Markdown comment (pre-C8.2): marker, honesty sentences, commit ids, changed Python files, potential change impact with the verbatim statement, factor table and floors, findings, affected modules with basis, related tests with the Related-means sentence and untested lists, limitations; every path escaped; an optional footer line linking the analyze run that holds the explorer artifact, built from a checked slug and numeric ids (ADR-0047)",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -2134,7 +2179,8 @@
         "prscope.reporting.risk.floor_sentences",
         "prscope.reporting.risk.reason_sentence",
         "prscope.reporting.view",
-        "prscope.reporting.view.of_report"
+        "prscope.reporting.view.of_report",
+        "re"
       ]
     },
     {
@@ -2927,6 +2973,20 @@
       ]
     },
     {
+      "id": "tests/integration/test_wheel.py",
+      "layer": "tests",
+      "purpose": "Builds the wheel with uv and checks it carries the explorer template byte for byte",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "pathlib",
+        "pytest",
+        "shutil",
+        "subprocess",
+        "zipfile"
+      ]
+    },
+    {
       "id": "tests/integration/test_worked_example.py",
       "layer": "tests",
       "purpose": "Tests that DATA_MODEL 11's worked example equals the real report and stages up to the blast radius: changes, stats, affected records, the finding, graph edges with the ghost, test dependents and the merge-base parse count",
@@ -3075,6 +3135,7 @@
         "prscope",
         "prscope.cli",
         "prscope.github.artifacts",
+        "prscope.github.artifacts.has_explorer",
         "prscope.github.artifacts.report_from_zip",
         "prscope.github.client",
         "prscope.github.run",
@@ -3088,6 +3149,7 @@
         "publish.fake_github",
         "pytest",
         "typing",
+        "typing.cast",
         "zipfile"
       ]
     },
@@ -3287,6 +3349,8 @@
         "prscope",
         "prscope.cli",
         "prscope.model.policy",
+        "prscope.reporting",
+        "prscope.reporting.html",
         "prscope.reporting.summary",
         "pytest",
         "support.catalogue",
@@ -3441,6 +3505,19 @@
         "sys",
         "types",
         "typing"
+      ]
+    },
+    {
+      "id": "tests/tools/test_samples.py",
+      "layer": "tests",
+      "purpose": "web/samples/ holds exactly the samples tools/samples.py makes, and one regenerates byte for byte",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "importlib.util",
+        "pathlib",
+        "sys",
+        "types"
       ]
     },
     {
@@ -4049,6 +4126,33 @@
       ]
     },
     {
+      "id": "tests/unit/reporting/test_explorer_template.py",
+      "layer": "tests",
+      "purpose": "Packaged explorer template tests on every Python leg: the CSP hashes exactly its inline script and style, comes first, one empty data block, no handlers, git keeps its bytes",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "base64",
+        "hashlib",
+        "pathlib",
+        "re"
+      ]
+    },
+    {
+      "id": "tests/unit/reporting/test_html.py",
+      "layer": "tests",
+      "purpose": "Embedding tests: hostile strings (</script>, <!--, quotes, U+2028/9) cannot end the block and round-trip exactly, the rest of the template is untouched, same report same bytes, malformed templates refused",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "json",
+        "prscope.reporting",
+        "prscope.reporting.html",
+        "pytest",
+        "re"
+      ]
+    },
+    {
       "id": "tests/unit/reporting/test_markdown.py",
       "layer": "tests",
       "purpose": "Comment tests: marker and verdict, every fixture renders with limitations under budget, hostile paths form no markup, zero and no-Python cases, collapse and budget trimming",
@@ -4058,6 +4162,7 @@
         "collections.abc",
         "dataclasses",
         "dataclasses.replace",
+        "json",
         "prscope.model.policy",
         "prscope.model.report",
         "prscope.pipeline",
@@ -4068,6 +4173,8 @@
         "prscope.reporting.escape.middle",
         "prscope.reporting.markdown",
         "prscope.reporting.risk",
+        "prscope.reporting.view",
+        "prscope.reporting.view.from_json",
         "pytest",
         "re",
         "support.catalogue",
@@ -4356,7 +4463,7 @@
     {
       "id": "tools/dev.py",
       "layer": "tools",
-      "purpose": "Standard-library task runner: graph, graph-query, graph-check, static-only, workflows, shots (node web/scripts/shots.mjs) and verify (ruff, format, mypy, pytest, static-only, graph-check, workflows, then the web workspace verify unless PRSCOPE_SKIP_WEB=1); goldens --update through uv run",
+      "purpose": "Standard-library task runner: graph, graph-query, graph-check, static-only, workflows, shots (node web/scripts/shots.mjs), explorer-browser (tools/explorer_pages.py, then web/scripts/explorer-browser.mjs) and verify (ruff, format, mypy, pytest, static-only, graph-check, workflows, then the web workspace verify and explorer-browser unless PRSCOPE_SKIP_WEB=1); goldens --update through uv run",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -4365,7 +4472,23 @@
         "shutil",
         "subprocess",
         "sys",
+        "tempfile",
         "workflow_rules"
+      ]
+    },
+    {
+      "id": "tools/explorer_pages.py",
+      "layer": "tools",
+      "purpose": "Writes explorer pages for the browser check through prscope.reporting.html: the hostile-paths sample with U+2028/U+2029 added, and the strings the page must show as text",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "json",
+        "pathlib",
+        "prscope.reporting",
+        "prscope.reporting.html",
+        "prscope.reporting.validate",
+        "sys"
       ]
     },
     {
@@ -4467,6 +4590,26 @@
         "prscope.model.report_schema",
         "prscope.model.report_schema.emit_json_schema",
         "sys"
+      ]
+    },
+    {
+      "id": "tools/samples.py",
+      "layer": "tools",
+      "purpose": "Writes web/samples/*.json by running the real CLI on catalogue fixtures and this repository's history (dev.py samples)",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "argparse",
+        "pathlib",
+        "support.catalogue",
+        "support.goldens",
+        "support.goldens.cli",
+        "support.goldens.normalise_report",
+        "support.repo_builder",
+        "support.repo_builder.build",
+        "support.repo_builder.large_synthetic",
+        "sys",
+        "tempfile"
       ]
     },
     {
@@ -4578,9 +4721,19 @@
       "purpose": "Lab sheet for the controls: buttons, segmented control, search field, checkbox, switch, filter chips and tabs in default, disabled and loading, live for mouse and keyboard"
     },
     {
+      "id": "web/lab/InspectSheet.svelte",
+      "layer": "web",
+      "purpose": "Lab sheet: the plot and the inspector together on a real sample (?sample=), selection bound"
+    },
+    {
       "id": "web/lab/Lab.svelte",
       "layer": "web",
       "purpose": "Soundings lab shell: page navigation, each page's sheet in Day and Night at 1x and 2x (bare frames) beside its handoff artboard, and the Demo data / Worst case toggle"
+    },
+    {
+      "id": "web/lab/ListSheet.svelte",
+      "layer": "web",
+      "purpose": "Lab page: the explorer's working surface (Plot, List, chips, search, inspector) on a real sample, state in the URL fragment"
     },
     {
       "id": "web/lab/MarkSheet.svelte",
@@ -4602,6 +4755,21 @@
       "modules": [
         "svelte"
       ]
+    },
+    {
+      "id": "web/lab/PageStateSheet.svelte",
+      "layer": "web",
+      "purpose": "Lab page: the explorer's page states (no report, damaged data, a newer format), each made by the real reader from real input"
+    },
+    {
+      "id": "web/lab/PlotSheet.svelte",
+      "layer": "web",
+      "purpose": "Lab sheet: the plot of a real sample, laid out at its container width, through the contract, view-model and layout"
+    },
+    {
+      "id": "web/lab/ScoreSheet.svelte",
+      "layer": "web",
+      "purpose": "Lab page: potential change impact on a real sample, summary and full; ?floor=1 a labelled constructed floor case"
     },
     {
       "id": "web/lab/StateSheet.svelte",
@@ -4652,6 +4820,86 @@
       "purpose": "The web workspace manifest: exact versions of Svelte 5, Vite 8, Astro 7, the test, lint and format tools, GSAP core (site only) and the singlefile plugin; scripts dev, build, check, test, lint and verify"
     },
     {
+      "id": "web/samples/chain.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the chain fixture (3 direct, 1 transitive)"
+    },
+    {
+      "id": "web/samples/conditional-imports.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the conditional-imports fixture: TYPE_CHECKING and local imports, and a stronger longer path"
+    },
+    {
+      "id": "web/samples/cycle.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the cycle fixture"
+    },
+    {
+      "id": "web/samples/deleted-module.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the deleted-module fixture (a ghost origin)"
+    },
+    {
+      "id": "web/samples/fan-in.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the fan-in fixture, with related tests"
+    },
+    {
+      "id": "web/samples/fifty-findings.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py): fifty modules each drop an import, so fifty import-dropped-in-change findings"
+    },
+    {
+      "id": "web/samples/hostile-paths.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the hostile-paths fixture (markup, quotes and @ in file names)"
+    },
+    {
+      "id": "web/samples/large-synthetic-150.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for a 150-module synthetic repository, hops 1 to 5 (handoff E11)"
+    },
+    {
+      "id": "web/samples/large-synthetic-2000.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for a 2,000-module synthetic repository (the plot's aggregation case)"
+    },
+    {
+      "id": "web/samples/large-synthetic-2600.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py): 2,600 seeded modules, past the report graph's 2,000-node cap, so graph.truncated"
+    },
+    {
+      "id": "web/samples/no-python-change.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the no-python-change fixture (nothing scored)"
+    },
+    {
+      "id": "web/samples/prscope-c7.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for this repository's C7 merge (test impact and the score)"
+    },
+    {
+      "id": "web/samples/prscope-c8.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for this repository's C8 merge (report, publisher, actions)"
+    },
+    {
+      "id": "web/samples/prscope-tests-only.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py): this repository's 5c87436, a change to one test file only"
+    },
+    {
+      "id": "web/samples/syntax-error-hub.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the syntax-error-hub fixture (a changed module that cannot be parsed)"
+    },
+    {
+      "id": "web/samples/worked-example.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the DATA_MODEL §11 worked example"
+    },
+    {
       "id": "web/scripts/astro.mjs",
       "layer": "web",
       "purpose": "Runs the Astro CLI on web/site with ASTRO_TELEMETRY_DISABLED=1, the same on every OS",
@@ -4661,11 +4909,44 @@
       ]
     },
     {
+      "id": "web/scripts/build-explorer.mjs",
+      "layer": "web",
+      "purpose": "Finishes the one-file explorer after vite build: writes the hash-only CSP, runs check-explorer, then --write copies it into the Python package or --check fails on any byte difference (ADR-0046)",
+      "modules": [
+        "node:crypto",
+        "node:fs",
+        "node:url"
+      ]
+    },
+    {
       "id": "web/scripts/check-explorer.mjs",
       "layer": "web",
-      "purpose": "Checks the built explorer: one self-contained file, a data: icon, no GSAP, every CSS url() inlined, six woff2 faces, JS, CSS and font bytes inside the ADR-0013 budgets",
+      "purpose": "Checks the built explorer: one self-contained file, a data: icon, no GSAP, every CSS url() inlined, six woff2 faces, a hash-only CSP before any code, one empty report data block, no inline handlers or style attributes, JS, CSS and font bytes inside the ADR-0045 budgets",
       "modules": [
         "node:fs",
+        "node:url",
+        "node:zlib"
+      ]
+    },
+    {
+      "id": "web/scripts/explorer-browser.mjs",
+      "layer": "web",
+      "purpose": "Opens the packaged explorer in Chrome: no request, no CSP violation, an injected inline script and handler do not run, and embedded hostile reports show as text (ADR-0046, T12)",
+      "modules": [
+        "node:fs",
+        "node:os",
+        "node:path",
+        "node:url",
+        "playwright-core"
+      ]
+    },
+    {
+      "id": "web/scripts/report-types.mjs",
+      "layer": "web",
+      "purpose": "Generates web/src/explorer/data/report.gen.ts (Report types and SCHEMA as data) from report.schema.json; refuses unchecked keywords",
+      "modules": [
+        "node:fs",
+        "node:path",
         "node:url"
       ]
     },
@@ -4726,7 +5007,237 @@
     {
       "id": "web/src/explorer/App.svelte",
       "layer": "web",
-      "purpose": "Explorer root component, a stub until C10"
+      "purpose": "The explorer page: reads the embedded report once, then the explorer or the designed page state"
+    },
+    {
+      "id": "web/src/explorer/Explorer.svelte",
+      "layer": "web",
+      "purpose": "The explorer's working surface: toolbar (Plot or List, search, basis chips, Show tests), the plot or the list, the inspector; one state kept in the URL fragment",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/explorer/FindingsPanel.svelte",
+      "layer": "web",
+      "purpose": "Findings (E01, E07): each finding in the report's words with severity, code, evidence and a jump to its module; the designed none line"
+    },
+    {
+      "id": "web/src/explorer/FindingsStrip.svelte",
+      "layer": "web",
+      "purpose": "The findings strip above the plot and the list: count, severities, kinds and a way to read them; not drawn when there are none"
+    },
+    {
+      "id": "web/src/explorer/Inspector.svelte",
+      "layer": "web",
+      "purpose": "The inspector panel (E02): the path, kind and hops, each leg with file:line and basis, the change, the reason, notices, Copy path and the GitHub link"
+    },
+    {
+      "id": "web/src/explorer/KeyPage.svelte",
+      "layer": "web",
+      "purpose": "The Key as a page (E08b): lines, marks, levels and this report's limitations, built from the mark components; back to the explorer"
+    },
+    {
+      "id": "web/src/explorer/LargeGuide.svelte",
+      "layer": "web",
+      "purpose": "How to read a plot drawn in groups (E09): one paragraph from the report and the layout, and modules by hop as linear ink bars"
+    },
+    {
+      "id": "web/src/explorer/ListTable.svelte",
+      "layer": "web",
+      "purpose": "One List table: a sortable, windowed grid of report rows with roving row focus, aria-rowcount and aria-rowindex",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/explorer/ListView.svelte",
+      "layer": "web",
+      "purpose": "The List view (E05): five tabs of tables with shown-of-total counts, a caption per sort, and designed empty and filtered states"
+    },
+    {
+      "id": "web/src/explorer/PageState.svelte",
+      "layer": "web",
+      "purpose": "The page states (E10d, E10e): a title block, a warning that nothing below is from a report, and one designed message with what to do and a copy button"
+    },
+    {
+      "id": "web/src/explorer/PrintSummary.svelte",
+      "layer": "web",
+      "purpose": "The printed page: a one-page summary in the report's words (score and what it is not, counts, factors, findings, limitations); never shown on screen"
+    },
+    {
+      "id": "web/src/explorer/ScorePanel.svelte",
+      "layer": "web",
+      "purpose": "Potential change impact (E01, E06): number, level cells and word, the scale, what the score is not; in full the six-factor table, floors, configuration and method note"
+    },
+    {
+      "id": "web/src/explorer/SectorPanel.svelte",
+      "layer": "web",
+      "purpose": "An opened sector (E09): the first modules of a grouped sector with their hops, the rest in the list, and Close sector"
+    },
+    {
+      "id": "web/src/explorer/TestsPanel.svelte",
+      "layer": "web",
+      "purpose": "Test impact in three groups (by import, by heuristic, changed modules no test imports), each entry with relation and basis, designed empty lines"
+    },
+    {
+      "id": "web/src/explorer/__snapshots__/layout.test.ts.snap",
+      "layer": "web",
+      "purpose": "Pinned plot positions (rings, sectors, marks, labels) for the chain and fan-in samples"
+    },
+    {
+      "id": "web/src/explorer/__snapshots__/plot.ssr.test.ts.snap",
+      "layer": "web",
+      "purpose": "Pinned server-rendered SVG of the plot for the chain and fan-in samples"
+    },
+    {
+      "id": "web/src/explorer/data/check.ts",
+      "layer": "web",
+      "purpose": "Checks a value against SCHEMA: types, required and unknown fields, enums, code-point caps, patterns, ranges"
+    },
+    {
+      "id": "web/src/explorer/data/contract.test.ts",
+      "layer": "web",
+      "purpose": "report.gen.ts is current with report.schema.json; the generator refuses unchecked keywords",
+      "modules": [
+        "node:fs",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/data/read.test.ts",
+      "layer": "web",
+      "purpose": "Every sample passes the runtime check; damaged, missing and newer-version payloads give their problem",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/data/read.ts",
+      "layer": "web",
+      "purpose": "readEmbeddedReport: reads the JSON data block as text, parses and checks it; returns a Report or a missing, damaged or newer-version problem"
+    },
+    {
+      "id": "web/src/explorer/data/report.gen.ts",
+      "layer": "web",
+      "purpose": "Generated Report types and SCHEMA (report.schema.json as data, without descriptions) for the runtime check",
+      "modules": [
+        " | ",
+        ", "
+      ]
+    },
+    {
+      "id": "web/src/explorer/data/shape.ts",
+      "layer": "web",
+      "purpose": "The JSON Schema subset the report schema uses, as a TypeScript type"
+    },
+    {
+      "id": "web/src/explorer/data/view.test.ts",
+      "layer": "web",
+      "purpose": "The view-model's counts equal each sample's stats; rings, sectors and test groups hold every record once",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/data/view.ts",
+      "layer": "web",
+      "purpose": "The explorer view-model: modules by ring and sector, counts by basis, tests by relation; the only thing components read"
+    },
+    {
+      "id": "web/src/explorer/inspect.test.ts",
+      "layer": "web",
+      "purpose": "Legs equal the report's why-path for every affected module in five samples; reasons, strongest path, importers, diagnostics, truncated graph, the GitHub link",
+      "modules": [
+        ", () => {\n    expect(inspect(view, ",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/inspect.ts",
+      "layer": "web",
+      "purpose": "What the inspector says about a selected file, as data: legs from the report why-path with edge basis and line, the reason in words, origin, importers, diagnostics, strongest path, notices, link; and the course line",
+      "modules": [
+        " && old.kind !== ",
+        " | ",
+        ");\n    if (better) map.set(k, { basis, line: lines[0] ?? null, kind });\n  }\n  edgeCache.set(report, map);\n  return map;\n}\n\nfunction nearestModule(modules: readonly string[]): string | null {\n  const parts = (m: string) => m.split(",
+        ",\n  ambiguous: "
+      ]
+    },
+    {
+      "id": "web/src/explorer/inspector.test.ts",
+      "layer": "web",
+      "purpose": "The course line dims and restores marks and aggregates; the inspector lists legs, the reason, the strongest path, the truncated notice and the link",
+      "modules": [
+        "@testing-library/svelte",
+        "@testing-library/user-event",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/layout.test.ts",
+      "layer": "web",
+      "purpose": "The plot layout on real samples: position snapshots for chain and fan-in, the 2,000-module synthetic and the 900-dependent hub",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/link.test.ts",
+      "layer": "web",
+      "purpose": "githubFileUrl with hostile paths, bad slugs and commits (no link), and a SHA-256 commit",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/link.ts",
+      "layer": "web",
+      "purpose": "githubFileUrl: the one URL built from report data (ADR-0044); any doubt gives no link"
+    },
+    {
+      "id": "web/src/explorer/list.test.ts",
+      "layer": "web",
+      "purpose": "Tests: list counts after each filter equal a recomputation from the report; chip counts; sort orders; plot input never drops the change",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/list.ts",
+      "layer": "web",
+      "purpose": "The List view's data: rows per tab from report records, via and origin, filters by basis, tests and search, counts, deterministic sorting, the plot's filtered input"
+    },
+    {
+      "id": "web/src/explorer/listview.test.ts",
+      "layer": "web",
+      "purpose": "Tests: List view in jsdom: selection kept across Plot and List, sorting, filters, search keys, roving focus, fragment round trip, windowing, a hostile path",
+      "modules": [
+        "@testing-library/svelte",
+        "@testing-library/user-event",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
     },
     {
       "id": "web/src/explorer/main.ts",
@@ -4734,6 +5245,144 @@
       "purpose": "Explorer entry: mounts App.svelte with the shared base styles",
       "modules": [
         "svelte"
+      ]
+    },
+    {
+      "id": "web/src/explorer/pagestate.test.ts",
+      "layer": "web",
+      "purpose": "Tests: the explorer page with no report, damaged data, a newer format, invalid JSON and a good report",
+      "modules": [
+        "@testing-library/svelte",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/plot.ssr.test.ts",
+      "layer": "web",
+      "purpose": "The plot renders on the server from real samples: snapshots for chain and fan-in, one mark per placed module, hostile names as text",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "svelte",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/plot.test.ts",
+      "layer": "web",
+      "purpose": "The plot in jsdom keeps mark elements across a filter (keyed by path); anchors stay inside the sheet on real samples",
+      "modules": [
+        "@testing-library/svelte",
+        "@testing-library/user-event",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/score.test.ts",
+      "layer": "web",
+      "purpose": "Tests: segment lengths equal factor points and sum to the score on every sample and golden; floor lift; thresholds and words equal policy.py and the goldens",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/score.ts",
+      "layer": "web",
+      "purpose": "The score as data: segments by points, the floor lift, bands at the fixed thresholds, factor rows with inputs, and the Python reporter's words for factors and floors",
+      "modules": [
+        ";\n  switch (factor.id) {\n    case "
+      ]
+    },
+    {
+      "id": "web/src/explorer/scorepanel.test.ts",
+      "layer": "web",
+      "purpose": "Tests: score panel in jsdom: the is-not sentence always shown, six factor rows, drawn segments sum to the score, floor lift, repository weights, no score",
+      "modules": [
+        "@testing-library/svelte",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/shell.test.ts",
+      "layer": "web",
+      "purpose": "Tests: the shell at 1440 and 1024, test groups and empty lines on every sample, findings words and evidence, jump, strip, Key popover and page, theme",
+      "modules": [
+        ")).toBeInTheDocument();\n    expect(\n      within(page).getByRole(",
+        ")).toBeInTheDocument();\n    full.click();\n    await tick();\n    const page = screen.getByRole(",
+        ", byImport, ",
+        "@testing-library/svelte",
+        "@testing-library/user-event",
+        "]",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "svelte",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/state.test.ts",
+      "layer": "web",
+      "purpose": "Tests: the fragment round-trips every state, is empty for defaults, has one field order and turns hostile or stale values into defaults",
+      "modules": [
+        "fast-check",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/state.ts",
+      "layer": "web",
+      "purpose": "The explorer's shareable state in the URL fragment: parse with every value checked against closed sets or the report, write only non-defaults in a fixed order"
+    },
+    {
+      "id": "web/src/explorer/states.test.ts",
+      "layer": "web",
+      "purpose": "Tests: each content state on the real sample that shows it, with its words checked against the report; the guide, an opened sector and the plot caption on the 2,000 sample",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/states.ts",
+      "layer": "web",
+      "purpose": "The explorer's content states from report records: no Python change, nothing affected, tests only, unparsed changes, a cut graph, the plot caption, the large-report guide, an opened sector"
+    },
+    {
+      "id": "web/src/explorer/words.test.ts",
+      "layer": "web",
+      "purpose": "Tests: findings, test relations, heuristic and untested lines and limitations equal the golden comment.md lines for every golden",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/words.ts",
+      "layer": "web",
+      "purpose": "The report's words for findings, test relations, heuristic lines, untested modules and limitations, as reporting/markdown.py prints them",
+      "modules": [
+        ": "
       ]
     },
     {
@@ -4791,9 +5440,105 @@
       ]
     },
     {
+      "id": "web/src/plot/Plot.svelte",
+      "layer": "web",
+      "purpose": "The Soundings plot in SVG: ring tints and rules, sector labels, aggregate bars, node marks and labels, ring labels, the not-analysed place and the neatline; draws layout data only and renders on the server",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/plot/PlotTooltip.svelte",
+      "layer": "web",
+      "purpose": "One tooltip for the whole plot, anchored to the hovered or keyboard-focused stop: full path, hops and basis, as text",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
       "id": "web/src/plot/README.md",
       "layer": "web",
       "purpose": "Contract for the plot layer: SVG from report data, deterministic layout, imports only styles, ui and motion"
+    },
+    {
+      "id": "web/src/plot/anchors.ts",
+      "layer": "web",
+      "purpose": "Drawing anchors for the plot as data: double neatline, ring labels in the north gap, sector ticks and labels (dropped on collision), aggregate bars as linear counts, the not-analysed place, the centre caption"
+    },
+    {
+      "id": "web/src/plot/course.ts",
+      "layer": "web",
+      "purpose": "Where the course line is drawn: legs with a hop badge at the middle and file:line beside it, and the set of files on the path"
+    },
+    {
+      "id": "web/src/plot/keyboard.test.ts",
+      "layer": "web",
+      "purpose": "The keyboard model as a table of from-stop, key and focused stop on a hand-built plot",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/plot/keyboard.ts",
+      "layer": "web",
+      "purpose": "The plot's keyboard model, pure: stops by ring and bearing, a ring's label first; Left and Right along a ring, Up and Down to the nearest bearing, Home to the change"
+    },
+    {
+      "id": "web/src/plot/layout.test.ts",
+      "layer": "web",
+      "purpose": "Properties of the layout over generated inputs: placed once or aggregated, spacing, band and sector, shuffle-invariance, labels, course line",
+      "modules": [
+        "fast-check",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/plot/layout.ts",
+      "layer": "web",
+      "purpose": "The radial plot layout: positions, sub-rings, aggregates, labels and course-line legs as data, from the plotted modules and a size (ADR-0014)"
+    },
+    {
+      "id": "web/src/plot/names.test.ts",
+      "layer": "web",
+      "purpose": "Accessible names and the summary: hops, basis, the change, aggregates, merged rings, tests apart, no verdict words",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/plot/names.ts",
+      "layer": "web",
+      "purpose": "Accessible names for marks, aggregates and rings, and the plot's text summary, in honest-impact words (related tests counted apart)"
+    },
+    {
+      "id": "web/src/plot/plot-boundary.test.ts",
+      "layer": "web",
+      "purpose": "Lint boundary: plot components use no Math and no arithmetic in geometry attributes, so positions come only from layout.ts and anchors.ts",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/plot/sheet.test.ts",
+      "layer": "web",
+      "purpose": "Properties of trig, apportion, sector spans and ring bands (fast-check, fixed seed)",
+      "modules": [
+        "fast-check",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/plot/sheet.ts",
+      "layer": "web",
+      "purpose": "The plotting sheet frame: centre disc and outer radius, ring bands by the √ rule weighted by population, sector spans outside the 14° north gap"
+    },
+    {
+      "id": "web/src/plot/trig.ts",
+      "layer": "web",
+      "purpose": "Deterministic sine, cosine (only floor, +, -, * on turn units) and integer square root for the plot layout"
     },
     {
       "id": "web/src/styles/base.css",
@@ -4927,6 +5672,11 @@
       "modules": [
         "svelte"
       ]
+    },
+    {
+      "id": "web/src/ui/ScoreScale.svelte",
+      "layer": "web",
+      "purpose": "The ruled 0-100 score scale: bands, factor segments sized by points, a hollow floor lift, the ink marker and ticks; a linear scale, never a dial"
     },
     {
       "id": "web/src/ui/SearchField.svelte",
@@ -5215,6 +5965,28 @@
       "id": "web/tests/hardcoded-values.test.ts",
       "layer": "web",
       "purpose": "Scans web/src, web/lab and web/site/src: no hex or rgb() colour, px radius or ms duration outside tokens.css, and no primitive --p-* token outside web/src/styles",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/tests/honest-words.test.ts",
+      "layer": "web",
+      "purpose": "Tests: honest-impact 6 forbidden words absent from every string in web/src (sources whole, test files by quoted strings), with probes",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/tests/links.test.ts",
+      "layer": "web",
+      "purpose": "Boundary: web/src builds no link from report data except the inspector GitHub link (href, xlink:href, setAttribute, window.open, location, spreads)",
       "modules": [
         "node:fs",
         "node:path",
@@ -6005,6 +6777,11 @@
     },
     {
       "from": "src/prscope/cli.py",
+      "to": "src/prscope/github/artifacts.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
       "to": "src/prscope/github/client.py",
       "kind": "python"
     },
@@ -6066,6 +6843,11 @@
     {
       "from": "src/prscope/cli.py",
       "to": "src/prscope/reporting/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/reporting/html.py",
       "kind": "python"
     },
     {
@@ -6967,6 +7749,11 @@
       "from": "src/prscope/reporting/graph.py",
       "to": "src/prscope/reporting/text.py",
       "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/html.py",
+      "to": "src/prscope/reporting/assets/explorer.html",
+      "kind": "package-data"
     },
     {
       "from": "src/prscope/reporting/imports.py",
@@ -8635,6 +9422,11 @@
     },
     {
       "from": "tests/test_cli_render.py",
+      "to": "src/prscope/reporting/html.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/test_cli_render.py",
       "to": "src/prscope/reporting/summary.py",
       "kind": "python"
     },
@@ -8731,6 +9523,11 @@
     {
       "from": "tests/tools/test_repo_graph_web.py",
       "to": "web/src/explorer/App.svelte",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/tools/test_repo_graph_web.py",
+      "to": "web/src/plot/Plot.svelte",
       "kind": "path-ref"
     },
     {
@@ -9969,6 +10766,26 @@
       "kind": "python"
     },
     {
+      "from": "tests/unit/reporting/test_explorer_template.py",
+      "to": ".gitattributes",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/unit/reporting/test_html.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_html.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_html.py",
+      "to": "src/prscope/reporting/html.py",
+      "kind": "python"
+    },
+    {
       "from": "tests/unit/reporting/test_markdown.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -10011,6 +10828,11 @@
     {
       "from": "tests/unit/reporting/test_markdown.py",
       "to": "src/prscope/reporting/risk.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_markdown.py",
+      "to": "src/prscope/reporting/view.py",
       "kind": "python"
     },
     {
@@ -10469,6 +11291,26 @@
       "kind": "python-sibling"
     },
     {
+      "from": "tools/explorer_pages.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/explorer_pages.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/explorer_pages.py",
+      "to": "src/prscope/reporting/html.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/explorer_pages.py",
+      "to": "src/prscope/reporting/validate.py",
+      "kind": "python"
+    },
+    {
       "from": "tools/repo_graph/build.py",
       "to": ".claude/settings.json",
       "kind": "path-ref"
@@ -10594,8 +11436,48 @@
       "kind": "js"
     },
     {
+      "from": "web/lab/InspectSheet.svelte",
+      "to": "web/src/explorer/Inspector.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/InspectSheet.svelte",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/InspectSheet.svelte",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/InspectSheet.svelte",
+      "to": "web/src/explorer/inspect.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/InspectSheet.svelte",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/InspectSheet.svelte",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/lab/Lab.svelte",
       "to": "web/lab/ControlSheet.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
+      "to": "web/lab/InspectSheet.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
+      "to": "web/lab/ListSheet.svelte",
       "kind": "js"
     },
     {
@@ -10611,6 +11493,21 @@
     {
       "from": "web/lab/Lab.svelte",
       "to": "web/lab/OverlaySheet.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
+      "to": "web/lab/PageStateSheet.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
+      "to": "web/lab/PlotSheet.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
+      "to": "web/lab/ScoreSheet.svelte",
       "kind": "js"
     },
     {
@@ -10636,6 +11533,21 @@
     {
       "from": "web/lab/Lab.svelte",
       "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ListSheet.svelte",
+      "to": "web/src/explorer/Explorer.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ListSheet.svelte",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ListSheet.svelte",
+      "to": "web/src/explorer/data/view.ts",
       "kind": "js"
     },
     {
@@ -10751,6 +11663,56 @@
     {
       "from": "web/lab/OverlaySheet.svelte",
       "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/PageStateSheet.svelte",
+      "to": "web/src/explorer/PageState.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/PageStateSheet.svelte",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/PlotSheet.svelte",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/PlotSheet.svelte",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/PlotSheet.svelte",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/PlotSheet.svelte",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ScoreSheet.svelte",
+      "to": "web/src/explorer/ScorePanel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ScoreSheet.svelte",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ScoreSheet.svelte",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ScoreSheet.svelte",
+      "to": "web/src/explorer/score.ts",
       "kind": "js"
     },
     {
@@ -10910,6 +11872,81 @@
     },
     {
       "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-findings-tests-day-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-key-popover-day-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-key-reference-day-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-large-2000-day-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-list-transitive-day-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-list-transitive-night-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-phone-day-390.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-plot-calm-day-1024.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-plot-calm-day-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-plot-selected-day-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-score-day-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-score-night-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-state-damaged-data-day-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-state-newer-version-day-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-stress-150-day-1024.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
       "to": "design/screens/system-components-day-1440.png",
       "kind": "js"
     },
@@ -10931,6 +11968,11 @@
     {
       "from": "web/lab/pages.ts",
       "to": "design/screens/system-tokens-both-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/scripts/build-explorer.mjs",
+      "to": "web/scripts/check-explorer.mjs",
       "kind": "js"
     },
     {
@@ -10970,7 +12012,797 @@
     },
     {
       "from": "web/src/explorer/App.svelte",
+      "to": "web/src/explorer/Explorer.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/App.svelte",
+      "to": "web/src/explorer/PageState.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/App.svelte",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/App.svelte",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/FindingsPanel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/FindingsStrip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/Inspector.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/KeyPage.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/LargeGuide.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/ListView.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/PrintSummary.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/ScorePanel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/SectorPanel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/TestsPanel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/inspect.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/list.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/score.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/state.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/states.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/words.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/Banner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/CautionsBox.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/Checkbox.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/EmptyState.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/FilterChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/Popover.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/SearchField.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/SegmentedControl.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/Tabs.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/TitleBlock.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/marks/Key.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/marks/PathLabel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/FindingsPanel.svelte",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/FindingsPanel.svelte",
+      "to": "web/src/explorer/words.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/FindingsPanel.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/FindingsPanel.svelte",
+      "to": "web/src/ui/Icon.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/FindingsPanel.svelte",
+      "to": "web/src/ui/marks/PathLabel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/FindingsPanel.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/FindingsStrip.svelte",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/FindingsStrip.svelte",
+      "to": "web/src/explorer/list.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/FindingsStrip.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/FindingsStrip.svelte",
+      "to": "web/src/ui/Icon.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Inspector.svelte",
+      "to": "web/src/explorer/inspect.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Inspector.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Inspector.svelte",
+      "to": "web/src/ui/marks/BasisChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Inspector.svelte",
+      "to": "web/src/ui/marks/HopNumeral.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Inspector.svelte",
+      "to": "web/src/ui/marks/PathLabel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Inspector.svelte",
+      "to": "web/src/ui/position.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Inspector.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/KeyPage.svelte",
+      "to": "web/src/explorer/score.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/KeyPage.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/KeyPage.svelte",
+      "to": "web/src/ui/CautionsBox.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/KeyPage.svelte",
+      "to": "web/src/ui/marks/HopNumeral.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/KeyPage.svelte",
+      "to": "web/src/ui/marks/LevelMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/KeyPage.svelte",
+      "to": "web/src/ui/marks/LineStyle.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/KeyPage.svelte",
+      "to": "web/src/ui/marks/NodeMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/KeyPage.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/LargeGuide.svelte",
+      "to": "web/src/explorer/states.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/LargeGuide.svelte",
       "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListTable.svelte",
+      "to": "web/src/explorer/list.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListTable.svelte",
+      "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListTable.svelte",
+      "to": "web/src/ui/marks/BasisChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListTable.svelte",
+      "to": "web/src/ui/marks/HopNumeral.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListTable.svelte",
+      "to": "web/src/ui/marks/NodeMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListTable.svelte",
+      "to": "web/src/ui/marks/PathLabel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListTable.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListView.svelte",
+      "to": "web/src/explorer/ListTable.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListView.svelte",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListView.svelte",
+      "to": "web/src/explorer/list.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListView.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListView.svelte",
+      "to": "web/src/ui/EmptyState.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListView.svelte",
+      "to": "web/src/ui/Tabs.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/PageState.svelte",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/PageState.svelte",
+      "to": "web/src/ui/Banner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/PageState.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/PageState.svelte",
+      "to": "web/src/ui/EmptyState.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/PageState.svelte",
+      "to": "web/src/ui/TitleBlock.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/PageState.svelte",
+      "to": "web/src/ui/position.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/PageState.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/PrintSummary.svelte",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/PrintSummary.svelte",
+      "to": "web/src/explorer/score.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/PrintSummary.svelte",
+      "to": "web/src/explorer/words.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/PrintSummary.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/PrintSummary.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ScorePanel.svelte",
+      "to": "web/src/explorer/score.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ScorePanel.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ScorePanel.svelte",
+      "to": "web/src/ui/Dialog.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ScorePanel.svelte",
+      "to": "web/src/ui/ScoreScale.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ScorePanel.svelte",
+      "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ScorePanel.svelte",
+      "to": "web/src/ui/marks/LevelMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ScorePanel.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ScorePanel.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/SectorPanel.svelte",
+      "to": "web/src/explorer/states.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/SectorPanel.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/SectorPanel.svelte",
+      "to": "web/src/ui/marks/HopNumeral.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/SectorPanel.svelte",
+      "to": "web/src/ui/marks/PathLabel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/SectorPanel.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/TestsPanel.svelte",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/TestsPanel.svelte",
+      "to": "web/src/explorer/words.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/TestsPanel.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/TestsPanel.svelte",
+      "to": "web/src/ui/marks/BasisChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/TestsPanel.svelte",
+      "to": "web/src/ui/marks/NodeMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/TestsPanel.svelte",
+      "to": "web/src/ui/marks/PathLabel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/TestsPanel.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/data/check.ts",
+      "to": "web/src/explorer/data/shape.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/data/contract.test.ts",
+      "to": "web/scripts/report-types.mjs",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/data/read.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/data/read.test.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/data/read.ts",
+      "to": "web/src/explorer/data/check.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/data/read.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/data/report.gen.ts",
+      "to": "web/src/explorer/data/shape.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/data/view.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/data/view.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/data/view.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspect.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspect.test.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspect.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspect.test.ts",
+      "to": "web/src/explorer/inspect.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspect.test.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspect.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspect.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspect.ts",
+      "to": "web/src/explorer/link.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspect.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspect.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspector.test.ts",
+      "to": "web/src/explorer/Inspector.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspector.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspector.test.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspector.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspector.test.ts",
+      "to": "web/src/explorer/inspect.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspector.test.ts",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspector.test.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/layout.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/layout.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/layout.test.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/layout.test.ts",
+      "to": "web/src/plot/names.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/link.test.ts",
+      "to": "web/src/explorer/link.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/list.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/list.test.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/list.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/list.test.ts",
+      "to": "web/src/explorer/list.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/list.test.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/list.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/list.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/list.ts",
+      "to": "web/src/explorer/inspect.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/list.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/list.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/listview.test.ts",
+      "to": "web/src/explorer/Explorer.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/listview.test.ts",
+      "to": "web/src/explorer/ListTable.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/listview.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/listview.test.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/listview.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/listview.test.ts",
+      "to": "web/src/explorer/list.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/listview.test.ts",
+      "to": "web/tests/support/browser.ts",
       "kind": "js"
     },
     {
@@ -10981,6 +12813,226 @@
     {
       "from": "web/src/explorer/main.ts",
       "to": "web/src/styles/base.css",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/pagestate.test.ts",
+      "to": "web/src/explorer/App.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/pagestate.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot.ssr.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot.ssr.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot.ssr.test.ts",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot.ssr.test.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot.test.ts",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot.test.ts",
+      "to": "web/src/plot/anchors.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot.test.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/score.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/score.test.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/score.test.ts",
+      "to": "web/src/explorer/score.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/score.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/scorepanel.test.ts",
+      "to": "web/src/explorer/ScorePanel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/scorepanel.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/scorepanel.test.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/scorepanel.test.ts",
+      "to": "web/src/explorer/score.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/shell.test.ts",
+      "to": "web/src/explorer/Explorer.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/shell.test.ts",
+      "to": "web/src/explorer/FindingsPanel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/shell.test.ts",
+      "to": "web/src/explorer/TestsPanel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/shell.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/shell.test.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/shell.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/shell.test.ts",
+      "to": "web/src/explorer/words.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/shell.test.ts",
+      "to": "web/tests/support/browser.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/state.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/state.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/state.test.ts",
+      "to": "web/src/explorer/list.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/state.test.ts",
+      "to": "web/src/explorer/state.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/state.test.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/state.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/state.ts",
+      "to": "web/src/explorer/list.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/state.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/states.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/states.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/states.test.ts",
+      "to": "web/src/explorer/states.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/states.test.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/states.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/states.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/words.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/words.test.ts",
+      "to": "web/src/explorer/words.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/words.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
       "kind": "js"
     },
     {
@@ -11051,6 +13103,156 @@
     {
       "from": "web/src/motion/transitions.ts",
       "to": "web/src/motion/tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/plot/PlotTooltip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/plot/anchors.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/plot/course.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/plot/keyboard.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/plot/names.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/ui/marks/HatchPattern.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/ui/marks/NodeGlyph.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/ui/marks/geometry.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/ui/position.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/PlotTooltip.svelte",
+      "to": "web/src/ui/position.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/PlotTooltip.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/anchors.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/anchors.ts",
+      "to": "web/src/plot/trig.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/course.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/keyboard.test.ts",
+      "to": "web/src/plot/keyboard.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/keyboard.ts",
+      "to": "web/src/plot/trig.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/layout.test.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/layout.test.ts",
+      "to": "web/src/plot/trig.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/layout.test.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/layout.ts",
+      "to": "web/src/plot/sheet.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/layout.ts",
+      "to": "web/src/plot/trig.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/layout.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/names.test.ts",
+      "to": "web/src/plot/names.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/names.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/names.ts",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/sheet.test.ts",
+      "to": "web/src/plot/sheet.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/sheet.test.ts",
+      "to": "web/src/plot/trig.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/sheet.ts",
+      "to": "web/src/plot/trig.ts",
       "kind": "js"
     },
     {

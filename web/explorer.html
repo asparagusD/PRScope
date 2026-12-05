@@ -2,6 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- scripts/build-explorer.mjs replaces this content with the policy: the hashes of this file's own inline script and style, data: fonts and images, nothing else (ADR-0013, ADR-0046). -->
+    <meta http-equiv="Content-Security-Policy" content="prscope-csp" />
     <!-- Fonts "Soundings Sans Condensed" and "Soundings Mono" are a Modified Version (subset) of IBM Plex. Copyright © 2017 IBM Corp. with Reserved Font Name "Plex". Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org -->
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!-- An empty icon: without it the browser requests /favicon.ico (HC6, no network). -->
@@ -10,6 +12,8 @@
   </head>
   <body>
     <div id="app"></div>
+    <!-- prscope.reporting.html writes the escaped report.json between these tags; nothing else in this file changes. -->
+    <script type="application/json" id="prscope-report"></script>
     <script type="module" src="/src/explorer/main.ts"></script>
   </body>
 </html>

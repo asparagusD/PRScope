@@ -1,0 +1,738 @@
+<script lang="ts">
+  // The Soundings plot (ADR-0014, handoff E01, E03, E04, E09): draws a layout's data and nothing
+  // else. Every position comes from layoutPlot() or anchorsFor(); this file computes none
+  // (plot-boundary.test.ts). It renders on the server as well, so the site can print a plot
+  // with no JavaScript.
+  //
+  // Interaction (C10.3b): the plot is one tab stop with a roving focus (keyboard.ts). Hover or
+  // keyboard focus shows a tooltip; click, Enter or Space selects; Escape clears. A ring's label
+  // is a stop too: focusing it emphasises its band, and Enter pins the emphasis. Selection and
+  // focus are separate marks, both ink, never magenta. Roving focus never animates.
+  import type { Attachment } from 'svelte/attachments';
+  import { SvelteMap } from 'svelte/reactivity';
+  import { lineStroke } from '$web/ui/marks/geometry';
+  import HatchPattern from '$web/ui/marks/HatchPattern.svelte';
+  import NodeGlyph from '$web/ui/marks/NodeGlyph.svelte';
+  import { cssPx } from '$web/ui/position';
+  import { visible } from '$web/ui/text';
+  import { anchorsFor, barKey } from './anchors';
+  import { courseOf, onCourse } from './course';
+  import { aggregateId, markId, move, ringId, stopsOf } from './keyboard';
+  import type { Aggregate, Layout, Leg, Mark, RingBand } from './layout';
+  import { aggregateName, markName, ringName, summaryOf } from './names';
+  import PlotTooltip from './PlotTooltip.svelte';
+
+  interface Props {
+    layout: Layout;
+    /** Python files the analysis could not parse: drawn as a named place, never left blank. */
+    notAnalysed: number;
+    /** Changed Python files, for the centre caption and the summary. */
+    changedCount: number;
+    /** The selected stop's id (m:path, a:ring:sector), or null. */
+    selected?: string | null;
+    onselect?: (id: string | null) => void;
+    /** The selected module's course line (inspect.ts courseFor); empty when nothing is. */
+    course?: readonly Leg[];
+    /** The explorer's search: marks whose path does not contain it are dimmed, never moved
+     *  or removed, so the sheet keeps its shape while typing. Compared case-insensitively. */
+    query?: string;
+    /** An opened sector's key ("source:pkg7"): every other sector is dimmed (E09). */
+    openSector?: string | null;
+  }
+
+  let {
+    layout,
+    notAnalysed,
+    changedCount,
+    selected = $bindable(null),
+    onselect,
+    course = [],
+    query = '',
+    openSector = null,
+  }: Props = $props();
+
+  const id = $props.id();
+  const anchors = $derived(anchorsFor(layout));
+  const bands = $derived([...layout.rings].reverse());
+  const labelAt = $derived(new Map(anchors.ringLabels.map((l) => [l.ring, l])));
+  const barAt = $derived(new Map(anchors.bars.map((b) => [b.key, b])));
+  const focusAt = $derived(new Map(anchors.aggregateFocus.map((f) => [f.key, f])));
+  const ringLabelOf = $derived(new Map(layout.rings.map((band) => [band.ring, band.label])));
+  const stops = $derived(stopsOf(layout));
+  const summary = $derived(
+    summaryOf({
+      changed: changedCount,
+      rings: layout.rings,
+      tests:
+        layout.marks.filter((m) => m.kind === 'test' && m.ring > 0).length +
+        layout.aggregates.reduce(
+          (sum, a) => (a.sector.startsWith('test:') ? sum + a.count : sum),
+          0,
+        ),
+      aggregated: layout.aggregates.reduce((sum, a) => (a.ring > 0 ? sum + a.count : sum), 0),
+      unplotted: layout.unplotted.length,
+    }),
+  );
+
+  const TINTS = ['ring-1', 'ring-2', 'ring-3', 'ring-4'] as const;
+  /** An aggregated change: one filled mark at the largest node size (D01: 8, 10 or 12). */
+  const CHANGE_MARK = 12;
+  const tint = (ring: number) => TINTS[ring - 1] ?? 'ring-4';
+  /** "1 hop 29", "2 hops 0", "8+ hops 6": zero stays visible (DESIGN.md). */
+  const ringText = (band: RingBand) =>
+    `${band.label} ${band.label === '1' ? 'hop' : 'hops'} ${band.count}`;
+  const barStroke = (a: Aggregate) =>
+    a.weakest === null || a.weakest === 'not-analysed' ? null : lineStroke(a.weakest, 'edge');
+  const aggregateLabel = (a: Aggregate) => aggregateName(a, ringLabelOf.get(a.ring) ?? '');
+
+  // Roving focus: `active` is the stop that holds tabindex 0.
+  let active = $state<string | null>(null);
+  let focusShown = $state(false);
+  let pinnedRing = $state<number | null>(null);
+  const tabStop = $derived(
+    active !== null && stops.some((s) => s.id === active)
+      ? active
+      : ((stops.find((s) => s.ring === 0) ?? stops[0])?.id ?? null),
+  );
+  const focusedRing = $derived(
+    focusShown && tabStop?.startsWith('r:') ? Number(tabStop.slice(2)) : null,
+  );
+  const emphasis = $derived(pinnedRing ?? focusedRing);
+  const legs = $derived(courseOf(course));
+  const onPath = $derived(onCourse(course));
+  const needle = $derived(query.trim().toLowerCase());
+  const missed = (path: string) => needle !== '' && !path.toLowerCase().includes(needle);
+  /** Off the selected path, off the emphasised ring or outside the search: drawn at 3:1,
+   *  still selectable. */
+  const faded = (path: string, ring: number, sector?: string) =>
+    (onPath.size > 0 && !onPath.has(path)) ||
+    (emphasis !== null && ring !== emphasis) ||
+    (openSector !== null && sector !== undefined && sector !== openSector) ||
+    missed(path);
+  const fadedGroup = (a: Aggregate) =>
+    (onPath.size > 0 && !a.members.some((m) => onPath.has(m))) ||
+    (emphasis !== null && a.ring !== emphasis) ||
+    (openSector !== null && a.sector !== openSector) ||
+    (needle !== '' && a.members.every(missed));
+
+  const elements = new SvelteMap<string, SVGGElement>();
+  const register =
+    (stop: string): Attachment<SVGGElement> =>
+    (node) => {
+      elements.set(stop, node);
+      return () => {
+        if (elements.get(stop) === node) elements.delete(stop);
+      };
+    };
+
+  // One tooltip: hovered after a rest (instant for a neighbour), or keyboard-focused at once.
+  let hovered = $state<string | null>(null);
+  let instant = $state(false);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let lastShown = Number.NEGATIVE_INFINITY;
+  const tipFor = $derived(hovered ?? (focusShown ? tabStop : null));
+  const tipAnchor = $derived(tipFor ? (elements.get(tipFor) ?? null) : null);
+  const markById = $derived(new Map(layout.marks.map((m) => [markId(m.path), m])));
+  const aggregateById = $derived(new Map(layout.aggregates.map((a) => [aggregateId(a), a])));
+
+  function tipLines(stop: string | null): string[] {
+    if (!stop) return [];
+    const mark = markById.get(stop);
+    if (mark) return [mark.path, detailOf(mark)];
+    const aggregate = aggregateById.get(stop);
+    if (aggregate) return [aggregateLabel(aggregate)];
+    const band = layout.rings.find((r) => ringId(r.ring) === stop);
+    return band ? [ringName(band)] : [];
+  }
+
+  function detailOf(mark: Mark): string {
+    if (mark.changed)
+      return mark.status === 'not-analysed'
+        ? 'Changed in this pull request · not parsed'
+        : 'Changed in this pull request';
+    const hops = mark.hops === 1 ? '1 hop' : `${mark.hops} hops`;
+    const basis = mark.basis === 'not-analysed' ? 'not analysed' : mark.basis;
+    return `${hops} · ${basis}`;
+  }
+
+  function hover(stop: string) {
+    clearTimeout(timer);
+    const delay = cssPx('--duration-tooltip-delay', 400);
+    if (performance.now() - lastShown < delay) {
+      instant = true;
+      hovered = stop;
+      return;
+    }
+    timer = setTimeout(() => {
+      instant = false;
+      hovered = stop;
+    }, delay);
+  }
+
+  function unhover() {
+    clearTimeout(timer);
+    if (hovered !== null) lastShown = performance.now();
+    hovered = null;
+  }
+
+  function activate(stop: string) {
+    if (stop.startsWith('r:')) {
+      const ring = Number(stop.slice(2));
+      pinnedRing = pinnedRing === ring ? null : ring;
+      return;
+    }
+    selected = stop;
+    onselect?.(stop);
+  }
+
+  function onkeydown(event: KeyboardEvent) {
+    if (!tabStop) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      activate(tabStop);
+      return;
+    }
+    if (event.key === 'Escape') {
+      if (selected === null && pinnedRing === null) return;
+      event.preventDefault();
+      event.stopPropagation();
+      selected = null;
+      pinnedRing = null;
+      onselect?.(null);
+      return;
+    }
+    const next = move(stops, tabStop, event.key);
+    if (next === null) return;
+    event.preventDefault();
+    active = next;
+    elements.get(next)?.focus();
+  }
+
+  function onfocus(stop: string, event: FocusEvent) {
+    active = stop;
+    focusShown =
+      event.currentTarget instanceof Element && event.currentTarget.matches(':focus-visible');
+  }
+
+  function onclick(stop: string) {
+    active = stop;
+    focusShown = false;
+    activate(stop);
+  }
+</script>
+
+<div class="plot-frame">
+  <svg
+    class="plot"
+    viewBox="0 0 {layout.size} {layout.size}"
+    role="group"
+    aria-labelledby="{id}-title"
+    aria-describedby="{id}-desc"
+    data-size={layout.size}
+    data-emphasis={emphasis ?? undefined}
+  >
+    <title id="{id}-title">Plot of the change: rings are hops from the changed files</title>
+    <desc id="{id}-desc">{summary}</desc>
+    <defs>
+      <HatchPattern id="{id}-place" kind="place" />
+    </defs>
+
+    <g class="bands" aria-hidden="true">
+      {#each bands as band (band.ring)}
+        <circle
+          class={['band', tint(band.ring), { on: emphasis === band.ring }]}
+          cx={layout.centre}
+          cy={layout.centre}
+          r={band.outer}
+        />
+      {/each}
+      <circle class="disc" cx={layout.centre} cy={layout.centre} r={layout.r0} />
+      {#each layout.rings as band (band.ring)}
+        <circle
+          class={['rule', { on: emphasis === band.ring }]}
+          cx={layout.centre}
+          cy={layout.centre}
+          r={band.outer}
+        />
+      {/each}
+      {#if layout.rings.length}
+        <circle class="rule" cx={layout.centre} cy={layout.centre} r={layout.r0} />
+      {/if}
+      {#each anchors.ticks as tick, i (i)}
+        <line class="tick" x1={tick.x1} y1={tick.y1} x2={tick.x2} y2={tick.y2} />
+      {/each}
+    </g>
+
+    <g class="sectors">
+      {#each anchors.sectorLabels as label (label.key)}
+        <text class="sector-label" x={label.x} y={label.y} text-anchor={label.anchor}>
+          <tspan>{visible(label.text)}</tspan>
+          {#if label.changed > 0}
+            <tspan class="changed-count" x={label.x} dy="1.33em">{label.changed} changed</tspan>
+          {/if}
+        </text>
+      {/each}
+    </g>
+
+    <g class="aggregates">
+      {#each layout.aggregates as aggregate (barKey(aggregate))}
+        {@const stop = aggregateId(aggregate)}
+        {@const bar = barAt.get(barKey(aggregate))}
+        {@const at = focusAt.get(barKey(aggregate))}
+        {@const stroke = barStroke(aggregate)}
+        <g
+          class={['stop', 'aggregate', { dimmed: fadedGroup(aggregate) }]}
+          role="button"
+          tabindex={stop === tabStop ? 0 : -1}
+          aria-label={aggregateLabel(aggregate)}
+          aria-pressed={selected === stop}
+          data-stop={stop}
+          data-count={aggregate.count}
+          {@attach register(stop)}
+          onfocus={(event) => onfocus(stop, event)}
+          onclick={() => onclick(stop)}
+          {onkeydown}
+          onblur={() => (focusShown = false)}
+          onpointerenter={() => hover(stop)}
+          onpointerleave={unhover}
+        >
+          {#if at}
+            {#if selected === stop}
+              <circle class="select-ring" cx={at.x} cy={at.y} />
+            {/if}
+            <circle class="hit" cx={at.x} cy={at.y} />
+          {/if}
+          {#if bar}
+            <line
+              class={['bar', aggregate.weakest]}
+              x1={bar.x1}
+              y1={bar.y1}
+              x2={bar.x2}
+              y2={bar.y2}
+              stroke={stroke ? undefined : `url(#${id}-place)`}
+              stroke-dasharray={stroke?.dasharray}
+              stroke-linecap={stroke?.linecap}
+            />
+          {:else}
+            <NodeGlyph
+              kind="source"
+              basis={null}
+              changed
+              size={CHANGE_MARK}
+              selected={selected === stop}
+              cx={aggregate.x}
+              cy={aggregate.y}
+            />
+          {/if}
+          {#if at && stop === tabStop && focusShown}
+            <circle class="focus-ring" cx={at.x} cy={at.y} />
+          {/if}
+        </g>
+      {/each}
+    </g>
+
+    <g class="course-lines" aria-hidden="true">
+      {#each legs as leg (leg.key)}
+        {@const stroke = lineStroke(leg.basis, 'edge')}
+        <line
+          class={['leg', leg.basis]}
+          x1={leg.x1}
+          y1={leg.y1}
+          x2={leg.x2}
+          y2={leg.y2}
+          stroke-dasharray={stroke.dasharray}
+          stroke-linecap={stroke.linecap}
+        />
+      {/each}
+    </g>
+
+    <g class="marks">
+      {#each layout.marks as mark (mark.path)}
+        {@const stop = markId(mark.path)}
+        <g
+          class="mark stop"
+          role="button"
+          tabindex={stop === tabStop ? 0 : -1}
+          aria-label={markName(mark)}
+          aria-pressed={selected === stop}
+          data-path={mark.path}
+          data-ring={mark.ring}
+          data-stop={stop}
+          {@attach register(stop)}
+          onfocus={(event) => onfocus(stop, event)}
+          onclick={() => onclick(stop)}
+          {onkeydown}
+          onblur={() => (focusShown = false)}
+          onpointerenter={() => hover(stop)}
+          onpointerleave={unhover}
+        >
+          <circle class="hit" cx={mark.x} cy={mark.y} />
+          <NodeGlyph
+            kind={mark.kind}
+            basis={mark.basis}
+            changed={mark.changed}
+            unparsed={mark.status === 'not-analysed'}
+            selected={selected === stop}
+            focused={stop === tabStop && focusShown}
+            dimmed={faded(mark.path, mark.ring, mark.changed ? undefined : mark.sector)}
+            cx={mark.x}
+            cy={mark.y}
+          />
+          {#if mark.label}
+            <text
+              class={['mark-label', { test: mark.kind === 'test', changed: mark.changed }]}
+              x={mark.label.x}
+              y={mark.label.y}
+              text-anchor={mark.label.anchor}
+              aria-hidden="true"
+            >
+              {visible(mark.label.text)}
+            </text>
+          {/if}
+        </g>
+      {/each}
+    </g>
+
+    <g class="course-labels" aria-hidden="true">
+      {#each legs as leg (leg.key)}
+        {#if leg.label}
+          <text class="leg-label" x={leg.label.x} y={leg.label.y}>{visible(leg.label.text)}</text>
+        {/if}
+        {#if leg.hop !== null}
+          <circle class="hop-badge" cx={leg.badge.x} cy={leg.badge.y} />
+          <text class="hop-numeral" x={leg.badge.x} y={leg.badge.y} text-anchor="middle">
+            {leg.hop}
+          </text>
+        {/if}
+      {/each}
+    </g>
+
+    {#if anchors.caption}
+      <text
+        class="caption"
+        x={anchors.caption.x}
+        y={anchors.caption.y}
+        text-anchor="middle"
+        aria-hidden="true"
+      >
+        <tspan class="caption-count">{changedCount}</tspan>
+        <tspan x={anchors.caption.x} dy="1.33em">changed</tspan>
+      </text>
+    {/if}
+
+    <g class="ring-labels">
+      {#each layout.rings as band (band.ring)}
+        {@const stop = ringId(band.ring)}
+        {@const at = labelAt.get(band.ring)}
+        {#if at}
+          <g
+            class={['stop', 'ring-stop', { on: emphasis === band.ring }]}
+            role="button"
+            tabindex={stop === tabStop ? 0 : -1}
+            aria-label={ringName(band)}
+            aria-pressed={pinnedRing === band.ring}
+            data-stop={stop}
+            {@attach register(stop)}
+            onfocus={(event) => onfocus(stop, event)}
+            onclick={() => onclick(stop)}
+            {onkeydown}
+            onblur={() => (focusShown = false)}
+            onpointerenter={() => hover(stop)}
+            onpointerleave={unhover}
+          >
+            <rect
+              class="label-box"
+              x={at.box.x}
+              y={at.box.y}
+              width={at.box.width}
+              height={at.box.height}
+            />
+            <text class="ring-label" x={at.x} y={at.y} text-anchor="middle" aria-hidden="true">
+              {ringText(band)}
+            </text>
+            {#if stop === tabStop && focusShown}
+              <rect
+                class="focus-box"
+                x={at.box.x}
+                y={at.box.y}
+                width={at.box.width}
+                height={at.box.height}
+              />
+            {/if}
+          </g>
+        {/if}
+      {/each}
+    </g>
+
+    <g class="place">
+      <rect
+        aria-hidden="true"
+        class="swatch"
+        x={anchors.notAnalysed.swatch.x}
+        y={anchors.notAnalysed.swatch.y}
+        width={anchors.notAnalysed.swatch.width}
+        height={anchors.notAnalysed.swatch.height}
+        fill="url(#{id}-place)"
+      />
+      <text
+        class="place-label"
+        x={anchors.notAnalysed.text.x}
+        y={anchors.notAnalysed.text.y}
+        text-anchor="end"
+      >
+        Not analysed {notAnalysed}
+      </text>
+    </g>
+
+    <g class="neatline" aria-hidden="true">
+      <rect
+        class="outer"
+        x={anchors.frame.outer.x}
+        y={anchors.frame.outer.y}
+        width={anchors.frame.outer.width}
+        height={anchors.frame.outer.height}
+      />
+      <rect
+        class="inner"
+        x={anchors.frame.inner.x}
+        y={anchors.frame.inner.y}
+        width={anchors.frame.inner.width}
+        height={anchors.frame.inner.height}
+      />
+    </g>
+  </svg>
+  <PlotTooltip anchor={tipAnchor} lines={tipLines(tipFor)} instant={instant || !hovered} />
+</div>
+
+<style>
+  .plot-frame {
+    position: relative;
+  }
+
+  .plot {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    max-inline-size: 100%;
+    background: var(--surface);
+    font-family: var(--font-lettering);
+    font-size: var(--type-micro-size);
+    user-select: none;
+  }
+
+  /* Hairlines keep their width at any scale and device pixel ratio. */
+  .rule,
+  .tick,
+  .neatline rect {
+    vector-effect: non-scaling-stroke;
+    fill: none;
+  }
+
+  .band {
+    stroke: none;
+  }
+
+  .ring-1 {
+    fill: var(--ring-1);
+  }
+
+  .ring-2 {
+    fill: var(--ring-2);
+  }
+
+  .ring-3 {
+    fill: var(--ring-3);
+  }
+
+  .ring-4 {
+    fill: var(--ring-4);
+  }
+
+  /* A focused ring keeps its tint; the other bands fall back to the ground (E03). */
+  [data-emphasis] .band:not(.on) {
+    fill: var(--surface);
+  }
+
+  .disc {
+    fill: var(--surface);
+  }
+
+  .rule {
+    stroke: var(--mark-dimmed);
+    stroke-width: var(--ring-rule-width);
+  }
+
+  .rule.on {
+    stroke: var(--mark);
+    stroke-width: var(--ring-rule-focused);
+  }
+
+  .tick {
+    stroke: var(--text-secondary);
+    stroke-width: var(--border-hairline);
+  }
+
+  .neatline .outer {
+    stroke: var(--mark);
+    stroke-width: var(--neatline-outer-width);
+  }
+
+  .neatline .inner {
+    stroke: var(--mark);
+    stroke-width: var(--border-neatline-inner);
+  }
+
+  text {
+    fill: var(--text);
+    dominant-baseline: middle;
+    /* The label halo: a ground-coloured stroke painted under each glyph. */
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: var(--label-halo);
+    stroke-linejoin: round;
+  }
+
+  .sector-label {
+    fill: var(--text-secondary);
+  }
+
+  .changed-count,
+  .caption,
+  .mark-label.changed {
+    fill: var(--pull-request);
+  }
+
+  .mark-label {
+    font-family: var(--font-data);
+  }
+
+  .mark-label.test {
+    font-style: italic;
+  }
+
+  .ring-label,
+  .caption-count {
+    font-family: var(--font-soundings);
+    font-weight: var(--weight-soundings);
+    font-variant-numeric: var(--numeric-soundings);
+  }
+
+  [data-emphasis] .ring-stop:not(.on) .ring-label,
+  [data-emphasis] .mark:has(:global(.dimmed)) .mark-label {
+    fill: var(--text-secondary);
+  }
+
+  .place-label {
+    fill: var(--text-secondary);
+  }
+
+  .swatch {
+    stroke: var(--basis-not-analysed-stroke);
+    stroke-width: var(--border-hairline);
+  }
+
+  .bar {
+    stroke: var(--mark);
+    stroke-width: var(--aggregate-bar-width);
+  }
+
+  .leg {
+    stroke: var(--mark);
+    stroke-width: var(--basis-confirmed-width);
+    fill: none;
+  }
+
+  .leg.conditional {
+    stroke-width: var(--basis-conditional-width);
+  }
+
+  .hop-badge {
+    r: calc(var(--hop-badge-size) / 2);
+    fill: var(--surface);
+    stroke: var(--mark);
+    stroke-width: var(--hop-badge-ring);
+  }
+
+  .hop-numeral {
+    font-family: var(--font-soundings);
+    font-weight: var(--weight-soundings);
+    font-variant-numeric: var(--numeric-soundings);
+    stroke: none;
+  }
+
+  .leg-label {
+    font-family: var(--font-data);
+  }
+
+  .aggregate.dimmed .bar {
+    stroke: var(--mark-dimmed);
+  }
+
+  /* Stops: the drawn focus ring replaces the browser outline; hover only on fine pointers. */
+  .stop {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .hit {
+    r: calc(var(--hit-target) / 2);
+    fill: transparent;
+  }
+
+  .label-box {
+    fill: transparent;
+  }
+
+  .focus-ring {
+    r: var(--node-focus-r);
+    fill: none;
+    stroke: var(--focus);
+    stroke-width: var(--focus-width);
+  }
+
+  .select-ring {
+    r: var(--node-select-r);
+    fill: var(--surface);
+    stroke: var(--mark);
+    stroke-width: var(--node-select-width);
+  }
+
+  .focus-box {
+    fill: none;
+    stroke: var(--focus);
+    stroke-width: var(--focus-width);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .mark:hover :global(.core) {
+      stroke-width: var(--node-hover-outline);
+    }
+
+    .ring-stop:hover .ring-label {
+      text-decoration: underline;
+    }
+
+    .aggregate:hover .bar {
+      stroke: var(--text);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .band,
+    .disc,
+    [data-emphasis] .band:not(.on) {
+      fill: Canvas;
+    }
+
+    .changed-count,
+    .caption,
+    .mark-label.changed {
+      fill: CanvasText;
+    }
+
+    .focus-ring,
+    .focus-box {
+      stroke: Highlight;
+    }
+  }
+</style>

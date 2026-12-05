@@ -1,0 +1,592 @@
+// The Soundings plot layout (ADR-0014, handoff §1 "Node and ring geometry"): a pure function from
+// the plotted modules and a size to plain data. The change sits at the centre, ring k holds the
+// modules k hops away, sectors are top-level packages (tests in their own group), and a segment
+// that cannot hold its modules at the minimum spacing becomes one counted aggregate mark.
+// Deterministic to the last digit: input is re-sorted, angles are whole turn units, radii and
+// coordinates are integers, and trigonometry comes from ./trig (no Math.sin or Math.cos).
+import { BASES, type Basis } from '$web/ui/marks/basis';
+import { apportion, ringBands, sectorSpans, sheetRadii } from './sheet';
+import { TURN, sinCosTurn } from './trig';
+
+export { NORTH_GAP } from './sheet';
+
+export type Role = 'source' | 'test' | 'other';
+export type Status = 'parsed' | 'not-analysed' | 'ghost';
+
+/** What the layout reads; the explorer's view-model satisfies it structurally. */
+export interface PlotModuleInput {
+  readonly path: string;
+  readonly hops: number;
+  readonly changed: boolean;
+  readonly basis: Basis | null;
+  readonly status: Status | null;
+  readonly role: Role;
+  readonly sector: string;
+}
+export interface PlotTestInput {
+  readonly path: string;
+  readonly relation: 'imports-changed' | 'imports-affected' | 'name-match';
+  readonly basis: Basis;
+  readonly hops: number | null;
+}
+export interface PlotInput {
+  readonly rings: readonly { readonly modules: readonly PlotModuleInput[] }[];
+  readonly tests: {
+    readonly importsChanged: readonly PlotTestInput[];
+    readonly importsAffected: readonly PlotTestInput[];
+    readonly nameMatch: readonly PlotTestInput[];
+  };
+}
+
+export interface LayoutOptions {
+  readonly size: number;
+  /** Least centre-to-centre distance between two marks: the 24 px desktop hit target. */
+  readonly minSpacing?: number;
+  /** Rings beyond this merge into one final "n+" ring. */
+  readonly maxRings?: number;
+  /** Individual marks above this become aggregates, largest segments first (ADR-0014: 300). */
+  readonly maxMarks?: number;
+  /** Past this many marks the plot names nothing; names come from the list (handoff E11). */
+  readonly labelLimit?: number;
+  readonly includeTests?: boolean;
+}
+
+export interface Box {
+  readonly left: number;
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+}
+export interface Label {
+  readonly text: string;
+  readonly x: number;
+  readonly y: number;
+  readonly anchor: 'start' | 'end';
+  readonly box: Box;
+}
+export interface Mark {
+  readonly path: string;
+  readonly kind: 'source' | 'test';
+  readonly changed: boolean;
+  readonly hops: number;
+  readonly ring: number;
+  readonly basis: Basis | null;
+  readonly status: Status | null;
+  readonly sector: string;
+  readonly x: number;
+  readonly y: number;
+  readonly label: Label | null;
+  /** Direction from the centre in turn units (0 at north, clockwise): the keyboard's order. */
+  readonly bearing: number;
+}
+export interface Aggregate {
+  readonly ring: number;
+  /** "" for the changed cluster at the centre. */
+  readonly sector: string;
+  readonly count: number;
+  readonly members: readonly string[];
+  readonly changed: number;
+  readonly byBasis: Readonly<Record<Basis, number>>;
+  /** The weakest member basis: an aggregate never upgrades a claim (ADR-0014). */
+  readonly weakest: Basis | null;
+  /** Direction of the aggregate's centre in turn units; 0 for the change at the centre. */
+  readonly bearing: number;
+  /** Holds members farther than the ring's number (the merged final ring). */
+  readonly farther: boolean;
+  readonly x: number;
+  readonly y: number;
+  readonly inner: number;
+  readonly outer: number;
+  readonly start: number;
+  readonly end: number;
+}
+export interface RingBand {
+  readonly ring: number;
+  readonly label: string;
+  readonly inner: number;
+  readonly outer: number;
+  readonly count: number;
+}
+export interface Sector {
+  readonly key: string;
+  readonly name: string;
+  readonly group: 'source' | 'test';
+  readonly start: number;
+  readonly end: number;
+  readonly modules: number;
+  readonly changed: number;
+}
+export interface Layout {
+  readonly size: number;
+  readonly centre: number;
+  readonly r0: number;
+  readonly rings: readonly RingBand[];
+  readonly sectors: readonly Sector[];
+  readonly marks: readonly Mark[];
+  readonly aggregates: readonly Aggregate[];
+  /** Name matches have no hop distance, so the plot does not place them; the list does. */
+  readonly unplotted: readonly { readonly path: string; readonly reason: 'name-match' }[];
+}
+
+export const DEFAULTS = { minSpacing: 24, maxRings: 8, maxMarks: 300, labelLimit: 50 } as const;
+const MARK_BOX = 6;
+const AGGREGATE_BOX = 8;
+const LABEL_OFFSET = 10;
+const LABEL_GAP = 8;
+const LABEL_HALF_HEIGHT = 8;
+const LABEL_ADVANCE = 7.2; // Plex Mono at 12 px, per code point
+const RING_LABEL_STRIP = 48;
+
+interface Item {
+  readonly path: string;
+  readonly kind: 'source' | 'test';
+  readonly changed: boolean;
+  readonly hops: number;
+  readonly basis: Basis | null;
+  readonly status: Status | null;
+  readonly sector: string;
+  ring: number;
+}
+
+const byCodePoint = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+const rank = (basis: Basis): number => BASES.indexOf(basis);
+
+function collect(input: PlotInput, includeTests: boolean): { items: Item[]; unplotted: string[] } {
+  const modules = input.rings
+    .flatMap((ring) => ring.modules)
+    .sort((a, b) => byCodePoint(a.path, b.path) || a.hops - b.hops);
+  const items = new Map<string, Item>();
+  for (const m of modules) {
+    if (items.has(m.path)) continue;
+    const kind = m.role === 'test' ? 'test' : 'source';
+    const sector = kind === 'test' ? `test:${m.path.split('/')[0] ?? ''}` : `source:${m.sector}`;
+    const hops = m.changed ? 0 : m.hops;
+    items.set(m.path, {
+      path: m.path,
+      kind,
+      changed: m.changed,
+      hops,
+      basis: m.changed ? null : m.basis,
+      status: m.status,
+      sector,
+      ring: 0,
+    });
+  }
+  const records = [...input.tests.importsChanged, ...input.tests.importsAffected]
+    .filter((t) => t.hops !== null && !items.has(t.path))
+    .sort(
+      (a, b) =>
+        byCodePoint(a.path, b.path) ||
+        (a.hops ?? 0) - (b.hops ?? 0) ||
+        rank(a.basis) - rank(b.basis),
+    );
+  if (includeTests) {
+    for (const t of records) {
+      if (items.has(t.path)) continue; // the nearest, then strongest, record of this test
+      const top = t.path.includes('/') ? (t.path.split('/')[0] ?? '') : '';
+      items.set(t.path, {
+        path: t.path,
+        kind: 'test',
+        changed: false,
+        hops: t.hops ?? 1,
+        basis: t.basis,
+        status: null,
+        sector: `test:${top}`,
+        ring: 0,
+      });
+    }
+  }
+  const unplotted = input.tests.nameMatch
+    .map((t) => t.path)
+    .filter((p) => !items.has(p) && !records.some((r) => r.path === p));
+  return {
+    items: [...items.values()].sort((a, b) => byCodePoint(a.path, b.path)),
+    unplotted: [...new Set(unplotted)].sort(byCodePoint),
+  };
+}
+
+function chord(r: number, units: number): number {
+  return units >= TURN / 2 ? 2 * r : 2 * r * sinCosTurn(units / 2)[0];
+}
+
+/** How many marks fit on an arc of `span` units at radius r, each step's chord at least d. */
+function capacity(r: number, span: number, d: number): number {
+  if (span >= TURN) {
+    if (r === 0) return 1;
+    let n = Math.floor((2 * Math.PI * r) / d) + 1;
+    while (n > 1 && chord(r, TURN / n) < d) n -= 1;
+    return n;
+  }
+  let n = Math.floor((span * 2 * Math.PI * r) / (TURN * d)) + 1;
+  while (n > 0 && chord(r, span / n) < d) n -= 1;
+  return n;
+}
+
+interface Point {
+  readonly x: number;
+  readonly y: number;
+  /** The direction from the centre, in turn units (0 at north, clockwise). */
+  readonly units: number;
+}
+
+function point(centre: number, r: number, units: number): Point {
+  const [s, c] = sinCosTurn(units);
+  return { x: centre + Math.round(r * s), y: centre - Math.round(r * c), units };
+}
+
+/** Row radii inside a band, each at least d apart and d/2 from the band's edges. */
+function rowsFor(inner: number, outer: number, d: number): number[] {
+  const pad = Math.ceil(d / 2);
+  const lo = inner + pad;
+  const hi = outer - pad;
+  const mid = Math.floor((inner + outer) / 2);
+  if (hi <= lo) return [mid];
+  const rows = 1 + Math.floor((hi - lo) / d);
+  if (rows === 1) return [mid];
+  return Array.from({ length: rows }, (_, j) => lo + Math.floor((j * (hi - lo)) / (rows - 1)));
+}
+
+/** Points for n marks in one segment, in order (inner row first, then clockwise), or null. */
+function placeSegment(
+  n: number,
+  rows: readonly number[],
+  start: number,
+  end: number,
+  d: number,
+  centre: number,
+) {
+  const span = end - start;
+  const full = span >= TURN;
+  // Each row is measured at its own radius by the chord, not the arc. Marks on different rows
+  // are at least d apart radially, so only same-row neighbours across a sector boundary meet,
+  // and each keeps half a step from the boundary. A short segment uses one of the band's rows,
+  // never a radius of its own, so this holds between sectors too.
+  const single = rows.length > 1 && !full ? [rows[Math.floor(rows.length / 2)] as number] : rows;
+  for (const use of full ? [rows] : [single, rows]) {
+    const caps = use.map((r) => capacity(r, span, d));
+    let take = use.length;
+    if (full) {
+      let sum = 0;
+      take = caps.findIndex((cap) => (sum += cap) >= n) + 1;
+      if (take === 0) return null;
+    } else if (caps.reduce((a, b) => a + b, 0) < n) {
+      continue;
+    }
+    const counts = apportion(n, caps.slice(0, take));
+    const points: Point[] = [];
+    counts.forEach((count, j) => {
+      for (let i = 0; i < count; i += 1)
+        points.push(point(centre, use[j] as number, start + ((2 * i + 1) * span) / (2 * count)));
+    });
+    return points;
+  }
+  return null;
+}
+
+function emptyBases(): Record<Basis, number> {
+  return { confirmed: 0, conditional: 0, heuristic: 0, 'not-analysed': 0 };
+}
+
+function aggregateOf(
+  items: readonly Item[],
+  ring: number,
+  sector: string,
+  geometry: { inner: number; outer: number; start: number; end: number },
+  centre: number,
+): Aggregate {
+  const byBasis = emptyBases();
+  for (const item of items) if (item.basis) byBasis[item.basis] += 1;
+  const present = BASES.filter((b) => byBasis[b] > 0);
+  const { x, y } =
+    ring === 0
+      ? { x: centre, y: centre }
+      : point(
+          centre,
+          Math.floor((geometry.inner + geometry.outer) / 2),
+          (geometry.start + geometry.end) / 2,
+        );
+  return {
+    ring,
+    sector,
+    count: items.length,
+    members: items.map((i) => i.path),
+    changed: items.filter((i) => i.changed).length,
+    byBasis,
+    weakest: present.at(-1) ?? null,
+    bearing: ring === 0 ? 0 : (geometry.start + geometry.end) / 2,
+    farther: items.some((i) => i.hops > ring && ring > 0),
+    x,
+    y,
+    ...geometry,
+  };
+}
+
+const overlaps = (a: Box, b: Box): boolean =>
+  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+const around = (x: number, y: number, half: number): Box => ({
+  left: x - half,
+  top: y - half,
+  right: x + half,
+  bottom: y + half,
+});
+
+function shortName(path: string): string {
+  return path.split('/').slice(-2).join('/');
+}
+
+/** Greedy labels: changed first, then nearer rings, then path. A label that would overlap a
+ * mark, an aggregate, another label, the ring-label strip or the sheet edge is dropped. */
+function placeLabels(
+  marks: Mark[],
+  directions: ReadonlyMap<string, number>,
+  aggregates: readonly Aggregate[],
+  layout: { size: number; centre: number; r0: number },
+): Mark[] {
+  const obstacles: Box[] = [
+    ...marks.map((m) => around(m.x, m.y, MARK_BOX)),
+    ...aggregates.map((a) => around(a.x, a.y, AGGREGATE_BOX)),
+    {
+      left: layout.centre - RING_LABEL_STRIP,
+      top: 0,
+      right: layout.centre + RING_LABEL_STRIP,
+      bottom: layout.centre - layout.r0,
+    },
+  ];
+  const order = [...marks].sort(
+    (a, b) =>
+      Number(b.changed) - Number(a.changed) || a.ring - b.ring || byCodePoint(a.path, b.path),
+  );
+  const labels = new Map<string, Label>();
+  for (const m of order) {
+    const [s, c] = sinCosTurn(directions.get(m.path) ?? 0);
+    const right = m.x >= layout.centre;
+    const x = m.x + Math.round(LABEL_OFFSET * s) + (right ? LABEL_GAP : -LABEL_GAP);
+    const y = m.y - Math.round(LABEL_OFFSET * c);
+    const text = shortName(m.path);
+    const width = Math.ceil([...text].length * LABEL_ADVANCE);
+    const box = {
+      left: right ? x : x - width,
+      top: y - LABEL_HALF_HEIGHT,
+      right: right ? x + width : x,
+      bottom: y + LABEL_HALF_HEIGHT,
+    };
+    const inside =
+      box.left >= 0 && box.top >= 0 && box.right <= layout.size && box.bottom <= layout.size;
+    if (!inside || obstacles.some((o) => overlaps(o, box))) continue;
+    obstacles.push(box);
+    labels.set(m.path, { text, x, y, anchor: right ? 'start' : 'end', box });
+  }
+  return marks.map((m) => ({ ...m, label: labels.get(m.path) ?? null }));
+}
+
+export function layoutPlot(input: PlotInput, options: LayoutOptions): Layout {
+  const o = { ...DEFAULTS, includeTests: false, ...options };
+  const size = Math.round(o.size);
+  const centre = Math.floor(size / 2);
+  const d = o.minSpacing + 2; // 2 px for rounding both points to whole pixels
+  const { r0, rH } = sheetRadii(size);
+  const { items, unplotted } = collect(input, o.includeTests);
+  for (const item of items) item.ring = item.changed ? 0 : Math.min(item.hops, o.maxRings);
+
+  // A change with no dependents still gets its first ring, drawn empty: "1 hop 0" (E10b).
+  const hasChange = items.some((i) => i.ring === 0);
+  const deepest = Math.max(
+    hasChange ? 1 : 0,
+    items.reduce((m, i) => Math.max(m, i.ring), 0),
+  );
+  const counts = Array.from(
+    { length: deepest },
+    (_, k) => items.filter((i) => i.ring === k + 1).length,
+  );
+  const bands = ringBands(counts, r0, rH, d);
+  const farther = items.some((i) => i.hops > o.maxRings && !i.changed);
+  const rings: RingBand[] = bands.map((band, k) => ({
+    ring: k + 1,
+    label: k + 1 === o.maxRings && farther ? `${k + 1}+` : `${k + 1}`,
+    ...band,
+    count: counts[k] ?? 0,
+  }));
+
+  const keys = [...new Set(items.map((i) => i.sector))].sort(byCodePoint);
+  const spans = sectorSpans(
+    keys.map((k) => items.filter((i) => i.sector === k && i.ring > 0).length),
+  );
+  const sectors: Sector[] = keys.map((key, k) => {
+    const { start, end } = spans[k] as { start: number; end: number };
+    const members = items.filter((i) => i.sector === key);
+    const group = key.startsWith('test:') ? 'test' : 'source';
+    return {
+      key,
+      name: key.slice(key.indexOf(':') + 1),
+      group,
+      start,
+      end,
+      modules: members.length,
+      changed: members.filter((i) => i.changed).length,
+    };
+  });
+
+  // Segments: one per (ring, sector), plus the changed cluster at the centre.
+  interface Segment {
+    ring: number;
+    sector: string;
+    items: Item[];
+    geometry: { inner: number; outer: number; start: number; end: number };
+    points: Point[] | null;
+  }
+  const segments: Segment[] = [];
+  const changed = items.filter((i) => i.ring === 0);
+  if (changed.length) {
+    const pad = Math.ceil(d / 2);
+    // Several changed files leave the centre to their "n changed" caption: rows start one
+    // spacing further out (E01). Too many for the disc become one counted aggregate.
+    const rows =
+      changed.length === 1
+        ? [0]
+        : Array.from(
+            { length: Math.max(0, Math.floor((r0 - pad) / d) - 1) },
+            (_, j) => (j + 2) * d,
+          );
+    const geometry = { inner: 0, outer: r0, start: 0, end: TURN };
+    segments.push({
+      ring: 0,
+      sector: '',
+      items: changed,
+      geometry,
+      points: placeSegment(changed.length, rows, 0, TURN, d, centre),
+    });
+  }
+  for (const band of rings) {
+    const rows = rowsFor(band.inner, band.outer, d);
+    for (const sector of sectors) {
+      const members = items.filter((i) => i.ring === band.ring && i.sector === sector.key);
+      if (!members.length) continue;
+      const geometry = {
+        inner: band.inner,
+        outer: band.outer,
+        start: sector.start,
+        end: sector.end,
+      };
+      segments.push({
+        ring: band.ring,
+        sector: sector.key,
+        items: members,
+        geometry,
+        points: placeSegment(members.length, rows, sector.start, sector.end, d, centre),
+      });
+    }
+  }
+  // The mark cap: aggregate the largest segments first (then outer rings, then sector order),
+  // and the changed cluster only last.
+  let shown = segments.reduce((sum, s) => sum + (s.points ? s.items.length : 0), 0);
+  const largestFirst = [...segments].sort(
+    (a, b) =>
+      Number(a.ring === 0) - Number(b.ring === 0) ||
+      b.items.length - a.items.length ||
+      b.ring - a.ring ||
+      byCodePoint(a.sector, b.sector),
+  );
+  for (const segment of largestFirst) {
+    if (shown <= o.maxMarks) break;
+    if (!segment.points) continue;
+    shown -= segment.items.length;
+    segment.points = null;
+  }
+
+  const marks: Mark[] = [];
+  const directions = new Map<string, number>();
+  const aggregates: Aggregate[] = [];
+  for (const segment of segments) {
+    if (!segment.points) {
+      aggregates.push(
+        aggregateOf(segment.items, segment.ring, segment.sector, segment.geometry, centre),
+      );
+      continue;
+    }
+    segment.items.forEach((item, i) => {
+      const p = segment.points?.[i] as Point;
+      const bearing = segment.ring === 0 && segment.items.length === 1 ? 0 : p.units;
+      directions.set(item.path, bearing);
+      const { path, kind, changed: isChanged, hops, ring, basis, status, sector } = item;
+      marks.push({
+        path,
+        kind,
+        changed: isChanged,
+        hops,
+        ring,
+        basis,
+        status,
+        sector,
+        x: p.x,
+        y: p.y,
+        label: null,
+        bearing,
+      });
+    });
+  }
+  marks.sort((a, b) => byCodePoint(a.path, b.path));
+  const labelled =
+    marks.length <= o.labelLimit
+      ? placeLabels(marks, directions, aggregates, { size, centre, r0 })
+      : marks;
+  return {
+    size,
+    centre,
+    r0,
+    rings,
+    sectors,
+    marks: labelled,
+    aggregates,
+    unplotted: unplotted.map((path) => ({ path, reason: 'name-match' as const })),
+  };
+}
+
+export interface Leg {
+  /** The imported file (nearer the change) and its importer. */
+  readonly from: string;
+  readonly to: string;
+  readonly basis: 'confirmed' | 'conditional' | null;
+  readonly line: number | null;
+  /** Hops from the change at the leg's far end; null across a cut in a long path. */
+  readonly hop: number | null;
+  readonly elided: boolean;
+  readonly start: { readonly x: number; readonly y: number } | null;
+  readonly end: { readonly x: number; readonly y: number } | null;
+}
+
+/** The legs of a course line for `why` (the module first, a changed file last; ADR-0028 keeps
+ * the first and last 16 of a longer path), drawn from the change outward. A leg's basis and
+ * line come from `edgeOf(importer, imported)`, never guessed; an unplaced end is null. */
+export function courseLine(
+  layout: Layout,
+  why: readonly string[],
+  hops: number,
+  edgeOf: (
+    importer: string,
+    imported: string,
+  ) => { basis: 'confirmed' | 'conditional'; line: number } | null,
+): Leg[] {
+  const where = new Map<string, { x: number; y: number }>();
+  for (const a of layout.aggregates) for (const m of a.members) where.set(m, { x: a.x, y: a.y });
+  for (const m of layout.marks) where.set(m.path, { x: m.x, y: m.y });
+  const cut = why.length < hops + 1 ? Math.floor(why.length / 2) : -1;
+  const trueIndex = (i: number) => (cut >= 0 && i >= cut ? i + hops + 1 - why.length : i);
+  const legs: Leg[] = [];
+  for (let i = why.length - 2; i >= 0; i -= 1) {
+    const importer = why[i] as string;
+    const imported = why[i + 1] as string;
+    const elided = i + 1 === cut;
+    const edge = elided ? null : edgeOf(importer, imported);
+    legs.push({
+      from: imported,
+      to: importer,
+      basis: edge?.basis ?? null,
+      line: edge?.line ?? null,
+      hop: elided ? null : hops - trueIndex(i),
+      elided,
+      start: where.get(imported) ?? null,
+      end: where.get(importer) ?? null,
+    });
+  }
+  return legs;
+}

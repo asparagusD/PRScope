@@ -1,0 +1,104 @@
+// The course line on the plot and the inspector beside it, in jsdom, on real samples.
+import { readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { render, screen } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { layoutPlot } from '$web/plot/layout';
+import Plot from '$web/plot/Plot.svelte';
+import { parseReport } from './data/read';
+import type { Report } from './data/report.gen';
+import { buildView } from './data/view';
+import { courseFor, inspect } from './inspect';
+import Inspector from './Inspector.svelte';
+
+const SAMPLES = resolve(dirname(fileURLToPath(import.meta.url)), '../../samples');
+const read = (name: string): Report => {
+  const result = parseReport(readFileSync(join(SAMPLES, name), 'utf8'));
+  if (!result.ok) throw new Error(`${name}: ${result.problem.kind}`);
+  return result.report;
+};
+
+describe('the course line on the plot', () => {
+  const view = buildView(read('large-synthetic-150.json'));
+  const layout = layoutPlot(view, { size: 720 });
+  const deep = layout.marks.find((m) => m.hops === 4) as (typeof layout.marks)[number];
+  const props = (course: ReturnType<typeof courseFor>) => ({
+    layout,
+    notAnalysed: 0,
+    changedCount: 1,
+    course,
+  });
+
+  it('draws one leg per placed step, in its edge basis, and dims the marks off the path', () => {
+    const course = courseFor(view, layout, `m:${deep.path}`);
+    const { container } = render(Plot, props(course));
+    expect(container.querySelectorAll('line.leg')).toHaveLength(4);
+    expect(container.querySelectorAll('.hop-badge')).toHaveLength(4);
+    const dimmed = container.querySelectorAll('g.mark .node.dimmed').length;
+    expect(dimmed).toBe(
+      layout.marks.filter((m) => !course.some((l) => l.from === m.path || l.to === m.path)).length,
+    );
+  });
+
+  it('restores every mark when the selection is cleared', async () => {
+    const { container, rerender } = render(Plot, props(courseFor(view, layout, `m:${deep.path}`)));
+    expect(container.querySelectorAll('.node.dimmed').length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('g.aggregate.dimmed').length).toBeGreaterThan(0);
+    await rerender(props([]));
+    expect(container.querySelectorAll('.node.dimmed')).toHaveLength(0);
+    expect(container.querySelectorAll('g.aggregate.dimmed')).toHaveLength(0);
+    expect(container.querySelectorAll('line.leg')).toHaveLength(0);
+  });
+});
+
+describe('Inspector', () => {
+  it('lists each leg from the module back to the change, then the reason', () => {
+    const view = buildView(read('chain.json'));
+    render(Inspector, { inspection: inspect(view, 'm:src/main.py'), onclose: () => {} });
+    const steps = screen.getAllByRole('listitem');
+    expect(steps).toHaveLength(3); // two legs and the changed file
+    expect(steps[0]?.textContent).toMatch(/src\/main\.py.*imports/);
+    expect(
+      screen.getByText('Every step is a confirmed import, so the path is confirmed.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link')).toBeNull(); // a local run has no repository slug
+  });
+
+  it('says when a confirmed path also exists further away', () => {
+    const view = buildView(read('conditional-imports.json'));
+    render(Inspector, { inspection: inspect(view, 'm:src/both_paths.py'), onclose: () => {} });
+    expect(
+      screen.getByText(
+        /A confirmed path also exists at 2 hops: src\/both_paths\.py → src\/mid\.py → src\/target\.py\./,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('shows the truncated-graph notice, and the GitHub link only with a slug', () => {
+    const report = read('chain.json');
+    const cut: Report = {
+      ...report,
+      graph: { ...report.graph, truncated: true },
+      pull_request: { ...report.pull_request, repository: 'octo/repo', head: 'a'.repeat(40) },
+    };
+    render(Inspector, { inspection: inspect(buildView(cut), 'm:src/main.py'), onclose: () => {} });
+    expect(screen.getByText(/graph was cut/)).toBeInTheDocument();
+    const link = screen.getByRole('link', { name: /View in octo\/repo on GitHub/ });
+    expect(link.getAttribute('href')).toBe(
+      `https://github.com/octo/repo/blob/${'a'.repeat(40)}/src/main.py`,
+    );
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+
+  it('clears the selection from its close button, and shows the hint with nothing selected', async () => {
+    const onclose = vi.fn();
+    const view = buildView(read('chain.json'));
+    const { rerender } = render(Inspector, { inspection: inspect(view, 'm:src/main.py'), onclose });
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Clear the selection' }));
+    expect(onclose).toHaveBeenCalledOnce();
+    await rerender({ inspection: null, onclose });
+    expect(screen.getByText(/Select a module on the plot/)).toBeInTheDocument();
+  });
+});

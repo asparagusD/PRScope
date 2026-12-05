@@ -1,0 +1,340 @@
+// The explorer's shell in jsdom (handoff E01, E07, E08): the title block, the panels at 1440
+// and at 1024, test impact in three groups with designed empty lines, findings with their
+// evidence and a jump, the strip, the Key as a popover and a page, and the theme switch.
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { render, screen, within } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
+import { tick } from 'svelte';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { setMedia } from '../../tests/support/browser';
+import { parseReport } from './data/read';
+import type { Report } from './data/report.gen';
+import { buildView } from './data/view';
+import Explorer from './Explorer.svelte';
+import FindingsPanel from './FindingsPanel.svelte';
+import TestsPanel from './TestsPanel.svelte';
+import { findingSentence, limitationLines } from './words';
+
+const SAMPLES = resolve(dirname(fileURLToPath(import.meta.url)), '../../samples');
+const read = (name: string): Report => {
+  const result = parseReport(readFileSync(join(SAMPLES, name), 'utf8'));
+  if (!result.ok) throw new Error(`${name}: ${result.problem.kind}`);
+  return result.report;
+};
+const NAMES = readdirSync(SAMPLES)
+  .filter((f) => f.endsWith('.json'))
+  .sort();
+const WIDE = '(min-width: 1440px)';
+
+beforeAll(() => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+});
+afterEach(() => {
+  setMedia(WIDE, false);
+  history.replaceState(null, '', location.pathname);
+  delete document.documentElement.dataset['theme'];
+});
+
+describe.each(NAMES)('test impact for %s', (name) => {
+  const view = buildView(read(name));
+  const { report } = view;
+
+  it('has three groups whose entries are the report records, or only their empty line', () => {
+    const { container } = render(TestsPanel, { view });
+    const group = (id: string) => container.querySelector(`[data-group="${id}"]`) as HTMLElement;
+    const byImport = report.tests.filter((t) => t.relation !== 'name-match').length;
+    const heuristic =
+      report.tests.filter((t) => t.relation === 'name-match').length +
+      report.ambiguous_name_matches.length +
+      report.conftest_scopes.length;
+    const cases: [string, number, string][] = [
+      ['import', byImport, 'No test file imports a changed or affected module.'],
+      ['heuristic', heuristic, 'No test is related by its file name or directory alone.'],
+      [
+        'untested',
+        report.no_importing_test.length,
+        'No changed module is without a test file that imports it.',
+      ],
+    ];
+    for (const [id, count, empty] of cases) {
+      const g = group(id);
+      expect(within(g).getByRole('heading')).toHaveTextContent(String(count));
+      if (count === 0) {
+        expect(g.querySelector('ul')).toBeNull();
+        expect(g.querySelector('.empty')?.textContent).toBe(empty);
+      } else {
+        expect(g.querySelector('.empty')).toBeNull();
+        expect(g.querySelectorAll('li').length).toBe(
+          Math.min(count, id === 'heuristic' ? count : 8),
+        );
+      }
+    }
+    expect(container.textContent).toContain('Related means connected by imports or naming.');
+  });
+
+  it('shows every finding in its words with its evidence, or the designed none line', () => {
+    const { container } = render(FindingsPanel, { view, onselect: () => {} });
+    const items = container.querySelectorAll('li.finding');
+    expect(items).toHaveLength(Math.min(10, report.findings.length));
+    report.findings.slice(0, 10).forEach((f, i) => {
+      const item = items[i] as HTMLElement;
+      expect(item.querySelector('.sentence')?.textContent).toBe(findingSentence(f));
+      expect(item.querySelectorAll('dd')).toHaveLength(f.evidence.length);
+    });
+    if (report.findings.length === 0)
+      expect(container.querySelector('.empty')?.textContent).toMatch(/^None\./);
+  });
+});
+
+describe('every entry of a long group can be read', () => {
+  it('shows the first eight, then all on request', async () => {
+    const user = userEvent.setup();
+    const view = buildView(read('prscope-c8.json'));
+    const { container } = render(TestsPanel, { view });
+    const group = container.querySelector('[data-group="import"]') as HTMLElement;
+    const total = view.report.tests.filter((t) => t.relation !== 'name-match').length;
+    expect(group.querySelectorAll('li')).toHaveLength(8);
+    await user.click(within(group).getByRole('button', { name: `Show all ${total}` }));
+    expect(group.querySelectorAll('li')).toHaveLength(total);
+  });
+});
+
+describe('the shell at 1440', () => {
+  it('has the title block, findings, tests and limits on the left, score and inspector right', () => {
+    setMedia(WIDE, true);
+    const view = buildView(read('prscope-c8.json'));
+    render(Explorer, { view, fragment: false });
+    const r = view.report;
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      `Change ${r.pull_request.merge_base?.slice(0, 7)} … ${r.pull_request.head.slice(0, 7)}`,
+    );
+    expect(screen.getByText(`${r.stats.modules} modules`)).toBeInTheDocument();
+    const left = screen.getByRole('complementary', { name: 'Findings, tests and limits' });
+    expect(within(left).getByRole('region', { name: 'Findings' })).toBeInTheDocument();
+    expect(within(left).getByRole('region', { name: 'Test impact' })).toBeInTheDocument();
+    const limits = within(left)
+      .getAllByRole('listitem')
+      .map((li) => li.textContent?.trim());
+    for (const line of limitationLines(r)) expect(limits).toContain(line);
+    const right = screen.getByRole('complementary', { name: 'Impact, findings and tests' });
+    expect(
+      within(right).getByRole('region', { name: 'Potential change impact' }),
+    ).toBeInTheDocument();
+    expect(within(right).getByRole('region', { name: 'Selected module' })).toBeInTheDocument();
+  });
+
+  it('jumps from a finding to its module and shows it in the inspector', async () => {
+    setMedia(WIDE, true);
+    const user = userEvent.setup();
+    const view = buildView(read('deleted-module.json'));
+    render(Explorer, { view, fragment: false });
+    const finding = view.report.findings[0] as Report['findings'][number];
+    const panel = screen.getByRole('region', { name: 'Findings' });
+    await user.click(within(panel).getAllByRole('button', { name: /^Show/ })[0] as HTMLElement);
+    expect(screen.getByRole('region', { name: 'Selected module' })).toHaveTextContent(
+      finding.subject,
+    );
+  });
+});
+
+describe('the shell at 1024', () => {
+  it('folds the chips into Filters and puts Impact, Findings and Tests in tabs', async () => {
+    const user = userEvent.setup();
+    const view = buildView(read('prscope-c8.json'));
+    render(Explorer, { view, fragment: false });
+    expect(screen.getByRole('button', { name: 'Filters' })).toBeInTheDocument();
+    expect(screen.getByText('4 bases on')).toBeInTheDocument();
+    const tabs = screen.getByRole('tablist', { name: 'Side panels' });
+    expect(
+      within(tabs)
+        .getAllByRole('tab')
+        .map((t) => t.textContent?.trim()),
+    ).toEqual([
+      'Impact',
+      `Findings ${view.report.findings.length}`,
+      `Tests ${view.counts.relatedTests}`,
+    ]);
+    await user.click(screen.getByRole('button', { name: 'Read the findings' }));
+    expect(within(tabs).getByRole('tab', { name: /^Findings/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(document.activeElement?.id).toBe('explorer-findings');
+    expect(screen.getAllByRole('heading', { name: 'Limits of this analysis' })).toHaveLength(1);
+  });
+
+  it('draws no findings strip when there are none', () => {
+    render(Explorer, { view: buildView(read('chain.json')), fragment: false });
+    expect(screen.queryByRole('region', { name: 'Findings summary' })).toBeNull();
+  });
+});
+
+describe('the Key', () => {
+  it('opens as a page from the popover, with the limits, and goes back', async () => {
+    const user = userEvent.setup();
+    const view = buildView(read('prscope-c8.json'));
+    render(Explorer, { view });
+    // jsdom does not open native popovers: check the wiring, then press the button inside.
+    const trigger = screen.getByRole('button', { name: 'Key' });
+    const surface = document.getElementById(trigger.getAttribute('popovertarget') ?? '');
+    expect(surface).toHaveAttribute('popover', 'auto');
+    const full = within(surface as HTMLElement).getByRole('button', {
+      name: 'Full key',
+      hidden: true,
+    });
+    expect(within(surface as HTMLElement).getByText('Confirmed import')).toBeInTheDocument();
+    full.click();
+    await tick();
+    const page = screen.getByRole('article', { name: 'Key' });
+    expect(within(page).getByText('Confirmed import')).toBeInTheDocument();
+    expect(
+      within(page).getByRole('heading', { name: 'Limits of this analysis' }),
+    ).toBeInTheDocument();
+    expect(location.hash).toBe('#view=key');
+    await user.click(within(page).getByRole('button', { name: 'Back to the explorer' }));
+    expect(screen.queryByRole('article', { name: 'Key' })).toBeNull();
+    expect(location.hash).toBe('');
+  });
+});
+
+describe('the theme', () => {
+  it('switches Day and Night on the page only, with nothing stored', async () => {
+    const user = userEvent.setup();
+    render(Explorer, { view: buildView(read('chain.json')), fragment: false });
+    await user.click(screen.getByRole('button', { name: 'Night' }));
+    expect(document.documentElement.dataset['theme']).toBe('night');
+    expect(localStorage.length + sessionStorage.length).toBe(0);
+  });
+});
+
+describe('content states in the shell (E09, E10a-c)', () => {
+  const wide = () => setMedia(WIDE, true);
+
+  it('no Python change: a designed message and the other files, never an empty sheet', () => {
+    wide();
+    render(Explorer, { view: buildView(read('no-python-change.json')), fragment: false });
+    expect(screen.getByRole('heading', { name: 'No Python source changed' })).toBeInTheDocument();
+    expect(screen.getByText('modified')).toBeInTheDocument();
+    expect(document.querySelector('svg.plot, [role="group"][aria-label^="Plot"]')).toBeNull();
+  });
+
+  it('nothing affected and tests only: one note each, honest about what is not traced', () => {
+    wide();
+    const { unmount } = render(Explorer, {
+      view: buildView(read('hostile-paths.json')),
+      fragment: false,
+    });
+    expect(screen.getByRole('heading', { name: 'Nothing affected' })).toBeInTheDocument();
+    unmount();
+    render(Explorer, { view: buildView(read('prscope-tests-only.json')), fragment: false });
+    expect(screen.getByRole('heading', { name: 'Only test files changed' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Nothing affected' })).toBeNull();
+  });
+
+  it('an unparsed change: a warning banner that leads to the finding, and a hatched mark', async () => {
+    wide();
+    const user = userEvent.setup();
+    const { container } = render(Explorer, {
+      view: buildView(read('syntax-error-hub.json')),
+      fragment: false,
+    });
+    expect(
+      screen.getByText(/\(syntax-error\)\. Its 3 dependents are still found/),
+    ).toBeInTheDocument();
+    expect(container.querySelector('.node.changed.unparsed')).not.toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Show the finding' }));
+    expect(document.activeElement?.id).toBe('explorer-findings');
+  });
+
+  it('a cut graph: a note above the page', () => {
+    wide();
+    render(Explorer, { view: buildView(read('large-synthetic-2600.json')), fragment: false });
+    expect(
+      screen.getByText(/import graph was cut at its size limit of 2,000 files/),
+    ).toBeInTheDocument();
+  });
+
+  it('fifty findings: the first ten, then all on request', async () => {
+    wide();
+    const user = userEvent.setup();
+    const { container } = render(Explorer, {
+      view: buildView(read('fifty-findings.json')),
+      fragment: false,
+    });
+    expect(container.querySelectorAll('li.finding')).toHaveLength(10);
+    await user.click(screen.getByRole('button', { name: 'Show all 50 findings' }));
+    expect(container.querySelectorAll('li.finding')).toHaveLength(50);
+  });
+
+  it('a plot in groups: the guide, and a sector opened from a group names its modules', async () => {
+    wide();
+    const user = userEvent.setup();
+    const view = buildView(read('large-synthetic-2000.json'));
+    const { container } = render(Explorer, { view, fragment: false });
+    expect(screen.getByRole('heading', { name: 'How to read a large report' })).toBeInTheDocument();
+    const group = container.querySelector<HTMLElement>('[data-stop="a:4:source:pkg7"]');
+    group?.focus();
+    await user.keyboard('{Enter}');
+    const panel = screen.getByRole('region', { name: /^Sector pkg7/ });
+    expect(within(panel).getAllByRole('row')).toHaveLength(6);
+    await user.click(within(panel).getByRole('button', { name: /more in the list/ }));
+    expect(screen.getByRole('searchbox', { name: 'Search paths' })).toHaveValue('pkg7/');
+    expect(screen.getByRole('tab', { name: /^Transitive/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+});
+
+describe('widths and print (C10.7b)', () => {
+  const NARROW = '(max-width: 1023px)';
+  afterEach(() => setMedia(NARROW, false));
+
+  it('at 1024 the inspector is a drawer that opens with a selection and closes with it', async () => {
+    const user = userEvent.setup();
+    const view = buildView(read('prscope-c8.json'));
+    render(Explorer, { view, fragment: false });
+    expect(document.querySelector('aside.drawer')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'List' }));
+    const row = within(screen.getByRole('grid')).getAllByRole('row')[1] as HTMLElement;
+    await user.click(row);
+    const drawer = screen.getByRole('complementary', { name: 'Selected module' });
+    expect(drawer).toHaveTextContent((row.dataset['id'] ?? '').slice(2));
+    await user.click(within(drawer).getByRole('button', { name: 'Clear the selection' }));
+    expect(screen.queryByRole('complementary', { name: 'Selected module' })).toBeNull();
+  });
+
+  it('below 1024 the list comes first and the plot below it, with no view switch', () => {
+    setMedia(NARROW, true);
+    const { container } = render(Explorer, {
+      view: buildView(read('prscope-c8.json')),
+      fragment: false,
+    });
+    expect(screen.queryByRole('group', { name: 'View' })).toBeNull();
+    const main = container.querySelector('.main') as HTMLElement;
+    const order = [...main.children].map((el) => el.className.split(' ')[0]);
+    expect(order.indexOf('list')).toBeLessThan(order.indexOf('plot-section'));
+    expect(within(main).getByRole('heading', { name: 'Plot' })).toBeInTheDocument();
+    expect(within(main).getByRole('grid')).toBeInTheDocument();
+  });
+
+  it('prints a one-page summary in the report words, with the limits', () => {
+    const view = buildView(read('prscope-c8.json'));
+    const { container } = render(Explorer, { view, fragment: false });
+    const summary = container.querySelector('.print-summary') as HTMLElement;
+    expect(summary.textContent).toContain('84 / 100');
+    expect(summary.textContent).toContain('57 Python files changed · 24 direct dependents');
+    expect(summary.textContent).toContain('It is not the chance that the change contains a defect');
+    for (const line of limitationLines(view.report)) expect(summary.textContent).toContain(line);
+  });
+});

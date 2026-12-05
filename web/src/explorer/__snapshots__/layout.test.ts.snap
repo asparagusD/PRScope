@@ -1,0 +1,45 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the layout of real samples > chain.json is placed as pinned 1`] = `
+{
+  "aggregates": [],
+  "marks": [
+    "src/admin.py r1 (520, 284) label start",
+    "src/auth.py r0 (360, 360) label start",
+    "src/main.py r2 (360, 632) label start",
+    "src/payments.py r1 (360, 537) label start",
+    "src/users.py r1 (200, 284) label end",
+  ],
+  "rings": [
+    "1: 76-249 (3)",
+    "2: 249-296 (1)",
+  ],
+  "sectors": [
+    "source:: 112-5648",
+  ],
+}
+`;
+
+exports[`the layout of real samples > fan-in.json is placed as pinned 1`] = `
+{
+  "aggregates": [],
+  "marks": [
+    "src/admin.py r1 (469, 230) label start",
+    "src/auth.py r0 (360, 360) label start",
+    "src/main.py r2 (633, 436)",
+    "src/payments.py r1 (524, 406) label start",
+    "src/users.py r1 (385, 528) label start",
+    "tests/test_auth.py r1 (192, 334) label end",
+    "tests/test_payments.py r2 (111, 495)",
+    "tests/test_users.py r2 (163, 157) label end",
+  ],
+  "rings": [
+    "1: 76-237 (4)",
+    "2: 237-296 (3)",
+  ],
+  "sectors": [
+    "source:: 112-3269",
+    "test:tests: 3269-5648",
+  ],
+}
+`;

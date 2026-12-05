@@ -5,9 +5,13 @@
 
   export interface NodeGlyphProps {
     kind: NodeKind;
-    basis: Basis;
+    /** Required, except for a changed node: the change is the origin and has no basis. */
+    basis: Basis | null;
     /** Changed in this pull request: filled magenta, the one use of magenta on the plot. */
     changed?: boolean;
+    /** A changed file the analysis could not parse: a magenta outline around the hatch, so
+     *  it is both this pull request's and not analysed (E10c). Only with `changed`. */
+    unparsed?: boolean;
     selected?: boolean;
     focused?: boolean;
     /** Outside the current focus: drawn at 3:1, still selectable (C03). */
@@ -28,6 +32,7 @@
     kind,
     basis,
     changed = false,
+    unparsed = false,
     selected = false,
     focused = false,
     dimmed = false,
@@ -37,18 +42,25 @@
   }: NodeGlyphProps = $props();
 
   const id = $props.id();
-  const checked = $derived(requireBasis(basis, 'NodeGlyph'));
+  const checked = $derived(changed && basis === null ? null : requireBasis(basis, 'NodeGlyph'));
   const scale = $derived(size / NODE_BASE_SIZE);
   // A changed node is solid magenta: its own basis is not drawn (it is the change itself).
-  const stroke = $derived(outlineStroke(kind, changed ? 'confirmed' : checked, size));
-  const hatched = $derived(!changed && checked === 'not-analysed');
+  const stroke = $derived(
+    outlineStroke(kind, checked === null || changed ? 'confirmed' : checked, size),
+  );
+  const hatched = $derived((!changed && checked === 'not-analysed') || (changed && unparsed));
   const r = $derived(size / 2 + (changed && kind === 'source' ? NODE.changedGrowth * scale : 0));
 </script>
 
 <g
-  class={['node', kind, checked, { changed, selected, focused, dimmed }]}
+  class={[
+    'node',
+    kind,
+    checked,
+    { changed, unparsed: changed && unparsed, selected, focused, dimmed },
+  ]}
   data-kind={kind}
-  data-basis={checked}
+  data-basis={checked ?? undefined}
   data-changed={changed}
 >
   {#if hatched}
@@ -101,6 +113,12 @@
   .changed .core {
     fill: var(--pull-request);
     stroke: var(--pull-request);
+  }
+
+  /* The hatch shows through; the outline stays this pull request's. */
+  .changed.unparsed .core {
+    fill: var(--surface);
+    stroke-width: var(--node-select-width);
   }
 
   .select-ring {

@@ -1,0 +1,2413 @@
+{
+  "affected": [],
+  "ambiguous_name_matches": [],
+  "changed": [
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_00.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_01.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_02.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_03.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_04.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_05.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_06.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_07.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_08.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_09.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_10.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_11.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_12.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_13.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_14.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_15.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_16.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_17.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_18.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_19.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_20.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_21.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_22.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_23.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_24.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_25.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_26.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_27.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_28.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_29.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_30.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_31.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_32.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_33.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_34.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_35.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_36.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_37.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_38.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_39.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_40.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_41.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_42.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_43.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_44.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_45.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_46.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_47.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_48.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "src/feature_49.py",
+      "role": "source"
+    }
+  ],
+  "changed_dependencies": [],
+  "config": {
+    "changed_in_pr": false,
+    "changed_keys": [],
+    "projects": [],
+    "roots": [
+      "src",
+      "."
+    ],
+    "source": "defaults"
+  },
+  "conftest_scopes": [],
+  "diagnostics": [
+    {
+      "code": "roots-suspect",
+      "detail": "no-internal-edges",
+      "line": null,
+      "path": null,
+      "severity": "warning"
+    }
+  ],
+  "findings": [
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_00.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_01.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_02.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_03.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_04.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_05.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_06.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_07.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_08.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_09.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_10.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_11.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_12.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_13.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_14.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_15.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_16.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_17.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_18.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_19.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_20.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_21.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_22.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_23.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_24.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_25.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_26.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_27.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_28.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_29.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_30.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_31.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_32.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_33.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_34.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_35.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_36.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_37.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_38.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_39.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_40.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_41.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_42.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_43.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_44.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_45.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_46.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_47.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_48.py"
+    },
+    {
+      "code": "import-dropped-in-change",
+      "evidence": [
+        [
+          "module",
+          "core"
+        ],
+        [
+          "target",
+          "src/core.py"
+        ]
+      ],
+      "severity": "info",
+      "subject": "src/feature_49.py"
+    }
+  ],
+  "graph": {
+    "edges": [],
+    "nodes": [
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_00",
+          "src.feature_00"
+        ],
+        "path": "src/feature_00.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_01",
+          "src.feature_01"
+        ],
+        "path": "src/feature_01.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_02",
+          "src.feature_02"
+        ],
+        "path": "src/feature_02.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_03",
+          "src.feature_03"
+        ],
+        "path": "src/feature_03.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_04",
+          "src.feature_04"
+        ],
+        "path": "src/feature_04.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_05",
+          "src.feature_05"
+        ],
+        "path": "src/feature_05.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_06",
+          "src.feature_06"
+        ],
+        "path": "src/feature_06.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_07",
+          "src.feature_07"
+        ],
+        "path": "src/feature_07.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_08",
+          "src.feature_08"
+        ],
+        "path": "src/feature_08.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_09",
+          "src.feature_09"
+        ],
+        "path": "src/feature_09.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_10",
+          "src.feature_10"
+        ],
+        "path": "src/feature_10.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_11",
+          "src.feature_11"
+        ],
+        "path": "src/feature_11.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_12",
+          "src.feature_12"
+        ],
+        "path": "src/feature_12.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_13",
+          "src.feature_13"
+        ],
+        "path": "src/feature_13.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_14",
+          "src.feature_14"
+        ],
+        "path": "src/feature_14.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_15",
+          "src.feature_15"
+        ],
+        "path": "src/feature_15.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_16",
+          "src.feature_16"
+        ],
+        "path": "src/feature_16.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_17",
+          "src.feature_17"
+        ],
+        "path": "src/feature_17.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_18",
+          "src.feature_18"
+        ],
+        "path": "src/feature_18.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_19",
+          "src.feature_19"
+        ],
+        "path": "src/feature_19.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_20",
+          "src.feature_20"
+        ],
+        "path": "src/feature_20.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_21",
+          "src.feature_21"
+        ],
+        "path": "src/feature_21.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_22",
+          "src.feature_22"
+        ],
+        "path": "src/feature_22.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_23",
+          "src.feature_23"
+        ],
+        "path": "src/feature_23.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_24",
+          "src.feature_24"
+        ],
+        "path": "src/feature_24.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_25",
+          "src.feature_25"
+        ],
+        "path": "src/feature_25.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_26",
+          "src.feature_26"
+        ],
+        "path": "src/feature_26.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_27",
+          "src.feature_27"
+        ],
+        "path": "src/feature_27.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_28",
+          "src.feature_28"
+        ],
+        "path": "src/feature_28.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_29",
+          "src.feature_29"
+        ],
+        "path": "src/feature_29.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_30",
+          "src.feature_30"
+        ],
+        "path": "src/feature_30.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_31",
+          "src.feature_31"
+        ],
+        "path": "src/feature_31.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_32",
+          "src.feature_32"
+        ],
+        "path": "src/feature_32.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_33",
+          "src.feature_33"
+        ],
+        "path": "src/feature_33.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_34",
+          "src.feature_34"
+        ],
+        "path": "src/feature_34.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_35",
+          "src.feature_35"
+        ],
+        "path": "src/feature_35.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_36",
+          "src.feature_36"
+        ],
+        "path": "src/feature_36.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_37",
+          "src.feature_37"
+        ],
+        "path": "src/feature_37.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_38",
+          "src.feature_38"
+        ],
+        "path": "src/feature_38.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_39",
+          "src.feature_39"
+        ],
+        "path": "src/feature_39.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_40",
+          "src.feature_40"
+        ],
+        "path": "src/feature_40.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_41",
+          "src.feature_41"
+        ],
+        "path": "src/feature_41.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_42",
+          "src.feature_42"
+        ],
+        "path": "src/feature_42.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_43",
+          "src.feature_43"
+        ],
+        "path": "src/feature_43.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_44",
+          "src.feature_44"
+        ],
+        "path": "src/feature_44.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_45",
+          "src.feature_45"
+        ],
+        "path": "src/feature_45.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_46",
+          "src.feature_46"
+        ],
+        "path": "src/feature_46.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_47",
+          "src.feature_47"
+        ],
+        "path": "src/feature_47.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_48",
+          "src.feature_48"
+        ],
+        "path": "src/feature_48.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "feature_49",
+          "src.feature_49"
+        ],
+        "path": "src/feature_49.py",
+        "role": "source",
+        "status": "parsed"
+      }
+    ],
+    "truncated": false
+  },
+  "limitations": [
+    {
+      "code": "dynamic-not-traced",
+      "count": 1
+    },
+    {
+      "code": "merge-base-only",
+      "count": 0
+    },
+    {
+      "code": "python-version",
+      "count": 1
+    },
+    {
+      "code": "roots-suspect",
+      "count": 1
+    },
+    {
+      "code": "static-only",
+      "count": 1
+    },
+    {
+      "code": "unsupported-imports",
+      "count": 1
+    }
+  ],
+  "no_importing_test": [
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_00.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_01.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_02.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_03.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_04.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_05.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_06.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_07.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_08.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_09.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_10.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_11.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_12.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_13.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_14.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_15.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_16.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_17.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_18.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_19.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_20.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_21.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_22.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_23.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_24.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_25.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_26.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_27.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_28.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_29.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_30.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_31.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_32.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_33.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_34.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_35.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_36.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_37.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_38.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_39.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_40.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_41.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_42.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_43.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_44.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_45.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_46.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_47.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_48.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/feature_49.py"
+    }
+  ],
+  "no_related_test": [
+    "src/feature_00.py",
+    "src/feature_01.py",
+    "src/feature_02.py",
+    "src/feature_03.py",
+    "src/feature_04.py",
+    "src/feature_05.py",
+    "src/feature_06.py",
+    "src/feature_07.py",
+    "src/feature_08.py",
+    "src/feature_09.py",
+    "src/feature_10.py",
+    "src/feature_11.py",
+    "src/feature_12.py",
+    "src/feature_13.py",
+    "src/feature_14.py",
+    "src/feature_15.py",
+    "src/feature_16.py",
+    "src/feature_17.py",
+    "src/feature_18.py",
+    "src/feature_19.py",
+    "src/feature_20.py",
+    "src/feature_21.py",
+    "src/feature_22.py",
+    "src/feature_23.py",
+    "src/feature_24.py",
+    "src/feature_25.py",
+    "src/feature_26.py",
+    "src/feature_27.py",
+    "src/feature_28.py",
+    "src/feature_29.py",
+    "src/feature_30.py",
+    "src/feature_31.py",
+    "src/feature_32.py",
+    "src/feature_33.py",
+    "src/feature_34.py",
+    "src/feature_35.py",
+    "src/feature_36.py",
+    "src/feature_37.py",
+    "src/feature_38.py",
+    "src/feature_39.py",
+    "src/feature_40.py",
+    "src/feature_41.py",
+    "src/feature_42.py",
+    "src/feature_43.py",
+    "src/feature_44.py",
+    "src/feature_45.py",
+    "src/feature_46.py",
+    "src/feature_47.py",
+    "src/feature_48.py",
+    "src/feature_49.py"
+  ],
+  "pull_request": {
+    "base": "7c60053f045e8be9987d6eff2fdb94dd272d20a1",
+    "behind_base": 0,
+    "head": "11f89bb0610eaaa7dfef3cb20fbad97956a3f642",
+    "merge_base": "7c60053f045e8be9987d6eff2fdb94dd272d20a1",
+    "number": null,
+    "repository": null
+  },
+  "risk": {
+    "factors": [
+      {
+        "detail": {
+          "conditional": "0",
+          "direct": "0",
+          "package_init_only": "0",
+          "type_checking_only": "0"
+        },
+        "id": "direct_reach",
+        "normalised": 0,
+        "points": 0,
+        "raw": 0,
+        "reason": "direct-reach",
+        "saturation": 32,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 25
+      },
+      {
+        "detail": {
+          "affected": "0",
+          "denominator": "51",
+          "package_init_only": "0",
+          "population": "51",
+          "through_package_init": "0",
+          "type_checking_only": "0"
+        },
+        "id": "transitive_reach",
+        "normalised": 0,
+        "points": 0,
+        "raw": 0,
+        "reason": "transitive-reach",
+        "saturation": 13,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 20
+      },
+      {
+        "detail": {
+          "also_changed": "0",
+          "below": "0",
+          "fan_in": "0",
+          "others": "50",
+          "population": "51"
+        },
+        "id": "hub_position",
+        "normalised": 0,
+        "points": 0,
+        "raw": 0,
+        "reason": "hub-position",
+        "saturation": 50,
+        "subject_count": 1,
+        "subjects": [
+          "src/feature_00.py"
+        ],
+        "weight": 15
+      },
+      {
+        "detail": {
+          "changed": "50",
+          "deleted": "0",
+          "renamed": "0"
+        },
+        "id": "change_breadth",
+        "normalised": 1000,
+        "points": 10,
+        "raw": 50,
+        "reason": "change-breadth",
+        "saturation": 16,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 10
+      },
+      {
+        "detail": {
+          "live": "50",
+          "untested": "50"
+        },
+        "id": "test_gap",
+        "normalised": 1000,
+        "points": 15,
+        "raw": 50,
+        "reason": "test-gap",
+        "saturation": 3,
+        "subject_count": 50,
+        "subjects": [
+          "src/feature_00.py",
+          "src/feature_01.py",
+          "src/feature_02.py",
+          "src/feature_03.py",
+          "src/feature_04.py",
+          "src/feature_05.py",
+          "src/feature_06.py",
+          "src/feature_07.py",
+          "src/feature_08.py",
+          "src/feature_09.py",
+          "src/feature_10.py",
+          "src/feature_11.py",
+          "src/feature_12.py",
+          "src/feature_13.py",
+          "src/feature_14.py",
+          "src/feature_15.py",
+          "src/feature_16.py",
+          "src/feature_17.py",
+          "src/feature_18.py",
+          "src/feature_19.py",
+          "src/feature_20.py",
+          "src/feature_21.py",
+          "src/feature_22.py",
+          "src/feature_23.py",
+          "src/feature_24.py",
+          "src/feature_25.py",
+          "src/feature_26.py",
+          "src/feature_27.py",
+          "src/feature_28.py",
+          "src/feature_29.py",
+          "src/feature_30.py",
+          "src/feature_31.py"
+        ],
+        "weight": 15
+      },
+      {
+        "detail": {},
+        "id": "structural_flags",
+        "normalised": 0,
+        "points": 0,
+        "raw": 0,
+        "reason": "structural-flags",
+        "saturation": 15,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 15
+      }
+    ],
+    "floors": [
+      {
+        "applied": false,
+        "id": "analysis-truncated",
+        "minimum": 30,
+        "minimum_level": "medium"
+      },
+      {
+        "applied": false,
+        "id": "import-no-longer-resolves",
+        "minimum": 30,
+        "minimum_level": "medium"
+      }
+    ],
+    "level": "low",
+    "lower_bound": false,
+    "note": null,
+    "pre_floor": 25,
+    "score": 25
+  },
+  "schema_version": "1.1",
+  "stats": {
+    "changed_other": 0,
+    "changed_python": 50,
+    "cycles": 0,
+    "diagnostics_by_code": {
+      "roots-suspect": 1
+    },
+    "direct": 0,
+    "edges": 0,
+    "edges_by_basis": {
+      "conditional": 0,
+      "confirmed": 0
+    },
+    "modules": 51,
+    "no_importing_test": 50,
+    "no_related_test": 50,
+    "not_analysed": 0,
+    "package_init_only": 0,
+    "parsed": 51,
+    "python_files": 51,
+    "python_source_changed": true,
+    "related_tests": 0,
+    "transitive": 0,
+    "unresolved_imports": 0
+  },
+  "status": "complete",
+  "tests": [],
+  "tool": {
+    "git": "<normalised>",
+    "name": "prscope",
+    "python": "<normalised>",
+    "version": "<normalised>"
+  },
+  "truncation": {}
+}

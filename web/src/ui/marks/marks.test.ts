@@ -48,6 +48,8 @@ describe('LineStyle and Hatch', () => {
   test('a missing basis fails loudly', () => {
     expect(() => render(LineStyle, { basis: undefined as unknown as Basis })).toThrow(/basis/);
     expect(() => render(BasisChip, { basis: 'probable' as Basis })).toThrow(/basis/);
+    // Only a changed node may go without a basis (it is the origin of the change).
+    expect(() => render(NodeMark, { kind: 'source', basis: null })).toThrow(/basis/);
   });
 });
 

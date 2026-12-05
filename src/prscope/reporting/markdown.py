@@ -18,6 +18,7 @@ trimmed (ADR-0011).
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 from prscope.model.basis import Basis
@@ -58,6 +59,40 @@ NO_MERGE_BASE = (
     "history (fetch-depth: 0)."
 )
 MORE = "… and {n} more (see the full report)"
+# ADR-0047: the one link the comment builds, to the analyze run that holds the explorer
+# artifact. Worded after docs.github.com, "Downloading workflow artifacts": the run summary's
+# "Artifacts" section, where the artifact is clicked to download it (a zip, upload-artifact).
+EXPLORER_LINE = (
+    "<sub>Interactive report: open [workflow run {run}]({url}), then in its Artifacts section "
+    "download {name} (kept for up to 7 days), unzip it and open explorer.html in a browser.</sub>"
+)
+_SLUG = re.compile(r"[A-Za-z0-9._-]{1,100}/[A-Za-z0-9._-]{1,100}")
+_MAX_ID = 10**15  # below 2**53, like every number PRScope reads (cli.MAX_NUMBER_DIGITS)
+
+
+@dataclass(frozen=True, slots=True)
+class ExplorerLink:
+    """Where the explorer artifact is: github.com, a checked slug and numeric ids only."""
+
+    repository: str
+    run_id: int
+    attempt: int
+
+    def __post_init__(self) -> None:
+        if _SLUG.fullmatch(self.repository) is None or set(self.repository.split("/")) & {
+            ".",
+            "..",
+        }:
+            raise ValueError("not an owner/name repository slug")
+        for value in (self.run_id, self.attempt):
+            if type(value) is not int or not 0 < value < _MAX_ID:
+                raise ValueError("run id and attempt are positive integers")
+
+    def line(self) -> str:
+        url = f"https://github.com/{self.repository}/actions/runs/{self.run_id}"
+        name = code(f"prscope-explorer-{self.attempt}")
+        return EXPLORER_LINE.format(run=self.run_id, url=url, name=name)
+
 
 LIMITATION_TEXT = {
     "dynamic-not-traced": "Dynamic imports, plugins and framework registration are not traced.",
@@ -450,7 +485,12 @@ def render_report(report: Report, policy: CommentPolicy = DEFAULT_COMMENT) -> st
     return render(of_report(report), policy)
 
 
-def render(report: ReportView, policy: CommentPolicy = DEFAULT_COMMENT) -> str:
+def render(
+    report: ReportView,
+    policy: CommentPolicy = DEFAULT_COMMENT,
+    explorer: ExplorerLink | None = None,
+) -> str:
+    """The comment; ``explorer`` adds the footer line naming the run with the explorer."""
     w = _Writer(report, policy)
     head = [MARKER, w.verdict(), "", f"> {DISCLAIMER}", "", *w.summary(), ""]
     lists: list[_List] = []
@@ -473,6 +513,8 @@ def render(report: ReportView, policy: CommentPolicy = DEFAULT_COMMENT) -> str:
         item.keep = min(len(item.rows), cap)
     graph = w.mermaid() if lists else []
     tail = [*w.limitations(), *w.footer()]
+    if explorer is not None:
+        tail.append(explorer.line())
 
     def assemble() -> str:
         body = [line for item in lists for line in _render_list(item, policy)]

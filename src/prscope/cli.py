@@ -21,8 +21,15 @@ from typing import NoReturn, TextIO
 from prscope import __version__
 from prscope.git import runner
 from prscope.github import publisher
+from prscope.github.artifacts import has_explorer
 from prscope.github.client import Client, GitHubError
-from prscope.github.context import Context, ContextError, event_path, from_environment
+from prscope.github.context import (
+    DEFAULT_API_URL,
+    Context,
+    ContextError,
+    event_path,
+    from_environment,
+)
 from prscope.github.run import Settings, decide, parse_event
 from prscope.model.paths import RepoPath
 from prscope.model.policy import (
@@ -48,8 +55,8 @@ from prscope.pipeline import (
 from prscope.reporting import changes as changes_output
 from prscope.reporting import explain_risk as explain_output
 from prscope.reporting import graph as graph_output
+from prscope.reporting import html, markdown, notices, report_json, summary, validate
 from prscope.reporting import imports as imports_output
-from prscope.reporting import markdown, notices, report_json, summary, validate
 from prscope.reporting import why as why_output
 from prscope.reporting.text import terminal
 from prscope.reporting.view import ReportView, from_json
@@ -85,6 +92,14 @@ def _repository(value: str) -> str:
     return value
 
 
+def _run_id(value: str) -> int:
+    if not (value.isascii() and value.isdigit() and len(value) <= MAX_NUMBER_DIGITS):
+        raise argparse.ArgumentTypeError("expected a workflow run id (digits)")
+    if int(value) < 1:
+        raise argparse.ArgumentTypeError("expected a workflow run id (digits)")
+    return int(value)
+
+
 def _pr_number(value: str) -> int:
     if not value.isascii() or not value.isdigit() or len(value) > MAX_NUMBER_DIGITS:
         raise argparse.ArgumentTypeError("expected a positive pull request number")
@@ -104,6 +119,7 @@ def _parser() -> _Parser:
     run.add_argument("--head", type=_object_id, required=True, help="head commit id")
     run.add_argument("--json", type=Path, help="write report.json here (default: stdout)")
     run.add_argument("--markdown", type=Path, help="write the Markdown comment here")
+    run.add_argument("--html", type=Path, help="write the one-file HTML explorer here")
     run.add_argument(
         "--summary",
         action="store_true",
@@ -157,7 +173,8 @@ def _parser() -> _Parser:
     check.add_argument("file", type=Path, help="the report.json to check")
     render = commands.add_parser("render", help="validate a report.json, then render it")
     render.add_argument("--from", dest="source", type=Path, required=True, help="report.json")
-    render.add_argument("--markdown", type=Path, required=True, help="write the comment here")
+    render.add_argument("--markdown", type=Path, help="write the comment here")
+    render.add_argument("--html", type=Path, help="write the one-file HTML explorer here")
     render.add_argument(
         "--summary", action="store_true", help="also append the job summary (GITHUB_STEP_SUMMARY)"
     )
@@ -198,6 +215,11 @@ def _parser() -> _Parser:
     )
     run.add_argument(
         "--author", type=_author, default=publisher.DEFAULT_AUTHOR, help="the bot login"
+    )
+    run.add_argument(
+        "--run-id",
+        type=_run_id,
+        help="the triggering run's id: the footer then names its explorer artifact, if any",
     )
     run.add_argument("--dry-run", action="store_true", help="read, never write")
     return parser
@@ -273,6 +295,8 @@ def _analyze(args: argparse.Namespace) -> int:
         args.json.write_bytes(payload)
     if args.markdown is not None:
         args.markdown.write_bytes(markdown.render(view).encode("utf-8"))
+    if args.html is not None:
+        args.html.write_bytes(html.render(payload))
     if args.summary:
         _append_summary(view)
     sys.stdout.write(summary.one_line(view) + "\n")
@@ -309,6 +333,9 @@ def _problems(problems: Sequence[validate.Problem], out: TextIO) -> None:
 
 def _render(args: argparse.Namespace) -> int:
     """Validate report.json strictly, then render it: what the privileged job runs."""
+    if args.markdown is None and args.html is None:
+        sys.stderr.write("prscope render: error: give --markdown, --html or both\n")
+        return EXIT_USAGE
     raw = _read_report(args.source)
     if raw is None:
         return EXIT_USAGE
@@ -317,7 +344,10 @@ def _render(args: argparse.Namespace) -> int:
         _problems(checked.problems, sys.stderr)
         return EXIT_INVALID_REPORT
     view = from_json(checked.report)
-    args.markdown.write_bytes(markdown.render(view).encode("utf-8"))
+    if args.markdown is not None:
+        args.markdown.write_bytes(markdown.render(view).encode("utf-8"))
+    if args.html is not None:
+        args.html.write_bytes(html.render(raw))
     if args.summary:
         _append_summary(view)
     return EXIT_OK
@@ -410,6 +440,9 @@ def _publish_run(args: argparse.Namespace) -> int:
     if run is None:
         sys.stdout.write("nothing: the workflow_run event could not be read\n")
         return EXIT_OK
+    if args.run_id is not None and args.run_id != run.id:
+        sys.stderr.write("prscope: error: --run-id is not the triggering run's id\n")
+        return EXIT_USAGE
     settings = Settings(
         analyze_path=args.analyze_path,
         base_branches=tuple(args.base_branch or (run.default_branch,)),
@@ -424,7 +457,10 @@ def _publish_run(args: argparse.Namespace) -> int:
         if decision.kind == "nothing" or decision.number is None:
             return EXIT_OK
         if decision.kind == "report" and decision.report is not None:
-            body = markdown.render(from_json(decision.report))
+            body = markdown.render(
+                from_json(decision.report),
+                explorer=_explorer_link(client, context, run.id, run.attempt, args.run_id),
+            )
         elif decision.kind == "protected-notice":
             body = notices.protected_paths(run.head_sha)
         else:
@@ -444,6 +480,18 @@ def _publish_run(args: argparse.Namespace) -> int:
         return EXIT_INTERNAL_ERROR
     sys.stdout.write(_outcome_line(outcome) + "\n")
     return EXIT_OK
+
+
+def _explorer_link(
+    client: Client, context: Context, run_id: int, attempt: int, flag: int | None
+) -> markdown.ExplorerLink | None:
+    """ADR-0047: a link only when asked for (--run-id), on github.com, and when the run
+    attempt uploaded its explorer artifact; built from the job's own repository and ids."""
+    if flag is None or context.api_url != DEFAULT_API_URL:
+        return None
+    if not has_explorer(client, context.repository, run_id, attempt):
+        return None
+    return markdown.ExplorerLink(context.repository, run_id, attempt)
 
 
 LEVELS = {"never": None, "medium": "medium", "high": "high"}

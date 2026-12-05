@@ -1,0 +1,306 @@
+{
+  "affected": [],
+  "ambiguous_name_matches": [],
+  "changed": [
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 13,
+      "lines_removed": 11,
+      "old_path": null,
+      "path": "docs/repo-graph/REPO_MAP.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 62,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "docs/repo-graph/graph.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "docs/repo-graph/purposes.json",
+      "role": "other"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 217,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/integration/test_gate_g5.py",
+      "role": "test"
+    }
+  ],
+  "changed_dependencies": [],
+  "config": {
+    "changed_in_pr": false,
+    "changed_keys": [],
+    "projects": [],
+    "roots": [
+      "src",
+      "."
+    ],
+    "source": "defaults"
+  },
+  "conftest_scopes": [],
+  "diagnostics": [
+    {
+      "code": "roots-suspect",
+      "detail": "possibly-internal",
+      "line": null,
+      "path": null,
+      "severity": "warning"
+    },
+    {
+      "code": "possibly-internal",
+      "detail": "weak",
+      "line": null,
+      "path": "tests/conftest.py",
+      "severity": "info"
+    },
+    {
+      "code": "possibly-internal",
+      "detail": "strong",
+      "line": null,
+      "path": "tests/support",
+      "severity": "info"
+    },
+    {
+      "code": "possibly-internal",
+      "detail": "weak",
+      "line": null,
+      "path": "tools/check_static_only.py",
+      "severity": "info"
+    },
+    {
+      "code": "possibly-internal",
+      "detail": "weak",
+      "line": null,
+      "path": "tools/repo_graph/build.py",
+      "severity": "info"
+    }
+  ],
+  "findings": [],
+  "graph": {
+    "edges": [],
+    "nodes": [
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tests.integration.test_gate_g5"
+        ],
+        "path": "tests/integration/test_gate_g5.py",
+        "role": "test",
+        "status": "parsed"
+      }
+    ],
+    "truncated": false
+  },
+  "limitations": [
+    {
+      "code": "dynamic-not-traced",
+      "count": 1
+    },
+    {
+      "code": "merge-base-only",
+      "count": 0
+    },
+    {
+      "code": "possibly-internal",
+      "count": 4
+    },
+    {
+      "code": "python-version",
+      "count": 1
+    },
+    {
+      "code": "roots-suspect",
+      "count": 1
+    },
+    {
+      "code": "static-only",
+      "count": 1
+    },
+    {
+      "code": "unsupported-imports",
+      "count": 1
+    }
+  ],
+  "no_importing_test": [],
+  "no_related_test": [],
+  "pull_request": {
+    "base": "4d1aa12077b327590572301a4554038ac3a531ae",
+    "behind_base": 0,
+    "head": "5c874368f50f0a1883bcd5e05ac5e6d7244f5890",
+    "merge_base": "4d1aa12077b327590572301a4554038ac3a531ae",
+    "number": null,
+    "repository": null
+  },
+  "risk": {
+    "factors": [
+      {
+        "detail": {
+          "conditional": "0",
+          "direct": "0",
+          "package_init_only": "0",
+          "type_checking_only": "0"
+        },
+        "id": "direct_reach",
+        "normalised": 0,
+        "points": 0,
+        "raw": 0,
+        "reason": "direct-reach",
+        "saturation": 32,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 25
+      },
+      {
+        "detail": {
+          "affected": "0",
+          "denominator": "63",
+          "package_init_only": "0",
+          "population": "63",
+          "through_package_init": "0",
+          "type_checking_only": "0"
+        },
+        "id": "transitive_reach",
+        "normalised": 0,
+        "points": 0,
+        "raw": 0,
+        "reason": "transitive-reach",
+        "saturation": 16,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 20
+      },
+      {
+        "detail": {
+          "also_changed": "0",
+          "below": "0",
+          "fan_in": "0",
+          "others": "62",
+          "population": "63"
+        },
+        "id": "hub_position",
+        "normalised": 0,
+        "points": 0,
+        "raw": 0,
+        "reason": "hub-position",
+        "saturation": 62,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 15
+      },
+      {
+        "detail": {
+          "changed": "0",
+          "deleted": "0",
+          "renamed": "0"
+        },
+        "id": "change_breadth",
+        "normalised": 0,
+        "points": 0,
+        "raw": 0,
+        "reason": "change-breadth",
+        "saturation": 16,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 10
+      },
+      {
+        "detail": {
+          "live": "0",
+          "untested": "0"
+        },
+        "id": "test_gap",
+        "normalised": 0,
+        "points": 0,
+        "raw": 0,
+        "reason": "test-gap",
+        "saturation": 3,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 15
+      },
+      {
+        "detail": {},
+        "id": "structural_flags",
+        "normalised": 0,
+        "points": 0,
+        "raw": 0,
+        "reason": "structural-flags",
+        "saturation": 15,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 15
+      }
+    ],
+    "floors": [
+      {
+        "applied": false,
+        "id": "analysis-truncated",
+        "minimum": 30,
+        "minimum_level": "medium"
+      },
+      {
+        "applied": false,
+        "id": "import-no-longer-resolves",
+        "minimum": 30,
+        "minimum_level": "medium"
+      }
+    ],
+    "level": "low",
+    "lower_bound": false,
+    "note": "no-python-source-change",
+    "pre_floor": 0,
+    "score": 0
+  },
+  "schema_version": "1.1",
+  "stats": {
+    "changed_other": 3,
+    "changed_python": 1,
+    "cycles": 0,
+    "diagnostics_by_code": {
+      "possibly-internal": 4,
+      "roots-suspect": 1
+    },
+    "direct": 0,
+    "edges": 756,
+    "edges_by_basis": {
+      "conditional": 0,
+      "confirmed": 756
+    },
+    "modules": 132,
+    "no_importing_test": 0,
+    "no_related_test": 0,
+    "not_analysed": 0,
+    "package_init_only": 0,
+    "parsed": 136,
+    "python_files": 136,
+    "python_source_changed": false,
+    "related_tests": 0,
+    "transitive": 0,
+    "unresolved_imports": 0
+  },
+  "status": "complete",
+  "tests": [],
+  "tool": {
+    "git": "<normalised>",
+    "name": "prscope",
+    "python": "<normalised>",
+    "version": "<normalised>"
+  },
+  "truncation": {}
+}

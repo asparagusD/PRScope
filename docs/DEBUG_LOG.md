@@ -171,3 +171,11 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 - Root cause: local `verify` runs on 3.11 (`.python-version`), which does not warn; only CI ran 3.15.
 - Fix: `with error:` around the read in `_send`, `error.close()` before raising in `fetch_without_token`. Full suite on 3.14: 1923 passed.
 - Recognize it next time: a ResourceWarning on HTTPError in CI's newest Python leg only. Run `uv run --python 3.14` locally before a close when urllib code changed.
+
+## 2026-12-05 · C10.7b · check-explorer fails once the page renders the real explorer
+- Reproduce: `python tools/dev.py verify`, step 8 (web): `check-explorer FAIL: 354818 B file, JS 195486/150000 B, CSS 67134/30000 B`. Expected the C10.7b page (App reads the report, then Explorer or PageState) to fit ADR-0013's budgets.
+- Layer: web (the build), after every other step passed.
+- Hypotheses: (1) the bundle is simply the whole explorer, measured for the first time (the page mounted a 25 KB stub until now): confirmed by Rollup's per-module rendered sizes (436 KB before minifying; Plot 24.9 KB, Explorer 22.2 KB, the report schema 17.8 KB, the Svelte runtime; no outlier); (2) something leaks in (lab, samples, tests, GSAP): refuted, none in the module list; (3) CSS unminified or duplicated: refuted, one minified line, tokens once (10.7 KB).
+- Cause: ADR-0013's budgets were C1.6 estimates, made before any explorer code; the gate had only ever measured the stub.
+- Fix: a decision, not a loosened check: ADR-0045 (second opinion: agree with changes) first optimises (6-character scoped-class hashes: −2,963 B JS, −4,262 B CSS), then rebases the budgets on the optimised build plus about 15% and enforces the shell budget now; its own commit.
+- Recognize it next time: a budget gate that has only ever measured a stub.

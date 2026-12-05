@@ -1,0 +1,195 @@
+// The plot in the browser (jsdom): marks keep their identity across a filter, and the drawing
+// anchors stay inside the sheet on real samples.
+import { readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { render } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { anchorsFor } from '$web/plot/anchors';
+import { layoutPlot, type Layout } from '$web/plot/layout';
+import Plot from '$web/plot/Plot.svelte';
+import { parseReport } from './data/read';
+import { buildView } from './data/view';
+
+const SAMPLES = resolve(dirname(fileURLToPath(import.meta.url)), '../../samples');
+
+function viewOf(name: string) {
+  const result = parseReport(readFileSync(join(SAMPLES, name), 'utf8'));
+  if (!result.ok) throw new Error(`${name}: ${result.problem.kind}`);
+  return buildView(result.report);
+}
+
+const props = (layout: Layout) => ({ layout, notAnalysed: 0, changedCount: 1 });
+
+describe('Plot in the browser', () => {
+  it('keeps each mark element when other marks are filtered out (keyed by path)', async () => {
+    const layout = layoutPlot(viewOf('fan-in.json'), { size: 720, includeTests: true });
+    const { container, rerender } = render(Plot, props(layout));
+    const before = container.querySelector('[data-path="src/users.py"]');
+    expect(before).not.toBeNull();
+    const fewer = { ...layout, marks: layout.marks.filter((m) => !m.path.startsWith('tests/')) };
+    await rerender(props(fewer));
+    expect(container.querySelector('[data-path="src/users.py"]')).toBe(before);
+    expect(container.querySelectorAll('g.mark')).toHaveLength(fewer.marks.length);
+  });
+});
+
+describe('the keyboard path on fan-in (the plot is one tab stop)', () => {
+  const layout = () => layoutPlot(viewOf('fan-in.json'), { size: 720, includeTests: true });
+  const focused = () => document.activeElement?.getAttribute('data-stop') ?? null;
+
+  it('has exactly one stop in the tab order', () => {
+    const { container } = render(Plot, props(layout()));
+    expect(container.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
+    expect(container.querySelector('[tabindex="0"]')?.getAttribute('data-stop')).toBe(
+      'm:src/auth.py',
+    );
+  });
+
+  it.each([
+    [['Tab'], 'm:src/auth.py'],
+    [['Tab', 'ArrowUp'], 'r:1'],
+    [['Tab', 'ArrowUp', 'ArrowRight'], 'm:src/admin.py'],
+    [['Tab', 'ArrowUp', 'ArrowRight', 'ArrowRight'], 'm:src/payments.py'],
+    [['Tab', 'ArrowUp', 'ArrowRight', 'ArrowRight', 'ArrowUp'], 'm:src/main.py'],
+    [['Tab', 'ArrowUp', 'ArrowRight', 'ArrowRight', 'ArrowUp', 'ArrowDown'], 'm:src/payments.py'],
+    [['Tab', 'ArrowUp', 'ArrowLeft'], 'm:tests/test_auth.py'],
+    [['Tab', 'ArrowUp', 'ArrowRight', 'Home'], 'm:src/auth.py'],
+  ])('%j focuses %s', async (keys, stop) => {
+    const user = userEvent.setup();
+    render(Plot, props(layout()));
+    for (const key of keys) await user.keyboard(key === 'Tab' ? '{Tab}' : `{${key}}`);
+    expect(focused()).toBe(stop);
+  });
+
+  it('selects with Enter, keeps focus and selection apart, and clears with Escape', async () => {
+    const user = userEvent.setup();
+    const { container } = render(Plot, props(layout()));
+    await user.keyboard('{Tab}{ArrowUp}{ArrowRight}{Enter}');
+    const admin = container.querySelector('[data-stop="m:src/admin.py"]');
+    expect(admin?.getAttribute('aria-pressed')).toBe('true');
+    await user.keyboard('{ArrowRight}');
+    expect(focused()).toBe('m:src/payments.py');
+    expect(admin?.getAttribute('aria-pressed')).toBe('true');
+    expect(
+      container.querySelector('[data-stop="m:src/payments.py"]')?.getAttribute('aria-pressed'),
+    ).toBe('false');
+    await user.keyboard('{Escape}');
+    expect(admin?.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('emphasises a ring from its label, and Enter pins it until Escape', async () => {
+    const user = userEvent.setup();
+    const { container } = render(Plot, props(layout()));
+    const svg = container.querySelector('svg.plot');
+    await user.keyboard('{Tab}{ArrowUp}');
+    expect(svg?.getAttribute('data-emphasis')).toBe('1');
+    await user.keyboard('{Enter}{ArrowRight}');
+    expect(svg?.getAttribute('data-emphasis')).toBe('1');
+    expect(container.querySelector('[data-stop="r:1"]')?.getAttribute('aria-pressed')).toBe('true');
+    await user.keyboard('{Escape}');
+    expect(svg?.getAttribute('data-emphasis')).toBeNull();
+  });
+
+  it('selects with a click, and moves the roving focus there', async () => {
+    const user = userEvent.setup();
+    const { container } = render(Plot, props(layout()));
+    const users = container.querySelector('[data-stop="m:src/users.py"]') as Element;
+    await user.click(users);
+    expect(users.getAttribute('aria-pressed')).toBe('true');
+    expect(users.getAttribute('tabindex')).toBe('0');
+  });
+});
+
+describe('accessible names and the summary', () => {
+  it('names every stop, and describes the plot in words', () => {
+    const { container } = render(
+      Plot,
+      props(layoutPlot(viewOf('fan-in.json'), { size: 720, includeTests: true })),
+    );
+    const name = (stop: string) =>
+      container.querySelector(`[data-stop="${stop}"]`)?.getAttribute('aria-label');
+    expect(name('m:src/users.py')).toBe('src/users.py, source module, 1 hop, confirmed');
+    expect(name('m:tests/test_users.py')).toBe(
+      'tests/test_users.py, test module, 2 hops, confirmed',
+    );
+    expect(name('m:src/auth.py')).toBe('src/auth.py, source module, changed in this pull request');
+    expect(name('r:2')).toBe('Ring 2 hops: 3 modules');
+    for (const stop of container.querySelectorAll('[data-stop]'))
+      expect(stop.getAttribute('aria-label')).toBeTruthy();
+    const svg = container.querySelector('svg.plot');
+    const desc = container.querySelector(`#${svg?.getAttribute('aria-describedby')}`);
+    expect(desc?.textContent).toBe(
+      'The change, 1 changed file, is at the centre. 7 files sit on 2 rings by hops: 4 at 1 hop, 3 at 2 hops: 4 potentially affected modules and 3 related tests.',
+    );
+  });
+
+  it('names an aggregate by its place, count and weakest basis', () => {
+    const { container } = render(
+      Plot,
+      props(layoutPlot(viewOf('large-synthetic-2000.json'), { size: 720 })),
+    );
+    const aggregate = container.querySelector('[data-stop^="a:4:"]');
+    expect(aggregate?.getAttribute('aria-label')).toMatch(
+      /^pkg\d+, 4 hops: \d+ modules?, \d+ confirmed; weakest confirmed$/,
+    );
+  });
+});
+
+describe.each(['prscope-c8.json', 'large-synthetic-2000.json', 'fan-in.json'])(
+  'anchors of %s',
+  (name) => {
+    const layout = layoutPlot(viewOf(name), { size: 720, includeTests: true });
+    const anchors = anchorsFor(layout);
+
+    it('places one tick at every sector boundary', () => {
+      expect(anchors.ticks).toHaveLength(layout.sectors.length + 1);
+    });
+
+    it('keeps sector labels inside the inner neatline, at distinct places', () => {
+      const { inner } = anchors.frame;
+      for (const label of anchors.sectorLabels) {
+        expect(label.x).toBeGreaterThanOrEqual(inner.x);
+        expect(label.x).toBeLessThanOrEqual(inner.x + inner.width);
+        expect(label.y).toBeGreaterThanOrEqual(inner.y);
+        expect(label.y).toBeLessThanOrEqual(inner.y + inner.height);
+      }
+      const places = new Set(anchors.sectorLabels.map((l) => `${l.x},${l.y}`));
+      expect(places.size).toBe(anchors.sectorLabels.length);
+    });
+
+    it('draws one bar per aggregate off the centre, longest for the largest count', () => {
+      const outer = layout.aggregates.filter((a) => a.ring > 0);
+      expect(anchors.bars).toHaveLength(outer.length);
+      const lengths = anchors.bars.map((b) => Math.hypot(b.x2 - b.x1, b.y2 - b.y1));
+      const largest = outer.reduce((m, a) => Math.max(m, a.count), 0);
+      outer.forEach((a, i) => {
+        if (a.count === largest) {
+          expect(lengths[i]).toBeGreaterThanOrEqual(Math.max(...lengths) - 1.5);
+        }
+      });
+    });
+  },
+);
+
+describe('a sector label at the phone width (break-ui, C10.7)', () => {
+  it('fits both of its lines, the name and "n changed", inside the inner neatline', () => {
+    const layout = layoutPlot(viewOf('hostile-paths.json'), { size: 358 });
+    const anchors = anchorsFor(layout);
+    const { inner } = anchors.frame;
+    const advance = 6.5; // anchors.ts LETTER_ADVANCE, the estimate it places by
+    for (const label of anchors.sectorLabels) {
+      const lines = [label.text, ...(label.changed > 0 ? [`${label.changed} changed`] : [])];
+      const width = Math.max(...lines.map((l) => [...l].length * advance));
+      const left =
+        label.anchor === 'start'
+          ? label.x
+          : label.anchor === 'end'
+            ? label.x - width
+            : label.x - width / 2;
+      expect(left).toBeGreaterThanOrEqual(inner.x);
+      expect(left + width).toBeLessThanOrEqual(inner.x + inner.width + 1);
+    }
+  });
+});

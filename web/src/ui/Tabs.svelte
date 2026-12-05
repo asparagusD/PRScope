@@ -4,6 +4,8 @@
     label: string;
     /** A count beside the label; zero stays visible. */
     count?: number;
+    /** The unfiltered total: when it differs from count, the tab reads "9 of 14". */
+    total?: number;
     disabled?: boolean;
     /** Its panel is still being prepared. */
     loading?: boolean;
@@ -72,7 +74,11 @@
       >
         {#if tab.loading}<Spinner />{/if}
         {tab.label}
-        {#if tab.count !== undefined}<span class="count">{tab.count}</span>{/if}
+        {#if tab.count !== undefined}<span class="count">
+            {tab.total !== undefined && tab.total !== tab.count
+              ? `${tab.count} of ${tab.total}`
+              : tab.count}
+          </span>{/if}
       </button>
     {/each}
   </div>
