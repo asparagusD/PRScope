@@ -196,6 +196,8 @@ Time: planned 8 / actual —
     - specimen weights;
     - the Tab focus ring.
   - Lab: `?zoom=4`; pages `overlays` and `dialog`.
+  - **Low findings, fixed after the critique (C9.6q–):**
+    - 16: primitives named as in T01 (C9.6q).
   - The dev server sometimes served stale component modules after an edit. Every clip was retaken after a restart, and shots always build fresh.
   - **Follow-ups:**
     - C10: neutral state fills against the plot's depth tints (finding 15); the basis of a changed module in the data contract (finding 7).

@@ -38,27 +38,29 @@ const handoff = JSON.parse(
   ),
 ) as Handoff;
 
-const COLOURS: Record<string, string> = {
-  ground: '--p-ground',
-  raised: '--p-raised',
-  ink: '--p-ink',
-  ink2: '--p-ink-2',
-  ink3: '--p-ink-3',
-  ink4: '--p-ink-4',
-  rule: '--p-rule',
-  d1: '--p-depth-1',
-  d2: '--p-depth-2',
-  d3: '--p-depth-3',
-  d4: '--p-depth-4',
-  mag: '--p-magenta',
-  magwash: '--p-magenta-wash',
-};
+// The primitives carry T01's names verbatim (CRITIQUE-1 finding 16): handoff key k is --p-k.
+const COLOURS = [
+  'ground',
+  'raised',
+  'ink',
+  'ink2',
+  'ink3',
+  'ink4',
+  'rule',
+  'd1',
+  'd2',
+  'd3',
+  'd4',
+  'mag',
+  'magwash',
+] as const;
 
 describe('tokens.css matches the handoff', () => {
   for (const name of ['day', 'night'] as const) {
     test(`${name} colour table`, () => {
       const props = theme(name);
-      for (const [key, token] of Object.entries(COLOURS)) {
+      for (const key of COLOURS) {
+        const token = `--p-${key}`;
         expect(props.get(token)?.toUpperCase(), token).toBe(handoff.colour[name][key]?.value);
       }
       // Prettier spaces the arguments of rgba(); compare without the space after commas.
@@ -196,7 +198,7 @@ describe('the basis grammar is pattern, not colour', () => {
     for (const name of ['day', 'night'] as const) {
       const props = theme(name);
       expect(resolve(props, '--focus')).toBe(resolve(props, '--p-ink'));
-      expect(resolve(props, '--focus')).not.toBe(resolve(props, '--p-magenta'));
+      expect(resolve(props, '--focus')).not.toBe(resolve(props, '--p-mag'));
     }
   });
 });

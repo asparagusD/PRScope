@@ -2,7 +2,8 @@
  * Soundings tokens: design/HANDOFF_SUMMARY.md §1 and design/handoff/cd1.2-tokens.json (ADR-0035).
  *
  * Two layers:
- * - Primitives, prefixed --p-: the two theme tables and the raw pattern values. Only this folder
+ * - Primitives, prefixed --p-: the two theme tables, named as in T01 and cd1.2-tokens.json
+ *   (ground, ink2, d1, mag, magwash), and the raw pattern values. Only this folder
  *   may use them (tests/hardcoded-values.test.ts).
  * - Scales (space, radius, border, type, geometry, motion) and the semantic layer below them:
  *   what components use.
@@ -20,16 +21,16 @@
   --p-ground: #f7f6f1;
   --p-raised: #fcfbf8;
   --p-ink: #1c1e21;
-  --p-ink-2: #3a3e44;
-  --p-ink-3: #575c63;
-  --p-ink-4: #767b82;
+  --p-ink2: #3a3e44;
+  --p-ink3: #575c63;
+  --p-ink4: #767b82;
   --p-rule: #d5d7d7;
-  --p-depth-1: #dce6ea;
-  --p-depth-2: #e6edee;
-  --p-depth-3: #eef2f1;
-  --p-depth-4: #f3f5f2;
-  --p-magenta: #a8146e;
-  --p-magenta-wash: #f4e3ec;
+  --p-d1: #dce6ea;
+  --p-d2: #e6edee;
+  --p-d3: #eef2f1;
+  --p-d4: #f3f5f2;
+  --p-mag: #a8146e;
+  --p-magwash: #f4e3ec;
   --p-shadow: 0 8px 24px -6px rgba(28, 30, 33, 0.22), 0 2px 6px -2px rgba(28, 30, 33, 0.12);
   --p-scrim: rgba(28, 30, 33, 0.32);
   --p-edge: inset 0 0 0 0 transparent;
@@ -200,21 +201,21 @@
   --surface: var(--p-ground);
   --surface-raised: var(--p-raised);
   --text: var(--p-ink);
-  --text-secondary: var(--p-ink-3);
+  --text-secondary: var(--p-ink3);
   /* Running copy under a title (dialogs, empty states, banners): ink2 (C01). */
-  --text-body: var(--p-ink-2);
-  --text-disabled: var(--p-ink-4);
+  --text-body: var(--p-ink2);
+  --text-disabled: var(--p-ink4);
   --rule: var(--p-rule);
-  --border-control: var(--p-ink-2);
+  --border-control: var(--p-ink2);
   --border-strong-color: var(--p-ink);
   --mark: var(--p-ink);
-  --mark-dimmed: var(--p-ink-4);
-  --ring-1: var(--p-depth-1);
-  --ring-2: var(--p-depth-2);
-  --ring-3: var(--p-depth-3);
-  --ring-4: var(--p-depth-4);
-  --pull-request: var(--p-magenta);
-  --pull-request-wash: var(--p-magenta-wash);
+  --mark-dimmed: var(--p-ink4);
+  --ring-1: var(--p-d1);
+  --ring-2: var(--p-d2);
+  --ring-3: var(--p-d3);
+  --ring-4: var(--p-d4);
+  --pull-request: var(--p-mag);
+  --pull-request-wash: var(--p-magwash);
   --focus: var(--p-ink);
   --level-filled: var(--p-ink);
   --level-empty: var(--p-ground);
@@ -241,7 +242,7 @@
   --basis-heuristic-width: var(--p-stroke-heuristic);
   --basis-heuristic-fill: none;
   /* Not analysed has no edge: it is a hatched place or node. */
-  --basis-not-analysed-stroke: var(--p-ink-3);
+  --basis-not-analysed-stroke: var(--p-ink3);
   --basis-not-analysed-dash: none;
   --basis-not-analysed-cap: butt;
   --basis-not-analysed-width: var(--p-hatch-node-line);
@@ -258,25 +259,25 @@
 
   /* ---- Component states (C01, C02, C03). Hover is d2, press d1; rows hover d3. ---- */
   --control-fill: var(--p-ground);
-  --control-hover-fill: var(--p-depth-2);
-  --control-press-fill: var(--p-depth-1);
+  --control-hover-fill: var(--p-d2);
+  --control-press-fill: var(--p-d1);
   --control-hover-border: var(--p-ink);
   --control-on-fill: var(--p-ink);
-  --control-on-hover-fill: var(--p-ink-2);
+  --control-on-hover-fill: var(--p-ink2);
   --control-on-text: var(--p-ground);
   --control-chip-fill: var(--p-raised);
-  --control-disabled-fill: var(--p-depth-3);
+  --control-disabled-fill: var(--p-d3);
   --control-disabled-border: var(--p-rule);
-  --control-disabled-text: var(--p-ink-3);
-  --control-hint-border: var(--p-ink-4);
-  --row-hover-fill: var(--p-depth-3);
-  --row-press-fill: var(--p-depth-2);
-  --row-selected-fill: var(--p-depth-1);
-  --code-highlight-fill: var(--p-depth-2);
-  --chip-border: var(--p-ink-4);
-  --cautions-border: var(--p-ink-3);
-  --scrollbar-thumb: var(--p-ink-4);
-  --scrollbar-thumb-hover: var(--p-ink-3);
+  --control-disabled-text: var(--p-ink3);
+  --control-hint-border: var(--p-ink4);
+  --row-hover-fill: var(--p-d3);
+  --row-press-fill: var(--p-d2);
+  --row-selected-fill: var(--p-d1);
+  --code-highlight-fill: var(--p-d2);
+  --chip-border: var(--p-ink4);
+  --cautions-border: var(--p-ink3);
+  --scrollbar-thumb: var(--p-ink4);
+  --scrollbar-thumb-hover: var(--p-ink3);
 
   /* ---- Component geometry (C01; values the space scale does not hold live here) ---- */
   --control-height: 32px;
@@ -348,16 +349,16 @@
   --p-ground: #1a1816;
   --p-raised: #23201d;
   --p-ink: #d6cfc4;
-  --p-ink-2: #c0b9ae;
-  --p-ink-3: #a59e93;
-  --p-ink-4: #857e74;
+  --p-ink2: #c0b9ae;
+  --p-ink3: #a59e93;
+  --p-ink4: #857e74;
   --p-rule: #3a3631;
-  --p-depth-1: #28322f;
-  --p-depth-2: #232a28;
-  --p-depth-3: #1f2422;
-  --p-depth-4: #1c1e1c;
-  --p-magenta: #e47ab9;
-  --p-magenta-wash: #3a2231;
+  --p-d1: #28322f;
+  --p-d2: #232a28;
+  --p-d3: #1f2422;
+  --p-d4: #1c1e1c;
+  --p-mag: #e47ab9;
+  --p-magwash: #3a2231;
   --p-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.6), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
   --p-scrim: rgba(0, 0, 0, 0.5);
   --p-edge: inset 0 1px 0 rgba(214, 207, 196, 0.1);
@@ -369,16 +370,16 @@
     --p-ground: #1a1816;
     --p-raised: #23201d;
     --p-ink: #d6cfc4;
-    --p-ink-2: #c0b9ae;
-    --p-ink-3: #a59e93;
-    --p-ink-4: #857e74;
+    --p-ink2: #c0b9ae;
+    --p-ink3: #a59e93;
+    --p-ink4: #857e74;
     --p-rule: #3a3631;
-    --p-depth-1: #28322f;
-    --p-depth-2: #232a28;
-    --p-depth-3: #1f2422;
-    --p-depth-4: #1c1e1c;
-    --p-magenta: #e47ab9;
-    --p-magenta-wash: #3a2231;
+    --p-d1: #28322f;
+    --p-d2: #232a28;
+    --p-d3: #1f2422;
+    --p-d4: #1c1e1c;
+    --p-mag: #e47ab9;
+    --p-magwash: #3a2231;
     --p-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.6), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
     --p-scrim: rgba(0, 0, 0, 0.5);
     --p-edge: inset 0 1px 0 rgba(214, 207, 196, 0.1);
