@@ -5112,9 +5112,19 @@
       "purpose": "Docs figure: one configuration table's keys from generated/config.json, each key on its own row with type, default, range and words"
     },
     {
+      "id": "web/site/src/components/docs/FactorTable.astro",
+      "layer": "web",
+      "purpose": "Docs figure: the six factors with weight, full-at, the sample report's reason and points, the sum and the score, through the explorer's score model"
+    },
+    {
       "id": "web/site/src/components/docs/KeyFigure.astro",
       "layer": "web",
       "purpose": "Docs figure: the explorer's Key component rendered at build time"
+    },
+    {
+      "id": "web/site/src/components/docs/LevelsFigure.astro",
+      "layer": "web",
+      "purpose": "Docs figure: the three levels with the explorer's LevelMark and the fixed thresholds"
     },
     {
       "id": "web/site/src/components/docs/LimitationsList.astro",
@@ -5127,9 +5137,19 @@
       "purpose": "The docs navigation's groups and links, shared by the side column and the phone menu"
     },
     {
+      "id": "web/site/src/components/docs/PipelineDiagram.astro",
+      "layer": "web",
+      "purpose": "Docs figure: the pipeline as an ordered list grouped by what each stage may touch (git, pure, the report), drawn with hairlines and no script"
+    },
+    {
+      "id": "web/site/src/components/docs/StatementFigure.astro",
+      "layer": "web",
+      "purpose": "Docs figure: RISK_MODEL section 1's statement, verbatim, as every report prints it"
+    },
+    {
       "id": "web/site/src/components/docs/WorkflowFigure.astro",
       "layer": "web",
-      "purpose": "Docs figure: a workflow file from examples/ (the files dev.py workflows audits) through CodeBlock"
+      "purpose": "Docs figure: a workflow file from examples/ (the files dev.py workflows audits) in the docs' code-sample markup, with the docs Copy script"
     },
     {
       "id": "web/site/src/content.config.ts",
@@ -5162,9 +5182,54 @@
       "purpose": "Docs page: Configuration, how [tool.prscope] is read and checked, with the generated key tables and the fixed values"
     },
     {
+      "id": "web/site/src/content/docs/fork-safe-setup.md",
+      "layer": "web",
+      "purpose": "Docs page: Fork-safe setup: the two workflows, each one's trigger and permissions, the publish job's checks on which pull request a report belongs to, its inputs, and what not to change"
+    },
+    {
+      "id": "web/site/src/content/docs/how-it-works.md",
+      "layer": "web",
+      "purpose": "Docs page: How it works: the pipeline diagram, diagnostics instead of stops, the four rules, and the commands that print one stage"
+    },
+    {
+      "id": "web/site/src/content/docs/impact-score.md",
+      "layer": "web",
+      "purpose": "Docs page: The impact score: the verbatim statement, the six factors with the sample's real points, levels, floors, what moves the score, changing the weights (RISK_MODEL.md)"
+    },
+    {
+      "id": "web/site/src/content/docs/import-resolution.md",
+      "layer": "web",
+      "purpose": "Docs page: How imports are resolved: source roots, one import step by step, the basis of each context, re-exports, and the unsupported import forms (IMPORT_RESOLUTION.md)"
+    },
+    {
+      "id": "web/site/src/content/docs/limitations.md",
+      "layer": "web",
+      "purpose": "Docs page: Limitations: the lines every report prints and the lines a report adds, in the explorer's own words"
+    },
+    {
+      "id": "web/site/src/content/docs/quick-start.md",
+      "layer": "web",
+      "purpose": "Docs page: Quick start: copy the two fork-safe workflows, what the first pull request shows, the simple single-workflow set and its tradeoff"
+    },
+    {
+      "id": "web/site/src/content/docs/reading-the-report.md",
+      "layer": "web",
+      "purpose": "Docs page: Reading the report: the change at the centre, rings as hops, the four bases with the real Key, why a module is listed, related tests and findings"
+    },
+    {
+      "id": "web/site/src/content/docs/security.md",
+      "layer": "web",
+      "purpose": "Docs page: Security model: never runs code, two workflows split by privilege, no pull_request_target, pins, hostile names, configuration from the base, what is not protected, reporting"
+    },
+    {
       "id": "web/site/src/data/home.ts",
       "layer": "web",
-      "purpose": "The home page's figures from one real report (web/samples/prscope-3541022.json) through the explorer's contract and view: counts, changed files, the selected module's legs, the limitations, and each plot state laid out at its two sizes"
+      "purpose": "The home page's figures from the sample report (data/sample.ts): counts, changed files, the selected module's legs, the limitations, and each plot state laid out at its two sizes"
+    },
+    {
+      "id": "web/site/src/data/sample.ts",
+      "layer": "web",
+      "purpose": "The site's one sample report (web/samples/prscope-3541022.json) read through the explorer's contract and view, with its short commit names; the home page and the docs' figures read it"
     },
     {
       "id": "web/site/src/generated/cli.json",
@@ -12395,8 +12460,28 @@
       "kind": "js"
     },
     {
+      "from": "web/site/src/components/docs/FactorTable.astro",
+      "to": "web/site/src/data/sample.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/FactorTable.astro",
+      "to": "web/src/explorer/score.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/site/src/components/docs/KeyFigure.astro",
       "to": "web/src/ui/marks/Key.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/LevelsFigure.astro",
+      "to": "web/src/explorer/score.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/LevelsFigure.astro",
+      "to": "web/src/ui/marks/LevelMark.svelte",
       "kind": "js"
     },
     {
@@ -12415,8 +12500,8 @@
       "kind": "js"
     },
     {
-      "from": "web/site/src/components/docs/WorkflowFigure.astro",
-      "to": "web/site/src/components/CodeBlock.astro",
+      "from": "web/site/src/components/docs/StatementFigure.astro",
+      "to": "web/src/explorer/score.ts",
       "kind": "js"
     },
     {
@@ -12441,12 +12526,7 @@
     },
     {
       "from": "web/site/src/data/home.ts",
-      "to": "web/samples/prscope-3541022.json",
-      "kind": "js"
-    },
-    {
-      "from": "web/site/src/data/home.ts",
-      "to": "web/src/explorer/data/read.ts",
+      "to": "web/site/src/data/sample.ts",
       "kind": "js"
     },
     {
@@ -12472,6 +12552,21 @@
     {
       "from": "web/site/src/data/home.ts",
       "to": "web/src/plot/names.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/sample.ts",
+      "to": "web/samples/prscope-3541022.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/sample.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/sample.ts",
+      "to": "web/src/explorer/data/view.ts",
       "kind": "js"
     },
     {
@@ -12606,12 +12701,32 @@
     },
     {
       "from": "web/site/src/pages/docs/[slug].astro",
+      "to": "web/site/src/components/docs/FactorTable.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/[slug].astro",
       "to": "web/site/src/components/docs/KeyFigure.astro",
       "kind": "js"
     },
     {
       "from": "web/site/src/pages/docs/[slug].astro",
+      "to": "web/site/src/components/docs/LevelsFigure.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/[slug].astro",
       "to": "web/site/src/components/docs/LimitationsList.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/[slug].astro",
+      "to": "web/site/src/components/docs/PipelineDiagram.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/docs/[slug].astro",
+      "to": "web/site/src/components/docs/StatementFigure.astro",
       "kind": "js"
     },
     {

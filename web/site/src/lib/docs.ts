@@ -52,7 +52,18 @@ export function neighbours(
 
 /** The figures a page may embed: `[[figure:name]]` or `[[figure:workflow:path]]`, alone on a
  *  line. Each is rendered by the docs route from real data at build time. */
-export const FIGURES = ['config', 'config-fixed', 'cli', 'key', 'workflow', 'limitations'] as const;
+export const FIGURES = [
+  'config',
+  'config-fixed',
+  'cli',
+  'key',
+  'workflow',
+  'limitations',
+  'pipeline',
+  'factors',
+  'levels',
+  'statement',
+] as const;
 export type FigureName = (typeof FIGURES)[number];
 
 export type Part =

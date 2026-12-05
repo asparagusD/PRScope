@@ -39,7 +39,15 @@ const SITE_PAGES = {
   home: '/',
   'not-found': '/404.html',
   docs: '/docs/',
+  'docs-quick-start': '/docs/quick-start/',
+  'docs-fork-safe-setup': '/docs/fork-safe-setup/',
+  'docs-how-it-works': '/docs/how-it-works/',
+  'docs-reading-the-report': '/docs/reading-the-report/',
+  'docs-import-resolution': '/docs/import-resolution/',
+  'docs-impact-score': '/docs/impact-score/',
+  'docs-limitations': '/docs/limitations/',
   'docs-configuration': '/docs/configuration/',
+  'docs-security': '/docs/security/',
   'docs-cli': '/docs/cli/',
 };
 

@@ -1,16 +1,15 @@
 // The home page's figures, all read from one real report: web/samples/prscope-3541022.json,
-// PRScope's own change 50edf97..3541022 (`python tools/dev.py samples`). The report goes
+// PRScope's own change 50edf97..3541022, read once in data/sample.ts. The report goes
 // through the explorer's own contract (checkReport) and view (buildView), so the site and the
 // explorer read it the same way. Nothing here is typed in by hand: change the sample and
 // every number on the page changes with it (scripts/site-facts.mjs checks that it does).
-import sample from '../../../samples/prscope-3541022.json';
-import { checkReport } from '$web/explorer/data/read';
-import { buildView, type View } from '$web/explorer/data/view';
+import type { View } from '$web/explorer/data/view';
 import { courseFor, legsFor, type LegRow } from '$web/explorer/inspect';
 import { limitationLines } from '$web/explorer/words';
 import type { Layout, Leg, PlotInput } from '$web/plot/layout';
 import { layoutPlot } from '$web/plot/layout';
 import { summaryOf } from '$web/plot/names';
+import { sample } from './sample';
 
 /** The two sizes each plot is drawn at, never scaled (its text stays at 12 px, DESIGN.md):
  *  wide from 600 px of content, narrow below (a 390 px phone less its gutters). */
@@ -29,15 +28,7 @@ export interface Drawing {
 /** A plot in one state, at both sizes. */
 export type PlotState = Readonly<Record<PlotSize, Drawing>>;
 
-function read(): View {
-  const result = checkReport(sample);
-  if (!result.ok) {
-    throw new Error(`site: the home page sample is not a valid report (${result.problem.kind})`);
-  }
-  return buildView(result.report);
-}
-
-const view = read();
+const view: View = sample.view;
 const report = view.report;
 
 /** The selected module: the first, by path, of those furthest from the change, so the
@@ -79,16 +70,9 @@ const byHop = view.rings
   .filter((ring) => ring.hops > 0)
   .map((ring) => ({ hops: ring.hops, count: ring.modules.length }));
 
-/** A short commit name, as the comment and the explorer show it. A report without a
- *  merge-base (a shallow clone) is not a usable home page sample, so it fails the build. */
-const short = (sha: string | null) => {
-  if (sha === null) throw new Error('site: the home page sample has no merge-base');
-  return sha.slice(0, 7);
-};
-
 export const home = {
-  base: short(report.pull_request.merge_base),
-  head: short(report.pull_request.head),
+  base: sample.base,
+  head: sample.head,
   changedPython: view.counts.changedPython,
   changedFiles: report.changed
     .filter((c) => c.is_python)

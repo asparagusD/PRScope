@@ -160,12 +160,7 @@ function homeFacts(doc) {
 const BASE = '/PRScope/';
 /** Pages linked before they exist, each with the subchunk that builds it. Empty once C11
  *  is complete; C11.4 checks that it is. */
-export const PENDING = new Map([
-  ['demo/', 'C11.3'],
-  ['docs/fork-safe-setup/', 'C11.2b'],
-  ['docs/impact-score/', 'C11.2b'],
-  ['docs/security/', 'C11.2b'],
-]);
+export const PENDING = new Map([['demo/', 'C11.3']]);
 
 /** A page's address (under the base) for a built file: "docs/cli/index.html" -> "docs/cli/". */
 const addressOf = (/** @type {string} */ rel) => rel.replace(/(^|\/)index\.html$/, '$1');

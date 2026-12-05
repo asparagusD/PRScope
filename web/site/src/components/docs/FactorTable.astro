@@ -1,0 +1,99 @@
+---
+// The six factors with their weights, caps and the points the sample report gave them, from
+// that report through the explorer's own score model (web/src/explorer/score.ts): every
+// factor shown, those at 0 included (honest-impact 7). Nothing here is typed by hand.
+import { scoreModel } from '$web/explorer/score';
+import { sample } from '../../data/sample';
+
+const model = scoreModel(sample.report);
+if (model === null) throw new Error('docs: the sample report has no score');
+const total = model.rows.reduce((sum, row) => sum + row.points, 0);
+---
+
+<div class="table-frame" role="region" aria-label="The six factors" tabindex="0">
+  <table class="factor-table">
+    <thead>
+      <tr>
+        <th scope="col">Factor</th>
+        <th scope="col" class="num">
+          Weight
+        </th>
+        <th scope="col" class="num">
+          Full at
+        </th>
+        <th scope="col">In the {sample.head} report</th>
+        <th scope="col" class="num">
+          Points
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {model.rows.map((row) => (
+        <tr>
+          <th scope="row">{row.title}</th>
+          <td class="num">{row.weight}</td>
+          <td class="num">{row.saturation}</td>
+          <td>{row.reason}</td>
+          <td class="num">{row.points}</td>
+        </tr>
+      ))}
+    </tbody>
+    <tfoot>
+      <tr>
+        <th scope="row" colspan="4">
+          Sum of the factors
+        </th>
+        <td class="num">{total}</td>
+      </tr>
+      <tr>
+        <th scope="row" colspan="4">
+          Score{model.lift ? ', after a floor' : ''}
+        </th>
+        <td class="num">{model.score}</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<style>
+  .factor-table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  th,
+  td {
+    padding: var(--space-8) var(--space-12) var(--space-8) 0;
+    vertical-align: top;
+    text-align: start;
+    border-block-end: var(--border-hairline) solid var(--rule);
+  }
+
+  thead th {
+    border-block-end: var(--border-ink) solid var(--border-strong-color);
+    color: var(--text-secondary);
+    font-size: var(--type-micro-size);
+    line-height: var(--type-micro-line);
+  }
+
+  tbody th,
+  tfoot th {
+    font-weight: var(--weight-semibold);
+  }
+
+  .num {
+    text-align: end;
+  }
+
+  td.num {
+    font-family: var(--font-data);
+    font-variant-numeric: var(--numeric-data);
+    white-space: nowrap;
+  }
+
+  tfoot :is(th, td) {
+    border-block-end: 0;
+  }
+</style>

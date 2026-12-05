@@ -1,0 +1,162 @@
+---
+// The pipeline in one diagram (docs/architecture/ARCHITECTURE.md §3): what each stage reads
+// and writes, grouped by what it may touch. An ordered list drawn with hairlines, so it reads
+// at every width and with no script; the rules are neutral guides, never a line style.
+interface Stage {
+  readonly name: string;
+  readonly does: string;
+}
+interface Group {
+  readonly title: string;
+  readonly note: string;
+  readonly stages: readonly Stage[];
+}
+
+const GROUPS: readonly Group[] = [
+  {
+    title: 'Reads git objects',
+    note: 'The only stages that run git, with the pull request’s own git settings shut out.',
+    stages: [
+      {
+        name: 'Changes',
+        does: 'Lists the files changed between the merge-base and the head: added, modified, renamed and deleted.',
+      },
+      {
+        name: 'Snapshots',
+        does: 'Reads both commits’ trees. Symbolic links and submodules are skipped; a file over the size limit is kept as not analysed and never read.',
+      },
+    ],
+  },
+  {
+    title: 'Pure: data in, data out',
+    note: 'No git, no network, no file system. One bad file gives a diagnostic, never a stop.',
+    stages: [
+      {
+        name: 'Parse',
+        does: 'Parses each Python file as text and records its import statements and where each one sits.',
+      },
+      {
+        name: 'Resolve',
+        does: 'Looks each import up in the source roots and gives it a target file and a basis.',
+      },
+      { name: 'Graph', does: 'Builds who imports whom at the head commit.' },
+      {
+        name: 'Blast radius',
+        does: 'Walks the graph backwards from the changed files: every module that imports one, directly or through others, with its hops and its path.',
+      },
+      {
+        name: 'Related tests',
+        does: 'Finds the tests that import a changed or affected module, and the ones related by file name only.',
+      },
+      { name: 'Score', does: 'Adds the six factors and applies the two floors.' },
+    ],
+  },
+  {
+    title: 'One report',
+    note: 'Everything shown is rendered from this file, after it is validated.',
+    stages: [
+      {
+        name: 'report.json',
+        does: 'The comment, the job summary and the explorer are all drawn from it, so they cannot disagree.',
+      },
+    ],
+  },
+];
+let n = 0;
+---
+
+<figure class="pipeline">
+  {GROUPS.map((group) => (
+    <section class="group" aria-label={group.title}>
+      <p class="group-title">{group.title}</p>
+      <p class="group-note">{group.note}</p>
+      <ol start={n + 1}>
+        {group.stages.map((stage) => {
+          n += 1;
+          return (
+            <li>
+              <span class="stage">{stage.name}</span>
+              <span class="does">{stage.does}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  ))}
+  <figcaption>
+    From two commits to one comment. Each stage reads only what the one before it wrote.
+  </figcaption>
+</figure>
+
+<style>
+  .pipeline {
+    margin: var(--space-24) 0 0;
+  }
+
+  .group {
+    padding: var(--space-16);
+    border: var(--border-ink) solid var(--border-strong-color);
+  }
+
+  /* A short hairline between groups: data flows down, nothing flows back. */
+  .group + .group {
+    position: relative;
+    margin-block-start: var(--space-24);
+  }
+
+  .group + .group::before {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(var(--space-24) * -1);
+    inset-inline-start: var(--space-32);
+    block-size: var(--space-24);
+    border-inline-start: var(--border-strong) solid var(--border-strong-color);
+  }
+
+  .group-title {
+    margin: 0;
+    font-weight: var(--weight-semibold);
+  }
+
+  .group-note {
+    margin: var(--space-2) 0 var(--space-12);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    color: var(--text-secondary);
+  }
+
+  ol {
+    margin: 0;
+    padding-inline-start: var(--space-24);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  li {
+    padding-block: var(--space-8);
+    border-block-start: var(--border-hairline) solid var(--rule);
+  }
+
+  li::marker {
+    font-family: var(--font-soundings);
+    font-variant-numeric: var(--numeric-soundings);
+    color: var(--text-secondary);
+  }
+
+  .stage {
+    display: block;
+    font-weight: var(--weight-semibold);
+  }
+
+  .does {
+    display: block;
+    color: var(--text-body);
+  }
+
+  figcaption {
+    margin-block-start: var(--space-12);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    color: var(--text-secondary);
+  }
+</style>

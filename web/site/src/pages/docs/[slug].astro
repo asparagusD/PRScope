@@ -8,7 +8,11 @@ import CliCommand from '../../components/docs/CliCommand.astro';
 import ConfigFixed from '../../components/docs/ConfigFixed.astro';
 import ConfigTable from '../../components/docs/ConfigTable.astro';
 import KeyFigure from '../../components/docs/KeyFigure.astro';
+import FactorTable from '../../components/docs/FactorTable.astro';
+import LevelsFigure from '../../components/docs/LevelsFigure.astro';
 import LimitationsList from '../../components/docs/LimitationsList.astro';
+import PipelineDiagram from '../../components/docs/PipelineDiagram.astro';
+import StatementFigure from '../../components/docs/StatementFigure.astro';
 import WorkflowFigure from '../../components/docs/WorkflowFigure.astro';
 import DocsLayout from '../../layouts/DocsLayout.astro';
 import { docParts, navigation, neighbours, type DocMeta } from '../../lib/docs';
@@ -59,8 +63,16 @@ const need = (arg: string | null, what: string): string => {
       <KeyFigure />
     ) : part.name === 'workflow' ? (
       <WorkflowFigure path={need(part.arg, 'workflow')} />
-    ) : (
+    ) : part.name === 'limitations' ? (
       <LimitationsList kind={need(part.arg, 'limitations')} />
+    ) : part.name === 'pipeline' ? (
+      <PipelineDiagram />
+    ) : part.name === 'factors' ? (
+      <FactorTable />
+    ) : part.name === 'levels' ? (
+      <LevelsFigure />
+    ) : (
+      <StatementFigure />
     ),
   )}
 </DocsLayout>
