@@ -331,6 +331,14 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 - **C7 close: the README animation** (safe-to-cut item 1). C7 ran 54% over its close brief (2.7 h against 1.75 h), and every C7 deliverable was already built and gated, so the cut is taken from the first item on the list, which no chunk has started. The README keeps a static image instead.
 
 ## Follow-ups
+- **C10 close review (shots beside the handoff; no BLOCKING item after checking each in the built explorer):**
+  - Sector labels can touch the end of a collinear ring-2 aggregate bar at 390 ("tests 67", "prscope 43" on the C8 sample): label placement avoids an aggregate's centre box, not its whole bar (`web/src/plot/anchors.ts`). Bars themselves stay inside their ring band.
+  - At 390 the List table scrolls sideways with the Basis column cut at the start position and no cue that it scrolls; rows are keyboard-scrollable (ArrowRight) and each row's name includes its basis.
+  - The Filter popover shows raw basis values ("not-analysed", lowercase "confirmed") instead of the Key's words.
+  - The damaged-data state shows the checker's pointer ("/affected/0/hops: not integer") where the handoff has a plain sentence.
+  - Large plots: no "1 changed" caption when it would touch a mark, and sector labels sort as strings (pkg1, pkg11, ...).
+  - Copy: "Search paths" (handoff "Search modules"); ring focus says "emphasise that ring" (handoff "list that ring").
+  - `dev.py shots` coverage: `lab-list-*` are byte-identical to `lab-explorer-*` (the List view is never shot); no shot of a selection with its course line, the Key popover or page, ring focus, the newer-version, no-Python, nothing-affected and parse-failure states, or the large-report guide; the lab pages do not show their handoff artboard beside the sheet as C9.5 describes. Add these before C12's motion work is judged against the handoff.
 - **Publish log detail:** `no valid artifact` does not say which check refused it (schema or size); log the refusal kind (fixed words) in `publish-run`.
 - **ADR-0033 residual:** publish checks the PR's current base branch when it runs, not when the report was made (a fork could retarget it); add a check that the report's base matches the PR's base.
 - **`queue: max`:** ADR-0017 decision 8 and THREAT_MODEL §5.1 have it, but examples/fork-safe and the dogfood do not. Not settled at C8.G; settle it from the docs before the release (C13).
