@@ -12,11 +12,14 @@
 
   interface Props {
     inspection: Inspection | null;
-    /** Clears the selection (the plot's Escape does the same). */
-    onclose: () => void;
+    /** Clears the selection (the plot's Escape does the same); gets the close button's click,
+     *  so the explorer can tell a pointer from a key (motion/intent.ts). */
+    onclose: (event?: MouseEvent) => void;
+    /** Shows "Each leg is one import." over the steps: the first course line of a load only. */
+    hint?: boolean;
   }
 
-  let { inspection, onclose }: Props = $props();
+  let { inspection, onclose, hint = false }: Props = $props();
 
   const id = $props.id();
   let copied = $state(false);
@@ -66,9 +69,13 @@
 
     {#if inspection.legs.length}
       <h3>Why it is here</h3>
+      {#if hint}<p class="leg-hint">Each leg is one import.</p>{/if}
       <ol class="legs">
         {#each inspection.legs as leg, i (i)}
-          <li class={{ elided: leg.elided > 0 }}>
+          <li
+            class={{ elided: leg.elided > 0 }}
+            data-leg-row={leg.elided > 0 ? undefined : leg.importer}
+          >
             {#if leg.elided > 0}
               <span class="gap">
                 {plural(leg.elided, 'step', 'steps')} not listed in the report
@@ -298,6 +305,12 @@
 
   .reason {
     color: var(--text);
+  }
+
+  .leg-hint {
+    color: var(--text-secondary);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
   }
 
   .diagnostics {

@@ -12,9 +12,15 @@
   // The sounding (C12.2, ADR-0048): with `sound`, the plot appears once, ring by ring in hop
   // order (sounding.ts); every layer of ring k carries data-sound="k". Any pointer, key or wheel
   // input skips to the end; it never replays on a new layout, and the server render is complete.
+  //
+  // The course line (C12.3): each leg is drawn through its own mask, a solid copy of the leg that
+  // the explorer's sequence draws by stroke-dashoffset (data-leg-reveal), so a dashed leg is
+  // dashed from its first pixel. `retract` holds legs that play back after a deselect; they dim
+  // nothing. With `courseMotion` the marks' dimming cross-fades; without it, it is instant.
   import { untrack } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import { SvelteMap } from 'svelte/reactivity';
+  import { byPointer, watchIntent } from '$web/motion/intent';
   import { createSequencer } from '$web/motion/sequencer';
   import { lineStroke } from '$web/ui/marks/geometry';
   import HatchPattern from '$web/ui/marks/HatchPattern.svelte';
@@ -37,9 +43,14 @@
     changedCount: number;
     /** The selected stop's id (m:path, a:ring:sector), or null. */
     selected?: string | null;
-    onselect?: (id: string | null) => void;
+    /** `how`: 'pointer' only for a click a pointer made (motion/intent.ts); else 'key'. */
+    onselect?: (id: string | null, how: 'pointer' | 'key') => void;
     /** The selected module's course line (inspect.ts courseFor); empty when nothing is. */
     course?: readonly Leg[];
+    /** Legs still drawn while they play back after a deselect; they dim nothing. */
+    retract?: readonly Leg[];
+    /** The course line is changing by motion: the dimming cross-fades with it. */
+    courseMotion?: boolean;
     /** The explorer's search: marks whose path does not contain it are dimmed, never moved
      *  or removed, so the sheet keeps its shape while typing. Compared case-insensitively. */
     query?: string;
@@ -58,6 +69,8 @@
     selected = $bindable(null),
     onselect,
     course = [],
+    retract = [],
+    courseMotion = false,
     query = '',
     openSector = null,
     sound = false,
@@ -111,7 +124,7 @@
     focusShown && tabStop?.startsWith('r:') ? Number(tabStop.slice(2)) : null,
   );
   const emphasis = $derived(pinnedRing ?? focusedRing);
-  const legs = $derived(courseOf(course));
+  const legs = $derived(courseOf(course.length ? course : retract));
   const onPath = $derived(onCourse(course));
   const needle = $derived(query.trim().toLowerCase());
   const missed = (path: string) => needle !== '' && !path.toLowerCase().includes(needle);
@@ -165,6 +178,9 @@
       void sequencer.play();
       return stop;
     });
+
+  /** Pointer or key: the plot tells the explorer how each selection was made. */
+  const watching: Attachment<SVGSVGElement> = () => watchIntent();
 
   const elements = new SvelteMap<string, SVGGElement>();
   const register =
@@ -226,21 +242,21 @@
     hovered = null;
   }
 
-  function activate(stop: string) {
+  function activate(stop: string, how: 'pointer' | 'key') {
     if (stop.startsWith('r:')) {
       const ring = Number(stop.slice(2));
       pinnedRing = pinnedRing === ring ? null : ring;
       return;
     }
     selected = stop;
-    onselect?.(stop);
+    onselect?.(stop, how);
   }
 
   function onkeydown(event: KeyboardEvent) {
     if (!tabStop) return;
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      activate(tabStop);
+      activate(tabStop, 'key');
       return;
     }
     if (event.key === 'Escape') {
@@ -249,7 +265,7 @@
       event.stopPropagation();
       selected = null;
       pinnedRing = null;
-      onselect?.(null);
+      onselect?.(null, 'key');
       return;
     }
     const next = move(stops, tabStop, event.key);
@@ -265,16 +281,17 @@
       event.currentTarget instanceof Element && event.currentTarget.matches(':focus-visible');
   }
 
-  function onclick(stop: string) {
+  function onclick(stop: string, event: MouseEvent) {
     active = stop;
     focusShown = false;
-    activate(stop);
+    activate(stop, byPointer(event.currentTarget) ? 'pointer' : 'key');
   }
 </script>
 
 <div class="plot-frame">
   <svg
     {@attach sounding}
+    {@attach watching}
     class="plot"
     viewBox="0 0 {layout.size} {layout.size}"
     role="group"
@@ -282,6 +299,7 @@
     aria-describedby="{id}-desc"
     data-size={layout.size}
     data-emphasis={emphasis ?? undefined}
+    data-course-motion={courseMotion || undefined}
   >
     <title id="{id}-title">Plot of the change: rings are hops from the changed files</title>
     <desc id="{id}-desc">{summary}</desc>
@@ -349,7 +367,7 @@
               data-count={aggregate.count}
               {@attach register(stop)}
               onfocus={(event) => onfocus(stop, event)}
-              onclick={() => onclick(stop)}
+              onclick={(event) => onclick(stop, event)}
               {onkeydown}
               onblur={() => (focusShown = false)}
               onpointerenter={() => hover(stop)}
@@ -393,8 +411,25 @@
     </g>
 
     <g class="course-lines" aria-hidden="true">
-      {#each legs as leg (leg.key)}
+      {#each legs as leg, i (leg.key)}
         {@const stroke = lineStroke(leg.basis, 'edge')}
+        <mask
+          id="{id}-leg-{i}"
+          maskUnits="userSpaceOnUse"
+          x="0"
+          y="0"
+          width={layout.size}
+          height={layout.size}
+        >
+          <line
+            class="reveal"
+            data-leg-reveal={leg.to}
+            x1={leg.x1}
+            y1={leg.y1}
+            x2={leg.x2}
+            y2={leg.y2}
+          />
+        </mask>
         <line
           class={['leg', leg.basis]}
           x1={leg.x1}
@@ -403,6 +438,7 @@
           y2={leg.y2}
           stroke-dasharray={stroke.dasharray}
           stroke-linecap={stroke.linecap}
+          mask="url(#{id}-leg-{i})"
         />
       {/each}
     </g>
@@ -423,7 +459,7 @@
               data-stop={stop}
               {@attach register(stop)}
               onfocus={(event) => onfocus(stop, event)}
-              onclick={() => onclick(stop)}
+              onclick={(event) => onclick(stop, event)}
               {onkeydown}
               onblur={() => (focusShown = false)}
               onpointerenter={() => hover(stop)}
@@ -460,15 +496,17 @@
 
     <g class="course-labels" aria-hidden="true">
       {#each legs as leg (leg.key)}
-        {#if leg.label}
-          <text class="leg-label" x={leg.label.x} y={leg.label.y}>{visible(leg.label.text)}</text>
-        {/if}
-        {#if leg.hop !== null}
-          <circle class="hop-badge" cx={leg.badge.x} cy={leg.badge.y} />
-          <text class="hop-numeral" x={leg.badge.x} y={leg.badge.y} text-anchor="middle">
-            {leg.hop}
-          </text>
-        {/if}
+        <g data-leg-detail={leg.to}>
+          {#if leg.label}
+            <text class="leg-label" x={leg.label.x} y={leg.label.y}>{visible(leg.label.text)}</text>
+          {/if}
+          {#if leg.hop !== null}
+            <circle class="hop-badge" cx={leg.badge.x} cy={leg.badge.y} />
+            <text class="hop-numeral" x={leg.badge.x} y={leg.badge.y} text-anchor="middle">
+              {leg.hop}
+            </text>
+          {/if}
+        </g>
       {/each}
     </g>
 
@@ -501,7 +539,7 @@
             data-stop={stop}
             {@attach register(stop)}
             onfocus={(event) => onfocus(stop, event)}
-            onclick={() => onclick(stop)}
+            onclick={(event) => onclick(stop, event)}
             {onkeydown}
             onblur={() => (focusShown = false)}
             onpointerenter={() => hover(stop)}
@@ -711,6 +749,19 @@
 
   .leg.conditional {
     stroke-width: var(--basis-conditional-width);
+  }
+
+  /* The leg's mask: a solid copy, wide enough to cover the leg and its caps. White shows. */
+  .reveal {
+    fill: none;
+    stroke: white;
+    stroke-width: var(--hop-badge-size);
+  }
+
+  /* Storyboard 2: while the course line moves, unrelated marks dim by a colour cross-fade. */
+  .plot[data-course-motion] :global(.core),
+  .plot[data-course-motion] .bar {
+    transition: stroke var(--duration-course-dim) var(--easing-hover);
   }
 
   .hop-badge {

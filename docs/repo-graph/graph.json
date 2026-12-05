@@ -5541,6 +5541,24 @@
       "purpose": "Pinned server-rendered SVG of the plot for the chain and fan-in samples"
     },
     {
+      "id": "web/src/explorer/course-motion.test.ts",
+      "layer": "web",
+      "purpose": "Tests: the course line on real samples; path order from the report, rows in step, a dashed leg keeps its pattern, take-over and pointer deselect leave nothing behind, keys and a screen reader's click never animate, reduced motion, the hint once per load",
+      "modules": [
+        "@testing-library/svelte",
+        "@testing-library/user-event",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/courseMotion.ts",
+      "layer": "web",
+      "purpose": "The course line's sequence (C12.3): leg masks from the change outward at course-leg each under course-cap, each leg's badge, label and inspector row with it, the selection ring; frames of the current state by leg so a new selection takes over mid-draw"
+    },
+    {
       "id": "web/src/explorer/data/check.ts",
       "layer": "web",
       "purpose": "Checks a value against SCHEMA: types, required and unknown fields, enums, code-point caps, patterns, ranges"
@@ -5858,6 +5876,11 @@
       "id": "web/src/motion/contract.ts",
       "layer": "web",
       "purpose": "The sequencer contract run on a real engine (finish, reduced motion, skip, reverse, interrupt, destroy), shared by the GSAP Vitest test and the lab's browser run"
+    },
+    {
+      "id": "web/src/motion/intent.ts",
+      "layer": "web",
+      "purpose": "Who made a click (ADR-0048): a shared window watch of pointerdown and keydown; a click is the pointer's only when its pointerdown landed inside the clicked element, so Enter, Space and a screen reader's click get the end state at once"
     },
     {
       "id": "web/src/motion/motion.test.ts",
@@ -6495,6 +6518,14 @@
       "modules": [
         "@testing-library/jest-dom",
         "@testing-library/svelte",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/tests/support/animations.ts",
+      "layer": "web",
+      "purpose": "Test support: Recorded, a Web Animation that moves nothing and records its target, keyframes, timing and playback rate, and recordAnimations() to put it in place of Element.animate",
+      "modules": [
         "vitest"
       ]
     },
@@ -13126,6 +13157,11 @@
     },
     {
       "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/courseMotion.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
       "to": "web/src/explorer/data/view.ts",
       "kind": "js"
     },
@@ -13157,6 +13193,16 @@
     {
       "from": "web/src/explorer/Explorer.svelte",
       "to": "web/src/explorer/words.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/motion/intent.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/motion/sequencer.ts",
       "kind": "js"
     },
     {
@@ -13605,6 +13651,46 @@
       "kind": "js"
     },
     {
+      "from": "web/src/explorer/course-motion.test.ts",
+      "to": "web/src/explorer/Explorer.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/course-motion.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/course-motion.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/course-motion.test.ts",
+      "to": "web/src/ui/marks/geometry.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/course-motion.test.ts",
+      "to": "web/tests/support/animations.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/course-motion.test.ts",
+      "to": "web/tests/support/browser.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/course-motion.test.ts",
+      "to": "web/tests/support/motion-tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/courseMotion.ts",
+      "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/explorer/data/check.ts",
       "to": "web/src/explorer/data/shape.ts",
       "kind": "js"
@@ -14026,6 +14112,11 @@
     },
     {
       "from": "web/src/explorer/sounding.test.ts",
+      "to": "web/tests/support/animations.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/sounding.test.ts",
       "to": "web/tests/support/browser.ts",
       "kind": "js"
     },
@@ -14187,6 +14278,11 @@
     {
       "from": "web/src/motion/transitions.ts",
       "to": "web/src/motion/tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/motion/intent.ts",
       "kind": "js"
     },
     {

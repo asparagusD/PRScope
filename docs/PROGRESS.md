@@ -327,7 +327,16 @@ Gate: G7
   - **Kept to ADR-0048, not the brief:** no expanding wavefront ring (sonar costume, ADR-0036 and design-language). No counters stepping in the title block; every count is final from the frame it appears in. No bearing order inside a ring (the report has none). The Web Animations engine, not GSAP (ADR-0040, ADR-0048). 480 ms rather than up to 1.4 s. No 150 ms fade under reduced motion (not a token).
   - **Size:** explorer JS 197,478 of 222,000 B (+4,872 B: the sequencer ships for the first time).
   - **Still open from the C10 shots follow-up:** the Key popover and page states (C12.3).
-- [ ] C12.3 course line
+- [x] C12.3 course line. A pointer selection draws the report's why-path from the change outward, leg by leg.
+  - **Drawing:** each leg has a solid copy in its own `<mask>` (`data-leg-reveal`) whose stroke-dashoffset moves, so a dashed leg is dashed from its first pixel. Its badge and label and its inspector row fade in with it (`explorer/courseMotion.ts`).
+  - **Timing:** 90 ms a leg, never more than 500 ms (`cap` in the sequencer). Unrelated marks dim by a 160 ms stroke cross-fade while it moves.
+  - **Take-over and deselect:** a second click takes over from the frame on screen (`fromOf`, frames kept by leg path). A pointer deselect plays the line back at double speed while `retract` keeps its legs, then removes them (`jump` lets a finished line play back).
+  - **No motion:** arrow keys, Enter, Space, Escape, a screen reader's click (no pointerdown, `motion/intent.ts`), the List, findings and the fragment all change it at once. Every selection change passes through `setSelection` or `choose`.
+  - **Reduced motion:** the line and the dimming appear at once.
+  - **Hint:** "Each leg is one import." shows over the steps with the first course line of a load, and never again once the selection moves on.
+  - **Frames:** `dev.py shots` adds pinned frames on chain, a dashed leg and a five-leg path, and checks the dash pattern, the path order, the 500 ms cap, take-over and deselect settling, keys drawing nothing and long frames; plus the Key popover shot.
+  - **Not as asked:** Enter does not animate (ADR-0048 amends storyboard 2; the brief said "click or Enter"). The hint shows for the load, not across a browser session: nothing is stored. The rows use `course-leg`, not `course-detail`, so they arrive in step under the cap.
+  - **Still open from the C10 shots follow-up:** the page states are shot only as lab sheets, not as explorer pages (C12.8).
 - [ ] C12.4 score + micro-interactions
 - [ ] C12.5 scroll narrative
 - [ ] C12.6 Stageshow demos
@@ -423,6 +432,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **C12.3 over the ~200-line rule:** about 640 hand-written lines (course-motion tests 240, frame harness 170, explorer orchestration 120, course motion module 90, plot 60, sequencer and intent 60, inspector 15), plus the rebuilt explorer and the graph. The C12.3 brief fixed it as one commit.
 - **C12.2 over the ~200-line rule:** about 520 hand-written lines (frame harness in shots 190, sounding tests 230, Plot 70 net plus re-indentation, sequencer 25, sounding module 30, docs 25), plus the rebuilt explorer, the snapshots and the graph. The C12.2 brief fixed it as one commit.
 - **d32d3f7 message and the C11.1 tick: JavaScript per page undercounted.** check-site measured script files only, not inline scripts (the theme script, Astro's island loader); with them (C11.2a) the home page is 20,212 B gzip of 60,000 and other pages 19,152 to 19,592 B of 20,000, not 17.7 and 16.9 KB.
 - **C11.2b over the ~200-line rule:** about 700 lines of page prose (eight pages) and 330 of figures and data (pipeline 130, factors 90, levels, statement, sample module), plus the graph. The C11.2 brief fixed one commit per part.

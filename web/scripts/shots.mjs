@@ -277,9 +277,10 @@ async function soundingFrames(browser, origin) {
     });
   const settled = (/** @type {Page} */ page) =>
     page.evaluate(() => ({
+      // The sounding's own targets only: a click also starts the course line (C12.3).
       animating: document.getAnimations().filter((a) => {
         const t = a.effect instanceof KeyframeEffect ? a.effect.target : null;
-        return t?.closest('[data-sound]');
+        return t?.hasAttribute('data-sound');
       }).length,
       hidden: [...document.querySelectorAll('[data-sound]')].filter(
         (el) => getComputedStyle(el).opacity !== '1',
@@ -380,6 +381,169 @@ async function soundingFrames(browser, origin) {
       shots.push({ name: ring, file: `${ring}.png` });
     }
     for (const page of [held, natural, clicked]) await page.close();
+  }
+  await context.close();
+  return shots;
+}
+
+/** The course line's samples: two confirmed legs, one dashed leg, five legs. */
+const COURSE_CASES = [
+  { sample: 'chain', path: 'src/main.py', other: 'src/users.py' },
+  { sample: 'conditional-imports', path: 'src/users/user_000.py', other: 'src/mid.py' },
+  { sample: 'large-synthetic-150', path: 'pkg0/mod84.py', other: null },
+];
+
+/**
+ * The course line in Chrome with motion on (C12.3, storyboard 2 as ADR-0048 amends it). Held
+ * frames are pinned by time into design/shots/frames/. Checks: only the masks' dash offset and
+ * opacity move; no leg's dash pattern changes while it draws; legs start in path order within
+ * 500 ms; a second click mid-draw and a deselect mid-draw leave no animation or extra leg
+ * behind; arrow keys and Enter draw nothing by motion; no long animation frame. Then the Key
+ * popover shot (the C10 shots follow-up).
+ * @param {Browser} browser
+ * @param {string} origin
+ * @returns {Promise<Shot[]>}
+ */
+async function courseFrames(browser, origin) {
+  /** @type {Shot[]} */
+  const shots = [];
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    deviceScaleFactor: 1,
+    reducedMotion: 'no-preference',
+  });
+  await context.addInitScript(() => {
+    const play = Animation.prototype.play;
+    Animation.prototype.play = function () {
+      if (Reflect.get(window, '__hold')) return;
+      play.call(this);
+    };
+    /** @type {PerformanceEntry[]} */
+    const long = [];
+    Reflect.set(window, '__long', long);
+    new PerformanceObserver((list) => long.push(...list.getEntries())).observe({
+      type: 'long-animation-frame',
+      buffered: true,
+    });
+  });
+  const open = async (/** @type {string} */ sample) => {
+    const page = await context.newPage();
+    watch(page, origin, `course ${sample}`);
+    await page.goto(`${origin}/index.html?page=explorer&bare=1&theme=day&sample=${sample}`);
+    await page.waitForSelector('svg.plot');
+    await page.waitForTimeout(700); // the sounding ends
+    return page;
+  };
+  const motion = (/** @type {Page} */ page) =>
+    page.evaluate(() => {
+      const live = document.getAnimations().filter((a) => {
+        const t = a.effect instanceof KeyframeEffect ? a.effect.target : null;
+        return t?.closest('[data-leg-reveal], [data-leg-detail], [data-leg-row], .select-ring');
+      });
+      const keys = new Set();
+      /** @type {number[]} */
+      const starts = [];
+      let end = 0;
+      for (const a of live) {
+        const effect = /** @type {KeyframeEffect} */ (a.effect);
+        for (const k of effect.getKeyframes()) for (const key of Object.keys(k)) keys.add(key);
+        const t = effect.getTiming();
+        end = Math.max(end, Number(t.delay) + Number(t.duration));
+        if (effect.target?.hasAttribute('data-leg-reveal')) starts.push(Number(t.delay));
+      }
+      return {
+        count: live.length,
+        keys: [...keys],
+        increasing: starts.every((s, i) => i === 0 || s > (starts[i - 1] ?? -1)),
+        end,
+        legs: document.querySelectorAll('svg.plot [data-leg-reveal]').length,
+        patterns: [...document.querySelectorAll('svg.plot line.leg')].map(
+          (l) => `${l.getAttribute('stroke-dasharray')}`,
+        ),
+      };
+    });
+  const pin = (/** @type {Page} */ page, /** @type {number} */ ms) =>
+    page.evaluate((t) => {
+      for (const a of document.getAnimations()) {
+        a.pause();
+        a.currentTime = t;
+      }
+    }, ms);
+
+  for (const { sample, path, other } of COURSE_CASES) {
+    const label = `course ${sample}`;
+    const page = await open(sample);
+    const mark = page.locator(`svg.plot [data-path="${path}"]`);
+    // Arrow keys move focus and draw nothing; Enter selects with the line at once.
+    await page.locator('svg.plot [tabindex="0"]').focus();
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowRight');
+    const keyed = await motion(page);
+    if (keyed.count || keyed.legs) problems.push(`${label}: arrow keys drew ${keyed.legs} legs`);
+    await page.keyboard.press('Escape');
+
+    await page.evaluate(() => {
+      Reflect.set(window, '__hold', true);
+      Reflect.set(window, '__clickAt', performance.now());
+    });
+    await mark.click({ force: true });
+    await page.waitForTimeout(50);
+    const held = await motion(page);
+    const allowed = [
+      'offset',
+      'computedOffset',
+      'easing',
+      'composite',
+      'opacity',
+      'strokeDashoffset',
+    ];
+    const bad = held.keys.filter((k) => !allowed.includes(String(k)));
+    if (held.count === 0) problems.push(`${label}: a click drew nothing`);
+    if (bad.length) problems.push(`${label}: animates ${bad.join(', ')}`);
+    if (!held.increasing) problems.push(`${label}: legs do not start in path order`);
+    if (held.end > 500) problems.push(`${label}: lasts ${held.end} ms, over 500`);
+    for (const ms of [0, 45, 90, 135, 180, 270, 360, 450]) {
+      if (ms > held.end + 45) break;
+      await pin(page, ms);
+      const during = await motion(page);
+      if (during.patterns.join() !== held.patterns.join()) {
+        problems.push(`${label}: a leg's dash pattern changed at ${ms} ms`);
+      }
+      const name = `frames/course-${sample}-${String(ms).padStart(3, '0')}`;
+      await page.locator('svg.plot').screenshot({ path: join(OUT, `${name}.png`) });
+      shots.push({ name, file: `${name}.png` });
+    }
+    // Mid-draw: another module takes over, then a pointer deselect plays back; both settle.
+    await pin(page, Math.round(held.end / 2));
+    await page.evaluate(() => Reflect.set(window, '__hold', false));
+    if (other) {
+      await page.locator(`svg.plot [data-path="${other}"]`).click({ force: true });
+      await page.waitForTimeout(40);
+    }
+    await page.getByRole('button', { name: 'Clear the selection' }).first().click();
+    await page.waitForTimeout(600);
+    const settled = await motion(page);
+    if (settled.count || settled.legs) {
+      problems.push(`${label}: after deselect, ${settled.count} animating, ${settled.legs} legs`);
+    }
+    // Frames from the first click on: the draw, the take-over and the play-back.
+    const longest = await page.evaluate(() => {
+      const from = Number(Reflect.get(window, '__clickAt') ?? 0);
+      /** @type {PerformanceEntry[]} */
+      const entries = Reflect.get(window, '__long');
+      return Math.max(0, ...entries.filter((e) => e.startTime > from).map((e) => e.duration));
+    });
+    if (longest > 50) problems.push(`${label}: a ${Math.round(longest)} ms frame while it moved`);
+    console.log(
+      `shots: ${label}: ${held.count} animations over ${held.end} ms, longest frame ${Math.round(longest)} ms`,
+    );
+    if (sample === 'chain') {
+      await page.getByRole('button', { name: 'Key' }).click();
+      const name = 'frames/explorer-chain-key-popover';
+      await page.screenshot({ path: join(OUT, `${name}.png`) });
+      shots.push({ name, file: `${name}.png` });
+    }
+    await page.close();
   }
   await context.close();
   return shots;
@@ -740,6 +904,7 @@ async function main() {
     contracts['reduce'] = await contract(browser, origin, 'reduce');
     contracts['no-preference'] = await contract(browser, origin, 'no-preference');
     shots.push(...(await soundingFrames(browser, origin)));
+    shots.push(...(await courseFrames(browser, origin)));
   }
 
   writeFileSync(

@@ -31,6 +31,11 @@ export interface Step {
   /** Instead of a stagger: the targets' starts are spread evenly over this span, so the step
    *  lasts the same however many targets it has (the sounding, ADR-0048). */
   spread?: DurationName;
+  /** The longest the step may run: past it, its stagger and durations shrink together
+   *  (the course line: 90 ms a leg, never more than 500 ms). */
+  cap?: DurationName;
+  /** A target's own start frame, where it differs from `from` (a line already part drawn). */
+  fromOf?: (target: Element) => Frame | undefined;
   /** Starts with the previous step instead of after it. */
   with?: boolean;
 }
@@ -78,6 +83,8 @@ export interface Sequencer {
   skip(): void;
   /** Stops where it is; a later play or reverse continues from there. */
   interrupt(): void;
+  /** Jumps to one end without completing, so a reverse can play back a finished sequence. */
+  jump(end: 'start' | 'end'): void;
   destroy(): void;
 }
 
@@ -88,15 +95,21 @@ export function place(steps: readonly Step[], root?: Element): { placed: Placed[
   let cursor = 0;
   for (const step of steps) {
     const start = step.with ? previous : cursor;
-    const length = duration(step.duration, root);
+    let length = duration(step.duration, root);
     const count = step.targets.length;
-    const gap = step.spread
+    let gap = step.spread
       ? count > 1
         ? duration(step.spread, root) / (count - 1)
         : 0
       : step.stagger
         ? duration(step.stagger, root)
         : 0;
+    const natural = Math.max(0, count - 1) * gap + length;
+    const limit = step.cap ? duration(step.cap, root) : Infinity;
+    if (natural > limit) {
+      gap *= limit / natural;
+      length *= limit / natural;
+    }
     const ease = easing(step.easing, root);
     step.targets.forEach((entry, i) => {
       const at = start + i * gap;
@@ -104,7 +117,7 @@ export function place(steps: readonly Step[], root?: Element): { placed: Placed[
       for (const target of members) {
         placed.push({
           target,
-          from: step.from,
+          from: step.fromOf?.(target) ?? step.from,
           to: step.to,
           start: at,
           duration: length,
@@ -171,6 +184,12 @@ export function createSequencer(steps: Steps, options: SequencerOptions = {}): S
       if (destroyed) return;
       generation++;
       track?.pause();
+    },
+    jump(end) {
+      if (destroyed) return;
+      generation++;
+      direction = end === 'end' ? 'forward' : 'reverse';
+      ready().seek(end);
     },
     destroy() {
       if (destroyed) return;

@@ -7,7 +7,9 @@
   import { tick } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import { MediaQuery } from 'svelte/reactivity';
-  import { layoutPlot } from '$web/plot/layout';
+  import { watchIntent, byPointer } from '$web/motion/intent';
+  import { createSequencer, type Sequencer } from '$web/motion/sequencer';
+  import { layoutPlot, type Leg } from '$web/plot/layout';
   import Plot from '$web/plot/Plot.svelte';
   import CautionsBox from '$web/ui/CautionsBox.svelte';
   import Checkbox from '$web/ui/Checkbox.svelte';
@@ -37,6 +39,7 @@
   import { limitationLines } from './words';
   import type { View } from './data/view';
   import { courseFor, inspect } from './inspect';
+  import { courseParts, courseSteps, framesOf } from './courseMotion';
   import Inspector from './Inspector.svelte';
   import {
     basisCounts,
@@ -96,6 +99,122 @@
   /** The sounding plays once per load (ADR-0048): not again after a view switch remounts the
    *  plot, and never for a page opened with a selection already in its fragment. */
   let sounded = $state(start.selected !== null);
+
+  // The course line's motion (C12.3, ADR-0048). A pointer selection draws it; a pointer
+  // deselect plays it back at double speed while `retract` keeps its legs drawn; a key, a list
+  // row, a finding or a fragment changes it at once. One sequence at a time.
+  let root: HTMLElement | null = null;
+  let courseMotion = $state(false);
+  let retract = $state<readonly Leg[]>([]);
+  let sequence: Sequencer | null = null;
+  let sequenceKind: 'draw' | 'retract' | null = null;
+  /** The selection a running draw belongs to; any other selection stops it. */
+  let drawingFor: string | null = null;
+  let hintFor = $state<string | null>(null);
+  let hintSpent = false;
+
+  /** The first course line of the load carries the hint; once the selection moves on, never
+   *  again. Every selection change passes through here. */
+  function noteHint(id: string | null) {
+    if (hintSpent) {
+      if (id !== hintFor) hintFor = null;
+      return;
+    }
+    if (id === null || courseFor(view, layout, id).length === 0) return;
+    hintSpent = true;
+    hintFor = id;
+  }
+
+  /** Every selection change that is not a pointer's on the plot or the inspector: no motion. */
+  function setSelection(id: string | null) {
+    stopCourse();
+    retract = [];
+    courseMotion = false;
+    noteHint(id);
+    selected = id;
+  }
+
+  function stopCourse() {
+    sequence?.destroy();
+    sequence = null;
+    sequenceKind = null;
+    drawingFor = null;
+  }
+
+  async function draw(id: string) {
+    const before = root ? framesOf(courseParts(root)) : new Map();
+    sequence?.interrupt();
+    retract = [];
+    courseMotion = true;
+    drawingFor = id;
+    noteHint(id);
+    selected = id;
+    await tick();
+    if (!root || drawingFor !== id) return;
+    const next = createSequencer(courseSteps(courseParts(root), before), {
+      oncomplete: (direction) => {
+        if (direction === 'forward' && sequence === next) stopCourse();
+      },
+    });
+    const previous = sequence;
+    sequence = next;
+    sequenceKind = 'draw';
+    drawingFor = id;
+    void next.play();
+    // The new animations hold every shared leg where it was, so dropping the old ones is seamless.
+    if (previous !== next) previous?.destroy();
+  }
+
+  function retractCourse() {
+    const legs = course;
+    if (!root || legs.length === 0) {
+      setSelection(null);
+      return;
+    }
+    let back = sequenceKind === 'draw' ? sequence : null;
+    if (!back) {
+      stopCourse();
+      back = createSequencer(courseSteps(courseParts(root), new Map()));
+      back.jump('end');
+    }
+    sequence = back;
+    sequenceKind = 'retract';
+    drawingFor = null;
+    courseMotion = true;
+    retract = legs;
+    noteHint(null);
+    selected = null;
+    const running = back;
+    void running.reverse(2).then((arrived) => {
+      if (!arrived || sequence !== running) return;
+      retract = [];
+      stopCourse();
+    });
+  }
+
+  /** The plot's and the inspector's selection changes, by pointer (motion) or key (at once). */
+  function choose(id: string | null, how: 'pointer' | 'key') {
+    if (how === 'pointer' && id !== null) {
+      void draw(id);
+      return;
+    }
+    if (how === 'pointer') {
+      retractCourse();
+      return;
+    }
+    setSelection(id);
+  }
+
+  const motionRoot: Attachment<HTMLElement> = (element) => {
+    root = element;
+    const unwatch = watchIntent();
+    return () => {
+      unwatch();
+      stopCourse();
+      root = null;
+    };
+  };
+
   let width = $state(0);
 
   const filters = $derived<Filters>({ hidden, tests, query });
@@ -155,7 +274,7 @@
     hidden = next.hidden;
     tests = next.tests;
     query = next.query;
-    selected = next.selected;
+    if (next.selected !== selected) setSelection(next.selected);
   }
 
   /** A filter that hides the selected row clears the selection rather than keep a hidden one. */
@@ -165,7 +284,7 @@
     const still = LIST_TABS.some((t) =>
       rows[t].some((row) => row.target === selected && passes(row, t, next)),
     );
-    if (!still) selected = null;
+    if (!still) setSelection(null);
   }
 
   function toggleBasis(basis: Basis, shown: boolean) {
@@ -189,7 +308,7 @@
   }
 
   function select(target: string | null) {
-    selected = target;
+    setSelection(target);
     if (target !== null) side = 'impact';
   }
 
@@ -231,9 +350,9 @@
         mode = 'list';
         tab = 'transitive';
         sort = null;
-        selected = null;
+        setSelection(null);
       }}
-      onclose={() => (selected = null)}
+      onclose={() => setSelection(null)}
     />
   {/if}
   {#each [states.testsOnly, states.nothingAffected] as note, i (i)}
@@ -246,7 +365,11 @@
   {/each}
   {#if !narrow.current}<ScorePanel model={score} />{/if}
   {#if guide && !wide.current}<LargeGuide {guide} />{/if}
-  {#if wide.current && !sector}<Inspector {inspection} onclose={() => (selected = null)} />{/if}
+  {#if wide.current && !sector}<Inspector
+      {inspection}
+      hint={selected !== null && selected === hintFor}
+      onclose={(event) => choose(null, event && byPointer(event.currentTarget) ? 'pointer' : 'key')}
+    />{/if}
 {/snippet}
 
 {#snippet noPythonView()}
@@ -274,9 +397,11 @@
     notAnalysed={view.report.stats.not_analysed}
     changedCount={view.counts.changedPython}
     {course}
+    {retract}
+    {courseMotion}
     {query}
     {selected}
-    onselect={(id) => (selected = id)}
+    onselect={choose}
     sound={!sounded}
     onsounded={() => (sounded = true)}
   />
@@ -294,7 +419,7 @@
       sort = null;
     }}
     onsort={(next) => (sort = next)}
-    onselect={(target) => (selected = target)}
+    onselect={(target) => setSelection(target)}
     onclearfilters={clearFilters}
   />
 {/snippet}
@@ -311,7 +436,7 @@
   />
 {/snippet}
 
-<div class={['explorer', shape]} {@attach syncFragment}>
+<div class={['explorer', shape]} {@attach syncFragment} {@attach motionRoot}>
   <TitleBlock {title} {meta} level={titleLevel} actions={themeToggle ? themeSwitch : undefined} />
 
   <div class="toolbar" role="group" aria-label="View and filters">
@@ -435,7 +560,12 @@
     <PrintSummary {view} {score} />
     {#if !wide.current && inspection}
       <aside class="drawer" aria-label="Selected module">
-        <Inspector {inspection} onclose={() => (selected = null)} />
+        <Inspector
+          {inspection}
+          hint={selected !== null && selected === hintFor}
+          onclose={(event) =>
+            choose(null, event && byPointer(event.currentTarget) ? 'pointer' : 'key')}
+        />
       </aside>
     {/if}
   {/if}

@@ -6,6 +6,8 @@ import type { Leg } from './layout';
 
 export interface CourseLeg {
   readonly key: string;
+  /** The leg's importer: the file at its far end from the change. */
+  readonly to: string;
   readonly basis: 'confirmed' | 'conditional';
   readonly hop: number | null;
   readonly x1: number;
@@ -34,6 +36,7 @@ export function courseOf(legs: readonly Leg[]): CourseLeg[] {
     return [
       {
         key: `${i}:${leg.to}`,
+        to: leg.to,
         basis: leg.basis,
         hop: leg.hop,
         x1: leg.start.x,

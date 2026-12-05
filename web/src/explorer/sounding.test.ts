@@ -10,6 +10,7 @@ import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { flushSync } from 'svelte';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Recorded, recordAnimations } from '../../tests/support/animations';
 import { REDUCED, setMedia } from '../../tests/support/browser';
 import { loadMotionTokens } from '../../tests/support/motion-tokens';
 import { layoutPlot, type Layout } from '$web/plot/layout';
@@ -27,37 +28,6 @@ function viewOf(name: string) {
 }
 const layoutOf = (name: string) => layoutPlot(viewOf(name), { size: 720, includeTests: true });
 
-/** A Web Animation that moves nothing: it records its keyframes and finishes when told. */
-class Recorded {
-  static all: Recorded[] = [];
-  currentTime: number | null = 0;
-  cancelled = false;
-  readonly finished: Promise<Recorded>;
-  #done!: (a: Recorded) => void;
-  #fail!: (e: Error) => void;
-  constructor(
-    readonly target: Element,
-    readonly keyframes: Keyframe[],
-  ) {
-    this.finished = new Promise((ok, fail) => {
-      this.#done = ok;
-      this.#fail = fail;
-    });
-    this.finished.catch(() => {});
-    Recorded.all.push(this);
-  }
-  pause() {}
-  play() {}
-  updatePlaybackRate() {}
-  finish() {
-    this.#done(this);
-  }
-  cancel() {
-    this.cancelled = true;
-    this.#fail(new Error('cancelled'));
-  }
-}
-
 let unload: () => void;
 beforeAll(() => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
@@ -70,17 +40,15 @@ beforeAll(() => {
     },
   );
 });
+let restore: () => void;
 beforeEach(() => {
   unload = loadMotionTokens();
-  Recorded.all = [];
-  vi.spyOn(Element.prototype, 'animate').mockImplementation(function (this: Element, frames) {
-    return new Recorded(this, frames as Keyframe[]) as unknown as Animation;
-  });
+  restore = recordAnimations();
 });
 afterEach(() => {
   unload();
+  restore();
   setMedia(REDUCED, false);
-  vi.mocked(Element.prototype.animate).mockRestore();
 });
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -161,7 +129,7 @@ describe('the sounding sequence', () => {
   it('animates one target per ring layer, opacity only, and every count is final from the start', () => {
     const { container } = sounding('chain.json');
     expect(Recorded.all.length).toBeGreaterThan(0);
-    const keys = new Set(Recorded.all.flatMap((a) => a.keyframes.flatMap((k) => Object.keys(k))));
+    const keys = new Set(Recorded.all.flatMap((a) => a.writes));
     expect(keys).toEqual(new Set(['opacity']));
     for (const a of Recorded.all) expect(a.target.hasAttribute('data-sound')).toBe(true);
     // Counts never step: the text is the final text while the rings are still hidden.
@@ -203,7 +171,7 @@ describe('the sounding sequence', () => {
     if (!users) throw new Error('no src/users.py mark');
     await user.click(users);
     expect(onsounded).toHaveBeenCalledTimes(1);
-    expect(onselect).toHaveBeenLastCalledWith('m:src/users.py');
+    expect(onselect).toHaveBeenLastCalledWith('m:src/users.py', 'pointer');
     expect(Recorded.all.every((a) => a.cancelled)).toBe(true);
   });
 

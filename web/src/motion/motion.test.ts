@@ -146,6 +146,41 @@ describe('sequencer', () => {
     expect(spread(1).placed.map((p) => p.start)).toEqual([0, 0]);
   });
 
+  test('a cap shortens a long staggered step to its token; a short one keeps its pace', () => {
+    const legs = (n: number) =>
+      place([
+        {
+          targets: Array.from({ length: n }, () => document.createElement('div')),
+          from: { draw: 0 },
+          to: { draw: 1 },
+          duration: 'course-leg',
+          easing: 'in-out',
+          stagger: 'course-leg',
+          cap: 'course-cap',
+        },
+      ]);
+    expect(legs(3).total).toBe(270); // 90 a leg
+    expect(legs(8).total).toBe(500); // 720 at 90 a leg, held to the cap
+    expect(legs(8).placed.map((p) => p.start)).toEqual(
+      [0, 1, 2, 3, 4, 5, 6, 7].map((i) => i * 62.5),
+    );
+  });
+
+  test('a target may start from its own frame (a selection that takes over mid-draw)', () => {
+    const [a, b] = [document.createElement('div'), document.createElement('div')];
+    const { placed } = place([
+      {
+        targets: [a, b],
+        from: { draw: 0 },
+        fromOf: (t) => (t === a ? { draw: 0.4 } : undefined),
+        to: { draw: 1 },
+        duration: 'course-leg',
+        easing: 'in-out',
+      },
+    ]);
+    expect(placed.map((p) => p.from)).toEqual([{ draw: 0.4 }, { draw: 0 }]);
+  });
+
   test('the Web Animations engine writes only opacity, transform and stroke-dashoffset', () => {
     const written: string[] = [];
     const target = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -208,6 +243,25 @@ describe('sequencer', () => {
     await flush();
     expect(done).toEqual(['reverse']);
     expect(rec.calls.slice(1)).toEqual(['run -2', 'run 1', 'pause']);
+  });
+
+  test('jump moves to an end without completing, so a reverse can play it back', async () => {
+    const rec = recorder();
+    const done: string[] = [];
+    const seq = createSequencer(steps(), {
+      engine: rec.engine,
+      reduced: () => false,
+      oncomplete: (d) => done.push(d),
+    });
+    seq.jump('end');
+    await flush();
+    expect(done).toEqual([]);
+    const back = seq.reverse(2);
+    rec.arrive();
+    expect(await back).toBe(true);
+    await flush();
+    expect(done).toEqual(['reverse']);
+    expect(rec.calls.slice(1)).toEqual(['seek end', 'run -2']);
   });
 
   test('is destroyed with its component, and never completes afterwards', () => {
