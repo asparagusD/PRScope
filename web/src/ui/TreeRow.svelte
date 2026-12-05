@@ -140,6 +140,8 @@
 
   .selected {
     background: var(--row-selected-fill);
+    /* Not by fill alone: an ink rule on the leading edge, as the tab indicator (ADR-0042). */
+    box-shadow: inset var(--row-selected-rule-width) 0 0 var(--row-selected-rule);
   }
 
   .tree-row:focus-visible {

@@ -29,6 +29,8 @@ describe.each(ROWS)('%s styles its row states', (file) => {
     expect(css).toMatch(/@media \(hover: hover\) and \(pointer: fine\)\s*\{[\s\S]*:hover/);
     expect(css).toMatch(/:active[^{]*\{[^}]*var\(--row-press-fill\)/);
     expect(css).toMatch(/\.selected\s*\{[^}]*var\(--row-selected-fill\)/);
+    // Selection is never told by fill alone (ADR-0042): an ink rule on the leading edge.
+    expect(css).toMatch(/\.selected[^{]*\{[^}]*box-shadow: inset var\(--row-selected-rule-width\)/);
     expect(css).toMatch(
       /:focus-visible\s*\{[^}]*outline-offset: calc\(-1 \* var\(--focus-width\)\)/,
     );

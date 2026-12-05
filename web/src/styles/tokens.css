@@ -31,6 +31,10 @@
   --p-d4: #f3f5f2;
   --p-mag: #a8146e;
   --p-magwash: #f4e3ec;
+  /* State fills: ink mixed into the ground (5, 9, 13 %), so no state reads as a ring tint (ADR-0042). */
+  --p-state-1: #ecebe7;
+  --p-state-2: #e3e3de;
+  --p-state-3: #dbdad6;
   --p-shadow: 0 8px 24px -6px rgba(28, 30, 33, 0.22), 0 2px 6px -2px rgba(28, 30, 33, 0.12);
   --p-scrim: rgba(28, 30, 33, 0.32);
   --p-edge: inset 0 0 0 0 transparent;
@@ -257,23 +261,26 @@
   /* 1.5 px, not the node's 0.75 px: in a 3 px strip the thin line rendered at 1.8:1 (C9.6b). */
   --strip-hatch-line: var(--border-strong);
 
-  /* ---- Component states (C01, C02, C03). Hover is d2, press d1; rows hover d3. ---- */
+  /* ---- Component states: neutral steps, never a ring tint (ADR-0042, CRITIQUE-1 finding 15). ----
+     Controls: hover 1, press 2. Rows: hover 1, press 2, selected 3. C01–C03 drew d2, d1, d3. */
   --control-fill: var(--p-ground);
-  --control-hover-fill: var(--p-d2);
-  --control-press-fill: var(--p-d1);
+  --control-hover-fill: var(--p-state-1);
+  --control-press-fill: var(--p-state-2);
   --control-hover-border: var(--p-ink);
   --control-on-fill: var(--p-ink);
   --control-on-hover-fill: var(--p-ink2);
   --control-on-text: var(--p-ground);
   --control-chip-fill: var(--p-raised);
-  --control-disabled-fill: var(--p-d3);
+  --control-disabled-fill: var(--p-state-1);
   --control-disabled-border: var(--p-rule);
   --control-disabled-text: var(--p-ink3);
   --control-hint-border: var(--p-ink4);
-  --row-hover-fill: var(--p-d3);
-  --row-press-fill: var(--p-d2);
-  --row-selected-fill: var(--p-d1);
-  --code-highlight-fill: var(--p-d2);
+  --row-hover-fill: var(--p-state-1);
+  --row-press-fill: var(--p-state-2);
+  --row-selected-fill: var(--p-state-3);
+  /* A selected row also carries an ink rule on its leading edge: the fill is not its only cue. */
+  --row-selected-rule: var(--mark);
+  --code-highlight-fill: var(--p-state-2);
   --chip-border: var(--p-ink4);
   --cautions-border: var(--p-ink3);
   --scrollbar-thumb: var(--p-ink4);
@@ -304,6 +311,7 @@
   --switch-travel: 14px;
   --tab-gap: 20px;
   --tab-indicator: 2px;
+  --row-selected-rule-width: var(--tab-indicator);
   --search-min-width: 170px;
   --kbd-pad: 4px;
   --tree-row-height: 28px;
@@ -359,6 +367,9 @@
   --p-d4: #1c1e1c;
   --p-mag: #e47ab9;
   --p-magwash: #3a2231;
+  --p-state-1: #2b2826;
+  --p-state-2: #312e2b;
+  --p-state-3: #363330;
   --p-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.6), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
   --p-scrim: rgba(0, 0, 0, 0.5);
   --p-edge: inset 0 1px 0 rgba(214, 207, 196, 0.1);
@@ -380,6 +391,9 @@
     --p-d4: #1c1e1c;
     --p-mag: #e47ab9;
     --p-magwash: #3a2231;
+    --p-state-1: #2b2826;
+    --p-state-2: #312e2b;
+    --p-state-3: #363330;
     --p-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.6), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
     --p-scrim: rgba(0, 0, 0, 0.5);
     --p-edge: inset 0 1px 0 rgba(214, 207, 196, 0.1);

@@ -167,6 +167,43 @@ describe.each(['day', 'night'] as const)('WCAG AA in %s', (name) => {
   );
 });
 
+describe.each(['day', 'night'] as const)('state fills in %s (ADR-0042)', (name) => {
+  const props = theme(name);
+  const ratio = (fg: string, bg: string) => contrast(resolve(props, fg), resolve(props, bg));
+  const FILLS = [
+    '--control-hover-fill',
+    '--control-press-fill',
+    '--control-disabled-fill',
+    '--row-hover-fill',
+    '--row-press-fill',
+    '--row-selected-fill',
+    '--code-highlight-fill',
+  ];
+
+  test.each(FILLS)('%s is never a ring tint, so no state reads as a hop count', (fill) => {
+    const rings = ['--ring-1', '--ring-2', '--ring-3', '--ring-4'].map((r) => resolve(props, r));
+    expect(rings).not.toContain(resolve(props, fill));
+  });
+
+  test.each(FILLS.flatMap((bg) => TEXT.map((fg) => [fg, bg] as const)))(
+    'text %s on %s is at least 4.5:1',
+    (fg, bg) => {
+      expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+
+  test('hover still shows on a raised surface (popover, inspector)', () => {
+    expect(ratio('--p-state-1', '--surface-raised')).toBeGreaterThanOrEqual(1.1);
+  });
+
+  test('the three steps darken (Day) or lighten (Night) away from the ground, in order', () => {
+    const steps = ['--p-state-1', '--p-state-2', '--p-state-3'].map((s) => ratio(s, '--surface'));
+    expect(steps[0]).toBeGreaterThan(1.05);
+    expect(steps[1]).toBeGreaterThan(steps[0] ?? 0);
+    expect(steps[2]).toBeGreaterThan(steps[1] ?? 0);
+  });
+});
+
 describe('the basis grammar is pattern, not colour', () => {
   const root = block(tokensCss, ROOT);
   const BASES = ['confirmed', 'conditional', 'heuristic', 'not-analysed'];

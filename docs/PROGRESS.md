@@ -198,9 +198,10 @@ Time: planned 8 / actual —
   - Lab: `?zoom=4`; pages `overlays` and `dialog`.
   - **Low findings, fixed after the critique (C9.6q–):**
     - 16: primitives named as in T01 (C9.6q).
+    - 15: neutral state fills and a leading rule on selected rows, ADR-0042 (C9.6r).
   - The dev server sometimes served stale component modules after an edit. Every clip was retaken after a restart, and shots always build fresh.
   - **Follow-ups:**
-    - C10: neutral state fills against the plot's depth tints (finding 15); the basis of a changed module in the data contract (finding 7).
+    - C10: the neutral state fills beside the plot (finding 15, ADR-0042); the basis of a changed module in the data contract (finding 7).
     - C10.7: the styled scrollbar in a headed browser.
     - C12.8: the 6 px gap and 1 px radius; the token sheet's basis swatches (finding 26).
 

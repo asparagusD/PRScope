@@ -164,6 +164,11 @@
     background: var(--row-selected-fill);
   }
 
+  /* Not by fill alone: an ink rule on the leading edge, as the tab indicator (ADR-0042). */
+  .selected td:first-child {
+    box-shadow: inset var(--row-selected-rule-width) 0 0 var(--row-selected-rule);
+  }
+
   .row:focus-visible {
     outline-offset: calc(-1 * var(--focus-width));
   }
