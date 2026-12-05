@@ -4,11 +4,14 @@
   // limits on the left, the score and the inspector on the right at 1440; at 1024 one side
   // column with Impact, Findings and Tests tabs and the limits under them. One state drives
   // every view, kept in the URL fragment so a link can be shared. Nothing goes to storage.
-  import { tick } from 'svelte';
+  import { flushSync, tick, untrack } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import { MediaQuery } from 'svelte/reactivity';
   import { watchIntent, byPointer } from '$web/motion/intent';
   import { createSequencer, type Sequencer } from '$web/motion/sequencer';
+  import { changeTheme } from '$web/motion/theme';
+  import { isReduced } from '$web/motion/reduced';
+  import { duration, easing } from '$web/motion/tokens';
   import { layoutPlot, type Leg } from '$web/plot/layout';
   import Plot from '$web/plot/Plot.svelte';
   import CautionsBox from '$web/ui/CautionsBox.svelte';
@@ -207,6 +210,22 @@
     setSelection(id);
   }
 
+  /** The drawer (1024 and below) slides in from its edge after a pointer selection, by one Web
+   *  Animation on the panel token and curve; a key, or reduced motion, shows it at once. It leaves
+   *  at once: Svelte's transition runtime for an exit cost the demo pages 1.35 KB gzip (ADR-0049). */
+  const slideIn: Attachment<HTMLElement> = (drawer) =>
+    untrack(() => {
+      if (!courseMotion || isReduced()) return;
+      const slide = drawer.animate(
+        [
+          { opacity: 0, transform: 'translateX(100%)' },
+          { opacity: 1, transform: 'translateX(0%)' },
+        ],
+        { duration: duration('panel'), easing: easing('drawer').css },
+      );
+      return () => slide.cancel();
+    });
+
   const motionRoot: Attachment<HTMLElement> = (element) => {
     root = element;
     const unwatch = watchIntent();
@@ -305,8 +324,12 @@
 
   /** Theme for this page only: the root's data-theme, never stored. */
   function setTheme(next: string) {
-    theme = next === 'night' ? 'night' : 'day';
-    document.documentElement.dataset['theme'] = theme;
+    // One crossfade for a pointer's choice; at once for a key (C12.4d, motion/theme.ts).
+    changeTheme(() => {
+      theme = next === 'night' ? 'night' : 'day';
+      document.documentElement.dataset['theme'] = theme;
+      flushSync();
+    });
   }
 
   function select(target: string | null) {
@@ -571,7 +594,7 @@
     </div>
     <PrintSummary {view} {score} />
     {#if !wide.current && inspection}
-      <aside class="drawer" aria-label="Selected module">
+      <aside class="drawer" aria-label="Selected module" {@attach slideIn}>
         <Inspector
           {inspection}
           hint={selected !== null && selected === hintFor}

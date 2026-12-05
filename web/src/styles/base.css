@@ -83,6 +83,14 @@ textarea {
 /* Reduced motion (handoff C01, docs/design/MOTION.md): state changes are instant and nothing
    moves. Surfaces marked data-motion="fade" keep a short fade, without their scale. Nothing
    carries information by motion alone, so nothing is lost. */
+/* The theme change (storyboard 6): one page crossfade, started by motion/theme.ts only for a
+   pointer and never under reduced motion. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--duration-theme);
+  animation-timing-function: var(--easing-hover);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -188,6 +188,38 @@ describe('what never animates', () => {
   });
 });
 
+describe('the inspector drawer at 1024', () => {
+  // Svelte starts a transition with a zero-length animation holding its first frame (the real
+  // one follows when that finishes, which a recorded animation never does): look for the frame.
+  const drawerMotion = () =>
+    Recorded.all.filter(
+      (a) =>
+        a.target.classList.contains('drawer') &&
+        a.keyframes.some((k) => String(k['transform']).includes('translateX(100%)')),
+    );
+
+  it('slides in from its edge after a pointer selection', async () => {
+    setMedia('(min-width: 1440px)', false);
+    setMedia('(min-width: 1024px)', true);
+    const { user, mark, container } = await explorer('chain.json');
+    await user.click(mark('src/main.py'));
+    await tick();
+    expect(container.querySelector('.drawer')).not.toBeNull();
+    expect(drawerMotion().length).toBeGreaterThan(0);
+  });
+
+  it('appears at once after a keyboard selection', async () => {
+    setMedia('(min-width: 1440px)', false);
+    setMedia('(min-width: 1024px)', true);
+    const { user, mark, container } = await explorer('chain.json');
+    mark('src/main.py').focus();
+    await user.keyboard('{Enter}');
+    await tick();
+    expect(container.querySelector('.drawer')).not.toBeNull();
+    expect(drawerMotion()).toHaveLength(0);
+  });
+});
+
 describe('the hint', () => {
   it('shows with the first course line of the load, and never again', async () => {
     const { user, mark } = await explorer('chain.json');

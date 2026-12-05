@@ -6,12 +6,13 @@
 //   under its Pages base (HC6). Links to GitHub are anchors, never loaded;
 // - every local resource the page names exists;
 // - the JavaScript budget: the gzip size of every script the page loads, islands and their
-//   imports included (home 60 KB, demo pages 75 KB, other pages 20 KB; see BUDGETS);
+//   imports included (home 60 KB, demo pages 80 KB, other pages 20 KB; see BUDGETS), each
+//   page over its budget listed chunk by chunk, and the demo page's chunks always printed;
 // - no absolute URL that would be requested at load: in the page (src, srcset, poster, data,
 //   <link href>, url()), its CSS (url(), @import) and its scripts (import, fetch and the
 //   other request APIs). A <meta> naming the social image and <a> links are not requests;
 // - every <img> has alt text and every <svg role="img"> an accessible name;
-// - React only on a demo page (the page that may hold a React island, C12.6);
+// - React only on the tour page (demo/tour/, C12.6), which has no budget until its ADR sets one;
 // - before the release (lib/release.ts): the release notice, and no real PRScope action pin
 //   in any install snippet, only the placeholder.
 // Page-specific facts (the home page's numbers against its sample) are checked by
@@ -29,11 +30,16 @@ const BASE = '/PRScope/';
 const SITE_URL = `https://asparagusd.github.io${BASE}`;
 /** gzip bytes of JavaScript per page: the C11 brief's "home page under 60 KB, documentation
  *  pages under 20 KB", measured as the bytes a browser transfers (GitHub Pages serves gzip). */
-const BUDGETS = { home: 60_000, demo: 75_000, other: 20_000 };
-/** The demo's pages hold the whole explorer (C11.3): its island and the Svelte runtime are
- *  about 70 KB gzip. The same code as one offline file is held to its own budget
- *  (build-explorer.mjs); here the cap keeps the island from growing unnoticed. */
-const DEMO_PAGE = /^demo\/(?:[a-z0-9-]+\/)?index\.html$/;
+const BUDGETS = { home: 60_000, demo: 80_000, other: 20_000 };
+/** The demo's pages hold the whole explorer (C11.3): its island and the Svelte runtime. The same
+ *  code as one offline file is held to its own budget (build-explorer.mjs, ADR-0045); this cap is
+ *  what a demo page weighs when the explorer reaches that budget (ADR-0049), so it keeps the
+ *  island from growing unnoticed. The tour page (C12.6) is not a demo page here. */
+const DEMO_PAGE = /^demo\/(?!tour\/)(?:[a-z0-9-]+\/)?index\.html$/;
+/** The Stageshow tour (C12.6): the only page that may carry React, and over budget until the
+ *  ADR that decides its weight sets one (ADR-0049). */
+const TOUR_PAGE = /^demo\/tour\/index\.html$/;
+const TOUR_BUDGET = 0;
 /** lib/release.ts PRE_RELEASE_NOTICE; the notice and the placeholder go together. */
 const PRE_RELEASE = 'PRScope is not released yet; the install steps below will work from v0.1.0.';
 const REAL_PIN = /asparagusD\/PRScope\/actions\/[a-z-]+@[0-9a-f]{40}/;
@@ -91,12 +97,29 @@ function scriptsOf(html) {
  *  and its inline scripts (the theme script, Astro's island loader, small bundled modules).
  *  JSON data blocks are not scripts. @param {string} html */
 function jsBytes(html) {
-  const files = [...scriptsOf(html)].reduce((sum, f) => sum + gzipSync(readFileSync(f)).length, 0);
+  return jsParts(html).reduce((sum, part) => sum + part.bytes, 0);
+}
+
+/** Each script a page loads, by file name ("inline" for inline scripts), with its gzip size, so
+ *  growth in a chunk several pages share shows where it came from (ADR-0049).
+ * @param {string} html @returns {{ name: string, bytes: number }[]} */
+function jsParts(html) {
+  const files = [...scriptsOf(html)].map((f) => ({
+    name: relative(SITE, f).split(sep).join('/'),
+    bytes: gzipSync(readFileSync(f)).length,
+  }));
   const inline = [...html.matchAll(/<script\b(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g)]
     .filter((m) => !/type="application\/(?:ld\+)?json"/.test(m[1] ?? ''))
-    .reduce((sum, m) => sum + gzipSync(m[2] ?? '').length, 0);
-  return files + inline;
+    .map((m) => ({ name: 'inline', bytes: gzipSync(m[2] ?? '').length }));
+  return [...files, ...inline];
 }
+
+/** @param {string} html */
+const breakdown = (html) =>
+  jsParts(html)
+    .sort((a, b) => b.bytes - a.bytes)
+    .map((p) => `${p.name} ${p.bytes} B`)
+    .join(', ');
 
 /** @param {string} rel @param {string} html @returns {string[]} */
 function checkPage(rel, html) {
@@ -155,13 +178,20 @@ function checkPage(rel, html) {
     const request = code.match(SCRIPT_REQUEST);
     if (request) out.push(`a script requests an absolute URL: ${request[0].slice(0, 60)}`);
   }
-  if (!DEMO_PAGE.test(rel) && [html, ...scripts].some((code) => REACT.test(code)))
-    out.push('React on a page that holds no demo island');
+  if (!TOUR_PAGE.test(rel) && [html, ...scripts].some((code) => REACT.test(code)))
+    out.push('React on a page other than the tour');
 
   const bytes = jsBytes(html);
-  const budget =
-    rel === 'index.html' ? BUDGETS.home : DEMO_PAGE.test(rel) ? BUDGETS.demo : BUDGETS.other;
-  if (bytes > budget) out.push(`JavaScript ${bytes} B gzip, over the ${budget} B budget`);
+  const budget = TOUR_PAGE.test(rel)
+    ? TOUR_BUDGET
+    : rel === 'index.html'
+      ? BUDGETS.home
+      : DEMO_PAGE.test(rel)
+        ? BUDGETS.demo
+        : BUDGETS.other;
+  if (bytes > budget) {
+    out.push(`JavaScript ${bytes} B gzip, over the ${budget} B budget: ${breakdown(html)}`);
+  }
   return out;
 }
 
@@ -201,3 +231,6 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(`check-site OK: ${pages.length} pages; JavaScript (gzip): ${sizes.join(', ')}`);
+const demo = pages.find((p) => relative(SITE, p).split(sep).join('/') === 'demo/index.html');
+if (demo)
+  console.log(`check-site: demo/index.html by chunk: ${breakdown(readFileSync(demo, 'utf8'))}`);
