@@ -295,3 +295,46 @@ describe('content states in the shell (E09, E10a-c)', () => {
     );
   });
 });
+
+describe('widths and print (C10.7b)', () => {
+  const NARROW = '(max-width: 1023px)';
+  afterEach(() => setMedia(NARROW, false));
+
+  it('at 1024 the inspector is a drawer that opens with a selection and closes with it', async () => {
+    const user = userEvent.setup();
+    const view = buildView(read('prscope-c8.json'));
+    render(Explorer, { view, fragment: false });
+    expect(document.querySelector('aside.drawer')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'List' }));
+    const row = within(screen.getByRole('grid')).getAllByRole('row')[1] as HTMLElement;
+    await user.click(row);
+    const drawer = screen.getByRole('complementary', { name: 'Selected module' });
+    expect(drawer).toHaveTextContent((row.dataset['id'] ?? '').slice(2));
+    await user.click(within(drawer).getByRole('button', { name: 'Clear the selection' }));
+    expect(screen.queryByRole('complementary', { name: 'Selected module' })).toBeNull();
+  });
+
+  it('below 1024 the list comes first and the plot below it, with no view switch', () => {
+    setMedia(NARROW, true);
+    const { container } = render(Explorer, {
+      view: buildView(read('prscope-c8.json')),
+      fragment: false,
+    });
+    expect(screen.queryByRole('group', { name: 'View' })).toBeNull();
+    const main = container.querySelector('.main') as HTMLElement;
+    const order = [...main.children].map((el) => el.className.split(' ')[0]);
+    expect(order.indexOf('list')).toBeLessThan(order.indexOf('plot-section'));
+    expect(within(main).getByRole('heading', { name: 'Plot' })).toBeInTheDocument();
+    expect(within(main).getByRole('grid')).toBeInTheDocument();
+  });
+
+  it('prints a one-page summary in the report words, with the limits', () => {
+    const view = buildView(read('prscope-c8.json'));
+    const { container } = render(Explorer, { view, fragment: false });
+    const summary = container.querySelector('.print-summary') as HTMLElement;
+    expect(summary.textContent).toContain('84 / 100');
+    expect(summary.textContent).toContain('57 Python files changed · 24 direct dependents');
+    expect(summary.textContent).toContain('It is not the chance that the change contains a defect');
+    for (const line of limitationLines(view.report)) expect(summary.textContent).toContain(line);
+  });
+});

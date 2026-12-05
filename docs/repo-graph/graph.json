@@ -4662,6 +4662,11 @@
       ]
     },
     {
+      "id": "web/lab/PageStateSheet.svelte",
+      "layer": "web",
+      "purpose": "Lab page: the explorer's page states (no report, damaged data, a newer format), each made by the real reader from real input"
+    },
+    {
       "id": "web/lab/PlotSheet.svelte",
       "layer": "web",
       "purpose": "Lab sheet: the plot of a real sample, laid out at its container width, through the contract, view-model and layout"
@@ -4885,7 +4890,7 @@
     {
       "id": "web/src/explorer/App.svelte",
       "layer": "web",
-      "purpose": "Explorer root component, a stub until C10"
+      "purpose": "The explorer page: reads the embedded report once, then the explorer or the designed page state"
     },
     {
       "id": "web/src/explorer/Explorer.svelte",
@@ -4932,6 +4937,16 @@
       "id": "web/src/explorer/ListView.svelte",
       "layer": "web",
       "purpose": "The List view (E05): five tabs of tables with shown-of-total counts, a caption per sort, and designed empty and filtered states"
+    },
+    {
+      "id": "web/src/explorer/PageState.svelte",
+      "layer": "web",
+      "purpose": "The page states (E10d, E10e): a title block, a warning that nothing below is from a report, and one designed message with what to do and a copy button"
+    },
+    {
+      "id": "web/src/explorer/PrintSummary.svelte",
+      "layer": "web",
+      "purpose": "The printed page: a one-page summary in the report's words (score and what it is not, counts, factors, findings, limitations); never shown on screen"
     },
     {
       "id": "web/src/explorer/ScorePanel.svelte",
@@ -5113,6 +5128,18 @@
       "purpose": "Explorer entry: mounts App.svelte with the shared base styles",
       "modules": [
         "svelte"
+      ]
+    },
+    {
+      "id": "web/src/explorer/pagestate.test.ts",
+      "layer": "web",
+      "purpose": "Tests: the explorer page with no report, damaged data, a newer format, invalid JSON and a good report",
+      "modules": [
+        "@testing-library/svelte",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
       ]
     },
     {
@@ -11288,6 +11315,11 @@
     },
     {
       "from": "web/lab/Lab.svelte",
+      "to": "web/lab/PageStateSheet.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
       "to": "web/lab/PlotSheet.svelte",
       "kind": "js"
     },
@@ -11449,6 +11481,16 @@
     {
       "from": "web/lab/OverlaySheet.svelte",
       "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/PageStateSheet.svelte",
+      "to": "web/src/explorer/PageState.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/PageStateSheet.svelte",
+      "to": "web/src/explorer/data/read.ts",
       "kind": "js"
     },
     {
@@ -11678,6 +11720,11 @@
     },
     {
       "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-phone-day-390.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
       "to": "design/screens/explorer-plot-calm-day-1024.png",
       "kind": "js"
     },
@@ -11699,6 +11746,16 @@
     {
       "from": "web/lab/pages.ts",
       "to": "design/screens/explorer-score-night-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-state-damaged-data-day-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-state-newer-version-day-1440.png",
       "kind": "js"
     },
     {
@@ -11768,7 +11825,22 @@
     },
     {
       "from": "web/src/explorer/App.svelte",
-      "to": "web/src/ui/VisuallyHidden.svelte",
+      "to": "web/src/explorer/Explorer.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/App.svelte",
+      "to": "web/src/explorer/PageState.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/App.svelte",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/App.svelte",
+      "to": "web/src/explorer/data/view.ts",
       "kind": "js"
     },
     {
@@ -11799,6 +11871,11 @@
     {
       "from": "web/src/explorer/Explorer.svelte",
       "to": "web/src/explorer/ListView.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/PrintSummary.svelte",
       "kind": "js"
     },
     {
@@ -12134,6 +12211,66 @@
     {
       "from": "web/src/explorer/ListView.svelte",
       "to": "web/src/ui/Tabs.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/PageState.svelte",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/PageState.svelte",
+      "to": "web/src/ui/Banner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/PageState.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/PageState.svelte",
+      "to": "web/src/ui/EmptyState.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/PageState.svelte",
+      "to": "web/src/ui/TitleBlock.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/PageState.svelte",
+      "to": "web/src/ui/position.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/PageState.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/PrintSummary.svelte",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/PrintSummary.svelte",
+      "to": "web/src/explorer/score.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/PrintSummary.svelte",
+      "to": "web/src/explorer/words.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/PrintSummary.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/PrintSummary.svelte",
+      "to": "web/src/ui/text.ts",
       "kind": "js"
     },
     {
@@ -12489,6 +12626,16 @@
     {
       "from": "web/src/explorer/main.ts",
       "to": "web/src/styles/base.css",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/pagestate.test.ts",
+      "to": "web/src/explorer/App.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/pagestate.test.ts",
+      "to": "web/src/explorer/data/read.ts",
       "kind": "js"
     },
     {

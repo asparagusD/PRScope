@@ -1,7 +1,7 @@
 // The explorer's content states (handoff E09, E10a-c): what is unusual about this report and
 // what the page says about it. Every sentence is built from report records; each says what
 // was found and what was not analysed, never more (honest-impact 5, 8).
-import type { Layout } from '$web/plot/layout';
+import { DEFAULTS, type Layout } from '$web/plot/layout';
 import type { View } from './data/view';
 
 const plural = (n: number, one: string, many: string) =>
@@ -112,8 +112,10 @@ export interface LargeGuide {
 
 /** The guide for a plot drawn in groups (E09), or null when every module is a named mark. */
 export function largeGuide(view: View, layout: Layout): LargeGuide | null {
+  // A large report: more affected modules than the plot names (its mark cap). A small report
+  // drawn narrow may group a few marks; that needs no guide.
   const groups = layout.aggregates.filter((a) => a.ring > 0);
-  if (groups.length === 0) return null;
+  if (groups.length === 0 || view.report.affected.length <= DEFAULTS.maxMarks) return null;
   const affected = view.report.affected.length;
   const deepest = view.rings.reduce((m, r) => Math.max(m, r.hops), 0);
   const sectors = layout.sectors.filter((s) => s.group === 'source').length;

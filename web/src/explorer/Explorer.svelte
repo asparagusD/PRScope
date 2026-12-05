@@ -31,6 +31,7 @@
   import PathLabel from '$web/ui/marks/PathLabel.svelte';
   import { visible } from '$web/ui/text';
   import LargeGuide from './LargeGuide.svelte';
+  import PrintSummary from './PrintSummary.svelte';
   import SectorPanel from './SectorPanel.svelte';
   import { contentState, largeGuide, openSector, plotCaption } from './states';
   import { limitationLines } from './words';
@@ -63,6 +64,9 @@
 
   /** Three columns from 1440 (E01 1440); one side column with tabs below it (E01 1024). */
   const wide = new MediaQuery('min-width: 1440px', false);
+  /** Below 1024 the list comes first and the plot follows (E10f, handoff gap 250). */
+  const narrow = new MediaQuery('max-width: 1023px', false);
+  const shape = $derived(wide.current ? 'wide' : narrow.current ? 'narrow' : 'medium');
   let side = $state<'impact' | 'findings' | 'tests'>('impact');
   let keyOpen = $state(false);
   let theme = $state<'day' | 'night'>(
@@ -235,12 +239,60 @@
       </section>
     {/if}
   {/each}
-  <ScorePanel model={score} />
+  {#if !narrow.current}<ScorePanel model={score} />{/if}
   {#if guide && !wide.current}<LargeGuide {guide} />{/if}
-  {#if !sector}<Inspector {inspection} onclose={() => (selected = null)} />{/if}
+  {#if wide.current && !sector}<Inspector {inspection} onclose={() => (selected = null)} />{/if}
 {/snippet}
 
-<div class={['explorer', wide.current ? 'wide' : 'medium']} {@attach syncFragment}>
+{#snippet noPythonView()}
+  <div class="no-python">
+    <EmptyState
+      title="No Python source changed"
+      body="This pull request changes no Python files, so there is nothing for an import graph to show. PRScope reads Python imports only; other files are listed below and not read."
+    >
+      {#snippet action()}
+        <ul class="others">
+          {#each states.otherFiles as file (file.path)}
+            <li><PathLabel path={file.path} fit /> <span>{file.kind}</span></li>
+          {/each}
+        </ul>
+      {/snippet}
+    </EmptyState>
+  </div>
+{/snippet}
+
+{#snippet plotView()}
+  <p class="caption">{caption}</p>
+  <Plot
+    openSector={sector?.key ?? null}
+    {layout}
+    notAnalysed={view.report.stats.not_analysed}
+    changedCount={view.counts.changedPython}
+    {course}
+    {query}
+    {selected}
+    onselect={(id) => (selected = id)}
+  />
+{/snippet}
+
+{#snippet listView()}
+  <ListView
+    {view}
+    {filters}
+    {tab}
+    {sort}
+    {selected}
+    ontab={(next) => {
+      tab = next;
+      sort = null;
+    }}
+    onsort={(next) => (sort = next)}
+    onselect={(target) => (selected = target)}
+    onclearfilters={clearFilters}
+  />
+{/snippet}
+
+<div class={['explorer', shape]} {@attach syncFragment}>
   <TitleBlock {title} {meta} level={titleLevel}>
     {#snippet actions()}
       <SegmentedControl
@@ -256,15 +308,17 @@
   </TitleBlock>
 
   <div class="toolbar" role="group" aria-label="View and filters">
-    <SegmentedControl
-      label="View"
-      options={[
-        { value: 'plot', label: 'Plot', icon: 'plot' },
-        { value: 'list', label: 'List', icon: 'list' },
-      ]}
-      value={mode === 'key' ? '' : mode}
-      onchange={(value) => (mode = value === 'list' ? 'list' : 'plot')}
-    />
+    {#if !narrow.current}
+      <SegmentedControl
+        label="View"
+        options={[
+          { value: 'plot', label: 'Plot', icon: 'plot' },
+          { value: 'list', label: 'List', icon: 'list' },
+        ]}
+        value={mode === 'key' ? '' : mode}
+        onchange={(value) => (mode = value === 'list' ? 'list' : 'plot')}
+      />
+    {/if}
     <SearchField label="Search paths" shortcut bind:value={query} />
     {#if wide.current}
       {@render chipSet()}
@@ -324,48 +378,22 @@
       {/if}
       <div class="main" bind:clientWidth={width}>
         <FindingsStrip {view} onshow={showFindings} />
-        {#if mode === 'plot' && states.noPython}
-          <div class="no-python">
-            <EmptyState
-              title="No Python source changed"
-              body="This pull request changes no Python files, so there is nothing for an import graph to show. PRScope reads Python imports only; other files are listed below and not read."
-            >
-              {#snippet action()}
-                <ul class="others">
-                  {#each states.otherFiles as file (file.path)}
-                    <li><PathLabel path={file.path} fit /> <span>{file.kind}</span></li>
-                  {/each}
-                </ul>
-              {/snippet}
-            </EmptyState>
-          </div>
+        {#if narrow.current}
+          <ScorePanel model={score} />
+          {@render listView()}
+          <section class="plot-section" aria-labelledby="plot-section-title">
+            <h2 id="plot-section-title">Plot</h2>
+            <p class="caption">
+              The same modules, by hops from the change. Select a mark to see why it is here.
+            </p>
+            {#if states.noPython}{@render noPythonView()}{:else}{@render plotView()}{/if}
+          </section>
+        {:else if mode === 'plot' && states.noPython}
+          {@render noPythonView()}
         {:else if mode === 'plot'}
-          <p class="caption">{caption}</p>
-          <Plot
-            openSector={sector?.key ?? null}
-            {layout}
-            notAnalysed={view.report.stats.not_analysed}
-            changedCount={view.counts.changedPython}
-            {course}
-            {query}
-            {selected}
-            onselect={(id) => (selected = id)}
-          />
+          {@render plotView()}
         {:else}
-          <ListView
-            {view}
-            {filters}
-            {tab}
-            {sort}
-            {selected}
-            ontab={(next) => {
-              tab = next;
-              sort = null;
-            }}
-            onsort={(next) => (sort = next)}
-            onselect={(target) => (selected = target)}
-            onclearfilters={clearFilters}
-          />
+          {@render listView()}
         {/if}
       </div>
       <aside class="side" aria-label="Impact, findings and tests">
@@ -397,6 +425,12 @@
         {/if}
       </aside>
     </div>
+    <PrintSummary {view} {score} />
+    {#if !wide.current && inspection}
+      <aside class="drawer" aria-label="Selected module">
+        <Inspector {inspection} onclose={() => (selected = null)} />
+      </aside>
+    {/if}
   {/if}
 </div>
 
@@ -483,6 +517,49 @@
 
   .main {
     gap: var(--space-12);
+  }
+
+  .plot-section {
+    display: grid;
+    gap: var(--space-8);
+    min-inline-size: 0;
+    padding-block-start: var(--space-12);
+    border-block-start: var(--border-hairline) solid var(--rule);
+  }
+
+  .plot-section h2 {
+    margin: 0;
+    font-family: var(--font-lettering);
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-line);
+    font-weight: var(--weight-semibold);
+  }
+
+  /* E02 at 1024 and the phone: the inspector as a drawer over the side column, not modal;
+     its close button and Escape on the plot or list clear the selection. */
+  .drawer {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: 2;
+    inline-size: min(100vw, calc(var(--space-96) * 4));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-16);
+    border-inline-start: var(--border-hairline) solid var(--border-strong-color);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  /* Print: the title block and the one-page summary only (PrintSummary). */
+  @media print {
+    .toolbar,
+    .body,
+    .drawer,
+    .explorer > :global(.banner),
+    .explorer :global(.title-block .actions) {
+      display: none;
+    }
   }
 
   .caption {

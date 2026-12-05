@@ -172,3 +172,24 @@ describe.each(['prscope-c8.json', 'large-synthetic-2000.json', 'fan-in.json'])(
     });
   },
 );
+
+describe('a sector label at the phone width (break-ui, C10.7)', () => {
+  it('fits both of its lines, the name and "n changed", inside the inner neatline', () => {
+    const layout = layoutPlot(viewOf('hostile-paths.json'), { size: 358 });
+    const anchors = anchorsFor(layout);
+    const { inner } = anchors.frame;
+    const advance = 6.5; // anchors.ts LETTER_ADVANCE, the estimate it places by
+    for (const label of anchors.sectorLabels) {
+      const lines = [label.text, ...(label.changed > 0 ? [`${label.changed} changed`] : [])];
+      const width = Math.max(...lines.map((l) => [...l].length * advance));
+      const left =
+        label.anchor === 'start'
+          ? label.x
+          : label.anchor === 'end'
+            ? label.x - width
+            : label.x - width / 2;
+      expect(left).toBeGreaterThanOrEqual(inner.x);
+      expect(left + width).toBeLessThanOrEqual(inner.x + inner.width + 1);
+    }
+  });
+});

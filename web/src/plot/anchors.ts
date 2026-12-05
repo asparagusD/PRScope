@@ -168,7 +168,12 @@ export function anchorsFor(layout: Layout): PlotAnchors {
     const text = sectorText(sector);
     const p = point(centre, rH + SECTOR_LABEL_GAP, (sector.start + sector.end) / 2);
     const anchor = p.s > SIDE ? 'start' : p.s < -SIDE ? 'end' : 'middle';
-    const width = Math.ceil([...text].length * LETTER_ADVANCE);
+    // Both lines count: "a< 1" may sit over a wider "1 changed" (break-ui at 390, C10.7).
+    const longest = Math.max(
+      [...text].length,
+      sector.changed > 0 ? [...`${sector.changed} changed`].length : 0,
+    );
+    const width = Math.ceil(longest * LETTER_ADVANCE);
     const height = sector.changed > 0 ? 2 * LINE_HEIGHT : LINE_HEIGHT;
     const left0 =
       anchor === 'start' ? p.x : anchor === 'end' ? p.x - width : p.x - Math.ceil(width / 2);

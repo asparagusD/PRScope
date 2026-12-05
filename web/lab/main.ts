@@ -16,7 +16,11 @@ if (theme === 'day' || theme === 'night') document.documentElement.dataset['them
 const zoom = params.get('zoom');
 if (zoom === '2' || zoom === '4') document.documentElement.style.setProperty('zoom', zoom);
 // For the shots harness: the page ids, so its list never drifts from this one.
-Object.assign(window, { __labPages: PAGES.map((p) => p.id) });
+// The sample names too, for the harness's per-sample smoke test (C10.7).
+const SAMPLE_NAMES = Object.keys(import.meta.glob('../samples/*.json'))
+  .map((path) => path.replace(/^.*\/(.+)\.json$/, '$1'))
+  .sort();
+Object.assign(window, { __labPages: PAGES.map((p) => p.id), __labSamples: SAMPLE_NAMES });
 mount(Lab, {
   target,
   props: {

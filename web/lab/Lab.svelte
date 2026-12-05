@@ -9,6 +9,7 @@
   import OverlaySheet from './OverlaySheet.svelte';
   import InspectSheet from './InspectSheet.svelte';
   import ListSheet from './ListSheet.svelte';
+  import PageStateSheet from './PageStateSheet.svelte';
   import ScoreSheet from './ScoreSheet.svelte';
   import PlotSheet from './PlotSheet.svelte';
   import { PAGES, type LabPage } from './pages';
@@ -50,6 +51,7 @@
   {:else if page.id === 'inspector'}<InspectSheet />
   {:else if page.id === 'list' || page.id === 'explorer'}<ListSheet />
   {:else if page.id === 'score'}<ScoreSheet />
+  {:else if page.id === 'page-states'}<PageStateSheet />
   {:else}<MotionSheet />
   {/if}
 {/snippet}

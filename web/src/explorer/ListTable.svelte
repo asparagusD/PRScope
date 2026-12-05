@@ -263,7 +263,7 @@
     z-index: 1;
     padding: 0 var(--space-8);
     border-block-end: var(--border-hairline) solid var(--border-strong-color);
-    background: var(--ground);
+    background: var(--surface);
     text-align: start;
     font-weight: var(--weight-regular);
   }

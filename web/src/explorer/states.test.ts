@@ -83,6 +83,9 @@ describe('a plot drawn in groups', () => {
     expect(guide?.sentence).toMatch(/^2,100 modules, 1,999 potentially affected over 8 hops\./);
     expect(guide?.byHop.reduce((sum, h) => sum + h.count, 0)).toBe(view.report.affected.length);
     expect(largeGuide(viewOf('chain'), layoutPlot(viewOf('chain'), { size: 720 }))).toBeNull();
+    // A 166-module report drawn narrow groups a few marks; it is not a large report.
+    const c8 = viewOf('prscope-c8');
+    expect(largeGuide(c8, layoutPlot(c8, { size: 360 }))).toBeNull();
   });
 
   it('opens a sector from one of its groups and names every module in it', () => {

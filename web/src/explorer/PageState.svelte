@@ -1,0 +1,103 @@
+<script lang="ts">
+  // When the page has no report it can trust (handoff E10d, E10e): a title block, a banner
+  // that says nothing below is from a report, and one designed message that says what
+  // happened and what to do. Never a blank page, never a stack trace, never a partial read.
+  import { cssPx } from '$web/ui/position';
+  import Banner from '$web/ui/Banner.svelte';
+  import Button from '$web/ui/Button.svelte';
+  import EmptyState from '$web/ui/EmptyState.svelte';
+  import TitleBlock from '$web/ui/TitleBlock.svelte';
+  import { visible } from '$web/ui/text';
+  import type { Problem } from './data/read';
+
+  interface Props {
+    problem: Problem;
+    level?: 1 | 2 | 3;
+  }
+
+  let { problem, level = 1 }: Props = $props();
+
+  let copied = $state(false);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const message = $derived.by(() => {
+    switch (problem.kind) {
+      case 'missing':
+        return {
+          title: 'There is no report on this page',
+          body: 'This page holds no report data, so there is nothing to draw. Open the explorer file that came with the workflow run, or read the pull request comment.',
+          copy: null,
+        };
+      case 'damaged':
+        return {
+          title: 'The report data is damaged',
+          body: 'The embedded report.json does not match its schema, so nothing is drawn: a partly read report could show the wrong modules. Run the analysis again or download the report artifact from the workflow run.',
+          copy: { label: 'Copy the error', text: problem.detail },
+        };
+      case 'newer-version':
+        return {
+          title: 'This report is newer than this page',
+          body: `It was written with report format ${problem.found}. This page reads format ${problem.supported.split('.')[0]}.x, so it shows nothing rather than guess. Open the report with the explorer from a newer PRScope, or read the pull request comment, which shows the latest run that finished.`,
+          copy: { label: 'Copy the report format', text: `report format ${problem.found}` },
+        };
+    }
+  });
+
+  async function copy(text: string) {
+    try {
+      await navigator.clipboard?.writeText(text);
+      copied = true;
+      clearTimeout(timer);
+      timer = setTimeout(() => (copied = false), cssPx('--duration-copy-hold', 1600));
+    } catch {
+      copied = false;
+    }
+  }
+</script>
+
+<div class="page-state" data-problem={problem.kind}>
+  <TitleBlock title="PRScope explorer" {level} />
+  {#if problem.kind !== 'newer-version'}
+    <Banner tone="warning">The report could not be read. Nothing below is from it.</Banner>
+  {/if}
+  <main class="message">
+    <EmptyState title={message.title} body={message.body}>
+      {#snippet action()}
+        {#if problem.kind === 'damaged'}
+          <code class="detail">{visible(problem.detail)}</code>
+        {/if}
+        {#if message.copy}
+          {@const what = message.copy}
+          <Button icon={copied ? 'check' : 'copy'} onclick={() => copy(what.text)}>
+            {copied ? 'Copied' : what.label}
+          </Button>
+        {/if}
+      {/snippet}
+    </EmptyState>
+  </main>
+</div>
+
+<style>
+  .page-state {
+    display: grid;
+    gap: var(--space-16);
+    min-inline-size: 0;
+  }
+
+  .message {
+    display: grid;
+    place-items: center;
+    min-block-size: calc(var(--space-96) * 6);
+    padding: var(--space-24) var(--space-16);
+  }
+
+  .detail {
+    display: block;
+    max-inline-size: 100%;
+    padding: var(--space-8) var(--space-12);
+    border: var(--border-hairline) solid var(--rule);
+    font-family: var(--font-data);
+    font-size: var(--type-micro-size);
+    overflow-wrap: anywhere;
+  }
+</style>

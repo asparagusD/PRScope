@@ -173,6 +173,118 @@ figure{margin:0}figcaption{margin-top:4px}</style></head><body>
 <main>${cells}</main></body></html>`;
 }
 
+/**
+ * The per-sample smoke test (C10.7): every sample on the lab's explorer page at each width
+ * in both themes, watched for console output, page errors and outside requests, and for
+ * sideways scroll. At 1440 Day it also checks the main regions and that Tab reaches every
+ * focusable control on the page and comes back round.
+ * @param {Browser} browser
+ * @param {string} origin
+ * @param {string[]} samples
+ * @returns {Promise<number>} the pages opened
+ */
+async function smoke(browser, origin, samples) {
+  let opened = 0;
+  for (const theme of THEMES) {
+    for (const width of WIDTHS) {
+      const context = await browser.newContext({
+        viewport: { width, height: 900 },
+        deviceScaleFactor: 1,
+        colorScheme: theme === 'night' ? 'dark' : 'light',
+        reducedMotion: 'reduce',
+        serviceWorkers: 'block',
+      });
+      for (const sample of samples) {
+        const label = `smoke-${sample}-${theme}-${width}`;
+        const page = await context.newPage();
+        watch(page, origin, label);
+        await page.goto(
+          `${origin}/index.html?page=explorer&bare=1&theme=${theme}&sample=${sample}`,
+        );
+        await page.evaluate(() => document.fonts.ready);
+        opened += 1;
+        const extra = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        if (extra > 0) problems.push(`${label}: the page scrolls sideways by ${extra} px`);
+        if (theme === 'day' && width === 1440) await regionsAndKeys(page, label);
+        await page.close();
+      }
+      await context.close();
+    }
+  }
+  return opened;
+}
+
+/**
+ * The main regions are present, and Tab, from the top, reaches every visible focusable
+ * element (roving groups count as their one tab stop) before it comes back round.
+ * @param {Page} page
+ * @param {string} label
+ */
+async function regionsAndKeys(page, label) {
+  const missing = await page.evaluate(() => {
+    const has = {
+      'title block': '.title-block',
+      toolbar: '[role="group"][aria-label="View and filters"]',
+      score: 'section[aria-label="Potential change impact"]',
+      findings: '#explorer-findings',
+      'test impact': 'section[aria-label="Test impact"]',
+      limits: '.cautions, [aria-labelledby] .cautions, section.cautions',
+      'plot, list or no-Python message': '.main svg[role], .main [role="grid"], .main .no-python',
+    };
+    return Object.entries(has)
+      .filter(([, selector]) => !document.querySelector(selector))
+      .map(([name]) => name);
+  });
+  for (const name of missing) problems.push(`${label}: no ${name}`);
+  const total = await page.evaluate(() => {
+    const focusable = [
+      ...document.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]',
+      ),
+    ].filter((el) =>
+      el instanceof HTMLElement || el instanceof SVGElement
+        ? /** @type {HTMLElement} */ (el).tabIndex >= 0 &&
+          el.checkVisibility({ visibilityProperty: true }) &&
+          !el.closest('[inert], [aria-hidden="true"]')
+        : false,
+    );
+    focusable.forEach((el, i) => el.setAttribute('data-smoke', String(i)));
+    return focusable.length;
+  });
+  /** @type {Set<string>} */
+  const reached = new Set();
+  await page.locator('body').focus();
+  for (let i = 0; i < total * 2 + 10; i++) {
+    await page.keyboard.press('Tab');
+    const at = await page.evaluate(() => document.activeElement?.getAttribute('data-smoke'));
+    if (at === null || at === undefined) {
+      if (reached.size > 0) break; // back round, out of the page
+      continue;
+    }
+    if (reached.has(at)) break;
+    reached.add(at);
+  }
+  if (reached.size < total) {
+    const names = await page.evaluate(
+      (seen) => {
+        return [...document.querySelectorAll('[data-smoke]')]
+          .filter((el) => !seen.includes(el.getAttribute('data-smoke') ?? ''))
+          .slice(0, 5)
+          .map(
+            (el) =>
+              `${el.tagName.toLowerCase()} "${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 40)}"`,
+          );
+      },
+      [...reached],
+    );
+    problems.push(
+      `${label}: Tab reached ${reached.size} of ${total} controls; not: ${names.join(', ')}`,
+    );
+  }
+}
+
 async function main() {
   console.log('shots: building the lab (development mode)');
   await build({ configFile: join(WEB, 'vite.lab.config.ts'), logLevel: 'warn' });
@@ -240,6 +352,16 @@ async function main() {
     }
   }
 
+  /** @type {string[]} */
+  const samples = await (async () => {
+    const page = await browser.newPage();
+    await page.goto(`${origin}/index.html`);
+    const names = await page.evaluate(() => Reflect.get(window, '__labSamples'));
+    await page.close();
+    return names;
+  })();
+  const smoked = !only || only === 'explorer' ? await smoke(browser, origin, samples) : 0;
+
   /** @type {Record<string, string | null>} */
   const contracts = {};
   if (!only || only === 'motion') {
@@ -272,7 +394,7 @@ async function main() {
     for (const p of problems) console.error(`  ${p}`);
     process.exit(1);
   }
-  const summary = `${shots.length} shots, contract ${JSON.stringify(contracts)}`;
+  const summary = `${shots.length} shots, smoke ${samples.length} samples on ${smoked} pages, contract ${JSON.stringify(contracts)}`;
   console.log(`shots OK: ${summary}, design/shots/contact-sheet.png`);
 }
 

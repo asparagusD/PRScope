@@ -17,6 +17,9 @@ import calmDay1024 from '../../design/screens/explorer-plot-calm-day-1024.png';
 import findingsTests from '../../design/screens/explorer-findings-tests-day-1440.png';
 import keyPopover from '../../design/screens/explorer-key-popover-day-1440.png';
 import keyReference from '../../design/screens/explorer-key-reference-day-1440.png';
+import damagedShot from '../../design/screens/explorer-state-damaged-data-day-1440.png';
+import newerShot from '../../design/screens/explorer-state-newer-version-day-1440.png';
+import phoneDay from '../../design/screens/explorer-phone-day-390.png';
 import scoreDay from '../../design/screens/explorer-score-day-1440.png';
 import scoreNight from '../../design/screens/explorer-score-night-1440.png';
 
@@ -41,7 +44,8 @@ export interface LabPage {
     | 'inspector'
     | 'list'
     | 'score'
-    | 'explorer';
+    | 'explorer'
+    | 'page-states';
   title: string;
   about: string;
   references: Reference[];
@@ -167,6 +171,17 @@ export const PAGES: readonly LabPage[] = [
       { src: findingsTests, caption: 'E07 Findings and tests, Day 1440' },
       { src: keyPopover, caption: 'E08a Key popover, Day 1440' },
       { src: keyReference, caption: 'E08b Key reference, Day 1440' },
+      { src: phoneDay, caption: 'E10f Phone, Day 390' },
+    ],
+  },
+  {
+    id: 'page-states',
+    title: 'Page states',
+    about:
+      'No report, damaged data, a newer report format: ?problem=missing|damaged|newer. Each made by the real reader.',
+    references: [
+      { src: damagedShot, caption: 'E10e Damaged data, Day 1440' },
+      { src: newerShot, caption: 'E10d Newer version, Day 1440' },
     ],
   },
 ];
