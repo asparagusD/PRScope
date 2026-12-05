@@ -30,6 +30,9 @@ export interface SectorLabel {
   readonly anchor: 'start' | 'middle' | 'end';
 }
 export interface PlotAnchors {
+  /** Each ring's band as an annulus: a circle stroked across the band, at its middle radius.
+   *  Bands do not overlap, so one can come forward while the others recede (C12.4c). */
+  readonly bands: readonly { readonly ring: number; readonly r: number; readonly width: number }[];
   /** Double neatline: 1.5 px outer at inset 0.75, 0.75 px inner at inset 7 (handoff §1). */
   readonly frame: { readonly outer: Rect; readonly inner: Rect };
   /** Ring labels, each with the box its focus ring is drawn around. */
@@ -243,6 +246,11 @@ export function anchorsFor(layout: Layout): PlotAnchors {
   const taken: Box[] = [...ringBoxes, ...markBoxes, ...markLabels];
   const caption = captionBox && taken.every((o) => apart(captionBox, o)) ? at : null;
   return {
+    bands: layout.rings.map((band) => ({
+      ring: band.ring,
+      r: (band.inner + band.outer) / 2,
+      width: band.outer - band.inner,
+    })),
     frame,
     ringLabels,
     ticks,

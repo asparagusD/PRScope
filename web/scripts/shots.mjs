@@ -376,6 +376,7 @@ async function soundingFrames(browser, origin) {
       shots.push({ name, file: `${name}.png` });
       await clicked.keyboard.press('Escape');
       await clicked.locator('svg.plot .ring-stop').first().click();
+      await clicked.waitForTimeout(250); // the bands' cross-fade (ring-focus, C12.4c)
       const ring = 'frames/explorer-chain-ring-focus';
       await clicked.locator('svg.plot').screenshot({ path: join(OUT, `${ring}.png`) });
       shots.push({ name: ring, file: `${ring}.png` });

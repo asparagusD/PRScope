@@ -79,7 +79,6 @@
 
   const id = $props.id();
   const anchors = $derived(anchorsFor(layout));
-  const bands = $derived([...layout.rings].reverse());
   const labelAt = $derived(new Map(anchors.ringLabels.map((l) => [l.ring, l])));
   const barAt = $derived(new Map(anchors.bars.map((b) => [b.key, b])));
   const focusAt = $derived(new Map(anchors.aggregateFocus.map((f) => [f.key, f])));
@@ -115,6 +114,8 @@
   let active = $state<string | null>(null);
   let focusShown = $state(false);
   let pinnedRing = $state<number | null>(null);
+  /** A pointer pinned the ring: its band comes forward by a cross-fade; a key pins it at once. */
+  let ringMotion = $state(false);
   const tabStop = $derived(
     active !== null && stops.some((s) => s.id === active)
       ? active
@@ -245,6 +246,7 @@
   function activate(stop: string, how: 'pointer' | 'key') {
     if (stop.startsWith('r:')) {
       const ring = Number(stop.slice(2));
+      ringMotion = how === 'pointer';
       pinnedRing = pinnedRing === ring ? null : ring;
       return;
     }
@@ -279,6 +281,7 @@
     active = stop;
     focusShown =
       event.currentTarget instanceof Element && event.currentTarget.matches(':focus-visible');
+    if (focusShown) ringMotion = false; // keyboard focus emphasises a ring at once
   }
 
   function onclick(stop: string, event: MouseEvent) {
@@ -300,6 +303,7 @@
     data-size={layout.size}
     data-emphasis={emphasis ?? undefined}
     data-course-motion={courseMotion || undefined}
+    data-ring-motion={ringMotion || undefined}
   >
     <title id="{id}-title">Plot of the change: rings are hops from the changed files</title>
     <desc id="{id}-desc">{summary}</desc>
@@ -308,13 +312,14 @@
     </defs>
 
     <g class="bands" aria-hidden="true">
-      {#each bands as band (band.ring)}
+      {#each anchors.bands as band (band.ring)}
         <circle
           data-sound={band.ring}
           class={['band', tint(band.ring), { on: emphasis === band.ring }]}
           cx={layout.centre}
           cy={layout.centre}
-          r={band.outer}
+          r={band.r}
+          stroke-width={band.width}
         />
       {/each}
       <circle data-sound="0" class="disc" cx={layout.centre} cy={layout.centre} r={layout.r0} />
@@ -634,28 +639,43 @@
   }
 
   .band {
-    stroke: none;
+    fill: none;
   }
 
   .ring-1 {
-    fill: var(--ring-1);
+    stroke: var(--ring-1);
   }
 
   .ring-2 {
-    fill: var(--ring-2);
+    stroke: var(--ring-2);
   }
 
   .ring-3 {
-    fill: var(--ring-3);
+    stroke: var(--ring-3);
   }
 
   .ring-4 {
-    fill: var(--ring-4);
+    stroke: var(--ring-4);
   }
 
-  /* A focused ring keeps its tint; the other bands fall back to the ground (E03). */
+  /* A focused ring keeps its tint; the other bands fall back to the ground (E03). Each band is its
+     own annulus, so receding is opacity alone (C12.4c). */
   [data-emphasis] .band:not(.on) {
-    fill: var(--surface);
+    opacity: 0;
+  }
+
+  /* A pointer on a ring label: the bands cross-fade, in at ring-focus, back at ring-release, and
+     the marks' dimming cross-fades with them. A key changes it at once. */
+  .plot[data-ring-motion] .band {
+    transition: opacity var(--duration-ring-release) var(--ease-out);
+  }
+
+  .plot[data-ring-motion][data-emphasis] .band:not(.on) {
+    transition-duration: var(--duration-ring-focus);
+  }
+
+  .plot[data-ring-motion] :global(.core) {
+    transition: stroke var(--duration-ring-focus) var(--easing-hover);
   }
 
   .disc {
@@ -836,10 +856,12 @@
   }
 
   @media (forced-colors: active) {
-    .band,
-    .disc,
-    [data-emphasis] .band:not(.on) {
+    .disc {
       fill: Canvas;
+    }
+
+    .band {
+      stroke: Canvas;
     }
 
     .changed-count,

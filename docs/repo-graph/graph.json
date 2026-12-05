@@ -5753,6 +5753,19 @@
       ]
     },
     {
+      "id": "web/src/explorer/ring-focus.test.ts",
+      "layer": "web",
+      "purpose": "Tests: ring bands as annuli that tile the rings exactly; a pointer on a ring label pins it with a cross-fade and unchanged counts, a key pins it at once; the bands recede by opacity, timed by ring-focus and ring-release",
+      "modules": [
+        "@testing-library/svelte",
+        "@testing-library/user-event",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
       "id": "web/src/explorer/score.test.ts",
       "layer": "web",
       "purpose": "Tests: segment lengths equal factor points and sum to the score on every sample and golden; floor lift; thresholds and words equal policy.py and the goldens",
@@ -5950,7 +5963,7 @@
     {
       "id": "web/src/plot/anchors.ts",
       "layer": "web",
-      "purpose": "Drawing anchors for the plot as data: double neatline, ring labels in the north gap, sector ticks and labels (dropped on collision), aggregate bars as linear counts, the not-analysed place, the centre caption"
+      "purpose": "Drawing anchors for the plot as data: double neatline, ring labels in the north gap, sector ticks and labels (dropped on collision), aggregate bars as linear counts, the not-analysed place, the centre caption; each ring band as an annulus (middle radius and width) so one band can come forward while the others recede (C12.4c)"
     },
     {
       "id": "web/src/plot/course.ts",
@@ -14010,6 +14023,31 @@
     },
     {
       "from": "web/src/explorer/plot.test.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ring-focus.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ring-focus.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ring-focus.test.ts",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ring-focus.test.ts",
+      "to": "web/src/plot/anchors.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ring-focus.test.ts",
       "to": "web/src/plot/layout.ts",
       "kind": "js"
     },
