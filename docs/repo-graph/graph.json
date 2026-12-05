@@ -38,6 +38,11 @@
       "purpose": "Inert copy of the three hooks Impeccable's installer tried to enable; parked until C9.1 decides"
     },
     {
+      "id": ".claude/launch.json",
+      "layer": "claude",
+      "purpose": "Dev servers for the Claude desktop preview: the web lab (npm --prefix web run dev on port 5173)"
+    },
+    {
       "id": ".claude/settings.json",
       "layer": "claude",
       "purpose": "Committed Claude Code project settings: skillOverrides that switch off design-taste-frontend and make stageshow user-invocable only"
@@ -90,6 +95,11 @@
       "id": ".claude/skills/decision-record/SKILL.md",
       "layer": "claude",
       "purpose": "Project skill: decide architectural choices yourself with options, checked facts and a second opinion, then write a short ADR in docs/adr/"
+    },
+    {
+      "id": ".claude/skills/design-language/SKILL.md",
+      "layer": "claude",
+      "purpose": "Skill: the Soundings design language for any UI, copy or motion work in web/: the one idea, mark grammar and its forbidden uses, lettering, focus and disabled, tokens, supporting devices, motion, copy words, the avoid list, lab then shots"
     },
     {
       "id": ".claude/skills/design-review/SKILL.md",
@@ -220,7 +230,7 @@
     {
       "id": ".github/workflows/ci.yml",
       "layer": "actions",
-      "purpose": "CI: tools/dev.py verify on ubuntu and windows with Python 3.11 and 3.15; read-only token, SHA-pinned actions, uv cache saved only on push"
+      "purpose": "CI: tools/dev.py verify on ubuntu and windows with Python 3.11 and 3.15 (web checks skipped there), plus a web job running npm ci --ignore-scripts and the web verify on Node from web/.nvmrc; read-only token, SHA-pinned actions, uv cache saved only on push"
     },
     {
       "id": ".github/workflows/dogfood-publish.yml",
@@ -253,9 +263,19 @@
       "purpose": "Session rules for Claude Code: project scope, roles, session start, hard constraints, working method, commit format, git workflow, shared concepts, skills and MCP routing"
     },
     {
+      "id": "DESIGN.md",
+      "layer": "meta",
+      "purpose": "Impeccable design context (seed): the Soundings system in short (colours, type, layout, depth, shapes), the taste dials per surface and the do's and don'ts; the handoff wins where they differ"
+    },
+    {
       "id": "LICENSE",
       "layer": "meta",
       "purpose": "MIT licence for PRScope"
+    },
+    {
+      "id": "PRODUCT.md",
+      "layer": "meta",
+      "purpose": "Impeccable product context: users, purpose, positioning, constraints and principles, written from SPEC, CLAUDE.md and the ADRs with every fact sourced"
     },
     {
       "id": "README.md",
@@ -1018,6 +1038,36 @@
       "purpose": "ADR: CD1.4 critique decisions; limitations printed at every width, basis chips count every drawn line, the first-paint sounding and neatline ticks retired, outlined hop badges"
     },
     {
+      "id": "docs/adr/ADR-0037-native-ui-primitives.md",
+      "layer": "docs",
+      "purpose": "ADR: accessible primitives on native dialog, the Popover API and the ARIA tabs pattern, no headless library (bits-ui and melt measured over the explorer's JS budget); the singlefile spike result"
+    },
+    {
+      "id": "docs/adr/ADR-0038-design-hooks-stay-off.md",
+      "layer": "docs",
+      "purpose": "ADR: Impeccable's design hooks and design-taste-frontend's Stop hook stay off (unsandboxed binary with network code that writes state); the detector runs by hand in design-review"
+    },
+    {
+      "id": "docs/adr/ADR-0039-subset-and-rename-plex.md",
+      "layer": "docs",
+      "purpose": "ADR: the six Plex faces are subset to Basic Latin and Latin-1, unhinted and renamed under the OFL Reserved Font Name rule, built from hash-pinned npm tarballs that are never installed (telemetry postinstall); 91,484 B base64 against the 100 KB budget"
+    },
+    {
+      "id": "docs/adr/ADR-0040-sequencer-engines.md",
+      "layer": "docs",
+      "purpose": "ADR: one sequencer over an engine interface; the Web Animations engine in the explorer and a GSAP timeline engine on the site, both held to one contract, so GSAP stays out of the explorer"
+    },
+    {
+      "id": "docs/adr/ADR-0041-screenshot-harness.md",
+      "layer": "docs",
+      "purpose": "ADR: the shots harness runs playwright-core 1.65.1 (Apache-2.0, exact pin) on the installed Chrome, recording its version; ADR-0037's three-engine keyboard checks stay a C10 suite"
+    },
+    {
+      "id": "docs/adr/ADR-0042-neutral-state-fills.md",
+      "layer": "docs",
+      "purpose": "ADR: control and row state fills use three neutral ink-into-ground steps, not the plot's ring tints, and a selected row carries a leading ink rule (CRITIQUE-1 finding 15)"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -1053,14 +1103,29 @@
       "purpose": "Threat model and GitHub Actions security model: assets, actors, trust boundaries, threat table with mitigations and proofs, the two workflows' permissions, PR verification, simple mode, out of scope and a README summary"
     },
     {
+      "id": "docs/design/BRIEF.md",
+      "layer": "docs",
+      "purpose": "The CD1.1 design brief, reconstructed from the record because the original prompt text is not in the repository; points to the handoff, which takes precedence"
+    },
+    {
       "id": "docs/design/CRITIQUE-0.md",
       "layer": "docs",
       "purpose": "CD1.4 design critique of the Soundings canvas: squint test, mark-grammar, sameness, costume, legibility, honesty and states audits, the second opinion with the response to each finding, what changed and what is open"
     },
     {
+      "id": "docs/design/CRITIQUE-1.md",
+      "layer": "docs",
+      "purpose": "Critique round 1 of the design system (C9.6): method, critique and audit scores, and 26 findings with severity and the fix commit (C9.6b–p) or the reason each stands"
+    },
+    {
       "id": "docs/design/DIRECTION.md",
       "layer": "docs",
       "purpose": "CD1.1 design direction: the three directions drawn from real reports, palettes with measured contrast, type pairings with measured sizes, scores, the choice, what A borrows, defects carried to CD1.2"
+    },
+    {
+      "id": "docs/design/MOTION.md",
+      "layer": "docs",
+      "purpose": "The motion language in one page: purpose, duration and easing tokens, what moves and what never animates, enter and exit, interruption, reduced motion, which tool does which job and GSAP's measured cost"
     },
     {
       "id": "docs/design/REFERENCES.md",
@@ -3322,6 +3387,34 @@
       ]
     },
     {
+      "id": "tests/tools/test_dev_shots.py",
+      "layer": "tests",
+      "purpose": "Tests that `dev.py shots` runs the harness with node from the web workspace, is listed, and fails with a reason without node",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "importlib.util",
+        "pathlib",
+        "pytest",
+        "sys",
+        "types"
+      ]
+    },
+    {
+      "id": "tests/tools/test_dev_web_step.py",
+      "layer": "tests",
+      "purpose": "Tests that dev.py verify runs the web workspace verify unless PRSCOPE_SKIP_WEB=1 exactly",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "importlib.util",
+        "pathlib",
+        "pytest",
+        "sys",
+        "types"
+      ]
+    },
+    {
       "id": "tests/tools/test_repo_graph_check.py",
       "layer": "tests",
       "purpose": "Tests for the repo-graph check: a rule is reported dead only once its top-level directory has files",
@@ -3336,6 +3429,21 @@
       ]
     },
     {
+      "id": "tests/tools/test_repo_graph_web.py",
+      "layer": "tests",
+      "purpose": "Repo-graph tests for the web workspace: .svelte module and instance scripts, Astro frontmatter with CRLF and the site alias, the plot, ui, site and GSAP rules",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "importlib.util",
+        "json",
+        "pathlib",
+        "sys",
+        "types",
+        "typing"
+      ]
+    },
+    {
       "id": "tests/tools/test_sandbox.py",
       "layer": "tests",
       "purpose": "Tests tools/sandbox.py's pure parts: workflow pinning and the log, outcome and mention readers",
@@ -3344,6 +3452,24 @@
         "__future__.annotations",
         "pytest",
         "sandbox"
+      ]
+    },
+    {
+      "id": "tests/tools/test_subset_fonts.py",
+      "layer": "tests",
+      "purpose": "Offline tests of the committed fonts: families renamed with notices kept, exactly the subset's characters, tabular digits, LICENCES.md sizes and hashes, the 100 KB base64 budget, OFL.txt shipped",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "base64",
+        "fontTools.ttLib",
+        "hashlib",
+        "importlib.util",
+        "pathlib",
+        "pytest",
+        "re",
+        "sys",
+        "types"
       ]
     },
     {
@@ -4230,7 +4356,7 @@
     {
       "id": "tools/dev.py",
       "layer": "tools",
-      "purpose": "Standard-library task runner: graph, graph-query, graph-check, static-only and verify (ruff, format, mypy, pytest, static-only, graph-check); goldens --update through uv run",
+      "purpose": "Standard-library task runner: graph, graph-query, graph-check, static-only, workflows, shots (node web/scripts/shots.mjs) and verify (ruff, format, mypy, pytest, static-only, graph-check, workflows, then the web workspace verify unless PRSCOPE_SKIP_WEB=1); goldens --update through uv run",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -4367,6 +4493,28 @@
       ]
     },
     {
+      "id": "tools/subset_fonts.py",
+      "layer": "tools",
+      "purpose": "Builds the embedded fonts: downloads the two IBM Plex npm tarballs with pinned sha512 (never installed), subsets six faces to 205 characters (Basic Latin, Latin-1), unhinted, renames the families (OFL Reserved Font Name) and writes WOFF2 and OFL.txt; --check fails on drift",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "argparse",
+        "base64",
+        "dataclasses",
+        "dataclasses.dataclass",
+        "fontTools",
+        "fontTools.subset",
+        "fontTools.ttLib",
+        "hashlib",
+        "io",
+        "pathlib",
+        "sys",
+        "tarfile",
+        "urllib.request"
+      ]
+    },
+    {
       "id": "tools/workflow_rules.py",
       "layer": "tools",
       "purpose": "Dev tool: workflow and action rules the linters do not check (no pull_request_target, no ${{ in run:, SHA pins, no checkout in workflow_run, persist-credentials false, permissions, no pip in actions)",
@@ -4385,6 +4533,788 @@
       "id": "uv.lock",
       "layer": "meta",
       "purpose": "Generated uv lockfile pinning the dev dependency group with hashes and the exclude-newer cutoff"
+    },
+    {
+      "id": "web/.npmrc",
+      "layer": "web",
+      "purpose": "npm settings for the web workspace: exact saves, no fund or audit chatter, and ignore-scripts so no dependency's install script (such as IBM's telemetry) ever runs"
+    },
+    {
+      "id": "web/.nvmrc",
+      "layer": "web",
+      "purpose": "Node version for the web workspace and the CI web job (24.22.3, the newest 24.x at least two weeks old)"
+    },
+    {
+      "id": "web/.prettierignore",
+      "layer": "web",
+      "purpose": "Paths Prettier skips in the web workspace (build output, generated Astro types, the lockfile)"
+    },
+    {
+      "id": "web/.prettierrc.json",
+      "layer": "web",
+      "purpose": "Prettier settings for the web workspace with the Svelte and Astro plugins"
+    },
+    {
+      "id": "web/eslint.config.js",
+      "layer": "web",
+      "purpose": "ESLint flat config: TypeScript strict, Svelte 5 and Astro rules, a ban on fetch, XMLHttpRequest, WebSocket, EventSource and sendBeacon everywhere in web/, GSAP only under web/site, React only in the site demos island",
+      "modules": [
+        "@eslint/js",
+        "eslint",
+        "eslint-plugin-astro",
+        "eslint-plugin-svelte",
+        "globals",
+        "typescript-eslint"
+      ]
+    },
+    {
+      "id": "web/explorer.html",
+      "layer": "web",
+      "purpose": "HTML entry for the one-file explorer build; mounts src/explorer/main.ts"
+    },
+    {
+      "id": "web/lab/ControlSheet.svelte",
+      "layer": "web",
+      "purpose": "Lab sheet for the controls: buttons, segmented control, search field, checkbox, switch, filter chips and tabs in default, disabled and loading, live for mouse and keyboard"
+    },
+    {
+      "id": "web/lab/Lab.svelte",
+      "layer": "web",
+      "purpose": "Soundings lab shell: page navigation, each page's sheet in Day and Night at 1x and 2x (bare frames) beside its handoff artboard, and the Demo data / Worst case toggle"
+    },
+    {
+      "id": "web/lab/MarkSheet.svelte",
+      "layer": "web",
+      "purpose": "Lab sheet for the mark grammar: line styles at 1x and 2x, node marks in every state, chips, numerals, levels, path labels (demo or worst case) and the Key"
+    },
+    {
+      "id": "web/lab/MotionSheet.svelte",
+      "layer": "web",
+      "purpose": "Lab sheet for motion: a course line drawn leg by leg on the Web Animations engine (dashed leg through a mask) with play, deselect, skip and interrupt, and an in-browser run of the sequencer contract",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/lab/OverlaySheet.svelte",
+      "layer": "web",
+      "purpose": "Lab sheet: the floating surfaces open for shots (tooltip through its trigger's focus, popover through its trigger, toast with a message), or the modal dialog open on its own",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/lab/StateSheet.svelte",
+      "layer": "web",
+      "purpose": "Lab sheet: each control, tab, tree row and table row in all six states (n/a where C03 says a state cannot happen); hover, active and focus-visible cells are marked for the shots harness to force"
+    },
+    {
+      "id": "web/lab/SurfaceSheet.svelte",
+      "layer": "web",
+      "purpose": "Lab sheet for surfaces and feedback: title blocks and table rows (demo or worst case), tree rows, code lines, tooltip, popover, dialog, toast, banners, cautions box, empty state and a scrolling region"
+    },
+    {
+      "id": "web/lab/TokenSheet.svelte",
+      "layer": "web",
+      "purpose": "Lab token sheet: every semantic colour, the four basis patterns, the type scale and the space scale, drawn from tokens only"
+    },
+    {
+      "id": "web/lab/fixtures.ts",
+      "layer": "web",
+      "purpose": "Lab data: demo paths and titles from the 3541022 report, and break-ui worst cases (765-character path, dots, right-to-left, control characters, markup, empty title, emoji title, a source line with markup and bidi)"
+    },
+    {
+      "id": "web/lab/index.html",
+      "layer": "web",
+      "purpose": "HTML entry for the dev-only Soundings lab (never built for release)"
+    },
+    {
+      "id": "web/lab/main.ts",
+      "layer": "web",
+      "purpose": "Mounts the Soundings lab: ?page picks the page, ?bare=1 renders one sheet alone with ?theme and ?zoom=2 or 4, ?data=worst swaps in the worst cases; exposes the page ids to the shots harness",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/lab/pages.ts",
+      "layer": "web",
+      "purpose": "The lab's eight pages (tokens, marks, controls, states, surfaces, overlays, dialog, motion) and the design/screens handoff artboard each is checked against"
+    },
+    {
+      "id": "web/package-lock.json",
+      "layer": "web",
+      "purpose": "npm lockfile for the web workspace; CI installs from it with npm ci --ignore-scripts"
+    },
+    {
+      "id": "web/package.json",
+      "layer": "web",
+      "purpose": "The web workspace manifest: exact versions of Svelte 5, Vite 8, Astro 7, the test, lint and format tools, GSAP core (site only) and the singlefile plugin; scripts dev, build, check, test, lint and verify"
+    },
+    {
+      "id": "web/scripts/astro.mjs",
+      "layer": "web",
+      "purpose": "Runs the Astro CLI on web/site with ASTRO_TELEMETRY_DISABLED=1, the same on every OS",
+      "modules": [
+        "node:child_process",
+        "node:url"
+      ]
+    },
+    {
+      "id": "web/scripts/check-explorer.mjs",
+      "layer": "web",
+      "purpose": "Checks the built explorer: one self-contained file, a data: icon, no GSAP, every CSS url() inlined, six woff2 faces, JS, CSS and font bytes inside the ADR-0013 budgets",
+      "modules": [
+        "node:fs",
+        "node:url"
+      ]
+    },
+    {
+      "id": "web/scripts/shots.mjs",
+      "layer": "web",
+      "purpose": "The shots harness (ADR-0041): builds and serves the lab, screenshots every page at 1440/1024/390 in Day and Night with reduced motion, forces control states, runs the motion contract, writes design/shots and a contact sheet; fails on console output, requests, sideways scroll",
+      "modules": [
+        "node:fs",
+        "node:http",
+        "node:path",
+        "node:url",
+        "playwright-core",
+        "vite"
+      ]
+    },
+    {
+      "id": "web/site/astro.config.mjs",
+      "layer": "web",
+      "purpose": "Astro config for the site: static output, the Svelte integration, the $web alias, dev toolbar off",
+      "modules": [
+        "@astrojs/svelte",
+        "astro",
+        "node:url"
+      ]
+    },
+    {
+      "id": "web/site/src/motion/gsap-engine.test.ts",
+      "layer": "web",
+      "purpose": "Runs the sequencer contract on the GSAP engine under Vitest with the real motion tokens",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/site/src/motion/gsap-engine.ts",
+      "layer": "web",
+      "purpose": "The site's sequencer engine: one paused GSAP timeline per sequence, moving only transform, opacity and stroke-dashoffset",
+      "modules": [
+        "gsap"
+      ]
+    },
+    {
+      "id": "web/site/src/pages/index.astro",
+      "layer": "web",
+      "purpose": "Site home placeholder that imports shared styles and a shared component through $web, so a broken alias fails the build; C11 builds the site"
+    },
+    {
+      "id": "web/site/svelte.config.js",
+      "layer": "web",
+      "purpose": "Re-exports the workspace Svelte config where Astro's Svelte integration looks for it"
+    },
+    {
+      "id": "web/site/tsconfig.json",
+      "layer": "web",
+      "purpose": "Astro strictest TypeScript for the site, with the $web alias to the shared code"
+    },
+    {
+      "id": "web/src/explorer/App.svelte",
+      "layer": "web",
+      "purpose": "Explorer root component, a stub until C10"
+    },
+    {
+      "id": "web/src/explorer/main.ts",
+      "layer": "web",
+      "purpose": "Explorer entry: mounts App.svelte with the shared base styles",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/motion/README.md",
+      "layer": "web",
+      "purpose": "Index of the shared motion code: tokens, reduced motion, Svelte transitions, the sequencer and its Web Animations engine, the number stepper and the engine contract; GSAP only on the site"
+    },
+    {
+      "id": "web/src/motion/contract.ts",
+      "layer": "web",
+      "purpose": "The sequencer contract run on a real engine (finish, reduced motion, skip, reverse, interrupt, destroy), shared by the GSAP Vitest test and the lab's browser run"
+    },
+    {
+      "id": "web/src/motion/motion.test.ts",
+      "layer": "web",
+      "purpose": "Tests for the motion tokens, the number stepper, the sequencer on a recording engine, destroy with its component and the Svelte transitions under reduced motion",
+      "modules": [
+        "@testing-library/svelte",
+        "svelte",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/motion/number.ts",
+      "layer": "web",
+      "purpose": "Steps a number between two real values, exact at both ends; the interpolate form for Svelte's Tween; geometry only"
+    },
+    {
+      "id": "web/src/motion/reduced.ts",
+      "layer": "web",
+      "purpose": "The prefers-reduced-motion preference as a reactive value, its media query made on first read",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/motion/sequencer.ts",
+      "layer": "web",
+      "purpose": "The sequencer: steps placed on one time line, play, reverse, skip, interrupt, completion per run, reduced motion and destroy-with-component; plus the Web Animations engine the explorer uses",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/motion/tokens.ts",
+      "layer": "web",
+      "purpose": "Motion tokens as values: every --duration-* and --ease-* name, read from CSS at run time (var() followed), and a CSS cubic-bezier parser for Svelte and GSAP"
+    },
+    {
+      "id": "web/src/motion/transitions.ts",
+      "layer": "web",
+      "purpose": "Svelte in/out transition functions on the tokens (fade, rise, grow, drawStroke), ease-out, an opacity fade under reduced motion",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/plot/README.md",
+      "layer": "web",
+      "purpose": "Contract for the plot layer: SVG from report data, deterministic layout, imports only styles, ui and motion"
+    },
+    {
+      "id": "web/src/styles/base.css",
+      "layer": "web",
+      "purpose": "Imports the tokens; element defaults and themed browser surfaces (background, text, selection, caret, accent, focus ring, scrollbar, data numerals) from semantic tokens only"
+    },
+    {
+      "id": "web/src/styles/fonts.css",
+      "layer": "web",
+      "purpose": "@font-face rules for the six embedded faces (Soundings Sans Condensed 400/500/600, Soundings Mono 400/400 italic/500); the OFL notice itself is an HTML comment in each page head"
+    },
+    {
+      "id": "web/src/styles/fonts/LICENCES.md",
+      "layer": "web",
+      "purpose": "Font licence and provenance: IBM Plex under the SIL OFL 1.1, renamed as a Modified Version; sources, character set, and each file's size and SHA-256"
+    },
+    {
+      "id": "web/src/styles/fonts/OFL.txt",
+      "layer": "web",
+      "purpose": "The SIL Open Font License 1.1 text shipped with the embedded fonts, copied unchanged from the IBM Plex package"
+    },
+    {
+      "id": "web/src/styles/fonts/soundings-mono-400-italic.woff2",
+      "layer": "web",
+      "purpose": "Embedded font: IBM Plex Mono Italic (test modules only), subset and renamed (ADR-0039)"
+    },
+    {
+      "id": "web/src/styles/fonts/soundings-mono-400.woff2",
+      "layer": "web",
+      "purpose": "Embedded font: IBM Plex Mono Regular, subset and renamed (ADR-0039)"
+    },
+    {
+      "id": "web/src/styles/fonts/soundings-mono-500.woff2",
+      "layer": "web",
+      "purpose": "Embedded font: IBM Plex Mono Medium, subset and renamed (ADR-0039)"
+    },
+    {
+      "id": "web/src/styles/fonts/soundings-sans-condensed-400.woff2",
+      "layer": "web",
+      "purpose": "Embedded font: IBM Plex Sans Condensed Regular, subset and renamed (ADR-0039)"
+    },
+    {
+      "id": "web/src/styles/fonts/soundings-sans-condensed-500.woff2",
+      "layer": "web",
+      "purpose": "Embedded font: IBM Plex Sans Condensed Medium, subset and renamed (ADR-0039)"
+    },
+    {
+      "id": "web/src/styles/fonts/soundings-sans-condensed-600.woff2",
+      "layer": "web",
+      "purpose": "Embedded font: IBM Plex Sans Condensed SemiBold, subset and renamed (ADR-0039)"
+    },
+    {
+      "id": "web/src/styles/tokens.css",
+      "layer": "web",
+      "purpose": "Soundings tokens: the Day and Night primitive tables (--p-*), space, radius, border, type, geometry and motion scales, the semantic layer components use (surface, text, rule, basis-*, pull-request, focus), Night by data-theme or system preference, forced-colours mapping"
+    },
+    {
+      "id": "web/src/styles/tokens.test.ts",
+      "layer": "web",
+      "purpose": "Token tests: tokens.css matches design/handoff/cd1.2-tokens.json, both Night blocks agree, WCAG AA for every text and mark token in both themes, the four bases differ by pattern, focus is solid ink",
+      "modules": [
+        "node:fs",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/ui/Banner.svelte",
+      "layer": "web",
+      "purpose": "Info or warning banner, icon and words only, claiming only what the page knows",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/Button.svelte",
+      "layer": "web",
+      "purpose": "Button primitive: primary, secondary, ghost and icon, with hover, press, focus, disabled and loading (presses ignored while busy)",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/CautionsBox.svelte",
+      "layer": "web",
+      "purpose": "The limits box: every limitation printed in full, never collapsed; refuses an empty list"
+    },
+    {
+      "id": "web/src/ui/Checkbox.svelte",
+      "layer": "web",
+      "purpose": "Native checkbox drawn to the handoff, with hover, press, focus, disabled and loading",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/CodeLine.svelte",
+      "layer": "web",
+      "purpose": "A source line with its number, as text with visible escapes, plain or highlighted"
+    },
+    {
+      "id": "web/src/ui/Dialog.svelte",
+      "layer": "web",
+      "purpose": "Native modal dialog: named and described, scrim backdrop, Escape and focus return from the browser",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/EmptyState.svelte",
+      "layer": "web",
+      "purpose": "Empty-state block: an ink-only empty sheet, a heading and one sentence",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/FilterChip.svelte",
+      "layer": "web",
+      "purpose": "Pressed toggle that shows or hides one basis, drawn with its LineStyle, word and count"
+    },
+    {
+      "id": "web/src/ui/Icon.svelte",
+      "layer": "web",
+      "purpose": "The 1 px icon family on a 16 px grid (copy, close, plot, list, search, check, chevrons, info, warning), ink only"
+    },
+    {
+      "id": "web/src/ui/Popover.svelte",
+      "layer": "web",
+      "purpose": "Native auto popover with its trigger button (works without JS); placed below or above the trigger; Escape and outside clicks close it",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/SearchField.svelte",
+      "layer": "web",
+      "purpose": "Search box with a hidden label, the '/' shortcut as an attachment, Escape to clear then leave, disabled and loading",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/SegmentedControl.svelte",
+      "layer": "web",
+      "purpose": "A named group of pressed buttons (Plot · List, Day · Night); switching never animates"
+    },
+    {
+      "id": "web/src/ui/Spinner.svelte",
+      "layer": "web",
+      "purpose": "The loading arc; turns once per --duration-spinner and stands still under reduced motion"
+    },
+    {
+      "id": "web/src/ui/Switch.svelte",
+      "layer": "web",
+      "purpose": "Switch role button for settings only, with every state",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/TableRow.svelte",
+      "layer": "web",
+      "purpose": "Dependent row: path, hops, basis chip and via file:line; hover, press, selected, changed (magenta wash) and focus; Enter and Space select"
+    },
+    {
+      "id": "web/src/ui/Tabs.svelte",
+      "layer": "web",
+      "purpose": "APG tabs with automatic activation: roving tabindex, wrapping arrows, Home and End, disabled tabs skipped, counts and loading",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/TitleBlock.svelte",
+      "layer": "web",
+      "purpose": "The page's title block: mark, title (two lines at most, LTR, escaped), metadata that wraps and is never cut, and actions",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/Toast.svelte",
+      "layer": "web",
+      "purpose": "A polite status region with one toast that leaves after the hold time, paused while hovered, focused or the page is hidden",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/Tooltip.svelte",
+      "layer": "web",
+      "purpose": "Tooltip on a manual popover: shown after the token delay on hover (at once for neighbours) and on focus, hidden on leave, blur and Escape; text only",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/TreeRow.svelte",
+      "layer": "web",
+      "purpose": "Treeitem row for the List view: level, expanded state, counts, changed count in magenta; arrows open and close"
+    },
+    {
+      "id": "web/src/ui/VisuallyHidden.svelte",
+      "layer": "web",
+      "purpose": "Primitive: text for assistive technology only, clipped out of view",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/VisuallyHidden.test.ts",
+      "layer": "web",
+      "purpose": "Component test: VisuallyHidden renders its text inside the clipped span",
+      "modules": [
+        "@testing-library/svelte",
+        "svelte",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/ui/controls.ssr.test.ts",
+      "layer": "web",
+      "purpose": "Server render test: every control renders with svelte/server in its stated state",
+      "modules": [
+        "svelte",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/ui/controls.test.ts",
+      "layer": "web",
+      "purpose": "Component tests: every control's states, roles and names, and keyboard operation (Enter, Space, arrows, Home, End, '/', Escape)",
+      "modules": [
+        "@testing-library/svelte",
+        "@testing-library/user-event",
+        "svelte",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/ui/critique1.test.ts",
+      "layer": "web",
+      "purpose": "Regression tests for the CRITIQUE-1 fixes (C9.6), read from component source where jsdom cannot render the state",
+      "modules": [
+        "node:fs",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/ui/marks/BasisChip.svelte",
+      "layer": "web",
+      "purpose": "Static chip with a basis swatch and its word, 22 px or 20 px in tables"
+    },
+    {
+      "id": "web/src/ui/marks/Hatch.svelte",
+      "layer": "web",
+      "purpose": "A hatched swatch or place: the one mark for not analysed, framed or unframed"
+    },
+    {
+      "id": "web/src/ui/marks/HatchPattern.svelte",
+      "layer": "web",
+      "purpose": "SVG pattern definition for the 45 degree not-analysed hatch: node (2.5 px), place (5 px) and underline strip (3 px)"
+    },
+    {
+      "id": "web/src/ui/marks/HopNumeral.svelte",
+      "layer": "web",
+      "purpose": "Hop count as a plain numeral or an outlined badge with a spoken unit; zero stays visible"
+    },
+    {
+      "id": "web/src/ui/marks/Key.svelte",
+      "layer": "web",
+      "purpose": "The Key, built from LineStyle, NodeMark and HopNumeral: the four bases, magenta for this pull request, source, test and ring"
+    },
+    {
+      "id": "web/src/ui/marks/LevelMark.svelte",
+      "layer": "web",
+      "purpose": "Level Low, Medium or High as three filled cells plus the word, with no hue"
+    },
+    {
+      "id": "web/src/ui/marks/LineStyle.svelte",
+      "layer": "web",
+      "purpose": "The four line styles as SVG strokes: an edge, a 1 px underline or a chip border, per basis"
+    },
+    {
+      "id": "web/src/ui/marks/NodeGlyph.svelte",
+      "layer": "web",
+      "purpose": "SVG group for one plot node: source circle or test square, basis outline or hatch, changed, selected, focused and dimmed"
+    },
+    {
+      "id": "web/src/ui/marks/NodeMark.svelte",
+      "layer": "web",
+      "purpose": "A node glyph in its own SVG box, hidden or labelled as an image"
+    },
+    {
+      "id": "web/src/ui/marks/PathLabel.svelte",
+      "layer": "web",
+      "purpose": "A report path rendered as text only: visible escapes, isolated directory names, middle truncation by characters or width, slanted for tests",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/src/ui/marks/basis.ts",
+      "layer": "web",
+      "purpose": "Mark grammar vocabulary: the four bases in order, their words and Key phrases, requireBasis (no basis, no render), node kinds and levels",
+      "modules": [
+        ",\n  conditional: ",
+        ",\n  heuristic: "
+      ]
+    },
+    {
+      "id": "web/src/ui/marks/geometry.test.ts",
+      "layer": "web",
+      "purpose": "Unit tests: outline and line strokes equal the handoff's D01 values at 8, 10 and 12 px, and equal tokens.css",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/ui/marks/geometry.ts",
+      "layer": "web",
+      "purpose": "SVG stroke geometry of the four line styles: edge and underline strokes, and node outlines with a whole number of dashes or dots (handoff D01)"
+    },
+    {
+      "id": "web/src/ui/marks/marks.ssr.test.ts",
+      "layer": "web",
+      "purpose": "Server render tests: every mark and the Key render with svelte/server and no JavaScript",
+      "modules": [
+        "svelte",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/ui/marks/marks.test.ts",
+      "layer": "web",
+      "purpose": "Component tests: every mark in every state, missing bases fail, PathLabel never produces markup, the Key lists exactly the four bases and magenta",
+      "modules": [
+        "@testing-library/svelte",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/ui/position.test.ts",
+      "layer": "web",
+      "purpose": "Unit tests: tooltip centring, flipping below, clamping, and popover alignment near the viewport edge",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/ui/position.ts",
+      "layer": "web",
+      "purpose": "Places a floating surface beside its trigger inside the viewport (flip and clamp), and reads px and ms tokens for JS"
+    },
+    {
+      "id": "web/src/ui/states.test.ts",
+      "layer": "web",
+      "purpose": "Source scan: every control styles hover (fine pointers), press, disabled, loading and a 44 px touch size; rows style hover, press, selected and an inset focus ring; base.css draws focus and reduced motion",
+      "modules": [
+        "node:fs",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/ui/surfaces.ssr.test.ts",
+      "layer": "web",
+      "purpose": "Server render test: every surface renders with svelte/server and escapes report strings",
+      "modules": [
+        "svelte",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/ui/surfaces.test.ts",
+      "layer": "web",
+      "purpose": "Component tests: tooltip, popover, dialog, toast, banners, table and tree rows, code lines, cautions, title block and empty state; roles, keyboard and escaping",
+      "modules": [
+        "@testing-library/svelte",
+        "@testing-library/user-event",
+        "svelte",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/ui/text.test.ts",
+      "layer": "web",
+      "purpose": "Unit tests: visible escapes, kept right-to-left text and emoji, middle truncation at every budget including a 400-character path",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/ui/text.ts",
+      "layer": "web",
+      "purpose": "Text safety for report strings: visible escapes for control, bidi and zero-width characters, grapheme splitting, and middle truncation of paths"
+    },
+    {
+      "id": "web/svelte.config.js",
+      "layer": "web",
+      "purpose": "Svelte compiler settings shared by Vite, Astro and ESLint: vitePreprocess and runes mode everywhere",
+      "modules": [
+        "@sveltejs/vite-plugin-svelte"
+      ]
+    },
+    {
+      "id": "web/tests/fixtures/SequencedRows.svelte",
+      "layer": "web",
+      "purpose": "Test fixture: a component owning a sequencer, to prove the sequencer is destroyed with it"
+    },
+    {
+      "id": "web/tests/fixtures/import-probes.json",
+      "layer": "web",
+      "purpose": "Source text of GSAP and React imports for tests/lint-rules.test.ts, kept as data so the repo graph does not read them as real imports"
+    },
+    {
+      "id": "web/tests/hardcoded-values.test.ts",
+      "layer": "web",
+      "purpose": "Scans web/src, web/lab and web/site/src: no hex or rgb() colour, px radius or ms duration outside tokens.css, and no primitive --p-* token outside web/src/styles",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/tests/lint-rules.test.ts",
+      "layer": "web",
+      "purpose": "Proves the ESLint project rules fire: every network call in src, site and scripts, GSAP outside the site, React outside the demos island",
+      "modules": [
+        "eslint",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/tests/motion-rules.test.ts",
+      "layer": "web",
+      "purpose": "Scans every stylesheet: only transform, opacity, stroke-dashoffset (and colours, discrete overlay and display) transition, and every hover effect is gated to fine pointers",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/tests/setup-browser.ts",
+      "layer": "web",
+      "purpose": "Vitest setup run first: installs the matchMedia and Element.animate stand-ins before anything imports Svelte"
+    },
+    {
+      "id": "web/tests/setup.ts",
+      "layer": "web",
+      "purpose": "Vitest setup: jest-dom matchers and Testing Library cleanup after each test",
+      "modules": [
+        "@testing-library/jest-dom",
+        "@testing-library/svelte",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/tests/support/browser.ts",
+      "layer": "web",
+      "purpose": "Test support: a settable matchMedia (setMedia, REDUCED) and an Element.animate stand-in that finishes at once, for jsdom"
+    },
+    {
+      "id": "web/tests/support/motion-tokens.ts",
+      "layer": "web",
+      "purpose": "Test support: sets every motion token from tokens.css inline on the document element, since jsdom does not cascade custom properties",
+      "modules": [
+        "node:fs",
+        "node:path"
+      ]
+    },
+    {
+      "id": "web/tests/support/tokens.ts",
+      "layer": "web",
+      "purpose": "Test support: reads tokens.css blocks, resolves var() per theme and computes WCAG 2 contrast",
+      "modules": [
+        "node:fs",
+        "node:url"
+      ]
+    },
+    {
+      "id": "web/tsconfig.json",
+      "layer": "web",
+      "purpose": "Strict TypeScript for the Svelte side (src, lab, tests, scripts) and the $web alias to web/src"
+    },
+    {
+      "id": "web/vite.config.ts",
+      "layer": "web",
+      "purpose": "Vite config for the dev lab and Vitest (jsdom, browser conditions, the $web alias)",
+      "modules": [
+        "@sveltejs/vite-plugin-svelte",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/vite.explorer.config.ts",
+      "layer": "web",
+      "purpose": "Vite build of the explorer into one self-contained dist/explorer/explorer.html with vite-plugin-singlefile (ADR-0013)",
+      "modules": [
+        "@sveltejs/vite-plugin-svelte",
+        "node:url",
+        "vite",
+        "vite-plugin-singlefile"
+      ]
+    },
+    {
+      "id": "web/vite.lab.config.ts",
+      "layer": "web",
+      "purpose": "Builds the lab as static files in development mode for the shots harness (dev warnings kept, no dev-server socket)",
+      "modules": [
+        "@sveltejs/vite-plugin-svelte",
+        "node:url",
+        "vite"
+      ]
     }
   ],
   "edges": [
@@ -4417,6 +5347,11 @@
       "from": "pyproject.toml",
       "to": "src/prscope/cli.py",
       "kind": "entrypoint"
+    },
+    {
+      "from": "pyproject.toml",
+      "to": "tools/subset_fonts.py",
+      "kind": "command"
     },
     {
       "from": "src/prscope/__main__.py",
@@ -7779,6 +8714,31 @@
       "kind": "path-ref"
     },
     {
+      "from": "tests/tools/test_repo_graph_check.py",
+      "to": "web/package.json",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/tools/test_repo_graph_web.py",
+      "to": "web/site/src/pages/index.astro",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/tools/test_repo_graph_web.py",
+      "to": "web/site/tsconfig.json",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/tools/test_repo_graph_web.py",
+      "to": "web/src/explorer/App.svelte",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/tools/test_repo_graph_web.py",
+      "to": "web/tsconfig.json",
+      "kind": "path-ref"
+    },
+    {
       "from": "tests/tools/test_workflow_rules.py",
       "to": "actions/analyze/action.yml",
       "kind": "path-ref"
@@ -9587,6 +10547,1126 @@
       "from": "tools/workflow_rules.py",
       "to": ".github/workflows/dogfood.yml",
       "kind": "path-ref"
+    },
+    {
+      "from": "web/eslint.config.js",
+      "to": "web/svelte.config.js",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ControlSheet.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ControlSheet.svelte",
+      "to": "web/src/ui/Checkbox.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ControlSheet.svelte",
+      "to": "web/src/ui/FilterChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ControlSheet.svelte",
+      "to": "web/src/ui/SearchField.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ControlSheet.svelte",
+      "to": "web/src/ui/SegmentedControl.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ControlSheet.svelte",
+      "to": "web/src/ui/Switch.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ControlSheet.svelte",
+      "to": "web/src/ui/Tabs.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/ControlSheet.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
+      "to": "web/lab/ControlSheet.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
+      "to": "web/lab/MarkSheet.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
+      "to": "web/lab/MotionSheet.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
+      "to": "web/lab/OverlaySheet.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
+      "to": "web/lab/StateSheet.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
+      "to": "web/lab/SurfaceSheet.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
+      "to": "web/lab/TokenSheet.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
+      "to": "web/lab/pages.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
+      "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MarkSheet.svelte",
+      "to": "web/lab/fixtures.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MarkSheet.svelte",
+      "to": "web/src/ui/marks/BasisChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MarkSheet.svelte",
+      "to": "web/src/ui/marks/Hatch.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MarkSheet.svelte",
+      "to": "web/src/ui/marks/HopNumeral.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MarkSheet.svelte",
+      "to": "web/src/ui/marks/Key.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MarkSheet.svelte",
+      "to": "web/src/ui/marks/LevelMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MarkSheet.svelte",
+      "to": "web/src/ui/marks/LineStyle.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MarkSheet.svelte",
+      "to": "web/src/ui/marks/NodeMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MarkSheet.svelte",
+      "to": "web/src/ui/marks/PathLabel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MarkSheet.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MotionSheet.svelte",
+      "to": "web/src/motion/contract.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MotionSheet.svelte",
+      "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MotionSheet.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MotionSheet.svelte",
+      "to": "web/src/ui/marks/HopNumeral.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MotionSheet.svelte",
+      "to": "web/src/ui/marks/NodeGlyph.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MotionSheet.svelte",
+      "to": "web/src/ui/marks/geometry.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/OverlaySheet.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/OverlaySheet.svelte",
+      "to": "web/src/ui/Checkbox.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/OverlaySheet.svelte",
+      "to": "web/src/ui/Dialog.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/OverlaySheet.svelte",
+      "to": "web/src/ui/Popover.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/OverlaySheet.svelte",
+      "to": "web/src/ui/Toast.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/OverlaySheet.svelte",
+      "to": "web/src/ui/Tooltip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/OverlaySheet.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/StateSheet.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/StateSheet.svelte",
+      "to": "web/src/ui/Checkbox.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/StateSheet.svelte",
+      "to": "web/src/ui/FilterChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/StateSheet.svelte",
+      "to": "web/src/ui/SearchField.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/StateSheet.svelte",
+      "to": "web/src/ui/SegmentedControl.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/StateSheet.svelte",
+      "to": "web/src/ui/Switch.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/StateSheet.svelte",
+      "to": "web/src/ui/TableRow.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/StateSheet.svelte",
+      "to": "web/src/ui/Tabs.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/StateSheet.svelte",
+      "to": "web/src/ui/TreeRow.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/lab/fixtures.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/Banner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/CautionsBox.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/Checkbox.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/CodeLine.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/Dialog.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/EmptyState.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/Popover.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/SegmentedControl.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/TableRow.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/TitleBlock.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/Toast.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/Tooltip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/SurfaceSheet.svelte",
+      "to": "web/src/ui/TreeRow.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/TokenSheet.svelte",
+      "to": "web/src/ui/marks/LineStyle.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/TokenSheet.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/main.ts",
+      "to": "web/lab/Lab.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/main.ts",
+      "to": "web/lab/pages.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/main.ts",
+      "to": "web/src/styles/base.css",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/craft-details-both-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/craft-motion-both-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/system-components-day-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/system-components-night-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/system-legibility-both-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/system-states-both-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/system-tokens-both-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/gsap-engine.test.ts",
+      "to": "web/site/src/motion/gsap-engine.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/gsap-engine.test.ts",
+      "to": "web/src/motion/contract.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/gsap-engine.test.ts",
+      "to": "web/tests/support/motion-tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/gsap-engine.ts",
+      "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "web/src/styles/base.css",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/svelte.config.js",
+      "to": "web/svelte.config.js",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/App.svelte",
+      "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/main.ts",
+      "to": "web/src/explorer/App.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/main.ts",
+      "to": "web/src/styles/base.css",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/contract.ts",
+      "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/motion.test.ts",
+      "to": "web/src/motion/number.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/motion.test.ts",
+      "to": "web/src/motion/reduced.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/motion.test.ts",
+      "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/motion.test.ts",
+      "to": "web/src/motion/tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/motion.test.ts",
+      "to": "web/src/motion/transitions.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/motion.test.ts",
+      "to": "web/tests/fixtures/SequencedRows.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/motion.test.ts",
+      "to": "web/tests/support/browser.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/motion.test.ts",
+      "to": "web/tests/support/motion-tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/sequencer.ts",
+      "to": "web/src/motion/reduced.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/sequencer.ts",
+      "to": "web/src/motion/tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/transitions.ts",
+      "to": "web/src/motion/reduced.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/transitions.ts",
+      "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/transitions.ts",
+      "to": "web/src/motion/tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/styles/tokens.test.ts",
+      "to": "web/tests/support/tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Banner.svelte",
+      "to": "web/src/ui/Icon.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Button.svelte",
+      "to": "web/src/ui/Icon.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Button.svelte",
+      "to": "web/src/ui/Spinner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/CautionsBox.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Checkbox.svelte",
+      "to": "web/src/ui/Icon.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Checkbox.svelte",
+      "to": "web/src/ui/Spinner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/CodeLine.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/EmptyState.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/FilterChip.svelte",
+      "to": "web/src/ui/Spinner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/FilterChip.svelte",
+      "to": "web/src/ui/marks/LineStyle.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/FilterChip.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Popover.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Popover.svelte",
+      "to": "web/src/ui/Icon.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Popover.svelte",
+      "to": "web/src/ui/position.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/SearchField.svelte",
+      "to": "web/src/ui/Icon.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/SearchField.svelte",
+      "to": "web/src/ui/Spinner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/SearchField.svelte",
+      "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/SegmentedControl.svelte",
+      "to": "web/src/ui/Icon.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/SegmentedControl.svelte",
+      "to": "web/src/ui/Spinner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Switch.svelte",
+      "to": "web/src/ui/Spinner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/TableRow.svelte",
+      "to": "web/src/ui/marks/BasisChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/TableRow.svelte",
+      "to": "web/src/ui/marks/HopNumeral.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/TableRow.svelte",
+      "to": "web/src/ui/marks/NodeMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/TableRow.svelte",
+      "to": "web/src/ui/marks/PathLabel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/TableRow.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Tabs.svelte",
+      "to": "web/src/ui/Spinner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/TitleBlock.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Toast.svelte",
+      "to": "web/src/motion/transitions.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Toast.svelte",
+      "to": "web/src/ui/Icon.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Toast.svelte",
+      "to": "web/src/ui/position.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Toast.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Tooltip.svelte",
+      "to": "web/src/ui/position.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Tooltip.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/TreeRow.svelte",
+      "to": "web/src/ui/Icon.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/TreeRow.svelte",
+      "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/TreeRow.svelte",
+      "to": "web/src/ui/marks/PathLabel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/VisuallyHidden.test.ts",
+      "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.ssr.test.ts",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.ssr.test.ts",
+      "to": "web/src/ui/Checkbox.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.ssr.test.ts",
+      "to": "web/src/ui/FilterChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.ssr.test.ts",
+      "to": "web/src/ui/SearchField.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.ssr.test.ts",
+      "to": "web/src/ui/SegmentedControl.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.ssr.test.ts",
+      "to": "web/src/ui/Switch.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.ssr.test.ts",
+      "to": "web/src/ui/Tabs.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.test.ts",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.test.ts",
+      "to": "web/src/ui/Checkbox.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.test.ts",
+      "to": "web/src/ui/FilterChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.test.ts",
+      "to": "web/src/ui/SearchField.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.test.ts",
+      "to": "web/src/ui/SegmentedControl.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.test.ts",
+      "to": "web/src/ui/Switch.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.test.ts",
+      "to": "web/src/ui/Tabs.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/controls.test.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/critique1.test.ts",
+      "to": "web/tests/support/tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/BasisChip.svelte",
+      "to": "web/src/ui/marks/LineStyle.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/BasisChip.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/Hatch.svelte",
+      "to": "web/src/ui/marks/HatchPattern.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/HatchPattern.svelte",
+      "to": "web/src/ui/marks/geometry.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/HopNumeral.svelte",
+      "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/Key.svelte",
+      "to": "web/src/ui/marks/HopNumeral.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/Key.svelte",
+      "to": "web/src/ui/marks/LineStyle.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/Key.svelte",
+      "to": "web/src/ui/marks/NodeMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/Key.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/LevelMark.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/LineStyle.svelte",
+      "to": "web/src/ui/marks/HatchPattern.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/LineStyle.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/LineStyle.svelte",
+      "to": "web/src/ui/marks/geometry.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/NodeGlyph.svelte",
+      "to": "web/src/ui/marks/HatchPattern.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/NodeGlyph.svelte",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/NodeGlyph.svelte",
+      "to": "web/src/ui/marks/geometry.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/NodeMark.svelte",
+      "to": "web/src/ui/marks/NodeGlyph.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/PathLabel.svelte",
+      "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/PathLabel.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/geometry.test.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/geometry.test.ts",
+      "to": "web/src/ui/marks/geometry.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/geometry.test.ts",
+      "to": "web/tests/support/tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/geometry.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.ssr.test.ts",
+      "to": "web/src/ui/marks/BasisChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.ssr.test.ts",
+      "to": "web/src/ui/marks/Hatch.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.ssr.test.ts",
+      "to": "web/src/ui/marks/HopNumeral.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.ssr.test.ts",
+      "to": "web/src/ui/marks/Key.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.ssr.test.ts",
+      "to": "web/src/ui/marks/LevelMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.ssr.test.ts",
+      "to": "web/src/ui/marks/LineStyle.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.ssr.test.ts",
+      "to": "web/src/ui/marks/NodeMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.ssr.test.ts",
+      "to": "web/src/ui/marks/PathLabel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.ssr.test.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.test.ts",
+      "to": "web/src/ui/marks/BasisChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.test.ts",
+      "to": "web/src/ui/marks/Hatch.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.test.ts",
+      "to": "web/src/ui/marks/HopNumeral.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.test.ts",
+      "to": "web/src/ui/marks/Key.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.test.ts",
+      "to": "web/src/ui/marks/LevelMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.test.ts",
+      "to": "web/src/ui/marks/LineStyle.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.test.ts",
+      "to": "web/src/ui/marks/NodeMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.test.ts",
+      "to": "web/src/ui/marks/PathLabel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.test.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/marks/marks.test.ts",
+      "to": "web/src/ui/marks/geometry.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/position.test.ts",
+      "to": "web/src/ui/position.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.ssr.test.ts",
+      "to": "web/src/ui/Banner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.ssr.test.ts",
+      "to": "web/src/ui/CautionsBox.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.ssr.test.ts",
+      "to": "web/src/ui/CodeLine.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.ssr.test.ts",
+      "to": "web/src/ui/Dialog.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.ssr.test.ts",
+      "to": "web/src/ui/EmptyState.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.ssr.test.ts",
+      "to": "web/src/ui/Popover.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.ssr.test.ts",
+      "to": "web/src/ui/TableRow.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.ssr.test.ts",
+      "to": "web/src/ui/TitleBlock.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.ssr.test.ts",
+      "to": "web/src/ui/Toast.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.ssr.test.ts",
+      "to": "web/src/ui/Tooltip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.ssr.test.ts",
+      "to": "web/src/ui/TreeRow.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.test.ts",
+      "to": "web/src/ui/Banner.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.test.ts",
+      "to": "web/src/ui/CautionsBox.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.test.ts",
+      "to": "web/src/ui/CodeLine.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.test.ts",
+      "to": "web/src/ui/Dialog.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.test.ts",
+      "to": "web/src/ui/EmptyState.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.test.ts",
+      "to": "web/src/ui/Popover.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.test.ts",
+      "to": "web/src/ui/TableRow.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.test.ts",
+      "to": "web/src/ui/TitleBlock.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.test.ts",
+      "to": "web/src/ui/Toast.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.test.ts",
+      "to": "web/src/ui/Tooltip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/surfaces.test.ts",
+      "to": "web/src/ui/TreeRow.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/text.test.ts",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/tests/fixtures/SequencedRows.svelte",
+      "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/tests/lint-rules.test.ts",
+      "to": "web/tests/fixtures/import-probes.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/tests/setup-browser.ts",
+      "to": "web/tests/support/browser.ts",
+      "kind": "js"
     }
   ]
 }

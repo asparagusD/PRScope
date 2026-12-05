@@ -116,12 +116,98 @@ Time: planned 6 / actual —
 
 ## C9 design system
 Time: planned 8 / actual —
-- [ ] C9.1 web scaffold + context
-- [ ] C9.2 tokens + fonts
-- [ ] C9.3 mark grammar + primitives
-- [ ] C9.4 motion language
-- [ ] C9.5 lab + shots + design-language skill
-- [ ] C9.6 critique 1
+- [x] C9.1 web scaffold + context.
+  - **a, workspace:**
+    - `web/` is one npm workspace: Svelte 5 (runes forced), Vite 8, strict TypeScript 6, Vitest, ESLint and Prettier, plus an Astro 7 site sharing `web/src` through `$web`.
+    - ESLint refuses fetch, XMLHttpRequest, WebSocket, EventSource and sendBeacon everywhere in `web/`.
+    - Repo-graph rules: ui independent of plot and explorer; GSAP only on the site.
+    - `dev.py verify` step 8 runs the web checks; a CI web job runs them with `npm ci --ignore-scripts`.
+    - The singlefile spike passed on Vite 8: one 25,086 B explorer.html.
+    - ADR-0037: native dialog, Popover API and APG tabs. bits-ui measured +144 KB and melt +86 KB against the 150 KB budget.
+  - **b, design context:**
+    - `docs/design/BRIEF.md` is reconstructed from the record: the CD1.1 prompt text was not found.
+    - `PRODUCT.md` and `DESIGN.md` (Impeccable seed, with the authority order and taste dials per surface).
+    - ADR-0038: Impeccable's hooks and the taste skill's Stop hook stay off; the detector runs by hand with `--no-config`.
+  - Both second opinions: agree with changes, adopted.
+- [x] C9.2 tokens + fonts.
+  - **a, tokens:**
+    - `tokens.css` holds the Day and Night primitives (`--p-*`), the scales (space, radius, border, type, geometry, motion) and the semantic layer components use.
+    - Night applies by `data-theme` or the system preference; forced colours map to system colours.
+    - Tests: handoff parity, WCAG AA for every text and mark token in both themes, the basis grammar by pattern, and a scan for hard-coded values.
+    - The lab token sheet was rendered with playwright in both themes.
+  - **b, fonts (ADR-0039):**
+    - Six Plex faces, subset to 205 characters (Basic Latin and Latin-1, unhinted) and renamed (OFL Reserved Font Name). They come from hash-pinned npm tarballs that are never installed, because IBM's packages run telemetry on postinstall. `web/.npmrc` sets `ignore-scripts=true`.
+    - 68,608 B raw, 91,484 B as base64 inlined; the OFL notice is an HTML comment in every page head; chrome-devtools shows no request but the file and its `data:` fonts.
+- [x] C9.3 mark grammar + primitives.
+  - **a, marks (6cbc7e4):** LineStyle, Hatch, NodeMark, BasisChip, HopNumeral, LevelMark, PathLabel and the Key, built from the same marks. Node outlines follow D01's drawn values (whole dashes; dots = floor(perimeter / 4), at least 6), not the summary's round(perimeter / 3.2).
+  - **b, controls (a30aa1c):** Button, SegmentedControl, Tabs (APG, automatic activation), SearchField ("/" and Escape), Checkbox, Switch and FilterChip in six states, 44 px on coarse pointers, forced colours checked.
+  - **c, surfaces:** Tooltip, Popover (native, works without JS), Dialog (native modal), Toast, Banner, TableRow, TreeRow, CodeLine, CautionsBox (refuses an empty list), TitleBlock, EmptyState and scrollbar styling.
+  - Every component renders with svelte/server; report strings are text with visible escapes for control, bidi and zero-width characters.
+  - break-ui (lab `?data=worst`): fixed a path clipped before the webfont loaded, an empty path that vanished, two-digit hop badges, a disabled tab that looked unselected, forced-colours text lost on its backplate, a collapsed table path column, a wrapped "via" path, orphaned metadata separators and a right-to-left title that reversed its escapes.
+  - **Follow-ups:**
+    - C9.4: enter and exit motion for tooltip, popover, dialog and toast.
+    - C9.5: the C9.2 token sheet's Type rows overflow the lab at 360 px.
+    - C10: below about 480 px a four-column TableRow leaves the via column under the 5-character floor; the sub-1024 layout is the list, so the explorer never draws it there.
+- [x] C9.4 motion language.
+  - `docs/design/MOTION.md`: purpose (order, cause, connection), tokens and when each is used, what moves (transform, opacity, stroke-dashoffset; colours cross-fade), never animated, enter and exit, interruption, reduced motion, tool per job.
+  - `web/src/motion/`: tokens read from CSS; reactive reduced motion; Svelte transitions (`fade`, `rise`, `grow`, `drawStroke`); the sequencer (play, reverse at a speed, skip, interrupt, completion per run, destroyed with its component); the number stepper; the engine contract.
+  - ADR-0040: the explorer's engine is the Web Animations API, the site's a GSAP timeline (`web/site/src/motion/`), both held to one contract. GSAP core with a timeline measured 91,772 B minified (61 % of the 150 KB JS budget), so it stays out of the explorer; the motion module is 5,552 B.
+  - Dashed and dotted legs draw through a solid mask path, so the basis pattern never changes while a line draws (replaces the handoff's clip reveal).
+  - The C9.3 follow-up is done: tooltip, popover and dialog enter and exit by CSS (`@starting-style`), the toast by `rise`; neighbour tooltips show at once; reduced motion keeps a 100 ms fade without the scale.
+  - Found by the contract run in Chrome: `Animation.pause()` lands a frame late; the engine pins the time.
+  - **Follow-ups:**
+    - C9.5: run the lab's contract (`[data-contract]`) in `shots`, with and without reduced motion.
+    - C10.8: run the engine under the real explorer CSP.
+    - C10: check whether Popover, which places itself on `toggle`, shows a frame at its unplaced position as it enters (not checked); `beforetoggle` would place it first.
+- [x] C9.5 lab + shots + design-language skill.
+  - **a, lab and shots (fdf2355):**
+    - The lab has six pages: tokens, marks, controls, states, surfaces and motion. Each shows its sheet in Day and Night at 1x and 2x beside its design/screens artboard.
+    - A States sheet shows each control in all six states.
+    - `python tools/dev.py shots` (ADR-0041) runs playwright-core 1.65.1 on the installed Chrome. It covers 36 shots at 1440, 1024 and 390, with reduced motion on, plus a contact sheet and a manifest recording the Chrome version.
+    - It forces hover, active and focus-visible through CDP. It runs the sequencer contract with and without reduced motion, which was the C9.4 follow-up.
+    - It fails on console output, page errors, CSP violations, outside requests and sideways scroll.
+    - Shots found VisuallyHidden widening the page from inside scrollers (fixed in the component) and the token type rows overflowing, which was the C9.2 follow-up. Both now pass at 1440, 1024 and 390 in shots, and at 360 and 768 in a one-off Chrome check.
+  - **b, skill:**
+    - `.claude/skills/design-language/SKILL.md` has the one idea, the mark grammar and its three forbidden uses, magenta, lettering, focus and disabled, tokens, supporting devices, motion, copy, the avoid list and the lab-then-shots habit.
+    - design-review and CLAUDE.md now load it.
+  - `/design-sync` was not run. The Claude Code docs say it publishes a React design system's components and that the user runs it. PRScope's components are Svelte 5, and the skill is not among those this session can invoke. Nothing was synced. Later design edits start from the lab, the shots and design/HANDOFF_SUMMARY.md.
+  - **Follow-ups:**
+    - CI shots job (Chrome on the runner).
+    - The explorer and site screens join shots in C10 and C11.
+    - 768 and 360 join the shot widths if C10's layouts need them.
+- [x] C9.6 critique 1.
+  - `docs/design/CRITIQUE-1.md`:
+    - critique 22/32 and audit 15/20, both Good;
+    - 26 findings: 15 high or medium, each fixed in its own commit (C9.6b–p); the 11 low fixed after it (C9.6q–v), finding 23 needing no change;
+    - Impeccable's critique ran in two isolated sub-agents, plus the detector, a 400 % pass with measured line contrast, and a second opinion on the contact sheet.
+  - **Fixes:**
+    - the not-analysed strip, from 1.76 to 3.48:1;
+    - heuristic underline and chip dots on whole pixels, from 3.2 to 15.4:1;
+    - tabs, rows and the floating surfaces in every state, in the lab and in shots (48 now);
+    - off filter chips look chosen, not disabled;
+    - test rows say "test" and changed rows say "changed";
+    - "4 · 1 changed";
+    - checked and on hover states;
+    - a loading checkbox keeps its tick;
+    - a disabled segmented control looks disabled;
+    - ellipsis on search fields;
+    - 24 px targets for the checkbox and switch (the switch's coarse 44 px had never reached its button);
+    - the skill's ring-tint wording;
+    - specimen weights;
+    - the Tab focus ring.
+  - Lab: `?zoom=4`; pages `overlays` and `dialog`.
+  - **Low findings, fixed after the critique (C9.6q–):**
+    - 16: primitives named as in T01 (C9.6q).
+    - 15: neutral state fills and a leading rule on selected rows, ADR-0042 (C9.6r).
+    - 18, 22, 24 (lab part): a shortcuts dialog, TitleBlock `level`, banners at the main column's width, a scroll cue on the States table (C9.6s).
+    - 19: banners lead with "Note:" or "Warning:" (C9.6t).
+    - 17, 20, 23: the empty-state glyph in the skill, the 6 px gap and 1 px radius traced to C01, the detector's false positives recorded (C9.6u).
+    - 21, 26: storyboard 2 in small on the motion page; LineStyle swatches on the token sheet (C9.6v).
+  - The dev server sometimes served stale component modules after an edit. Every clip was retaken after a restart, and shots always build fresh.
+  - **Follow-ups:**
+    - C10: the neutral state fills beside the plot (finding 15, ADR-0042); the basis of a changed module in the data contract (finding 7).
+    - C10.7: the styled scrollbar in the explorer's side column (seen in the lab, C9.6s).
+    - C12.8: critique 2.
 
 ## C10 explorer
 Time: planned 12 / actual —
@@ -212,7 +298,10 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 - ~~Run `gh auth refresh -s workflow` before the first push that adds `.github/workflows/`~~ Done: `gh auth status` lists the `workflow` scope (C0 close).
 - ~~Decide in C1 whether to narrow the repo-graph `urllib` rule to `urllib.request`~~ Decided in C1.6: keep the stricter rule (ARCHITECTURE.md §5).
 - Create `prscope-sandbox` as a **public** repository holding fixtures only, before C8.6 (ADR-0012).
-- Add the `gsap` ban to tools/repo_graph/rules.json in its own commit in C9.1 (ADR-0013).
+- ~~Add the `gsap` ban to tools/repo_graph/rules.json in its own commit in C9.1 (ADR-0013).~~ Done in C9.1a, in the workspace commit (the C9.1 brief listed the rules there).
+- **Impeccable version age (HC8):** 4.13.1 was published 2026-12-02 and installed in C0, under two weeks old. On or after 2026-12-16, reinstall it pinned with `npx impeccable@4.13.1 install --providers=claude --scope=project`, or pin an older release; record which (ADR-0038).
+- **The CD1.1 brief text:** if the original prompt turns up, add it verbatim as an appendix to `docs/design/BRIEF.md`.
+- **Node on this machine:** 24.14.0, while `.nvmrc` says 24.22.3 and jsdom and astro-eslint-parser declare 24.15 or later. Every check passed, but the pinned version is exercised only in CI.
 - ~~Verify Django's default `tests.py` layout from Django's docs before C7.1 (ADR-0008).~~ Done in C7.0: ADR-0025.
 - Show the active test patterns in the report's configuration section, and add README lines on adding `*_tests.py` or removing `tests.py` (ADR-0025 second opinion). Not done in C7.5a (the brief's config section lists roots and projects); due with C13.5's README.
 - In C8.6, check whether `GET /pulls/{n}` needs Contents read under the publish permissions (ADR-0012).

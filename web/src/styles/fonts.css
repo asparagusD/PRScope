@@ -1,0 +1,54 @@
+/* The embedded faces (ADR-0039), built by tools/subset_fonts.py: a Modified Version (subset)
+   of IBM Plex under the SIL Open Font License 1.1. Lightning CSS drops comments, so the OFL
+   notice each copy needs is an HTML comment in every page head (explorer.html and the site),
+   and check-explorer.mjs requires it. The explorer inlines the faces as data: URIs (CSP
+   font-src data:); the site serves them as its own files. No font is ever fetched from
+   another origin. Licence and sizes: fonts/LICENCES.md. */
+
+@font-face {
+  font-family: 'Soundings Sans Condensed';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/soundings-sans-condensed-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Soundings Sans Condensed';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./fonts/soundings-sans-condensed-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Soundings Sans Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./fonts/soundings-sans-condensed-600.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Soundings Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/soundings-mono-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Soundings Mono';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/soundings-mono-400-italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Soundings Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./fonts/soundings-mono-500.woff2') format('woff2');
+}

@@ -145,13 +145,14 @@ Notes:
   - actions-security: workflows, composite actions and the publisher;
   - design-review: every UI subchunk.
 - **Explorer and site UI:**
+  - design-language first, for any UI, copy or motion work in web/;
   - impeccable (`/impeccable critique|audit|polish`) and frontend-design;
   - svelte-core-bestpractices for every .svelte file;
-  - gsap-* for site motion only; the explorer uses Svelte motion (ADR-0013);
+  - gsap-* for site motion only; the explorer uses CSS, Svelte transitions and the Web Animations sequencer (ADR-0013, ADR-0040);
   - emil-design-eng, animate, review-animations (by name), animation-performance, find-animation-opportunities and improve-animations;
   - break-ui for worst-case data;
   - webapp-testing for Playwright.
-- **Landing page only, after C9.1:** design-taste-frontend (off).
+- **Landing page only:** design-taste-frontend (off; its rules read directly, ADR-0038).
 - **Isolated React island, C12.6:** stageshow (user-invocable only).
 - **Details:** docs/design/SKILL_NOTES.md.
 
@@ -159,6 +160,10 @@ Notes:
 Use them whenever they give better evidence than memory. Details are in docs/MCP.md.
 - Library or tool API and configuration → context7 (say which version)
 - Svelte docs and `svelte-autofixer` before and after any .svelte file → svelte
+  - `list-sections` first, then `get-documentation` for every section whose use_cases fit the task;
+  - `svelte-autofixer` on all Svelte code, repeated until it returns no issues or suggestions;
+  - `playground-link` never for code written to this repository.
+  - Svelte 5 runes only; run svelte-autofixer on every .svelte file before committing.
 - Astro config, islands, static output → astro-docs
 - Claude Code skills, hooks, subagents, MCP, settings → claude-code-docs
 - PR, comment, workflow run or log state → github (read-only)

@@ -29,6 +29,7 @@ prscope = "prscope.cli:main"
 
 [dependency-groups]
 dev = [
+    "fonttools[woff]>=4.68.0",
     "hypothesis>=6.170.15",
     "mypy>=2.4.1",
     "pytest>=9.2.0",
@@ -88,6 +89,11 @@ files = ["src", "tests"]
 mypy_path = "tools"
 warn_unreachable = true
 enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
+
+[[tool.mypy.overrides]]
+# fontTools ships no type information; only tools/subset_fonts.py and its test use it (C9.2b).
+module = ["fontTools", "fontTools.*"]
+ignore_missing_imports = true
 
 [tool.pytest]
 minversion = "9.0"

@@ -1,0 +1,98 @@
+/* Element defaults for the explorer, the lab and the site, from semantic tokens only.
+   Browser surfaces (selection, caret, focus, scrollbars, numerals) are themed here, so nothing
+   ships with a browser default that belongs to no design system. */
+@import './tokens.css';
+@import './fonts.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--surface);
+  color: var(--text);
+  caret-color: var(--text);
+  accent-color: var(--mark);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-lettering);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  font-weight: var(--weight-regular);
+}
+
+/* The faces stop at 600: browser-default bold (700) would be synthesized from it. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+b,
+strong,
+th {
+  font-weight: var(--weight-semibold);
+}
+
+/* Scrollbars (C01 "Scrollbar / rest and hover"): thin, an ink4 thumb at rest and ink3 under
+   the pointer, on no track. Standard properties only; each browser draws its own geometry. */
+* {
+  scrollbar-width: var(--scrollbar-size);
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  *:hover {
+    scrollbar-color: var(--scrollbar-thumb-hover) transparent;
+  }
+}
+
+::selection {
+  background: var(--selection-bg);
+  color: var(--selection-text);
+}
+
+/* Focus is solid ink at a 2 px offset, never dashed and never magenta. */
+:focus-visible {
+  outline: var(--focus-width) var(--focus-style) var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-data);
+  font-variant-numeric: var(--numeric-data);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Reduced motion (handoff C01, docs/design/MOTION.md): state changes are instant and nothing
+   moves. Surfaces marked data-motion="fade" keep a short fade, without their scale. Nothing
+   carries information by motion alone, so nothing is lost. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: var(--duration-none) !important;
+  }
+
+  [data-motion='fade'],
+  [data-motion='fade']::backdrop {
+    transform: none !important;
+    transition-duration: var(--duration-reduced-fade) !important;
+  }
+}

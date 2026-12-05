@@ -17,6 +17,7 @@ build/
 # Node
 node_modules/
 web/dist/
+web/site/.astro/
 
 # Design study screenshots (third-party material, never published)
 design/references/
@@ -54,3 +55,6 @@ desktop.ini
 .taste-skill/
 .playwright-mcp/
 .cache/
+
+# Screenshots from `python tools/dev.py shots` (local evidence, rebuilt on demand)
+design/shots/

@@ -1,0 +1,23 @@
+---
+// Home page placeholder; C11 builds the site. It imports shared styles and a shared component
+// through the $web alias, so a broken alias fails `astro build` and `astro check` now.
+import '$web/styles/base.css';
+import VisuallyHidden from '$web/ui/VisuallyHidden.svelte';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- Fonts "Soundings Sans Condensed" and "Soundings Mono" are a Modified Version (subset) of IBM Plex. Copyright © 2017 IBM Corp. with Reserved Font Name "Plex". Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org -->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>PRScope</title>
+  </head>
+  <body>
+    <main>
+      <h1>PRScope</h1>
+      <VisuallyHidden>The site is built in C11.</VisuallyHidden>
+    </main>
+  </body>
+</html>
