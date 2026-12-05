@@ -201,11 +201,12 @@ Time: planned 8 / actual —
     - 15: neutral state fills and a leading rule on selected rows, ADR-0042 (C9.6r).
     - 18, 22, 24 (lab part): a shortcuts dialog, TitleBlock `level`, banners at the main column's width, a scroll cue on the States table (C9.6s).
     - 19: banners lead with "Note:" or "Warning:" (C9.6t).
+    - 17, 20, 23: the empty-state glyph in the skill, the 6 px gap and 1 px radius traced to C01, the detector's false positives recorded (C9.6u).
   - The dev server sometimes served stale component modules after an edit. Every clip was retaken after a restart, and shots always build fresh.
   - **Follow-ups:**
     - C10: the neutral state fills beside the plot (finding 15, ADR-0042); the basis of a changed module in the data contract (finding 7).
     - C10.7: the styled scrollbar in the explorer's side column (seen in the lab, C9.6s).
-    - C12.8: the 6 px gap and 1 px radius; the token sheet's basis swatches (finding 26).
+    - C12.8: critique 2; the token sheet's basis swatches (finding 26).
 
 ## C10 explorer
 Time: planned 12 / actual —

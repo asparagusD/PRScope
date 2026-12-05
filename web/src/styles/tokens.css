@@ -289,12 +289,16 @@
   /* ---- Component geometry (C01; values the space scale does not hold live here) ---- */
   --control-height: 32px;
   --control-height-touch: 44px;
+  /* C01's icon-to-label and segment gap (`gap:6px`, 60+ uses in the prototype); T01's space
+     scale has no 6, so it is a component value, not a scale step (CRITIQUE-1 finding 20). */
   --control-gap: 6px;
   --control-icon: 16px;
   --control-icon-small: 14px;
   --spinner-size: 12px;
   --spinner-stroke: 1.5px;
-  --radius-segment: 1px;
+  /* A segment inside a 2 px control frame with a 1 px border: the concentric inner radius, 1 px,
+     as C01 draws it (`border-radius:1px` on the segments). Derived, not a new scale step. */
+  --radius-segment: calc(var(--radius-control) - var(--border-hairline));
   --chip-height: 28px;
   --basis-chip-height: 22px;
   --basis-chip-height-compact: 20px;

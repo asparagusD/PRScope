@@ -99,6 +99,16 @@ describe('tokens.css matches the handoff', () => {
     expect(root.get('--duration-course-dim')).toBe('160ms');
   });
 
+  test('off-scale component values are traced, not loose (CRITIQUE-1 finding 20)', () => {
+    const root = block(tokensCss, ROOT);
+    // The segment radius is the control radius less its border: concentric, so derived.
+    expect(root.get('--radius-segment')).toBe(
+      'calc(var(--radius-control) - var(--border-hairline))',
+    );
+    expect(handoff.space_px).not.toContain(6);
+    expect(root.get('--control-gap')).toBe('6px');
+  });
+
   test('mark patterns', () => {
     const root = block(tokensCss, ROOT);
     expect(root.get('--p-dash-conditional')).toBe(handoff.marks.conditional.dasharray);

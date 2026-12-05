@@ -31,7 +31,7 @@ Upright for source modules, slanted (Plex Mono italic) for tests, always with th
 No hard-coded colour, radius, space, size or duration in components (`tests/hardcoded-values.test.ts`). Components use the semantic layer, never `--p-*`. 12 px is the smallest text. AA in Day and Night, and forced colours keep every meaning.
 
 ## Supporting devices, and where they belong
-- **Double neatline**: frames the plot only.
+- **Double neatline**: frames the plot only. The empty state's glyph is that frame drawn empty (C01 "Empty state"): the plot with nothing in it, not a second use of the device.
 - **Title block**: the report's identity at the top of the explorer and in the site hero.
 - **Ring tints** (the depth scale): the bands inside the plot, and nowhere else. Controls and rows use the neutral state steps instead (`--p-state-1/2/3`: hover 1, press 2, selected 3), and a selected row also carries a leading ink rule (ADR-0042, superseding C01–C03's tint fills).
 - **Hop numerals** (outlined badges): on legs, ring labels and list rows.
