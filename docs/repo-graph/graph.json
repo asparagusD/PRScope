@@ -1068,6 +1068,11 @@
       "purpose": "ADR: control and row state fills use three neutral ink-into-ground steps, not the plot's ring tints, and a selected row carries a leading ink rule (CRITIQUE-1 finding 15)"
     },
     {
+      "id": "docs/adr/ADR-0043-property-tests-for-the-web.md",
+      "layer": "docs",
+      "purpose": "ADR: fast-check 4.10.3 (MIT, with pure-rand 8.4.2) as an exact-pinned web dev dependency for property tests, run with fixed seeds beside explicit boundary examples"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -4952,6 +4957,25 @@
       "id": "web/src/plot/README.md",
       "layer": "web",
       "purpose": "Contract for the plot layer: SVG from report data, deterministic layout, imports only styles, ui and motion"
+    },
+    {
+      "id": "web/src/plot/sheet.test.ts",
+      "layer": "web",
+      "purpose": "Properties of trig, apportion, sector spans and ring bands (fast-check, fixed seed)",
+      "modules": [
+        "fast-check",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/plot/sheet.ts",
+      "layer": "web",
+      "purpose": "The plotting sheet frame: centre disc and outer radius, ring bands by the √ rule weighted by population, sector spans outside the 14° north gap"
+    },
+    {
+      "id": "web/src/plot/trig.ts",
+      "layer": "web",
+      "purpose": "Deterministic sine, cosine (only floor, +, -, * on turn units) and integer square root for the plot layout"
     },
     {
       "id": "web/src/styles/base.css",
@@ -11259,6 +11283,21 @@
     {
       "from": "web/src/motion/transitions.ts",
       "to": "web/src/motion/tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/sheet.test.ts",
+      "to": "web/src/plot/sheet.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/sheet.test.ts",
+      "to": "web/src/plot/trig.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/sheet.ts",
+      "to": "web/src/plot/trig.ts",
       "kind": "js"
     },
     {
