@@ -4832,6 +4832,11 @@
       "purpose": "Explorer root component, a stub until C10"
     },
     {
+      "id": "web/src/explorer/__snapshots__/layout.test.ts.snap",
+      "layer": "web",
+      "purpose": "Pinned plot positions (rings, sectors, marks, labels) for the chain and fan-in samples"
+    },
+    {
       "id": "web/src/explorer/data/check.ts",
       "layer": "web",
       "purpose": "Checks a value against SCHEMA: types, required and unknown fields, enums, code-point caps, patterns, ranges"
@@ -4890,6 +4895,17 @@
       "id": "web/src/explorer/data/view.ts",
       "layer": "web",
       "purpose": "The explorer view-model: modules by ring and sector, counts by basis, tests by relation; the only thing components read"
+    },
+    {
+      "id": "web/src/explorer/layout.test.ts",
+      "layer": "web",
+      "purpose": "The plot layout on real samples: position snapshots for chain and fan-in, the 2,000-module synthetic and the 900-dependent hub",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
     },
     {
       "id": "web/src/explorer/main.ts",
@@ -4957,6 +4973,20 @@
       "id": "web/src/plot/README.md",
       "layer": "web",
       "purpose": "Contract for the plot layer: SVG from report data, deterministic layout, imports only styles, ui and motion"
+    },
+    {
+      "id": "web/src/plot/layout.test.ts",
+      "layer": "web",
+      "purpose": "Properties of the layout over generated inputs: placed once or aggregated, spacing, band and sector, shuffle-invariance, labels, course line",
+      "modules": [
+        "fast-check",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/plot/layout.ts",
+      "layer": "web",
+      "purpose": "The radial plot layout: positions, sub-rings, aggregates, labels and course-line legs as data, from the plotted modules and a size (ADR-0014)"
     },
     {
       "id": "web/src/plot/sheet.test.ts",
@@ -11206,6 +11236,21 @@
       "kind": "js"
     },
     {
+      "from": "web/src/explorer/layout.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/layout.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/layout.test.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/explorer/main.ts",
       "to": "web/src/explorer/App.svelte",
       "kind": "js"
@@ -11283,6 +11328,36 @@
     {
       "from": "web/src/motion/transitions.ts",
       "to": "web/src/motion/tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/layout.test.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/layout.test.ts",
+      "to": "web/src/plot/trig.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/layout.test.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/layout.ts",
+      "to": "web/src/plot/sheet.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/layout.ts",
+      "to": "web/src/plot/trig.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/layout.ts",
+      "to": "web/src/ui/marks/basis.ts",
       "kind": "js"
     },
     {

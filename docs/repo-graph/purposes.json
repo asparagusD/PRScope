@@ -586,5 +586,9 @@
   "docs/adr/ADR-0043-property-tests-for-the-web.md": "ADR: fast-check 4.10.3 (MIT, with pure-rand 8.4.2) as an exact-pinned web dev dependency for property tests, run with fixed seeds beside explicit boundary examples",
   "web/src/plot/trig.ts": "Deterministic sine, cosine (only floor, +, -, * on turn units) and integer square root for the plot layout",
   "web/src/plot/sheet.ts": "The plotting sheet frame: centre disc and outer radius, ring bands by the √ rule weighted by population, sector spans outside the 14° north gap",
-  "web/src/plot/sheet.test.ts": "Properties of trig, apportion, sector spans and ring bands (fast-check, fixed seed)"
+  "web/src/plot/sheet.test.ts": "Properties of trig, apportion, sector spans and ring bands (fast-check, fixed seed)",
+  "web/src/plot/layout.ts": "The radial plot layout: positions, sub-rings, aggregates, labels and course-line legs as data, from the plotted modules and a size (ADR-0014)",
+  "web/src/plot/layout.test.ts": "Properties of the layout over generated inputs: placed once or aggregated, spacing, band and sector, shuffle-invariance, labels, course line",
+  "web/src/explorer/layout.test.ts": "The plot layout on real samples: position snapshots for chain and fan-in, the 2,000-module synthetic and the 900-dependent hub",
+  "web/src/explorer/__snapshots__/layout.test.ts.snap": "Pinned plot positions (rings, sectors, marks, labels) for the chain and fan-in samples"
 }
