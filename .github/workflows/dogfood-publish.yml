@@ -27,6 +27,6 @@ jobs:
       actions: read
       pull-requests: write
     steps:
-      - uses: asparagusD/PRScope/actions/publish@efaf5ae2311c5ba486f670a99d7ca2c7c766bc68 # C8.6 commit, pre-release
+      - uses: asparagusD/PRScope/actions/publish@bbc39fab0eabd7d766b56cbfd3e6893476d5b724 # merge(C10), pre-release
         with:
           analyze-workflow-path: .github/workflows/dogfood.yml
