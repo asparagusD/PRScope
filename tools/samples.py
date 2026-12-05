@@ -67,6 +67,10 @@ HISTORY: dict[str, tuple[str, str]] = {
         "7ea8fef879f982c2956edca850430b48b8440930",
         "5b21f805615a3ecc6673090ec1eff73dfc338fa0",
     ),
+    "prscope-3541022": (  # the run-verification commit CD1.2 drew; the site's home page plot
+        "50edf97fc6f76c72c3ae4cc96f2009b482647734",
+        "354102218a239be871c369d0ee3d07e7cf040ec3",
+    ),
     "prscope-tests-only": (  # a change to one test file only (gate G5's end-to-end test)
         "4d1aa12077b327590572301a4554038ac3a531ae",
         "5c874368f50f0a1883bcd5e05ac5e6d7244f5890",

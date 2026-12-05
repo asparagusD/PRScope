@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- The PRScope mark (CD1.3): a course line in the double neatline. Colours are the Day and
+       Night --ink primitives of web/src/styles/tokens.css; a favicon cannot read the tokens. -->
+  <style>
+    .ink { stroke: #1c1e21; } .fill { fill: #1c1e21; } .ground { fill: #f7f6f1; }
+    @media (prefers-color-scheme: dark) {
+      .ink { stroke: #d6cfc4; } .fill { fill: #d6cfc4; } .ground { fill: #1a1816; }
+    }
+  </style>
+  <rect class="ground ink" x="0.75" y="0.75" width="22.5" height="22.5" stroke-width="1.5" />
+  <path class="ink" d="M7 17L11.5 11.5L17.5 7" fill="none" stroke-width="1.5" />
+  <circle class="ground ink" cx="11.5" cy="11.5" r="1.9" stroke-width="1" />
+  <circle class="ground ink" cx="17.5" cy="7" r="1.9" stroke-width="1" />
+  <circle class="fill" cx="7" cy="17" r="2.6" />
+</svg>

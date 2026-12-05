@@ -1,0 +1,58 @@
+---
+// Every site page: head, skip link, the pre-release notice, header, the ruled sheet, footer.
+// The theme is applied in <head> before the body is parsed (THEME_BOOT), so a stored Night
+// never flashes Day. Content pages need no JavaScript; the theme switch is the shell's only
+// island (Header.astro).
+import '$web/styles/base.css';
+import '../styles/site.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import type { Section } from '../lib/section';
+import { href } from '../lib/paths';
+import { THEME_BOOT } from '../lib/theme';
+
+interface Props {
+  /** The page's own name; the site name is added after it. */
+  title: string;
+  description: string;
+  current?: Section;
+}
+const { title, description, current = null } = Astro.props;
+const fullTitle = current === 'home' ? `PRScope: ${title}` : `${title} · PRScope`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- Fonts "Soundings Sans Condensed" and "Soundings Mono" are a Modified Version (subset) of IBM Plex. Copyright © 2017 IBM Corp. with Reserved Font Name "Plex". Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org -->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline set:html={THEME_BOOT} />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
+    <div class="pre-release" role="note">
+      <p>
+        Pre-release: not ready for use yet. The actions and their inputs will change before v0.1.0.
+      </p>
+    </div>
+    <Header current={current} />
+    <main id="main" class="sheet" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+</style>

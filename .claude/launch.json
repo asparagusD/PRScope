@@ -4,8 +4,24 @@
     {
       "name": "lab",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "web", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "web",
+        "run",
+        "dev"
+      ],
       "port": 5173
+    },
+    {
+      "name": "site-preview",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "web/scripts/astro.mjs",
+        "preview",
+        "--port",
+        "4321"
+      ],
+      "port": 4321
     }
   ]
 }

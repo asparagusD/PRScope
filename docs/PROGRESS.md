@@ -381,6 +381,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **C11.1a over the ~200-line rule:** about 950 hand-written lines (header 190, site check 150, page frame CSS 130, shots 95, theme tests 90, footer 80, 404 70, layout 55, theme module and island 100), plus the generated sample report and the graph. The C11.1 brief fixed one commit per part.
 - **98d0f0b message:** "299 mutations of the worked-example golden" was not counted; the corpus is 276 keys, each dropped, duplicated under a new name and retyped, so 828 refused mutations (`pytest -k mutation`: 276 passed).
 - **C8.5b over the ~200-line rule:** about 600 hand-written lines (actions 190, workflow rules 140, actionlint tool 90, dev.py 40, tests 90, ADR-0031 45).
 - **C8.5a over the ~200-line rule:** about 1,250 hand-written lines (run 250, artifacts 120, client 50, notices 35, cli 90, incomplete report 55, policy 25, fake API 60, tests 560), split from the actions and workflows (C8.5b) as the brief allowed.

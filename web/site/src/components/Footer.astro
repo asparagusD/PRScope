@@ -1,0 +1,89 @@
+---
+// The site footer (S01, S02): what PRScope costs and does not collect, then the four links.
+import { href, REPOSITORY } from '../lib/paths';
+import Mark from './Mark.astro';
+---
+
+<footer class="site-footer">
+  <div class="bar">
+    <p class="line">
+      <Mark size="small" />
+      <span>
+        PRScope is free and open source, MIT licence. No server, no account, no telemetry.
+      </span>
+    </p>
+    <nav aria-label="Footer">
+      <ul>
+        <li>
+          <a href={href('docs/')}>Docs</a>
+        </li>
+        <li>
+          <a href={href('demo/')}>Demo</a>
+        </li>
+        <li>
+          <a href={REPOSITORY}>Source</a>
+        </li>
+        <li>
+          <a href={href('docs/security/')}>Security</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-block-start: auto;
+    border-block-start: var(--border-ink) solid var(--border-strong-color);
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-16) var(--space-32);
+    max-inline-size: var(--site-frame);
+    margin-inline: auto;
+    padding: var(--space-32) var(--site-gutter);
+  }
+
+  .line {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8) var(--space-24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--hit-target);
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-thickness: var(--border-hairline);
+    text-underline-offset: var(--space-4);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    a:hover {
+      text-decoration-thickness: var(--border-ink);
+    }
+  }
+
+  @media (max-width: 767px) {
+    a {
+      min-block-size: var(--hit-target-touch);
+    }
+  }
+</style>

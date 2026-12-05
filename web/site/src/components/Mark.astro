@@ -1,0 +1,45 @@
+---
+// The PRScope mark (CD1.3): a course line inside the double neatline, ink only. The same
+// geometry as the title block's mark in web/src/ui/TitleBlock.svelte.
+interface Props {
+  size?: 'small' | 'large';
+}
+const { size = 'large' } = Astro.props;
+---
+
+<svg class:list={['mark', size]} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <rect class="frame" x="0.75" y="0.75" width="22.5" height="22.5"></rect>
+  <path class="leg" d="M7 17L11.5 11.5L17.5 7"></path>
+  <circle class="stop" cx="11.5" cy="11.5" r="1.9"></circle>
+  <circle class="stop" cx="17.5" cy="7" r="1.9"></circle>
+  <circle class="origin" cx="7" cy="17" r="2.6"></circle>
+</svg>
+
+<style>
+  .mark {
+    flex: none;
+    fill: none;
+    stroke: var(--mark);
+    stroke-width: var(--border-strong);
+  }
+
+  .large {
+    inline-size: var(--title-block-mark);
+    block-size: var(--title-block-mark);
+  }
+
+  .small {
+    inline-size: var(--space-24);
+    block-size: var(--space-24);
+  }
+
+  .stop {
+    fill: var(--surface);
+    stroke-width: var(--icon-stroke);
+  }
+
+  .origin {
+    fill: var(--mark);
+    stroke: none;
+  }
+</style>

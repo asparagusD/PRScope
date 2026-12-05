@@ -4875,6 +4875,11 @@
       "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the no-python-change fixture (nothing scored)"
     },
     {
+      "id": "web/samples/prscope-3541022.json",
+      "layer": "web",
+      "purpose": "Explorer and site sample report.json (real CLI output, tools/samples.py) for this repository's 50edf97..3541022 change, the run-verification commit CD1.2 drew (12 changed, 37 reached, 68 High); the site's home page plot"
+    },
+    {
       "id": "web/samples/prscope-c7.json",
       "layer": "web",
       "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for this repository's C7 merge (test impact and the score)"
@@ -4929,6 +4934,17 @@
       ]
     },
     {
+      "id": "web/scripts/check-site.mjs",
+      "layer": "web",
+      "purpose": "Checks the built site (npm run build): the shell on every page (lang, OFL notice, head theme script, pre-release notice, skip link first), no outside or missing resource under the Pages base, and the gzip JavaScript budget per page (home 60 KB, others 20 KB); then the page facts from site-facts.mjs",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "node:zlib"
+      ]
+    },
+    {
       "id": "web/scripts/explorer-browser.mjs",
       "layer": "web",
       "purpose": "Opens the packaged explorer in Chrome: no request, no CSP violation, an injected inline script and handler do not run, and embedded hostile reports show as text (ADR-0046, T12)",
@@ -4953,8 +4969,9 @@
     {
       "id": "web/scripts/shots.mjs",
       "layer": "web",
-      "purpose": "The shots harness (ADR-0041): builds and serves the lab, screenshots every page at 1440/1024/390 in Day and Night with reduced motion, forces control states, runs the motion contract, writes design/shots and a contact sheet; fails on console output, requests, sideways scroll",
+      "purpose": "The shots harness (ADR-0041): builds and serves the lab, screenshots every page at 1440/1024/390 in Day and Night with reduced motion, forces control states, runs the motion contract, writes design/shots and a contact sheet; fails on console output, requests, sideways scroll; builds and shoots the site's pages under its Pages base at the same widths and themes, and once with JavaScript off",
       "modules": [
+        "node:child_process",
         "node:fs",
         "node:http",
         "node:path",
@@ -4964,14 +4981,77 @@
       ]
     },
     {
+      "id": "web/scripts/site-facts.mjs",
+      "layer": "web",
+      "purpose": "Page-specific facts about the built site for check-site.mjs (the home page's text and numbers against its sample report, from C11.1b)"
+    },
+    {
       "id": "web/site/astro.config.mjs",
       "layer": "web",
-      "purpose": "Astro config for the site: static output, the Svelte integration, the $web alias, dev toolbar off",
+      "purpose": "Astro config for the site: static output under the GitHub Pages site and base (/PRScope, trailing slashes), the Svelte integration, the $web alias, dev toolbar off",
       "modules": [
         "@astrojs/svelte",
         "astro",
         "node:url"
       ]
+    },
+    {
+      "id": "web/site/public/favicon.svg",
+      "layer": "web",
+      "purpose": "The site's favicon: the PRScope mark in the Day and Night ink colours, switched by prefers-color-scheme"
+    },
+    {
+      "id": "web/site/src/components/Footer.astro",
+      "layer": "web",
+      "purpose": "Site footer: what PRScope costs and does not collect, and links to the docs, the demo, the source and the security page"
+    },
+    {
+      "id": "web/site/src/components/Header.astro",
+      "layer": "web",
+      "purpose": "Site header: the mark and name, Demo, Docs and GitHub, and the theme switch island; below 768 px the links sit in a native popover menu that needs no JavaScript"
+    },
+    {
+      "id": "web/site/src/components/Mark.astro",
+      "layer": "web",
+      "purpose": "The PRScope mark (a course line in the double neatline, ink only) as an inline SVG for the site, the same geometry as the title block's"
+    },
+    {
+      "id": "web/site/src/components/ThemeSwitch.svelte",
+      "layer": "web",
+      "purpose": "The site's Day/Night switch, the shell's only island (client:load): applies and remembers the choice through lib/theme.ts, follows the system while none is stored, hidden without JavaScript",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
+      "id": "web/site/src/layouts/SiteLayout.astro",
+      "layer": "web",
+      "purpose": "Every site page: head with the OFL notice and the before-paint theme script, skip link, pre-release notice, header, the ruled sheet (main) and footer"
+    },
+    {
+      "id": "web/site/src/lib/paths.ts",
+      "layer": "web",
+      "purpose": "Site links under the GitHub Pages base (href), and the repository URL the site links to"
+    },
+    {
+      "id": "web/site/src/lib/section.ts",
+      "layer": "web",
+      "purpose": "The site's top-level sections, for the header's current-page mark"
+    },
+    {
+      "id": "web/site/src/lib/theme.test.ts",
+      "layer": "web",
+      "purpose": "Tests the theme choice, the head script (applies a stored theme, ignores anything else), the ThemeSwitch island by keyboard, and site paths",
+      "modules": [
+        "@testing-library/svelte",
+        "@testing-library/user-event",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/site/src/lib/theme.ts",
+      "layer": "web",
+      "purpose": "The site's theme choice: parse, apply and remember Day or Night in localStorage, and THEME_BOOT, the head script that applies it before first paint"
     },
     {
       "id": "web/site/src/motion/gsap-engine.test.ts",
@@ -4990,9 +5070,19 @@
       ]
     },
     {
+      "id": "web/site/src/pages/404.astro",
+      "layer": "web",
+      "purpose": "The site's not-found page (handoff S04), served by GitHub Pages for any missing address"
+    },
+    {
       "id": "web/site/src/pages/index.astro",
       "layer": "web",
-      "purpose": "Site home placeholder that imports shared styles and a shared component through $web, so a broken alias fails the build; C11 builds the site"
+      "purpose": "The site's home page (handoff S01)"
+    },
+    {
+      "id": "web/site/src/styles/site.css",
+      "layer": "web",
+      "purpose": "The site's page frame from semantic tokens: sheet and gutter sizes, the ruled margin from 1024 px, the skip link, the pre-release notice, text links; the theme switch hidden without JavaScript"
     },
     {
       "id": "web/site/svelte.config.js",
@@ -11976,6 +12066,101 @@
       "kind": "js"
     },
     {
+      "from": "web/scripts/check-site.mjs",
+      "to": "web/scripts/site-facts.mjs",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/Footer.astro",
+      "to": "web/site/src/components/Mark.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/Footer.astro",
+      "to": "web/site/src/lib/paths.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/Header.astro",
+      "to": "web/site/src/components/Mark.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/Header.astro",
+      "to": "web/site/src/components/ThemeSwitch.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/Header.astro",
+      "to": "web/site/src/lib/paths.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/Header.astro",
+      "to": "web/site/src/lib/section.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/ThemeSwitch.svelte",
+      "to": "web/site/src/lib/theme.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/ThemeSwitch.svelte",
+      "to": "web/src/ui/SegmentedControl.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/SiteLayout.astro",
+      "to": "web/site/src/components/Footer.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/SiteLayout.astro",
+      "to": "web/site/src/components/Header.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/SiteLayout.astro",
+      "to": "web/site/src/lib/paths.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/SiteLayout.astro",
+      "to": "web/site/src/lib/section.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/SiteLayout.astro",
+      "to": "web/site/src/lib/theme.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/SiteLayout.astro",
+      "to": "web/site/src/styles/site.css",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/layouts/SiteLayout.astro",
+      "to": "web/src/styles/base.css",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/lib/theme.test.ts",
+      "to": "web/site/src/components/ThemeSwitch.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/lib/theme.test.ts",
+      "to": "web/site/src/lib/paths.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/lib/theme.test.ts",
+      "to": "web/site/src/lib/theme.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/site/src/motion/gsap-engine.test.ts",
       "to": "web/site/src/motion/gsap-engine.ts",
       "kind": "js"
@@ -11996,13 +12181,18 @@
       "kind": "js"
     },
     {
-      "from": "web/site/src/pages/index.astro",
-      "to": "web/src/styles/base.css",
+      "from": "web/site/src/pages/404.astro",
+      "to": "web/site/src/layouts/SiteLayout.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/404.astro",
+      "to": "web/site/src/lib/paths.ts",
       "kind": "js"
     },
     {
       "from": "web/site/src/pages/index.astro",
-      "to": "web/src/ui/VisuallyHidden.svelte",
+      "to": "web/site/src/layouts/SiteLayout.astro",
       "kind": "js"
     },
     {

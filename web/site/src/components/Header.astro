@@ -1,0 +1,207 @@
+---
+// The site header (S01, S02, S04): the mark and name, then Demo, Docs, GitHub and Day · Night.
+// Below 768 px the links sit behind a menu button: a native popover (popovertarget), so the
+// menu opens, closes on Escape and dismisses on an outside click with no JavaScript at all.
+import { href, REPOSITORY } from '../lib/paths';
+import Mark from './Mark.astro';
+import ThemeSwitch from './ThemeSwitch.svelte';
+
+import type { Section } from '../lib/section';
+interface Props {
+  current: Section;
+}
+const { current } = Astro.props;
+const links: { label: string; path: string; section: Section }[] = [
+  { label: 'Demo', path: 'demo/', section: 'demo' },
+  { label: 'Docs', path: 'docs/', section: 'docs' },
+];
+---
+
+<header class="site-header">
+  <div class="bar">
+    <a class="home" href={href('')} aria-current={current === 'home' ? 'page' : undefined}>
+      <Mark />
+      <span class="name">PRScope</span>
+    </a>
+    <button
+      class="menu-button"
+      type="button"
+      popovertarget="site-menu"
+      aria-label="Menu"
+      aria-controls="site-menu"
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <path d="M2.5 4.5h11M2.5 8.5h11M2.5 12.5h11"></path>
+      </svg>
+    </button>
+    <nav id="site-menu" class="menu" popover aria-label="Site">
+      <ul>
+        {links.map((link) => (
+          <li>
+            <a href={href(link.path)} aria-current={current === link.section ? 'page' : undefined}>
+              {link.label}
+            </a>
+          </li>
+        ))}
+        <li>
+          <a href={REPOSITORY}>GitHub</a>
+        </li>
+      </ul>
+      <ThemeSwitch client:load />
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-block-end: var(--border-ink) solid var(--border-strong-color);
+    /* The phone menu opens under the header (CSS anchor positioning). */
+    anchor-name: --site-header;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-24);
+    max-inline-size: var(--site-frame);
+    margin-inline: auto;
+    padding: var(--space-16) var(--site-gutter);
+  }
+
+  .home {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-12);
+    margin-inline-end: auto;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .name {
+    font-size: var(--type-h2-size);
+    line-height: var(--type-h2-line);
+    font-weight: var(--weight-semibold);
+  }
+
+  .menu {
+    display: flex;
+    align-items: center;
+    gap: var(--space-24);
+    /* On wide screens the popover is shown in place, as an ordinary row. */
+    position: static;
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    overflow: visible;
+  }
+
+  ul {
+    display: flex;
+    gap: var(--space-24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .menu a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--hit-target);
+    color: var(--text);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    text-underline-offset: var(--space-4);
+  }
+
+  .menu a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: var(--border-ink);
+  }
+
+  .menu-button {
+    display: none;
+  }
+
+  /* The menu button is shown only below 768 px; its hover needs no width condition. */
+  @media (hover: hover) and (pointer: fine) {
+    .menu a:hover {
+      text-decoration: underline;
+      text-decoration-thickness: var(--border-ink);
+    }
+
+    .menu-button:hover {
+      background: var(--control-hover-fill);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .bar {
+      position: relative;
+      padding-block: var(--space-12);
+    }
+
+    .menu-button {
+      display: inline-grid;
+      place-items: center;
+      inline-size: var(--hit-target-touch);
+      block-size: var(--hit-target-touch);
+      padding: 0;
+      border: var(--border-hairline) solid var(--border-control);
+      border-radius: var(--radius-control);
+      background: var(--control-fill);
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color var(--duration-hover) var(--easing-hover);
+    }
+
+    .menu-button svg {
+      inline-size: var(--control-icon);
+      block-size: var(--control-icon);
+      fill: none;
+      stroke: currentColor;
+      stroke-width: var(--icon-stroke);
+      stroke-linecap: square;
+    }
+
+    .menu-button:active {
+      background: var(--control-press-fill);
+    }
+
+    /* Closed, the popover is hidden by the browser; open, it is a panel under the bar. */
+    .menu {
+      display: none;
+    }
+
+    .menu:popover-open {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-16);
+      position: fixed;
+      /* The browser sizes a popover to its content and centres it; this panel spans the page
+         under the header instead. Without anchor positioning it opens at a fixed top. */
+      inset: var(--site-menu-top) var(--space-16) auto;
+      inset-block-start: anchor(--site-header bottom, var(--site-menu-top));
+      inline-size: auto;
+      block-size: auto;
+      margin-block-start: var(--space-8);
+      padding: var(--space-16);
+      border: var(--border-ink) solid var(--border-strong-color);
+      border-radius: var(--radius-surface);
+      background: var(--surface-raised);
+      box-shadow: var(--shadow);
+    }
+
+    ul {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .menu a {
+      min-block-size: var(--hit-target-touch);
+    }
+  }
+</style>

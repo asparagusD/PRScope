@@ -1,0 +1,128 @@
+/* The site's page frame: the plotting sheet carried to the page (handoff S01, S02, S04). The
+   page is a sheet with ruled margins: its content column is bounded by hairline rules from the
+   header to the footer, sections are divided by full-width rules, and every value comes from
+   the semantic tokens in web/src/styles/tokens.css. */
+
+:root {
+  /* The sheet: 1312 px of content inside the 1440 artboards' 64 px margins. */
+  --site-sheet: calc(var(--space-96) * 13 + var(--space-64));
+  --site-gutter: var(--space-64);
+  /* The header and footer bars: the sheet plus its gutters, so their content lines up with
+     the sheet's. */
+  --site-frame: calc(var(--site-sheet) + var(--site-gutter) * 2);
+  /* The ruled margin sits this far outside the content edge. */
+  --site-rule-inset: var(--space-16);
+  /* Long-form text: the read size, under about 75 characters a line (DESIGN.md). */
+  --site-measure: var(--type-read-measure);
+  /* Where the phone menu opens: under the header bar. */
+  --site-menu-top: calc(var(--hit-target-touch) + var(--space-24) + var(--space-8));
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --site-gutter: var(--space-32);
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --site-gutter: var(--space-16);
+  }
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+  background: var(--surface);
+}
+
+/* The ruled margin: from 1024 px the sheet's edges are drawn as hairlines, the page's own
+   neatline. Below that the gutters are too narrow to read as margins, so the rules go. */
+.sheet {
+  flex: 1;
+  inline-size: 100%;
+  max-inline-size: var(--site-frame);
+  margin-inline: auto;
+  padding-inline: var(--site-gutter);
+}
+
+@media (min-width: 1024px) {
+  .sheet {
+    inline-size: calc(100% - var(--site-rule-inset) * 2);
+    max-inline-size: calc(var(--site-frame) - var(--site-rule-inset) * 2);
+    padding-inline: calc(var(--site-gutter) - var(--site-rule-inset));
+    border-inline: var(--border-hairline) solid var(--rule);
+  }
+}
+
+/* The skip link: the first stop on every page, shown at once on focus, never under the
+   header. */
+.skip-link {
+  position: absolute;
+  inset-block-start: var(--space-8);
+  inset-inline-start: var(--space-8);
+  z-index: 10;
+  padding: var(--space-8) var(--space-12);
+  border: var(--border-ink) solid var(--border-strong-color);
+  border-radius: var(--radius-control);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-weight: var(--weight-medium);
+  transform: translateY(calc(-100% - var(--space-16)));
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* The pre-release notice: printed on every page until v0.1.0 (CLAUDE.md). */
+.pre-release {
+  margin: 0;
+  padding: var(--space-8) var(--site-gutter);
+  border-block-end: var(--border-hairline) solid var(--rule);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  color: var(--text);
+}
+
+.pre-release p {
+  max-inline-size: var(--site-sheet);
+  margin: 0 auto;
+}
+
+/* The theme switch needs JavaScript; without it the system preference applies and the switch
+   is not shown (the head script sets data-js before the body is parsed). */
+:root:not([data-js]) .theme-switch {
+  display: none;
+}
+
+/* Text links in running copy: ink, underlined, a heavier rule under the pointer. */
+.prose a,
+a.text-link {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-thickness: var(--border-hairline);
+  text-underline-offset: var(--space-4);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .prose a:hover,
+  a.text-link:hover {
+    text-decoration-thickness: var(--border-ink);
+  }
+}
+
+/* Visually hidden, still read (the same rule as web/src/ui/VisuallyHidden.svelte). */
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

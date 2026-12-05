@@ -3,6 +3,7 @@
 // design/shots/ (git-ignored) with a contact sheet. Fails on any console error or warning, page
 // error, CSP violation, sideways scroll, or request outside the harness's own server.
 // Usage: node scripts/shots.mjs [--only <page>]
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
@@ -27,7 +28,14 @@ const TYPES = {
   '.js': 'text/javascript',
   '.css': 'text/css',
   '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
 };
+const SITE = join(WEB, 'dist', 'site');
+/** The site's GitHub Pages path (web/site/astro.config.mjs `base`). */
+const SITE_BASE = '/PRScope';
+/** Site pages by shot name: the address under the base. */
+const SITE_PAGES = { home: '/', 'not-found': '/404.html' };
 
 const at = process.argv.indexOf('--only');
 const only = at >= 0 ? (process.argv[at + 1] ?? null) : null;
@@ -39,10 +47,20 @@ const problems = [];
  * @param {string} root
  * @returns {Promise<{ server: import('node:http').Server, origin: string }>}
  */
-function serve(root) {
+function serve(root, prefix = '') {
   const server = createServer((req, res) => {
-    const path = normalize(decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname));
-    const file = join(root, path === sep || path === '/' ? 'index.html' : path);
+    let pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
+    if (prefix) {
+      if (!pathname.startsWith(`${prefix}/`)) {
+        res.writeHead(404).end();
+        return;
+      }
+      pathname = pathname.slice(prefix.length);
+    }
+    // A directory's address serves its index.html, as GitHub Pages does.
+    if (pathname.endsWith('/')) pathname += 'index.html';
+    const path = normalize(pathname);
+    const file = join(root, path);
     const inside = file === root || file.startsWith(root + sep);
     if (!inside || !existsSync(file) || !statSync(file).isFile()) {
       res.writeHead(404).end();
@@ -285,6 +303,93 @@ async function regionsAndKeys(page, label) {
   }
 }
 
+/**
+ * The site (C11): every page at each width in Day and Night from the production build, served
+ * under its Pages base; then each page once at 1440 with JavaScript off, which must still show
+ * its heading and must not show the theme switch.
+ * @param {Browser} browser
+ * @returns {Promise<Shot[]>}
+ */
+async function siteShots(browser) {
+  console.log('shots: building the site (production)');
+  const built = spawnSync(process.execPath, [join(WEB, 'scripts', 'astro.mjs'), 'build'], {
+    stdio: ['ignore', 'ignore', 'inherit'],
+  });
+  if (built.status !== 0) {
+    problems.push('site: astro build failed');
+    return [];
+  }
+  const { server, origin } = await serve(SITE, SITE_BASE);
+  /** @type {Shot[]} */
+  const shots = [];
+  try {
+    for (const theme of THEMES) {
+      for (const width of WIDTHS) {
+        const context = await browser.newContext({
+          viewport: { width, height: 900 },
+          deviceScaleFactor: 1,
+          colorScheme: theme === 'night' ? 'dark' : 'light',
+          reducedMotion: 'reduce',
+          serviceWorkers: 'block',
+        });
+        for (const [id, path] of Object.entries(SITE_PAGES)) {
+          const name = `site-${id}-${theme}-${width}`;
+          shots.push(await sitePage(context, origin, path, name));
+        }
+        await context.close();
+      }
+    }
+    const off = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      javaScriptEnabled: false,
+      reducedMotion: 'reduce',
+    });
+    for (const [id, path] of Object.entries(SITE_PAGES)) {
+      const name = `site-${id}-nojs-1440`;
+      shots.push(await sitePage(off, origin, path, name));
+      const page = await off.newPage();
+      await page.goto(`${origin}${SITE_BASE}${path}`);
+      const seen = await page.evaluate(() => ({
+        heading: document.querySelector('h1')?.textContent?.trim() ?? '',
+        switchShown: [...document.querySelectorAll('.theme-switch')].some(
+          (el) => getComputedStyle(el).display !== 'none',
+        ),
+      }));
+      if (!seen.heading) problems.push(`${name}: no heading without JavaScript`);
+      if (seen.switchShown) problems.push(`${name}: the theme switch shows without JavaScript`);
+      await page.close();
+    }
+    await off.close();
+  } finally {
+    server.close();
+  }
+  return shots;
+}
+
+/**
+ * One site page: watched, fonts loaded, no sideways scroll, a full-page shot.
+ * @param {BrowserContext} context
+ * @param {string} origin
+ * @param {string} path
+ * @param {string} name
+ * @returns {Promise<Shot>}
+ */
+async function sitePage(context, origin, path, name) {
+  const page = await context.newPage();
+  watch(page, origin, name);
+  // GitHub Pages answers a missing address with 404.html and status 404; so does this server
+  // for /404.html itself, which is a real file here.
+  await page.goto(`${origin}${SITE_BASE}${path}`);
+  await page.evaluate(() => document.fonts.ready);
+  const extra = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  if (extra > 0) problems.push(`${name}: the page scrolls sideways by ${extra} px`);
+  await page.screenshot({ path: join(OUT, `${name}.png`), fullPage: true, animations: 'disabled' });
+  await page.close();
+  return { name, file: `${name}.png` };
+}
+
 async function main() {
   console.log('shots: building the lab (development mode)');
   await build({ configFile: join(WEB, 'vite.lab.config.ts'), logLevel: 'warn' });
@@ -361,6 +466,7 @@ async function main() {
     return names;
   })();
   const smoked = !only || only === 'explorer' ? await smoke(browser, origin, samples) : 0;
+  if (!only || only === 'site') shots.push(...(await siteShots(browser)));
 
   /** @type {Record<string, string | null>} */
   const contracts = {};

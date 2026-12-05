@@ -1,23 +1,41 @@
 ---
-// Home page placeholder; C11 builds the site. It imports shared styles and a shared component
-// through the $web alias, so a broken alias fails `astro build` and `astro check` now.
-import '$web/styles/base.css';
-import VisuallyHidden from '$web/ui/VisuallyHidden.svelte';
+// The home page (S01). C11.1a: the shell only; C11.1b adds the plot, the three steps, the
+// limitations and install.
+import SiteLayout from '../layouts/SiteLayout.astro';
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <!-- Fonts "Soundings Sans Condensed" and "Soundings Mono" are a Modified Version (subset) of IBM Plex. Copyright © 2017 IBM Corp. with Reserved Font Name "Plex". Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org -->
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="data:," />
-    <title>PRScope</title>
-  </head>
-  <body>
-    <main>
-      <h1>PRScope</h1>
-      <VisuallyHidden>The site is built in C11.</VisuallyHidden>
-    </main>
-  </body>
-</html>
+<SiteLayout
+  title="See what a pull request reaches before you merge it"
+  description="PRScope reads the Python imports in a pull request and charts every module that statically imports the change. It reads code as text and never runs it."
+  current="home"
+>
+  <section class="hero">
+    <h1>See what a pull request reaches before you merge it.</h1>
+    <p>
+      PRScope reads the Python imports in a pull request and charts every module that statically
+      imports the change: one hop away, two, three. It keeps one comment on the pull request up to
+      date. It reads code as text and never runs it.
+    </p>
+  </section>
+</SiteLayout>
+
+<style>
+  .hero {
+    padding-block: var(--space-96);
+  }
+
+  h1 {
+    max-inline-size: 14ch;
+    margin: 0 0 var(--space-24);
+    font-size: var(--type-display-size);
+    line-height: var(--type-display-line);
+  }
+
+  p {
+    max-inline-size: var(--site-measure);
+    margin: 0;
+    font-size: var(--type-read-size);
+    line-height: var(--type-read-line);
+    color: var(--text-secondary);
+  }
+</style>
