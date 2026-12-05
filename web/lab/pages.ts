@@ -10,6 +10,7 @@ import tokens from '../../design/screens/system-tokens-both-1440.png';
 import plotCalm from '../../design/screens/explorer-plot-calm-day-1440.png';
 import plotLarge from '../../design/screens/explorer-large-2000-day-1440.png';
 import stress from '../../design/screens/explorer-stress-150-day-1024.png';
+import selectedShot from '../../design/screens/explorer-plot-selected-day-1440.png';
 
 export interface Reference {
   src: string;
@@ -28,7 +29,8 @@ export interface LabPage {
     | 'dialog'
     | 'motion'
     | 'plot'
-    | 'plot-large';
+    | 'plot-large'
+    | 'inspector';
   title: string;
   about: string;
   references: Reference[];
@@ -115,6 +117,13 @@ export const PAGES: readonly LabPage[] = [
     about:
       'The 2,000-module synthetic (web/samples/large-synthetic-2000.json): aggregated sectors.',
     references: [{ src: plotLarge, caption: 'E09 2,000 modules, Day 1440' }],
+  },
+  {
+    id: 'inspector',
+    title: 'Inspector',
+    about:
+      'Select a module: its course line on the plot and why it is here beside it. ?sample= picks the sample.',
+    references: [{ src: selectedShot, caption: 'E02 Plot selected, Day 1440' }],
   },
 ];
 

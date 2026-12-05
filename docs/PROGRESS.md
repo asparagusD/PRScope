@@ -231,7 +231,16 @@ Time: planned 12 / actual —
   - C10.3b interaction: the plot is one tab stop with a roving focus (`keyboard.ts`, pure, tested as a key-press table). Left and Right move along a ring by bearing (wrapping), Up and Down move to the nearest bearing on the next ring with a stop, and Home goes to the change. Enter or Space selects; Escape clears. A ring's label is the first stop on its ring: focusing it emphasises its band (other bands fall back to the ground, as in E03), and Enter pins that. Every stop has a name ("src/users.py, source module, 1 hop, confirmed"), and the plot has a `<desc>` summary that counts related tests apart from modules. One tooltip (`PlotTooltip`) shows the path, hops and basis on hover after the delay, and at once on keyboard focus. Selection (thin ring) and focus (2 px ring) are both ink.
     - **Measured (dev build, 2,000-module sample):** mount 36–49 ms with 485 stops; a key press 1.6–9.4 ms. The production trace comes with the built explorer in C10.8.
     - **ADR-0014 hub gate:** 900 direct dependents give 12 aggregates; focusing ring 1 names each one ("pkg3, 1 hop: 75 modules, 75 confirmed; weakest confirmed"), and the list (C10.5) names the modules. The radial layout stays; layered columns are not needed.
-- [ ] C10.4 inspector
+- [x] C10.4 inspector. Selecting a module draws its course line: the report's own why-path, one leg per step from the change outward, in its edge's line style, with a hop badge and file:line on each leg; the marks and groups off the path dim. In this chunk the course line appears at once; the animated version is C12. `explorer/inspect.ts` turns a selection into data, and `Inspector.svelte` (E02) shows:
+  - the path, source or test, hops and basis;
+  - the legs as "file:line imports module" with each edge's basis, ending at the changed file;
+  - the reason in plain words ("Conditional: the import at src/both_paths.py line 5 is inside a function.");
+  - how many files reach it, and how many files in the report's graph import it directly;
+  - the file's diagnostics, and a stronger path at a greater distance when the report has one;
+  - "listed but not scored" for package-init-only and type-checking-only modules;
+  - notices for a cut graph, a cut path or a step missing from the graph; Copy path; and the GitHub link.
+  - **ADR-0044 amends T13:** one link from report data, built by `link.ts` from a re-validated slug, a 40-hex commit and a segment-encoded path; `web/tests/links.test.ts` refuses every other link. Second opinion: agree with changes, all adopted.
+  - **New samples:** `large-synthetic-150` (hops 1 to 5, E11) and `conditional-imports` (conditional paths and a stronger longer path).
 - [ ] C10.5 list view + filters
 - [ ] C10.6 score + tests + findings + key
 - [ ] C10.7 states

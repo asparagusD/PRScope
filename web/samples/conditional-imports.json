@@ -1,0 +1,8490 @@
+{
+  "affected": [
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/target.py",
+        "line": 5,
+        "src": "src/both_paths.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/target.py"
+      ],
+      "package_init_only": false,
+      "path": "src/both_paths.py",
+      "strongest_hops": 2,
+      "strongest_why": [
+        "src/both_paths.py",
+        "src/mid.py",
+        "src/target.py"
+      ],
+      "type_checking_only": false,
+      "why": [
+        "src/both_paths.py",
+        "src/target.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "local"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 1,
+      "origins": [
+        "src/target.py"
+      ],
+      "package_init_only": false,
+      "path": "src/mid.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/mid.py",
+        "src/target.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_000.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_000.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_000.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_001.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_001.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_001.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_002.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_002.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_002.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_003.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_003.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_003.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_004.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_004.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_004.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_005.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_005.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_005.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_006.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_006.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_006.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_007.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_007.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_007.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_008.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_008.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_008.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_009.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_009.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_009.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_010.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_010.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_010.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_011.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_011.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_011.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_012.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_012.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_012.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_013.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_013.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_013.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_014.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_014.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_014.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_015.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_015.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_015.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_016.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_016.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_016.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_017.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_017.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_017.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_018.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_018.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_018.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_019.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_019.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_019.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_020.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_020.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_020.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_021.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_021.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_021.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_022.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_022.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_022.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_023.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_023.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_023.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_024.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_024.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_024.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_025.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_025.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_025.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_026.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_026.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_026.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_027.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_027.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_027.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_028.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_028.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_028.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_029.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_029.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_029.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_030.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_030.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_030.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_031.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_031.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_031.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_032.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_032.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_032.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_033.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_033.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_033.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_034.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_034.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_034.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_035.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_035.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_035.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_036.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_036.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_036.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_037.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_037.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_037.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_038.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_038.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_038.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_039.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_039.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_039.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_040.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_040.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_040.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_041.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_041.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_041.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_042.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_042.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_042.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_043.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_043.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_043.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_044.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_044.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_044.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_045.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_045.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_045.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_046.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_046.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_046.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_047.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_047.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_047.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_048.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_048.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_048.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_049.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_049.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_049.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_050.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_050.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_050.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_051.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_051.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_051.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_052.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_052.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_052.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_053.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_053.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_053.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_054.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_054.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_054.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_055.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_055.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_055.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_056.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_056.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_056.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_057.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_057.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_057.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_058.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_058.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_058.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_059.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_059.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_059.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_060.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_060.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_060.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_061.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_061.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_061.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_062.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_062.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_062.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_063.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_063.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_063.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_064.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_064.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_064.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_065.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_065.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_065.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_066.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_066.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_066.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_067.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_067.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_067.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_068.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_068.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_068.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_069.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_069.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_069.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_070.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_070.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_070.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_071.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_071.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_071.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_072.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_072.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_072.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_073.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_073.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_073.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_074.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_074.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_074.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_075.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_075.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_075.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_076.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_076.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_076.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_077.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_077.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_077.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_078.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_078.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_078.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_079.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_079.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_079.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_080.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_080.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_080.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_081.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_081.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_081.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_082.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_082.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_082.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_083.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_083.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_083.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_084.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_084.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_084.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_085.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_085.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_085.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_086.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_086.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_086.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_087.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_087.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_087.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_088.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_088.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_088.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_089.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_089.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_089.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_090.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_090.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_090.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_091.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_091.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_091.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_092.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_092.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_092.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_093.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_093.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_093.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_094.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_094.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_094.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_095.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_095.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_095.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_096.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_096.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_096.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_097.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_097.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_097.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_098.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_098.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_098.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_099.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_099.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_099.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_100.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_100.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_100.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_101.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_101.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_101.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_102.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_102.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_102.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_103.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_103.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_103.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_104.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_104.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_104.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_105.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_105.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_105.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_106.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_106.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_106.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_107.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_107.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_107.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_108.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_108.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_108.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_109.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_109.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_109.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_110.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_110.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_110.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_111.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_111.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_111.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_112.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_112.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_112.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_113.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_113.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_113.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_114.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_114.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_114.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_115.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_115.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_115.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_116.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_116.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_116.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_117.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_117.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_117.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_118.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_118.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_118.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_119.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_119.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_119.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_120.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_120.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_120.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_121.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_121.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_121.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_122.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_122.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_122.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_123.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_123.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_123.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_124.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_124.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_124.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_125.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_125.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_125.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_126.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_126.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_126.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_127.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_127.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_127.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_128.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_128.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_128.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_129.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_129.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_129.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_130.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_130.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_130.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_131.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_131.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_131.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_132.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_132.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_132.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_133.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_133.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_133.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_134.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_134.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_134.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_135.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_135.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_135.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_136.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_136.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_136.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_137.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_137.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_137.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_138.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_138.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_138.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_139.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_139.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_139.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_140.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_140.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_140.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_141.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_141.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_141.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_142.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_142.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_142.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_143.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_143.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_143.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_144.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_144.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_144.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_145.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_145.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_145.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_146.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_146.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_146.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_147.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_147.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_147.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_148.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_148.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_148.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    },
+    {
+      "basis": "conditional",
+      "hops": 1,
+      "limiting_edge": {
+        "basis": "conditional",
+        "dst": "src/types_hub.py",
+        "line": 4,
+        "src": "src/users/user_149.py"
+      },
+      "origin_count": 1,
+      "origins": [
+        "src/types_hub.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users/user_149.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": true,
+      "why": [
+        "src/users/user_149.py",
+        "src/types_hub.py"
+      ],
+      "why_basis": "conditional",
+      "why_notes": [
+        "type-checking"
+      ]
+    }
+  ],
+  "ambiguous_name_matches": [],
+  "changed": [
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "src/target.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "src/types_hub.py",
+      "role": "source"
+    }
+  ],
+  "changed_dependencies": [],
+  "config": {
+    "changed_in_pr": false,
+    "changed_keys": [],
+    "projects": [],
+    "roots": [
+      "src",
+      "."
+    ],
+    "source": "defaults"
+  },
+  "conftest_scopes": [],
+  "diagnostics": [],
+  "findings": [],
+  "graph": {
+    "edges": [
+      [
+        0,
+        1,
+        "import",
+        "confirmed",
+        [],
+        [
+          1
+        ],
+        1
+      ],
+      [
+        0,
+        2,
+        "import",
+        "conditional",
+        [
+          "local"
+        ],
+        [
+          5
+        ],
+        1
+      ],
+      [
+        1,
+        2,
+        "import",
+        "confirmed",
+        [],
+        [
+          1
+        ],
+        1
+      ],
+      [
+        4,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        5,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        6,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        7,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        8,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        9,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        10,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        11,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        12,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        13,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        14,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        15,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        16,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        17,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        18,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        19,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        20,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        21,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        22,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        23,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        24,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        25,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        26,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        27,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        28,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        29,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        30,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        31,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        32,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        33,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        34,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        35,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        36,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        37,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        38,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        39,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        40,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        41,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        42,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        43,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        44,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        45,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        46,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        47,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        48,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        49,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        50,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        51,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        52,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        53,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        54,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        55,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        56,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        57,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        58,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        59,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        60,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        61,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        62,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        63,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        64,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        65,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        66,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        67,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        68,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        69,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        70,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        71,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        72,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        73,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        74,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        75,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        76,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        77,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        78,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        79,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        80,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        81,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        82,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        83,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        84,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        85,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        86,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        87,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        88,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        89,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        90,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        91,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        92,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        93,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        94,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        95,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        96,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        97,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        98,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        99,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        100,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        101,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        102,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        103,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        104,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        105,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        106,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        107,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        108,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        109,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        110,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        111,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        112,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        113,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        114,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        115,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        116,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        117,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        118,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        119,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        120,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        121,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        122,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        123,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        124,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        125,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        126,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        127,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        128,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        129,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        130,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        131,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        132,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        133,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        134,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        135,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        136,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        137,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        138,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        139,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        140,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        141,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        142,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        143,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        144,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        145,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        146,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        147,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        148,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        149,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        150,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        151,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        152,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ],
+      [
+        153,
+        3,
+        "import",
+        "conditional",
+        [
+          "type-checking"
+        ],
+        [
+          4
+        ],
+        1
+      ]
+    ],
+    "nodes": [
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "both_paths",
+          "src.both_paths"
+        ],
+        "path": "src/both_paths.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "mid",
+          "src.mid"
+        ],
+        "path": "src/mid.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.target",
+          "target"
+        ],
+        "path": "src/target.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.types_hub",
+          "types_hub"
+        ],
+        "path": "src/types_hub.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_000",
+          "users.user_000"
+        ],
+        "path": "src/users/user_000.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_001",
+          "users.user_001"
+        ],
+        "path": "src/users/user_001.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_002",
+          "users.user_002"
+        ],
+        "path": "src/users/user_002.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_003",
+          "users.user_003"
+        ],
+        "path": "src/users/user_003.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_004",
+          "users.user_004"
+        ],
+        "path": "src/users/user_004.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_005",
+          "users.user_005"
+        ],
+        "path": "src/users/user_005.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_006",
+          "users.user_006"
+        ],
+        "path": "src/users/user_006.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_007",
+          "users.user_007"
+        ],
+        "path": "src/users/user_007.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_008",
+          "users.user_008"
+        ],
+        "path": "src/users/user_008.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_009",
+          "users.user_009"
+        ],
+        "path": "src/users/user_009.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_010",
+          "users.user_010"
+        ],
+        "path": "src/users/user_010.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_011",
+          "users.user_011"
+        ],
+        "path": "src/users/user_011.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_012",
+          "users.user_012"
+        ],
+        "path": "src/users/user_012.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_013",
+          "users.user_013"
+        ],
+        "path": "src/users/user_013.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_014",
+          "users.user_014"
+        ],
+        "path": "src/users/user_014.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_015",
+          "users.user_015"
+        ],
+        "path": "src/users/user_015.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_016",
+          "users.user_016"
+        ],
+        "path": "src/users/user_016.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_017",
+          "users.user_017"
+        ],
+        "path": "src/users/user_017.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_018",
+          "users.user_018"
+        ],
+        "path": "src/users/user_018.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_019",
+          "users.user_019"
+        ],
+        "path": "src/users/user_019.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_020",
+          "users.user_020"
+        ],
+        "path": "src/users/user_020.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_021",
+          "users.user_021"
+        ],
+        "path": "src/users/user_021.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_022",
+          "users.user_022"
+        ],
+        "path": "src/users/user_022.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_023",
+          "users.user_023"
+        ],
+        "path": "src/users/user_023.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_024",
+          "users.user_024"
+        ],
+        "path": "src/users/user_024.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_025",
+          "users.user_025"
+        ],
+        "path": "src/users/user_025.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_026",
+          "users.user_026"
+        ],
+        "path": "src/users/user_026.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_027",
+          "users.user_027"
+        ],
+        "path": "src/users/user_027.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_028",
+          "users.user_028"
+        ],
+        "path": "src/users/user_028.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_029",
+          "users.user_029"
+        ],
+        "path": "src/users/user_029.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_030",
+          "users.user_030"
+        ],
+        "path": "src/users/user_030.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_031",
+          "users.user_031"
+        ],
+        "path": "src/users/user_031.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_032",
+          "users.user_032"
+        ],
+        "path": "src/users/user_032.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_033",
+          "users.user_033"
+        ],
+        "path": "src/users/user_033.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_034",
+          "users.user_034"
+        ],
+        "path": "src/users/user_034.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_035",
+          "users.user_035"
+        ],
+        "path": "src/users/user_035.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_036",
+          "users.user_036"
+        ],
+        "path": "src/users/user_036.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_037",
+          "users.user_037"
+        ],
+        "path": "src/users/user_037.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_038",
+          "users.user_038"
+        ],
+        "path": "src/users/user_038.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_039",
+          "users.user_039"
+        ],
+        "path": "src/users/user_039.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_040",
+          "users.user_040"
+        ],
+        "path": "src/users/user_040.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_041",
+          "users.user_041"
+        ],
+        "path": "src/users/user_041.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_042",
+          "users.user_042"
+        ],
+        "path": "src/users/user_042.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_043",
+          "users.user_043"
+        ],
+        "path": "src/users/user_043.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_044",
+          "users.user_044"
+        ],
+        "path": "src/users/user_044.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_045",
+          "users.user_045"
+        ],
+        "path": "src/users/user_045.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_046",
+          "users.user_046"
+        ],
+        "path": "src/users/user_046.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_047",
+          "users.user_047"
+        ],
+        "path": "src/users/user_047.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_048",
+          "users.user_048"
+        ],
+        "path": "src/users/user_048.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_049",
+          "users.user_049"
+        ],
+        "path": "src/users/user_049.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_050",
+          "users.user_050"
+        ],
+        "path": "src/users/user_050.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_051",
+          "users.user_051"
+        ],
+        "path": "src/users/user_051.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_052",
+          "users.user_052"
+        ],
+        "path": "src/users/user_052.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_053",
+          "users.user_053"
+        ],
+        "path": "src/users/user_053.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_054",
+          "users.user_054"
+        ],
+        "path": "src/users/user_054.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_055",
+          "users.user_055"
+        ],
+        "path": "src/users/user_055.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_056",
+          "users.user_056"
+        ],
+        "path": "src/users/user_056.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_057",
+          "users.user_057"
+        ],
+        "path": "src/users/user_057.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_058",
+          "users.user_058"
+        ],
+        "path": "src/users/user_058.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_059",
+          "users.user_059"
+        ],
+        "path": "src/users/user_059.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_060",
+          "users.user_060"
+        ],
+        "path": "src/users/user_060.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_061",
+          "users.user_061"
+        ],
+        "path": "src/users/user_061.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_062",
+          "users.user_062"
+        ],
+        "path": "src/users/user_062.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_063",
+          "users.user_063"
+        ],
+        "path": "src/users/user_063.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_064",
+          "users.user_064"
+        ],
+        "path": "src/users/user_064.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_065",
+          "users.user_065"
+        ],
+        "path": "src/users/user_065.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_066",
+          "users.user_066"
+        ],
+        "path": "src/users/user_066.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_067",
+          "users.user_067"
+        ],
+        "path": "src/users/user_067.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_068",
+          "users.user_068"
+        ],
+        "path": "src/users/user_068.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_069",
+          "users.user_069"
+        ],
+        "path": "src/users/user_069.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_070",
+          "users.user_070"
+        ],
+        "path": "src/users/user_070.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_071",
+          "users.user_071"
+        ],
+        "path": "src/users/user_071.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_072",
+          "users.user_072"
+        ],
+        "path": "src/users/user_072.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_073",
+          "users.user_073"
+        ],
+        "path": "src/users/user_073.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_074",
+          "users.user_074"
+        ],
+        "path": "src/users/user_074.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_075",
+          "users.user_075"
+        ],
+        "path": "src/users/user_075.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_076",
+          "users.user_076"
+        ],
+        "path": "src/users/user_076.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_077",
+          "users.user_077"
+        ],
+        "path": "src/users/user_077.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_078",
+          "users.user_078"
+        ],
+        "path": "src/users/user_078.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_079",
+          "users.user_079"
+        ],
+        "path": "src/users/user_079.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_080",
+          "users.user_080"
+        ],
+        "path": "src/users/user_080.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_081",
+          "users.user_081"
+        ],
+        "path": "src/users/user_081.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_082",
+          "users.user_082"
+        ],
+        "path": "src/users/user_082.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_083",
+          "users.user_083"
+        ],
+        "path": "src/users/user_083.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_084",
+          "users.user_084"
+        ],
+        "path": "src/users/user_084.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_085",
+          "users.user_085"
+        ],
+        "path": "src/users/user_085.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_086",
+          "users.user_086"
+        ],
+        "path": "src/users/user_086.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_087",
+          "users.user_087"
+        ],
+        "path": "src/users/user_087.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_088",
+          "users.user_088"
+        ],
+        "path": "src/users/user_088.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_089",
+          "users.user_089"
+        ],
+        "path": "src/users/user_089.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_090",
+          "users.user_090"
+        ],
+        "path": "src/users/user_090.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_091",
+          "users.user_091"
+        ],
+        "path": "src/users/user_091.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_092",
+          "users.user_092"
+        ],
+        "path": "src/users/user_092.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_093",
+          "users.user_093"
+        ],
+        "path": "src/users/user_093.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_094",
+          "users.user_094"
+        ],
+        "path": "src/users/user_094.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_095",
+          "users.user_095"
+        ],
+        "path": "src/users/user_095.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_096",
+          "users.user_096"
+        ],
+        "path": "src/users/user_096.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_097",
+          "users.user_097"
+        ],
+        "path": "src/users/user_097.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_098",
+          "users.user_098"
+        ],
+        "path": "src/users/user_098.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_099",
+          "users.user_099"
+        ],
+        "path": "src/users/user_099.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_100",
+          "users.user_100"
+        ],
+        "path": "src/users/user_100.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_101",
+          "users.user_101"
+        ],
+        "path": "src/users/user_101.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_102",
+          "users.user_102"
+        ],
+        "path": "src/users/user_102.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_103",
+          "users.user_103"
+        ],
+        "path": "src/users/user_103.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_104",
+          "users.user_104"
+        ],
+        "path": "src/users/user_104.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_105",
+          "users.user_105"
+        ],
+        "path": "src/users/user_105.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_106",
+          "users.user_106"
+        ],
+        "path": "src/users/user_106.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_107",
+          "users.user_107"
+        ],
+        "path": "src/users/user_107.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_108",
+          "users.user_108"
+        ],
+        "path": "src/users/user_108.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_109",
+          "users.user_109"
+        ],
+        "path": "src/users/user_109.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_110",
+          "users.user_110"
+        ],
+        "path": "src/users/user_110.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_111",
+          "users.user_111"
+        ],
+        "path": "src/users/user_111.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_112",
+          "users.user_112"
+        ],
+        "path": "src/users/user_112.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_113",
+          "users.user_113"
+        ],
+        "path": "src/users/user_113.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_114",
+          "users.user_114"
+        ],
+        "path": "src/users/user_114.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_115",
+          "users.user_115"
+        ],
+        "path": "src/users/user_115.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_116",
+          "users.user_116"
+        ],
+        "path": "src/users/user_116.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_117",
+          "users.user_117"
+        ],
+        "path": "src/users/user_117.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_118",
+          "users.user_118"
+        ],
+        "path": "src/users/user_118.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_119",
+          "users.user_119"
+        ],
+        "path": "src/users/user_119.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_120",
+          "users.user_120"
+        ],
+        "path": "src/users/user_120.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_121",
+          "users.user_121"
+        ],
+        "path": "src/users/user_121.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_122",
+          "users.user_122"
+        ],
+        "path": "src/users/user_122.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_123",
+          "users.user_123"
+        ],
+        "path": "src/users/user_123.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_124",
+          "users.user_124"
+        ],
+        "path": "src/users/user_124.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_125",
+          "users.user_125"
+        ],
+        "path": "src/users/user_125.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_126",
+          "users.user_126"
+        ],
+        "path": "src/users/user_126.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_127",
+          "users.user_127"
+        ],
+        "path": "src/users/user_127.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_128",
+          "users.user_128"
+        ],
+        "path": "src/users/user_128.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_129",
+          "users.user_129"
+        ],
+        "path": "src/users/user_129.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_130",
+          "users.user_130"
+        ],
+        "path": "src/users/user_130.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_131",
+          "users.user_131"
+        ],
+        "path": "src/users/user_131.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_132",
+          "users.user_132"
+        ],
+        "path": "src/users/user_132.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_133",
+          "users.user_133"
+        ],
+        "path": "src/users/user_133.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_134",
+          "users.user_134"
+        ],
+        "path": "src/users/user_134.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_135",
+          "users.user_135"
+        ],
+        "path": "src/users/user_135.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_136",
+          "users.user_136"
+        ],
+        "path": "src/users/user_136.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_137",
+          "users.user_137"
+        ],
+        "path": "src/users/user_137.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_138",
+          "users.user_138"
+        ],
+        "path": "src/users/user_138.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_139",
+          "users.user_139"
+        ],
+        "path": "src/users/user_139.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_140",
+          "users.user_140"
+        ],
+        "path": "src/users/user_140.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_141",
+          "users.user_141"
+        ],
+        "path": "src/users/user_141.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_142",
+          "users.user_142"
+        ],
+        "path": "src/users/user_142.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_143",
+          "users.user_143"
+        ],
+        "path": "src/users/user_143.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_144",
+          "users.user_144"
+        ],
+        "path": "src/users/user_144.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_145",
+          "users.user_145"
+        ],
+        "path": "src/users/user_145.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_146",
+          "users.user_146"
+        ],
+        "path": "src/users/user_146.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_147",
+          "users.user_147"
+        ],
+        "path": "src/users/user_147.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_148",
+          "users.user_148"
+        ],
+        "path": "src/users/user_148.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users.user_149",
+          "users.user_149"
+        ],
+        "path": "src/users/user_149.py",
+        "role": "source",
+        "status": "parsed"
+      }
+    ],
+    "truncated": false
+  },
+  "limitations": [
+    {
+      "code": "dynamic-not-traced",
+      "count": 1
+    },
+    {
+      "code": "merge-base-only",
+      "count": 0
+    },
+    {
+      "code": "python-version",
+      "count": 1
+    },
+    {
+      "code": "static-only",
+      "count": 1
+    },
+    {
+      "code": "unsupported-imports",
+      "count": 1
+    }
+  ],
+  "no_importing_test": [
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/target.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/types_hub.py"
+    }
+  ],
+  "no_related_test": [
+    "src/both_paths.py",
+    "src/mid.py",
+    "src/target.py",
+    "src/types_hub.py",
+    "src/users/user_000.py",
+    "src/users/user_001.py",
+    "src/users/user_002.py",
+    "src/users/user_003.py",
+    "src/users/user_004.py",
+    "src/users/user_005.py",
+    "src/users/user_006.py",
+    "src/users/user_007.py",
+    "src/users/user_008.py",
+    "src/users/user_009.py",
+    "src/users/user_010.py",
+    "src/users/user_011.py",
+    "src/users/user_012.py",
+    "src/users/user_013.py",
+    "src/users/user_014.py",
+    "src/users/user_015.py",
+    "src/users/user_016.py",
+    "src/users/user_017.py",
+    "src/users/user_018.py",
+    "src/users/user_019.py",
+    "src/users/user_020.py",
+    "src/users/user_021.py",
+    "src/users/user_022.py",
+    "src/users/user_023.py",
+    "src/users/user_024.py",
+    "src/users/user_025.py",
+    "src/users/user_026.py",
+    "src/users/user_027.py",
+    "src/users/user_028.py",
+    "src/users/user_029.py",
+    "src/users/user_030.py",
+    "src/users/user_031.py",
+    "src/users/user_032.py",
+    "src/users/user_033.py",
+    "src/users/user_034.py",
+    "src/users/user_035.py",
+    "src/users/user_036.py",
+    "src/users/user_037.py",
+    "src/users/user_038.py",
+    "src/users/user_039.py",
+    "src/users/user_040.py",
+    "src/users/user_041.py",
+    "src/users/user_042.py",
+    "src/users/user_043.py",
+    "src/users/user_044.py",
+    "src/users/user_045.py",
+    "src/users/user_046.py",
+    "src/users/user_047.py",
+    "src/users/user_048.py",
+    "src/users/user_049.py",
+    "src/users/user_050.py",
+    "src/users/user_051.py",
+    "src/users/user_052.py",
+    "src/users/user_053.py",
+    "src/users/user_054.py",
+    "src/users/user_055.py",
+    "src/users/user_056.py",
+    "src/users/user_057.py",
+    "src/users/user_058.py",
+    "src/users/user_059.py",
+    "src/users/user_060.py",
+    "src/users/user_061.py",
+    "src/users/user_062.py",
+    "src/users/user_063.py",
+    "src/users/user_064.py",
+    "src/users/user_065.py",
+    "src/users/user_066.py",
+    "src/users/user_067.py",
+    "src/users/user_068.py",
+    "src/users/user_069.py",
+    "src/users/user_070.py",
+    "src/users/user_071.py",
+    "src/users/user_072.py",
+    "src/users/user_073.py",
+    "src/users/user_074.py",
+    "src/users/user_075.py",
+    "src/users/user_076.py",
+    "src/users/user_077.py",
+    "src/users/user_078.py",
+    "src/users/user_079.py",
+    "src/users/user_080.py",
+    "src/users/user_081.py",
+    "src/users/user_082.py",
+    "src/users/user_083.py",
+    "src/users/user_084.py",
+    "src/users/user_085.py",
+    "src/users/user_086.py",
+    "src/users/user_087.py",
+    "src/users/user_088.py",
+    "src/users/user_089.py",
+    "src/users/user_090.py",
+    "src/users/user_091.py",
+    "src/users/user_092.py",
+    "src/users/user_093.py",
+    "src/users/user_094.py",
+    "src/users/user_095.py",
+    "src/users/user_096.py",
+    "src/users/user_097.py",
+    "src/users/user_098.py",
+    "src/users/user_099.py",
+    "src/users/user_100.py",
+    "src/users/user_101.py",
+    "src/users/user_102.py",
+    "src/users/user_103.py",
+    "src/users/user_104.py",
+    "src/users/user_105.py",
+    "src/users/user_106.py",
+    "src/users/user_107.py",
+    "src/users/user_108.py",
+    "src/users/user_109.py",
+    "src/users/user_110.py",
+    "src/users/user_111.py",
+    "src/users/user_112.py",
+    "src/users/user_113.py",
+    "src/users/user_114.py",
+    "src/users/user_115.py",
+    "src/users/user_116.py",
+    "src/users/user_117.py",
+    "src/users/user_118.py",
+    "src/users/user_119.py",
+    "src/users/user_120.py",
+    "src/users/user_121.py",
+    "src/users/user_122.py",
+    "src/users/user_123.py",
+    "src/users/user_124.py",
+    "src/users/user_125.py",
+    "src/users/user_126.py",
+    "src/users/user_127.py",
+    "src/users/user_128.py",
+    "src/users/user_129.py",
+    "src/users/user_130.py",
+    "src/users/user_131.py",
+    "src/users/user_132.py",
+    "src/users/user_133.py",
+    "src/users/user_134.py",
+    "src/users/user_135.py",
+    "src/users/user_136.py",
+    "src/users/user_137.py",
+    "src/users/user_138.py",
+    "src/users/user_139.py",
+    "src/users/user_140.py",
+    "src/users/user_141.py",
+    "src/users/user_142.py",
+    "src/users/user_143.py",
+    "src/users/user_144.py",
+    "src/users/user_145.py",
+    "src/users/user_146.py",
+    "src/users/user_147.py",
+    "src/users/user_148.py",
+    "src/users/user_149.py"
+  ],
+  "pull_request": {
+    "base": "6aa8f9a31e505151ee468eb6bc3a1ca26bc0517d",
+    "behind_base": 0,
+    "head": "3da7d40d40a010ad43e599996a96608e4a60546e",
+    "merge_base": "6aa8f9a31e505151ee468eb6bc3a1ca26bc0517d",
+    "number": null,
+    "repository": null
+  },
+  "risk": {
+    "factors": [
+      {
+        "detail": {
+          "conditional": "0",
+          "direct": "2",
+          "package_init_only": "0",
+          "type_checking_only": "150"
+        },
+        "id": "direct_reach",
+        "normalised": 333,
+        "points": 8,
+        "raw": 2,
+        "reason": "direct-reach",
+        "saturation": 32,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 25
+      },
+      {
+        "detail": {
+          "affected": "2",
+          "denominator": "163",
+          "package_init_only": "0",
+          "population": "163",
+          "through_package_init": "0",
+          "type_checking_only": "150"
+        },
+        "id": "transitive_reach",
+        "normalised": 49,
+        "points": 0,
+        "raw": 2,
+        "reason": "transitive-reach",
+        "saturation": 41,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 20
+      },
+      {
+        "detail": {
+          "also_changed": "0",
+          "below": "162",
+          "fan_in": "2",
+          "others": "162",
+          "population": "163"
+        },
+        "id": "hub_position",
+        "normalised": 1000,
+        "points": 15,
+        "raw": 162,
+        "reason": "hub-position",
+        "saturation": 162,
+        "subject_count": 1,
+        "subjects": [
+          "src/target.py"
+        ],
+        "weight": 15
+      },
+      {
+        "detail": {
+          "changed": "2",
+          "deleted": "0",
+          "renamed": "0"
+        },
+        "id": "change_breadth",
+        "normalised": 400,
+        "points": 4,
+        "raw": 2,
+        "reason": "change-breadth",
+        "saturation": 16,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 10
+      },
+      {
+        "detail": {
+          "live": "2",
+          "untested": "2"
+        },
+        "id": "test_gap",
+        "normalised": 666,
+        "points": 10,
+        "raw": 2,
+        "reason": "test-gap",
+        "saturation": 3,
+        "subject_count": 2,
+        "subjects": [
+          "src/target.py",
+          "src/types_hub.py"
+        ],
+        "weight": 15
+      },
+      {
+        "detail": {},
+        "id": "structural_flags",
+        "normalised": 0,
+        "points": 0,
+        "raw": 0,
+        "reason": "structural-flags",
+        "saturation": 15,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 15
+      }
+    ],
+    "floors": [
+      {
+        "applied": false,
+        "id": "analysis-truncated",
+        "minimum": 30,
+        "minimum_level": "medium"
+      },
+      {
+        "applied": false,
+        "id": "import-no-longer-resolves",
+        "minimum": 30,
+        "minimum_level": "medium"
+      }
+    ],
+    "level": "medium",
+    "lower_bound": false,
+    "note": null,
+    "pre_floor": 37,
+    "score": 37
+  },
+  "schema_version": "1.1",
+  "stats": {
+    "changed_other": 0,
+    "changed_python": 2,
+    "cycles": 0,
+    "diagnostics_by_code": {},
+    "direct": 152,
+    "edges": 160,
+    "edges_by_basis": {
+      "conditional": 155,
+      "confirmed": 5
+    },
+    "modules": 163,
+    "no_importing_test": 2,
+    "no_related_test": 154,
+    "not_analysed": 0,
+    "package_init_only": 0,
+    "parsed": 163,
+    "python_files": 163,
+    "python_source_changed": true,
+    "related_tests": 0,
+    "transitive": 0,
+    "unresolved_imports": 0
+  },
+  "status": "complete",
+  "tests": [],
+  "tool": {
+    "git": "<normalised>",
+    "name": "prscope",
+    "python": "<normalised>",
+    "version": "<normalised>"
+  },
+  "truncation": {}
+}

@@ -16,8 +16,9 @@
   import { cssPx } from '$web/ui/position';
   import { visible } from '$web/ui/text';
   import { anchorsFor, barKey } from './anchors';
+  import { courseOf, onCourse } from './course';
   import { aggregateId, markId, move, ringId, stopsOf } from './keyboard';
-  import type { Aggregate, Layout, Mark, RingBand } from './layout';
+  import type { Aggregate, Layout, Leg, Mark, RingBand } from './layout';
   import { aggregateName, markName, ringName, summaryOf } from './names';
   import PlotTooltip from './PlotTooltip.svelte';
 
@@ -30,9 +31,18 @@
     /** The selected stop's id (m:path, a:ring:sector), or null. */
     selected?: string | null;
     onselect?: (id: string | null) => void;
+    /** The selected module's course line (inspect.ts courseFor); empty when nothing is. */
+    course?: readonly Leg[];
   }
 
-  let { layout, notAnalysed, changedCount, selected = $bindable(null), onselect }: Props = $props();
+  let {
+    layout,
+    notAnalysed,
+    changedCount,
+    selected = $bindable(null),
+    onselect,
+    course = [],
+  }: Props = $props();
 
   const id = $props.id();
   const anchors = $derived(anchorsFor(layout));
@@ -81,6 +91,14 @@
     focusShown && tabStop?.startsWith('r:') ? Number(tabStop.slice(2)) : null,
   );
   const emphasis = $derived(pinnedRing ?? focusedRing);
+  const legs = $derived(courseOf(course));
+  const onPath = $derived(onCourse(course));
+  /** Off the selected path, or off the emphasised ring: drawn at 3:1, still selectable. */
+  const faded = (path: string, ring: number) =>
+    (onPath.size > 0 && !onPath.has(path)) || (emphasis !== null && ring !== emphasis);
+  const fadedGroup = (a: Aggregate) =>
+    (onPath.size > 0 && !a.members.some((m) => onPath.has(m))) ||
+    (emphasis !== null && a.ring !== emphasis);
 
   const elements = new SvelteMap<string, SVGGElement>();
   const register =
@@ -245,11 +263,7 @@
         {@const at = focusAt.get(barKey(aggregate))}
         {@const stroke = barStroke(aggregate)}
         <g
-          class={[
-            'stop',
-            'aggregate',
-            { dimmed: emphasis !== null && aggregate.ring !== emphasis },
-          ]}
+          class={['stop', 'aggregate', { dimmed: fadedGroup(aggregate) }]}
           role="button"
           tabindex={stop === tabStop ? 0 : -1}
           aria-label={aggregateLabel(aggregate)}
@@ -299,6 +313,21 @@
       {/each}
     </g>
 
+    <g class="course-lines" aria-hidden="true">
+      {#each legs as leg (leg.key)}
+        {@const stroke = lineStroke(leg.basis, 'edge')}
+        <line
+          class={['leg', leg.basis]}
+          x1={leg.x1}
+          y1={leg.y1}
+          x2={leg.x2}
+          y2={leg.y2}
+          stroke-dasharray={stroke.dasharray}
+          stroke-linecap={stroke.linecap}
+        />
+      {/each}
+    </g>
+
     <g class="marks">
       {#each layout.marks as mark (mark.path)}
         {@const stop = markId(mark.path)}
@@ -326,7 +355,7 @@
             changed={mark.changed}
             selected={selected === stop}
             focused={stop === tabStop && focusShown}
-            dimmed={emphasis !== null && mark.ring !== emphasis}
+            dimmed={faded(mark.path, mark.ring)}
             cx={mark.x}
             cy={mark.y}
           />
@@ -342,6 +371,20 @@
             </text>
           {/if}
         </g>
+      {/each}
+    </g>
+
+    <g class="course-labels" aria-hidden="true">
+      {#each legs as leg (leg.key)}
+        {#if leg.label}
+          <text class="leg-label" x={leg.label.x} y={leg.label.y}>{visible(leg.label.text)}</text>
+        {/if}
+        {#if leg.hop !== null}
+          <circle class="hop-badge" cx={leg.badge.x} cy={leg.badge.y} />
+          <text class="hop-numeral" x={leg.badge.x} y={leg.badge.y} text-anchor="middle">
+            {leg.hop}
+          </text>
+        {/if}
       {/each}
     </g>
 
@@ -572,6 +615,34 @@
   .bar {
     stroke: var(--mark);
     stroke-width: var(--aggregate-bar-width);
+  }
+
+  .leg {
+    stroke: var(--mark);
+    stroke-width: var(--basis-confirmed-width);
+    fill: none;
+  }
+
+  .leg.conditional {
+    stroke-width: var(--basis-conditional-width);
+  }
+
+  .hop-badge {
+    r: calc(var(--hop-badge-size) / 2);
+    fill: var(--surface);
+    stroke: var(--mark);
+    stroke-width: var(--hop-badge-ring);
+  }
+
+  .hop-numeral {
+    font-family: var(--font-soundings);
+    font-weight: var(--weight-soundings);
+    font-variant-numeric: var(--numeric-soundings);
+    stroke: none;
+  }
+
+  .leg-label {
+    font-family: var(--font-data);
   }
 
   .aggregate.dimmed .bar {

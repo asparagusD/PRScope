@@ -29,11 +29,14 @@ FIXTURES: dict[str, Fixture] = {
     "chain": CATALOGUE["chain"],
     "fan-in": CATALOGUE["fan-in"],
     "cycle": CATALOGUE["cycle"],
+    # Conditional paths (TYPE_CHECKING, a local import) and a stronger longer path (IR E15, E16).
+    "conditional-imports": CATALOGUE["conditional-imports"],
     "deleted-module": CATALOGUE["deleted-module"],
     "hostile-paths": CATALOGUE["hostile-paths"],
     "no-python-change": CATALOGUE["no-python-change"],
     "syntax-error-hub": CATALOGUE["syntax-error-hub"],
     "worked-example": CATALOGUE["worked-example"],
+    "large-synthetic-150": large_synthetic(150, 7),  # handoff E11, hops 1 to 5
     "large-synthetic-2000": large_synthetic(2000, 7),
 }
 # This repository's own history, as (base, head): the two parents of a chunk's merge.

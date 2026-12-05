@@ -602,5 +602,17 @@
   "web/src/plot/keyboard.test.ts": "The keyboard model as a table of from-stop, key and focused stop on a hand-built plot",
   "web/src/plot/names.ts": "Accessible names for marks, aggregates and rings, and the plot's text summary, in honest-impact words (related tests counted apart)",
   "web/src/plot/names.test.ts": "Accessible names and the summary: hops, basis, the change, aggregates, merged rings, tests apart, no verdict words",
-  "web/src/plot/PlotTooltip.svelte": "One tooltip for the whole plot, anchored to the hovered or keyboard-focused stop: full path, hops and basis, as text"
+  "web/src/plot/PlotTooltip.svelte": "One tooltip for the whole plot, anchored to the hovered or keyboard-focused stop: full path, hops and basis, as text",
+  "docs/adr/ADR-0044-one-github-link-in-the-explorer.md": "ADR: the explorer builds one link from report data, the inspector GitHub file link, from a re-validated slug, a 40-hex commit and an encoded path; amends THREAT_MODEL T13",
+  "web/src/explorer/link.ts": "githubFileUrl: the one URL built from report data (ADR-0044); any doubt gives no link",
+  "web/src/explorer/link.test.ts": "githubFileUrl with hostile paths, bad slugs and commits (no link), and a SHA-256 commit",
+  "web/tests/links.test.ts": "Boundary: web/src builds no link from report data except the inspector GitHub link (href, xlink:href, setAttribute, window.open, location, spreads)",
+  "web/src/explorer/inspect.ts": "What the inspector says about a selected file, as data: legs from the report why-path with edge basis and line, the reason in words, origin, importers, diagnostics, strongest path, notices, link; and the course line",
+  "web/src/explorer/inspect.test.ts": "Legs equal the report's why-path for every affected module in five samples; reasons, strongest path, importers, diagnostics, truncated graph, the GitHub link",
+  "web/src/explorer/Inspector.svelte": "The inspector panel (E02): the path, kind and hops, each leg with file:line and basis, the change, the reason, notices, Copy path and the GitHub link",
+  "web/src/explorer/inspector.test.ts": "The course line dims and restores marks and aggregates; the inspector lists legs, the reason, the strongest path, the truncated notice and the link",
+  "web/src/plot/course.ts": "Where the course line is drawn: legs with a hop badge at the middle and file:line beside it, and the set of files on the path",
+  "web/lab/InspectSheet.svelte": "Lab sheet: the plot and the inspector together on a real sample (?sample=), selection bound",
+  "web/samples/large-synthetic-150.json": "Explorer sample report.json (real CLI output, tools/samples.py) for a 150-module synthetic repository, hops 1 to 5 (handoff E11)",
+  "web/samples/conditional-imports.json": "Explorer sample report.json (real CLI output, tools/samples.py) for the conditional-imports fixture: TYPE_CHECKING and local imports, and a stronger longer path"
 }

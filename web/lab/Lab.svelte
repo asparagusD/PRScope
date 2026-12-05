@@ -7,6 +7,7 @@
   import MarkSheet from './MarkSheet.svelte';
   import MotionSheet from './MotionSheet.svelte';
   import OverlaySheet from './OverlaySheet.svelte';
+  import InspectSheet from './InspectSheet.svelte';
   import PlotSheet from './PlotSheet.svelte';
   import { PAGES, type LabPage } from './pages';
   import StateSheet from './StateSheet.svelte';
@@ -44,6 +45,7 @@
   {:else if page.id === 'dialog'}<OverlaySheet dialog />
   {:else if page.id === 'plot'}<PlotSheet sample="prscope-c8" />
   {:else if page.id === 'plot-large'}<PlotSheet sample="large-synthetic-2000" />
+  {:else if page.id === 'inspector'}<InspectSheet />
   {:else}<MotionSheet />
   {/if}
 {/snippet}

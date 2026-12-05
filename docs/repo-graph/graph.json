@@ -1073,6 +1073,11 @@
       "purpose": "ADR: fast-check 4.10.3 (MIT, with pure-rand 8.4.2) as an exact-pinned web dev dependency for property tests, run with fixed seeds beside explicit boundary examples"
     },
     {
+      "id": "docs/adr/ADR-0044-one-github-link-in-the-explorer.md",
+      "layer": "docs",
+      "purpose": "ADR: the explorer builds one link from report data, the inspector GitHub file link, from a re-validated slug, a 40-hex commit and an encoded path; amends THREAT_MODEL T13"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -4616,6 +4621,11 @@
       "purpose": "Lab sheet for the controls: buttons, segmented control, search field, checkbox, switch, filter chips and tabs in default, disabled and loading, live for mouse and keyboard"
     },
     {
+      "id": "web/lab/InspectSheet.svelte",
+      "layer": "web",
+      "purpose": "Lab sheet: the plot and the inspector together on a real sample (?sample=), selection bound"
+    },
+    {
       "id": "web/lab/Lab.svelte",
       "layer": "web",
       "purpose": "Soundings lab shell: page navigation, each page's sheet in Day and Night at 1x and 2x (bare frames) beside its handoff artboard, and the Demo data / Worst case toggle"
@@ -4700,6 +4710,11 @@
       "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the chain fixture (3 direct, 1 transitive)"
     },
     {
+      "id": "web/samples/conditional-imports.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the conditional-imports fixture: TYPE_CHECKING and local imports, and a stronger longer path"
+    },
+    {
       "id": "web/samples/cycle.json",
       "layer": "web",
       "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the cycle fixture"
@@ -4718,6 +4733,11 @@
       "id": "web/samples/hostile-paths.json",
       "layer": "web",
       "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the hostile-paths fixture (markup, quotes and @ in file names)"
+    },
+    {
+      "id": "web/samples/large-synthetic-150.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for a 150-module synthetic repository, hops 1 to 5 (handoff E11)"
     },
     {
       "id": "web/samples/large-synthetic-2000.json",
@@ -4837,6 +4857,11 @@
       "purpose": "Explorer root component, a stub until C10"
     },
     {
+      "id": "web/src/explorer/Inspector.svelte",
+      "layer": "web",
+      "purpose": "The inspector panel (E02): the path, kind and hops, each leg with file:line and basis, the change, the reason, notices, Copy path and the GitHub link"
+    },
+    {
       "id": "web/src/explorer/__snapshots__/layout.test.ts.snap",
       "layer": "web",
       "purpose": "Pinned plot positions (rings, sectors, marks, labels) for the chain and fan-in samples"
@@ -4907,6 +4932,42 @@
       "purpose": "The explorer view-model: modules by ring and sector, counts by basis, tests by relation; the only thing components read"
     },
     {
+      "id": "web/src/explorer/inspect.test.ts",
+      "layer": "web",
+      "purpose": "Legs equal the report's why-path for every affected module in five samples; reasons, strongest path, importers, diagnostics, truncated graph, the GitHub link",
+      "modules": [
+        ", () => {\n    expect(inspect(view, ",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/inspect.ts",
+      "layer": "web",
+      "purpose": "What the inspector says about a selected file, as data: legs from the report why-path with edge basis and line, the reason in words, origin, importers, diagnostics, strongest path, notices, link; and the course line",
+      "modules": [
+        " && old.kind !== ",
+        " | ",
+        ");\n    if (better) map.set(k, { basis, line: lines[0] ?? null, kind });\n  }\n  edgeCache.set(report, map);\n  return map;\n}\n\nfunction nearestModule(modules: readonly string[]): string | null {\n  const parts = (m: string) => m.split(",
+        ",\n  ambiguous: "
+      ]
+    },
+    {
+      "id": "web/src/explorer/inspector.test.ts",
+      "layer": "web",
+      "purpose": "The course line dims and restores marks and aggregates; the inspector lists legs, the reason, the strongest path, the truncated notice and the link",
+      "modules": [
+        "@testing-library/svelte",
+        "@testing-library/user-event",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
       "id": "web/src/explorer/layout.test.ts",
       "layer": "web",
       "purpose": "The plot layout on real samples: position snapshots for chain and fan-in, the 2,000-module synthetic and the 900-dependent hub",
@@ -4916,6 +4977,19 @@
         "node:url",
         "vitest"
       ]
+    },
+    {
+      "id": "web/src/explorer/link.test.ts",
+      "layer": "web",
+      "purpose": "githubFileUrl with hostile paths, bad slugs and commits (no link), and a SHA-256 commit",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/link.ts",
+      "layer": "web",
+      "purpose": "githubFileUrl: the one URL built from report data (ADR-0044); any doubt gives no link"
     },
     {
       "id": "web/src/explorer/main.ts",
@@ -5029,6 +5103,11 @@
       "id": "web/src/plot/anchors.ts",
       "layer": "web",
       "purpose": "Drawing anchors for the plot as data: double neatline, ring labels in the north gap, sector ticks and labels (dropped on collision), aggregate bars as linear counts, the not-analysed place, the centre caption"
+    },
+    {
+      "id": "web/src/plot/course.ts",
+      "layer": "web",
+      "purpose": "Where the course line is drawn: legs with a hop badge at the middle and file:line beside it, and the set of files on the path"
     },
     {
       "id": "web/src/plot/keyboard.test.ts",
@@ -5520,6 +5599,17 @@
       "id": "web/tests/hardcoded-values.test.ts",
       "layer": "web",
       "purpose": "Scans web/src, web/lab and web/site/src: no hex or rgb() colour, px radius or ms duration outside tokens.css, and no primitive --p-* token outside web/src/styles",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/tests/links.test.ts",
+      "layer": "web",
+      "purpose": "Boundary: web/src builds no link from report data except the inspector GitHub link (href, xlink:href, setAttribute, window.open, location, spreads)",
       "modules": [
         "node:fs",
         "node:path",
@@ -10904,8 +10994,43 @@
       "kind": "js"
     },
     {
+      "from": "web/lab/InspectSheet.svelte",
+      "to": "web/src/explorer/Inspector.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/InspectSheet.svelte",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/InspectSheet.svelte",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/InspectSheet.svelte",
+      "to": "web/src/explorer/inspect.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/InspectSheet.svelte",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/InspectSheet.svelte",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/lab/Lab.svelte",
       "to": "web/lab/ControlSheet.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
+      "to": "web/lab/InspectSheet.svelte",
       "kind": "js"
     },
     {
@@ -11255,6 +11380,11 @@
     },
     {
       "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-plot-selected-day-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
       "to": "design/screens/explorer-stress-150-day-1024.png",
       "kind": "js"
     },
@@ -11324,6 +11454,41 @@
       "kind": "js"
     },
     {
+      "from": "web/src/explorer/Inspector.svelte",
+      "to": "web/src/explorer/inspect.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Inspector.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Inspector.svelte",
+      "to": "web/src/ui/marks/BasisChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Inspector.svelte",
+      "to": "web/src/ui/marks/HopNumeral.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Inspector.svelte",
+      "to": "web/src/ui/marks/PathLabel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Inspector.svelte",
+      "to": "web/src/ui/position.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Inspector.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/explorer/data/check.ts",
       "to": "web/src/explorer/data/shape.ts",
       "kind": "js"
@@ -11374,6 +11539,91 @@
       "kind": "js"
     },
     {
+      "from": "web/src/explorer/inspect.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspect.test.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspect.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspect.test.ts",
+      "to": "web/src/explorer/inspect.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspect.test.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspect.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspect.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspect.ts",
+      "to": "web/src/explorer/link.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspect.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspect.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspector.test.ts",
+      "to": "web/src/explorer/Inspector.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspector.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspector.test.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspector.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspector.test.ts",
+      "to": "web/src/explorer/inspect.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspector.test.ts",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspector.test.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/explorer/layout.test.ts",
       "to": "web/src/explorer/data/read.ts",
       "kind": "js"
@@ -11391,6 +11641,11 @@
     {
       "from": "web/src/explorer/layout.test.ts",
       "to": "web/src/plot/names.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/link.test.ts",
+      "to": "web/src/explorer/link.ts",
       "kind": "js"
     },
     {
@@ -11530,6 +11785,11 @@
     },
     {
       "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/plot/course.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
       "to": "web/src/plot/keyboard.ts",
       "kind": "js"
     },
@@ -11586,6 +11846,11 @@
     {
       "from": "web/src/plot/anchors.ts",
       "to": "web/src/plot/trig.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/course.ts",
+      "to": "web/src/plot/layout.ts",
       "kind": "js"
     },
     {
