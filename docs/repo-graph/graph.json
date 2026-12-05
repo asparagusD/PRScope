@@ -4957,6 +4957,11 @@
       ]
     },
     {
+      "id": "web/scripts/jsdom.d.ts",
+      "layer": "web",
+      "purpose": "Declares the part of jsdom site-facts.mjs uses (the JSDOM constructor and its window), since jsdom ships no types; avoids adding @types/jsdom"
+    },
+    {
       "id": "web/scripts/report-types.mjs",
       "layer": "web",
       "purpose": "Generates web/src/explorer/data/report.gen.ts (Report types and SCHEMA as data) from report.schema.json; refuses unchecked keywords",
@@ -4983,7 +4988,13 @@
     {
       "id": "web/scripts/site-facts.mjs",
       "layer": "web",
-      "purpose": "Page-specific facts about the built site for check-site.mjs (the home page's text and numbers against its sample report, from C11.1b)"
+      "purpose": "Page facts for check-site.mjs, from the sample JSON itself: the home page's caption, changed files, counts by hop, legs with lines and limitation lines; every number in the prose is the report's; the plot classes the centre-only figure hides exist; no duplicate ids",
+      "modules": [
+        "jsdom",
+        "node:fs",
+        "node:path",
+        "node:url"
+      ]
     },
     {
       "id": "web/site/astro.config.mjs",
@@ -5001,6 +5012,19 @@
       "purpose": "The site's favicon: the PRScope mark in the Day and Night ink colours, switched by prefers-color-scheme"
     },
     {
+      "id": "web/site/src/components/CodeBlock.astro",
+      "layer": "web",
+      "purpose": "A workflow file on the site: name, the Copy island (copies the whole file), and its lines with real line numbers through CodeLine; scrolls sideways on its own"
+    },
+    {
+      "id": "web/site/src/components/CopyButton.svelte",
+      "layer": "web",
+      "purpose": "The Copy island (client:visible): writes the whole file to the clipboard, shows a check and a status line for the copy hold, or a failure line; hidden without JavaScript",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
       "id": "web/site/src/components/Footer.astro",
       "layer": "web",
       "purpose": "Site footer: what PRScope costs and does not collect, and links to the docs, the demo, the source and the security page"
@@ -5016,12 +5040,32 @@
       "purpose": "The PRScope mark (a course line in the double neatline, ink only) as an inline SVG for the site, the same geometry as the title block's"
     },
     {
+      "id": "web/site/src/components/PlotFigure.astro",
+      "layer": "web",
+      "purpose": "A plot of the home page sample rendered to SVG at build time by Plot.svelte (no JavaScript), at two sizes chosen by a container query, inert, with the plot's summary as its text alternative; show=centre hides all but the change"
+    },
+    {
       "id": "web/site/src/components/ThemeSwitch.svelte",
       "layer": "web",
       "purpose": "The site's Day/Night switch, the shell's only island (client:load): applies and remembers the choice through lib/theme.ts, follows the system while none is stored, hidden without JavaScript",
       "modules": [
         "svelte"
       ]
+    },
+    {
+      "id": "web/site/src/components/copy.test.ts",
+      "layer": "web",
+      "purpose": "Tests CopyButton: copies the whole file by keyboard (Enter and Space) and says so; a refused clipboard says to select the text",
+      "modules": [
+        "@testing-library/svelte",
+        "@testing-library/user-event",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/site/src/data/home.ts",
+      "layer": "web",
+      "purpose": "The home page's figures from one real report (web/samples/prscope-3541022.json) through the explorer's contract and view: counts, changed files, the selected module's legs, the limitations, and each plot state laid out at its two sizes"
     },
     {
       "id": "web/site/src/layouts/SiteLayout.astro",
@@ -5054,6 +5098,11 @@
       "purpose": "The site's theme choice: parse, apply and remember Day or Night in localStorage, and THEME_BOOT, the head script that applies it before first paint"
     },
     {
+      "id": "web/site/src/lib/words.ts",
+      "layer": "web",
+      "purpose": "Wording helpers for the site's copy: a hop distance as a word, counts by hop, a path split into directory and file name"
+    },
+    {
       "id": "web/site/src/motion/gsap-engine.test.ts",
       "layer": "web",
       "purpose": "Runs the sequencer contract on the GSAP engine under Vitest with the real motion tokens",
@@ -5077,7 +5126,7 @@
     {
       "id": "web/site/src/pages/index.astro",
       "layer": "web",
-      "purpose": "The site's home page (handoff S01)"
+      "purpose": "The site's home page (handoff S01): title block with the install snippet, the plot of a real report, three numbered steps in three plot states, the report's own limitations, both install sets and the security paragraph"
     },
     {
       "id": "web/site/src/styles/site.css",
@@ -6065,7 +6114,7 @@
     {
       "id": "web/tests/honest-words.test.ts",
       "layer": "web",
-      "purpose": "Tests: honest-impact 6 forbidden words absent from every string in web/src (sources whole, test files by quoted strings), with probes",
+      "purpose": "Tests: honest-impact 6 forbidden words absent from every string in web/src (sources whole, test files by quoted strings), with probes; also the site's sources under web/site/src, .astro included",
       "modules": [
         "node:fs",
         "node:path",
@@ -9602,6 +9651,11 @@
     },
     {
       "from": "tests/tools/test_repo_graph_web.py",
+      "to": "examples/simple/prscope.yml",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/tools/test_repo_graph_web.py",
       "to": "web/site/src/pages/index.astro",
       "kind": "path-ref"
     },
@@ -12071,6 +12125,21 @@
       "kind": "js"
     },
     {
+      "from": "web/site/src/components/CodeBlock.astro",
+      "to": "web/site/src/components/CopyButton.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/CodeBlock.astro",
+      "to": "web/src/ui/CodeLine.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/CopyButton.svelte",
+      "to": "web/src/ui/Icon.svelte",
+      "kind": "js"
+    },
+    {
       "from": "web/site/src/components/Footer.astro",
       "to": "web/site/src/components/Mark.astro",
       "kind": "js"
@@ -12101,6 +12170,16 @@
       "kind": "js"
     },
     {
+      "from": "web/site/src/components/PlotFigure.astro",
+      "to": "web/site/src/data/home.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/PlotFigure.astro",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
       "from": "web/site/src/components/ThemeSwitch.svelte",
       "to": "web/site/src/lib/theme.ts",
       "kind": "js"
@@ -12108,6 +12187,46 @@
     {
       "from": "web/site/src/components/ThemeSwitch.svelte",
       "to": "web/src/ui/SegmentedControl.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/copy.test.ts",
+      "to": "web/site/src/components/CopyButton.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/home.ts",
+      "to": "web/samples/prscope-3541022.json",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/home.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/home.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/home.ts",
+      "to": "web/src/explorer/inspect.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/home.ts",
+      "to": "web/src/explorer/words.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/home.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/home.ts",
+      "to": "web/src/plot/names.ts",
       "kind": "js"
     },
     {
@@ -12192,7 +12311,52 @@
     },
     {
       "from": "web/site/src/pages/index.astro",
+      "to": "examples/fork-safe/prscope-analyze.yml",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "examples/fork-safe/prscope-publish.yml",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "examples/simple/prscope.yml",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "web/site/src/components/CodeBlock.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "web/site/src/components/PlotFigure.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "web/site/src/data/home.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
       "to": "web/site/src/layouts/SiteLayout.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "web/site/src/lib/paths.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "web/site/src/lib/words.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "web/src/ui/CautionsBox.svelte",
       "kind": "js"
     },
     {

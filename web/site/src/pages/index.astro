@@ -1,41 +1,480 @@
 ---
-// The home page (S01). C11.1a: the shell only; C11.1b adds the plot, the three steps, the
-// limitations and install.
+// The home page (handoff S01). It explains PRScope the way PRScope explains a pull request:
+// one real report (data/home.ts), its plot in three states, its own limitations, then how to
+// install it. Every number comes from the sample report; scripts/site-facts.mjs checks that.
+// Islands: the shell's theme switch, and Copy on each snippet (client:visible). The plots
+// are rendered at build time and ship no JavaScript. No scroll effects here: the page is
+// complete as it stands (the scroll narrative is cut, PROGRESS "Cuts", C8 close).
+import analyzeFile from '../../../../examples/fork-safe/prscope-analyze.yml?raw';
+import publishFile from '../../../../examples/fork-safe/prscope-publish.yml?raw';
+import simpleFile from '../../../../examples/simple/prscope.yml?raw';
+import CautionsBox from '$web/ui/CautionsBox.svelte';
+import CodeBlock from '../components/CodeBlock.astro';
+import PlotFigure from '../components/PlotFigure.astro';
+import { home } from '../data/home';
 import SiteLayout from '../layouts/SiteLayout.astro';
+import { href, repositoryFile } from '../lib/paths';
+import { hopCounts, hopWord, splitPath } from '../lib/words';
+
+const { plots, changedPython, reached, legs, selected } = home;
+const plotProps = { changedCount: changedPython, notAnalysed: home.notAnalysed };
+/** The hero snippet: the analyze workflow from `jobs:` to its end. */
+const analyzeLines = analyzeFile.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n');
+const jobsLine = analyzeLines.findIndex((line) => line === 'jobs:') + 1;
+const selectedName = splitPath(selected.path);
 ---
 
 <SiteLayout
   title="See what a pull request reaches before you merge it"
-  description="PRScope reads the Python imports in a pull request and charts every module that statically imports the change. It reads code as text and never runs it."
+  description="PRScope reads the Python imports in a pull request and charts every module that statically imports the change: one hop away, two, three. It reads code as text and never runs it."
   current="home"
 >
-  <section class="hero">
-    <h1>See what a pull request reaches before you merge it.</h1>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="title-block">
+      <h1 id="hero-title">See what a pull request reaches before you merge it.</h1>
+      <p class="lede">
+        PRScope reads the Python imports in a pull request and charts every module that statically
+        imports the change: one hop away, two, three. It keeps one comment on the pull request up to
+        date. It reads code as text and never runs it.
+      </p>
+      <div class="snippet">
+        <CodeBlock name="prscope-analyze.yml" file={analyzeFile} from={jobsLine} key="hero" />
+        <p class="snippet-note">
+          The analysis half of the recommended set.{' '}
+          <a class="text-link" href="#install">
+            Install
+          </a>{' '}
+          has both files.
+        </p>
+      </div>
+      <p class="actions">
+        <a class="button-link primary" href={href('demo/')}>
+          Open the demo
+        </a>
+        <a class="button-link secondary" href={href('docs/')}>
+          Read the docs
+        </a>
+      </p>
+    </div>
+    <div class="hero-plot">
+      <PlotFigure
+        state={plots.hero}
+        {...plotProps}
+        caption={`The chart shows PRScope's own change ${home.base}..${home.head}: ${changedPython} Python files changed, ${reached} modules reached.`}
+      />
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="step-1">
+    <div class="step-text">
+      <p class="numeral" aria-hidden="true">
+        1
+      </p>
+      <h2 id="step-1">What changed</h2>
+      <p>
+        The changed Python files sit at the centre, filled magenta. Magenta marks this pull request
+        and nothing else.
+      </p>
+      <p>This change touches {changedPython} Python files:</p>
+      <ul class="changed-files">
+        {home.changedFiles.map((path) => {
+          const { dir, name } = splitPath(path);
+          return (
+            <li>
+              <span class="dir">{dir}</span>
+              <span class="file">{name}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+    <PlotFigure
+      state={plots.rings}
+      {...plotProps}
+      show="centre"
+      summary={`Only the change is drawn: ${changedPython} changed Python files at the centre. The rings are drawn in the next step.`}
+    />
+  </section>
+
+  <section class="step" aria-labelledby="step-2">
+    <div class="step-text">
+      <p class="numeral" aria-hidden="true">
+        2
+      </p>
+      <h2 id="step-2">What it might reach</h2>
+      <p>
+        Every module that imports a changed file sits on the first ring. Modules that import those
+        sit on the second, and so on. Each ring is a hop.
+      </p>
+      <p>
+        {reached} modules here: {hopCounts(home.byHop)}. Every one is named in the list view of the{' '}
+        <a class="text-link" href={href('demo/')}>
+          demo
+        </a>
+        .
+      </p>
+    </div>
+    <PlotFigure state={plots.rings} {...plotProps} />
+  </section>
+
+  <section class="step" aria-labelledby="step-3">
+    <div class="step-text">
+      <p class="numeral" aria-hidden="true">
+        3
+      </p>
+      <h2 id="step-3">Why look there</h2>
+      <p>
+        Select a module and its import path is drawn back to the change, one import per leg, each
+        with its file and line. A solid line is a confirmed import, a dashed line an import that
+        runs only under a condition, and a dotted line a link by file name that is not an import.
+      </p>
+      <p>
+        Here, <code>{selectedName.name}</code> is {hopWord(selected.hops)} hops from the change:
+      </p>
+      <ol class="legs">
+        {legs.map((leg) => (
+          <li>
+            <code>
+              {leg.importer}
+              {leg.line !== null && `:${leg.line}`}
+            </code>{' '}
+            imports <code>{leg.module ?? leg.imported}</code>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <PlotFigure state={plots.course} {...plotProps} />
+  </section>
+
+  <section class="limits" aria-label="What it cannot see">
+    <CautionsBox title="What it cannot see" level={2} items={[...home.limitations]} />
+    <p class="limits-note">
+      These are this report's own limits. Every report prints its own, in the comment and in the
+      explorer.
+    </p>
+  </section>
+
+  <section class="install" id="install" aria-labelledby="install-title">
+    <h2 id="install-title">Install</h2>
+    <p class="install-lede">
+      Copy one of the two sets into <code>.github/workflows/</code>. Both pin PRScope by full commit
+      SHA and ask for no secret.
+    </p>
+
+    <h3>Simple: one workflow</h3>
     <p>
-      PRScope reads the Python imports in a pull request and charts every module that statically
-      imports the change: one hop away, two, three. It keeps one comment on the pull request up to
-      date. It reads code as text and never runs it.
+      For repositories that never take pull requests from forks. One job reads the pull request and
+      holds a write token.
+    </p>
+    <CodeBlock name="prscope.yml" file={simpleFile} />
+    <p class="file-note">
+      Full file with its comments:{' '}
+      <a class="text-link" href={repositoryFile('examples/simple/prscope.yml')}>
+        examples/simple/prscope.yml
+      </a>
+    </p>
+
+    <h3>Fork-safe: two workflows (recommended)</h3>
+    <p>
+      The analysis runs with a read-only token. A second workflow, which never checks out
+      pull-request code, writes the comment.
+    </p>
+    <div class="pair">
+      <CodeBlock name="prscope-analyze.yml" file={analyzeFile} />
+      <CodeBlock name="prscope-publish.yml" file={publishFile} />
+    </div>
+    <p class="file-note">
+      Full files with their comments:{' '}
+      <a class="text-link" href={repositoryFile('examples/fork-safe/')}>
+        examples/fork-safe/
+      </a>
+    </p>
+
+    <h3>What it can touch</h3>
+    <p>
+      The analysis job reads the pull request with a read-only token and no secret. It parses Python
+      files as text and never installs, imports or runs them. In the fork-safe set the comment is
+      written by a second workflow that checks nothing out and renders only from the validated
+      report. The{' '}
+      <a class="text-link" href={href('docs/security/')}>
+        security page
+      </a>{' '}
+      has the whole model.
     </p>
   </section>
 </SiteLayout>
 
 <style>
+  /* ---- First screen: the title block and the plot ---- */
   .hero {
-    padding-block: var(--space-96);
+    display: grid;
+    /* minmax(0, …): a code line never widens the column past the page. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-48);
+    padding-block: var(--space-64);
+  }
+
+  /* From 1024 px the plot sits beside the text, so the first screen holds it: the narrow
+     drawing to 1279 px, the wide one from 1280 (PlotFigure picks the drawing that fits). */
+  @media (min-width: 1024px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) var(--plot-narrow);
+      align-items: start;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) var(--plot-wide);
+    }
+  }
+
+  /* The title block: the plot's double neatline carried to the page's own identity
+     (design-language "Title block"). */
+  .title-block {
+    padding: var(--space-32);
+    border: var(--border-strong) solid var(--border-strong-color);
+    outline: var(--border-neatline-inner) solid var(--border-strong-color);
+    outline-offset: calc(var(--space-8) * -1 + var(--border-neatline-inner));
   }
 
   h1 {
-    max-inline-size: 14ch;
     margin: 0 0 var(--space-24);
     font-size: var(--type-display-size);
     line-height: var(--type-display-line);
+    text-wrap: balance;
   }
 
-  p {
+  .lede {
     max-inline-size: var(--site-measure);
-    margin: 0;
+    margin: 0 0 var(--space-24);
     font-size: var(--type-read-size);
     line-height: var(--type-read-line);
     color: var(--text-secondary);
+  }
+
+  .snippet {
+    margin-block-end: var(--space-24);
+  }
+
+  .snippet-note,
+  .file-note,
+  .limits-note {
+    margin: var(--space-8) 0 0;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    color: var(--text-secondary);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+    margin: 0;
+  }
+
+  /* Links that look like the explorer's buttons (web/src/ui/Button.svelte): primary and
+     secondary, with hover, press and focus. A link has no disabled or loading state. */
+  .button-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--control-height-touch);
+    padding-inline: var(--space-16);
+    border: var(--border-hairline) solid var(--border-strong-color);
+    border-radius: var(--radius-control);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    transition:
+      background-color var(--duration-hover) var(--easing-hover),
+      color var(--duration-hover) var(--easing-hover),
+      transform var(--duration-press-release) var(--easing-press);
+  }
+
+  .button-link:active {
+    transform: scale(var(--press-scale));
+    transition-duration: var(--duration-press);
+  }
+
+  .primary {
+    background: var(--control-on-fill);
+    color: var(--control-on-text);
+  }
+
+  .secondary {
+    background: var(--control-fill);
+    color: var(--text);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .primary:hover {
+      background: var(--control-on-hover-fill);
+    }
+
+    .secondary:hover {
+      background: var(--control-hover-fill);
+    }
+  }
+
+  /* ---- The three steps ---- */
+  .step,
+  .limits,
+  .install {
+    margin-inline: calc(var(--site-sheet-pad) * -1);
+    padding: var(--space-64) var(--site-sheet-pad);
+    border-block-start: var(--border-hairline) solid var(--rule);
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-32);
+  }
+
+  @media (min-width: 1024px) {
+    .step {
+      grid-template-columns: minmax(0, 1fr) var(--plot-narrow);
+      gap: var(--space-48);
+      align-items: center;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .step {
+      grid-template-columns: minmax(0, 1fr) var(--plot-wide);
+      gap: var(--space-64);
+    }
+  }
+
+  .step-text {
+    max-inline-size: var(--site-measure);
+    font-size: var(--type-read-size);
+    line-height: var(--type-read-line);
+  }
+
+  .step-text p {
+    margin: 0 0 var(--space-16);
+    color: var(--text-secondary);
+  }
+
+  .numeral {
+    margin: 0 0 var(--space-8);
+    font-family: var(--font-soundings);
+    font-size: var(--type-display-size);
+    line-height: var(--type-display-line);
+    font-weight: var(--weight-soundings);
+    font-variant-numeric: var(--numeric-soundings);
+    color: var(--text);
+  }
+
+  h2 {
+    margin: 0 0 var(--space-16);
+    font-size: var(--type-h1-size);
+    line-height: var(--type-h1-line);
+  }
+
+  code {
+    font-size: var(--type-small-size);
+  }
+
+  .changed-files,
+  .legs {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-data);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  .changed-files {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-96) * 2.5)), 1fr));
+    gap: var(--space-4) var(--space-16);
+    list-style: none;
+  }
+
+  .changed-files li {
+    overflow-wrap: anywhere;
+  }
+
+  .dir {
+    color: var(--text-secondary);
+  }
+
+  /* A changed file's name: magenta marks this pull request (design-language). */
+  .file {
+    color: var(--pull-request);
+  }
+
+  .legs {
+    padding-inline-start: var(--space-24);
+    color: var(--text);
+  }
+
+  .legs li {
+    padding-block: var(--space-4);
+    overflow-wrap: anywhere;
+  }
+
+  .legs code {
+    font-size: inherit;
+  }
+
+  /* ---- Limits and install ---- */
+  .limits :global(.cautions) {
+    max-inline-size: calc(var(--space-96) * 7 + var(--space-48));
+  }
+
+  .install {
+    font-size: var(--type-read-size);
+    line-height: var(--type-read-line);
+  }
+
+  .install > p {
+    max-inline-size: var(--site-measure);
+    margin: 0 0 var(--space-16);
+    color: var(--text-secondary);
+  }
+
+  .install > .file-note {
+    margin-block: var(--space-8) 0;
+  }
+
+  /* Above the read size of the text under it, so the step down from h2 stays a step. */
+  .install h3 {
+    margin: var(--space-48) 0 var(--space-8);
+    font-size: var(--type-h2-size);
+    line-height: var(--type-h2-line);
+  }
+
+  .install :global(.code-block) {
+    max-inline-size: calc(var(--space-96) * 8);
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-16);
+  }
+
+  @media (max-width: 767px) {
+    .hero {
+      padding-block: var(--space-32);
+      gap: var(--space-32);
+    }
+
+    .title-block {
+      padding: var(--space-24) var(--space-16);
+    }
+
+    h1 {
+      font-size: var(--type-display-s-size);
+      line-height: var(--type-display-s-line);
+    }
+
+    .step,
+    .limits,
+    .install {
+      padding-block: var(--space-48);
+    }
   }
 </style>

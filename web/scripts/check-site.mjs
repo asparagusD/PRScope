@@ -91,7 +91,8 @@ function checkPage(rel, html) {
     ...[...html.matchAll(/\b(?:component-url|renderer-url)="([^"]*)"/g)].map((m) => m[1]),
   ].filter((url) => url !== undefined);
   for (const url of resources) {
-    if (url.startsWith('data:')) continue;
+    // data: URIs and in-page fragments (an SVG's fill="url(#pattern)") are not requests.
+    if (url.startsWith('data:') || url.startsWith('#')) continue;
     const file = fileOf(url);
     if (file === null) out.push(`a resource outside the site: ${url}`);
     else if (!existsSync(file)) out.push(`a missing resource: ${url}`);
@@ -126,7 +127,7 @@ for (const css of files(SITE).filter((f) => f.endsWith('.css'))) {
     if (/^(?:https?:)?\/\//.test(url)) problems.push(`${relative(SITE, css)}: outside url ${url}`);
   }
 }
-problems.push(...siteFacts());
+problems.push(...siteFacts(SITE));
 
 if (problems.length) {
   console.error(`check-site FAIL: ${problems.length} problem(s)`);

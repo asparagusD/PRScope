@@ -275,7 +275,12 @@ Time: planned 12 (3.0 in the close brief) / actual 4.7 (about 4 h 45 min). Measu
 
 ## C11 site
 Time: planned 6 / actual —
-- [ ] C11.1 shell + home
+- [x] C11.1 shell + home, in two commits: a, the shell (a114f00); b, the home page.
+  - **Shell (a):** one layout for every page: head theme script (a stored Day or Night applies before the body is parsed), skip link, pre-release notice, header with the theme switch as the only island (client:load), a native popover menu below 768 px, the ruled sheet, footer, 404. `site` https://asparagusd.github.io, `base` /PRScope; every link through `lib/paths.ts`.
+  - **Home (b):** every figure comes from `web/samples/prscope-3541022.json` (50edf97..3541022, the commit CD1.2 drew; 12 changed, 29/5/3 reached) through the explorer's own contract and view. Title block with the analyze snippet and Copy (client:visible), the plot rendered at build time with its course line, the three steps (only the change, the rings, the course line with its legs listed), the report's own limitations in the cautions box, both install sets read from `examples/` at build time, and the security paragraph. Plots are drawn at 600 and 358 px and a container query shows the one that fits; on the site they are inert (no dead tab stops).
+  - **Checks:** `check-site.mjs` in `npm run build` (the shell on every page, no outside or missing resource, gzip JavaScript per page: home 17.7 KB of 60, other pages 16.9 KB of 20) and `site-facts.mjs` (the home page against the sample JSON read on its own: caption, changed files, counts, legs with lines, limitation lines, every number in the prose; tamper probes fail); shots add the site at three widths, both themes and JavaScript off; the forbidden-words scan covers `web/site/src`.
+  - **Not as asked:** step 1 draws the real layout with everything but the change hidden, because a layout without the modules printed a false "1 hop 0". The JavaScript budget is measured in gzip bytes: the theme island alone is 41.6 KB raw. The scroll effects stay out (cut at C8's close).
+  - **Follow-ups:** a SECURITY.md (the footer links to the docs' security page, C11.2); the examples are pinned to the C8 pre-release (e72edc2), which the site now shows on its first screen: move them with the dogfood pin before release (C13).
 - [ ] C11.2 docs
 - [ ] C11.3 live demo
 - [ ] C11.4 build + deploy
@@ -381,6 +386,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **C11.1b over the ~200-line rule:** about 900 hand-written lines (home page 420, site facts 160, data module 110, copy button and test 170, code block and plot figure 140), plus the graph. The C11.1 brief fixed one commit per part.
 - **C11.1a over the ~200-line rule:** about 950 hand-written lines (header 190, site check 150, page frame CSS 130, shots 95, theme tests 90, footer 80, 404 70, layout 55, theme module and island 100), plus the generated sample report and the graph. The C11.1 brief fixed one commit per part.
 - **98d0f0b message:** "299 mutations of the worked-example golden" was not counted; the corpus is 276 keys, each dropped, duplicated under a new name and retyped, so 828 refused mutations (`pytest -k mutation`: 276 passed).
 - **C8.5b over the ~200-line rule:** about 600 hand-written lines (actions 190, workflow rules 140, actionlint tool 90, dev.py 40, tests 90, ADR-0031 45).

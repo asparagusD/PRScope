@@ -1,0 +1,92 @@
+---
+// A plot of the home page's sample, rendered to SVG at build time by the explorer's own
+// Plot.svelte: no client directive, so it ships no JavaScript and shows with JavaScript off.
+// It is drawn at two sizes and a container query shows the one that fits, because the plot is
+// never scaled (its text stays at 12 px). On the site the plot only shows: its stops are made
+// inert, so nothing offers a keyboard stop or a button that does nothing. The figure's text
+// alternative is the plot's own summary sentence; the caption says what the state shows.
+import Plot from '$web/plot/Plot.svelte';
+import type { PlotState } from '../data/home';
+
+interface Props {
+  state: PlotState;
+  changedCount: number;
+  notAnalysed: number;
+  /** Shown under the plot; optional. */
+  caption?: string;
+  /** "centre" draws the same, real layout with only the change visible: the rings, their
+   *  labels and every other module are hidden, never removed from the data, so the sheet
+   *  cannot print a false "1 hop 0". `summary` then says what is shown. */
+  show?: 'all' | 'centre';
+  /** The text alternative, when it differs from the plot's own summary. */
+  summary?: string;
+}
+const { state, changedCount, notAnalysed, caption, show = 'all', summary } = Astro.props;
+---
+
+<figure class:list={['plot-figure', { centre: show === 'centre' }]}>
+  {(['wide', 'narrow'] as const).map((size) => (
+    <div class:list={['drawing', size]} inert aria-hidden="true">
+      <Plot
+        layout={state[size].layout}
+        course={state[size].course}
+        selected={state[size].selected}
+        {changedCount}
+        {notAnalysed}
+      />
+    </div>
+  ))}
+  <figcaption>
+    <span class="visually-hidden">{summary ?? state.wide.summary}</span>
+    {caption && <span class="caption">{caption}</span>}
+  </figcaption>
+</figure>
+
+<style>
+  .plot-figure {
+    container-type: inline-size;
+    margin: 0;
+    inline-size: 100%;
+  }
+
+  .drawing {
+    margin-inline: auto;
+  }
+
+  .wide {
+    display: none;
+    max-inline-size: var(--plot-wide);
+  }
+
+  .narrow {
+    max-inline-size: var(--plot-narrow);
+  }
+
+  @container (min-width: 600px) {
+    .wide {
+      display: block;
+    }
+
+    .narrow {
+      display: none;
+    }
+  }
+
+  /* Only the change: hidden by Plot.svelte's own classes (tints, ticks, sector and
+     ring labels, aggregates, course lines, and every mark off ring 0; the neutral ring rules
+     stay, unlabelled). site-facts.mjs checks
+     these classes are still in the rendered plot. */
+  .centre :global(:is(.band, .tick, .sectors, .aggregates, .ring-labels)),
+  .centre :global(:is(.course-lines, .course-labels)),
+  .centre :global(.marks .mark:not([data-ring='0'])) {
+    visibility: hidden;
+  }
+
+  .caption {
+    display: block;
+    margin-block-start: var(--space-12);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    color: var(--text-secondary);
+  }
+</style>
