@@ -200,6 +200,7 @@ Time: planned 8 / actual —
     - 16: primitives named as in T01 (C9.6q).
     - 15: neutral state fills and a leading rule on selected rows, ADR-0042 (C9.6r).
     - 18, 22, 24 (lab part): a shortcuts dialog, TitleBlock `level`, banners at the main column's width, a scroll cue on the States table (C9.6s).
+    - 19: banners lead with "Note:" or "Warning:" (C9.6t).
   - The dev server sometimes served stale component modules after an edit. Every clip was retaken after a restart, and shots always build fresh.
   - **Follow-ups:**
     - C10: the neutral state fills beside the plot (finding 15, ADR-0042); the basis of a changed module in the data contract (finding 7).

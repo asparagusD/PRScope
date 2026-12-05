@@ -108,6 +108,9 @@ describe('Toast and Banner', () => {
     expect(info?.querySelector('[data-icon="info"]')).not.toBeNull();
     expect(warning).toHaveClass('warning');
     expect(warning?.querySelector('[data-icon="warning"]')).not.toBeNull();
+    // Not by icon alone (CRITIQUE-1 finding 19): each tone leads with its word.
+    expect(info).toHaveTextContent(/^Note: Made for head 3541022\.$/);
+    expect(warning).toHaveTextContent(/^Warning: src\/hub\.py could not be parsed\.$/);
   });
 });
 

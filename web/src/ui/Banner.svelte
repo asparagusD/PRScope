@@ -11,12 +11,15 @@
   }
 
   let { tone = 'info', children, action }: Props = $props();
+
+  // Words, not only the icon, tell the two apart (CRITIQUE-1 finding 19).
+  const LEAD = { info: 'Note', warning: 'Warning' } as const;
 </script>
 
 <!-- Claims only what the page itself knows (C01 note, CD1.4). Colour plays no part. -->
 <div class={['banner', tone]} role="status">
   <Icon name={tone} />
-  <span class="text">{@render children()}</span>
+  <span class="text"><strong class="lead">{LEAD[tone]}:</strong> {@render children()}</span>
   {#if action}<span class="action">{@render action()}</span>{/if}
 </div>
 
@@ -39,6 +42,10 @@
 
   .warning {
     border-block-end-width: var(--border-strong);
+  }
+
+  .lead {
+    font-weight: var(--weight-semibold);
   }
 
   .text {
