@@ -94,6 +94,15 @@ describe('the view of a report with a parse failure', () => {
   });
 });
 
+describe('the sector of a module under two roots', () => {
+  it('comes from the module name under the nearest root', () => {
+    // chain.json: roots src and ".", so src/users.py is both "users" and "src.users".
+    const { view } = viewOf('chain.json');
+    expect(view.sectors.map((s) => s.name)).toEqual(['']);
+    expect(view.byPath.get('src/users.py')?.packagePath).toEqual([]);
+  });
+});
+
 describe('the view of a report with nothing to plot', () => {
   it('has no rings and no sectors when no Python file changed', () => {
     const { view } = viewOf('no-python-change.json');

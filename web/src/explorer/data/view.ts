@@ -72,8 +72,15 @@ export interface View {
 
 const byCodePoint = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
+/** A file has one module name per source root that holds it ("src.users" and "users"); the
+ * name under the nearest root has the fewest parts. Ties go to code-point order. */
+function nearestModule(modules: readonly string[]): string | undefined {
+  const parts = (name: string) => name.split('.').length;
+  return [...modules].sort((a, b) => parts(a) - parts(b) || byCodePoint(a, b))[0];
+}
+
 function packageOf(node: GraphNode | undefined, path: string): readonly string[] {
-  const module = node?.modules[0];
+  const module = node ? nearestModule(node.modules) : undefined;
   if (module !== undefined) {
     const parts = module.split('.');
     return node?.is_init ? parts : parts.slice(0, -1);
