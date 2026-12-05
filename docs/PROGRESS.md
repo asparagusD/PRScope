@@ -309,7 +309,15 @@ Live: the push of 4c172bb ran pages.yml (run 47550200898, build and deploy both 
 ## C12 motion and craft
 Time: planned 10 / actual —
 Gate: G7
-- [ ] C12.1 motion plan
+- [x] C12.1 motion plan. `docs/design/MOTION_PLAN.md`: 14 rows that move, each with trigger, job, frequency, tool, tokens, interruption, reduced motion, how it is verified and the subchunk that builds it; a "will not animate" list. ADR-0048 (second opinion: agree with changes, most adopted):
+  - **Sounding:** it comes back. Each ring's marks, rule, label and count fade in together, in hop order. 480 ms for every report, played once, skipped by any input. This supersedes ADR-0036's first paint.
+  - **Keyboard:** only a pointer action animates. Pointer means a `pointerdown` before the `click`. This amends storyboards 2 and 4.
+  - **Explorer:** no GSAP. Measured on 2026-12-06: core with a timeline 91,674 B min, explorer JS 192,606 of 222,000 B.
+  - **Home narrative:** a GSAP timeline started by IntersectionObserver. Home JS is 23,949 of 60,000 B gzip; with ScrollTrigger it would be about 72.5 KB.
+  - **ScrollTrigger and Flip** load nowhere.
+  - **Cut storyboard rows:** tab underline, sort FLIP, filter fades and count swap.
+  - **Score:** the total shows from frame 0.
+  - **Over-budget order:** the C12 brief brings back the scroll narrative (cut at C8). If C12 runs more than 50 % over, the narrative is cut first, then the Stageshow demos.
 - [ ] C12.2 the sounding
 - [ ] C12.3 course line
 - [ ] C12.4 score + micro-interactions

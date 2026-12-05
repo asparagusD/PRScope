@@ -1,0 +1,90 @@
+# Motion plan (C12)
+
+What moves in C12, what never does, and which subchunk builds each. The rules are [MOTION.md](MOTION.md); the decisions are [ADR-0048](../adr/ADR-0048-c12-motion-plan.md). Sources: find-animation-opportunities swept `web/src` and `web/site/src` on 2026-12-06; the storyboards are design/HANDOFF_SUMMARY.md §5 (D02), as amended by ADR-0048.
+
+## Rules every row keeps
+- **Tokens only.** The values come from `web/src/styles/tokens.css`. New tokens are marked *new* and are added by the subchunk that uses them.
+- **Properties.** Only transform, opacity and stroke-dashoffset move. Colour may cross-fade on a state change.
+- **Who triggers it.** Only a pointer action animates.
+  - "Pointer" means a `pointerdown` on the same target before its `click`.
+  - A click without one gives the end state at once: Enter, Space, or a screen reader's synthetic click.
+  - Arrows, Escape and "/" never animate.
+  - Hover effects apply to fine pointers only.
+- **Interruption.** A new trigger takes over from the frame on screen. Any pointer, key or wheel input skips a signature moment to its end.
+- **Reduced motion.** It is a complete design. Each end state is also drawn without motion, so motion never carries information on its own.
+- **Real data only.**
+  - Order and counts come from the report.
+  - A count appears with the marks it counts, never over an empty band.
+  - No number counts up, rolls or is held back.
+  - A duration never grows with the size of the result, so it cannot read as work in progress.
+
+## Tools and their cost
+
+| Tool | Job | Where it loads | Cost (Vite 8.3.8, gsap 3.15.1, measured 2026-12-06) |
+|---|---|---|---|
+| CSS transitions, `@starting-style` | control states, native popover and dialog | everywhere | 0 |
+| Svelte `in:`/`out:` (`motion/transitions.ts`) | entering and leaving the DOM | explorer, site islands | in the 5,552 B motion module |
+| Sequencer + Web Animations engine | ordered moments in the explorer | explorer | in the motion module |
+| Sequencer + GSAP timeline engine (`gsap-engine.ts`) | the home page's narrative | home page only | core with a timeline 91,674 B min / 29,894 B gzip |
+| GSAP ScrollTrigger | none | **nowhere** | +56,303 B min / +18,700 B gzip |
+| GSAP Flip | none | **nowhere** | +30,908 B min / +9,267 B gzip |
+
+- **No GSAP in the explorer.** The explorer's JS is 192,606 of 222,000 B (ADR-0045 budget, `build:explorer` on 2026-12-06).
+  - GSAP core alone would take it to 284,280 B, 28 % over budget.
+  - ADR-0013 and ADR-0040 also keep GSAP's proprietary licence out of the MIT wheel.
+  - The cut is GSAP itself, not any motion: the Web Animations engine runs every explorer row.
+- **No ScrollTrigger on the home page.** The home page loads 23,949 of 60,000 B gzip of JavaScript (`build:site` on 2026-12-06).
+  - GSAP core takes it to about 54 KB; core with ScrollTrigger to about 72.5 KB, which is over budget.
+  - The narrative has no scrub and no pin, so an IntersectionObserver crossing at 40 % (storyboard 8) starts each step.
+- **No Flip.** No measured reorder passed the gate (sort and filter, below), so nothing loads it.
+
+## What moves
+
+Verify column:
+- **contract**: a sequence check in Chrome, both with and without reduced motion.
+- **frames**: deterministic frame captures (pinned animation time, C12.2 harness).
+- **trace**: a chrome-devtools trace with no task over 50 ms on `hub-900` and on the 2,000-module sample.
+- **css**: the stylesheet rules test.
+
+| # | Element | Trigger | Job | How often | Animate? | Tool | Tokens | Interruption | Reduced motion | Verify | Sub |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Plot first paint: the sounding | report opens, once per page load | order: marks appear ring by ring in hop order, the engine's own order. Within a ring they appear together; the report has no order inside a ring | once per report | yes (signature) | sequencer, WAAPI; one group per ring holds its marks, rule, label and count | *new* `sounding` 480 total, the same for every report, shared across rings; ring fade 120; ease-out | any input skips to the end; input is never blocked; not replayed on filter, theme or view switch | none: the plot is complete at once | contract, frames, trace | C12.2 |
+| 2 | Course line | pointer selection of a module | cause and connection | tens per session | yes (signature) | sequencer, WAAPI | `course-dim` 160 (ease), `course-leg` 90 a leg, `course-cap` 500, `course-detail` 120, `easing-course` | a new selection takes over from the frame shown; deselect `reverse(2)`, outermost leg first | legs at once, `reduced-fade` 100 | contract, frames, trace | C12.3 |
+| 3 | Inspector rows, selection ring | part of 2 | cause | as 2 | yes | same sequence | `course-detail` 120; the ring from `press-scale` | as 2 | `reduced-fade` 100 | as 2 | C12.3 |
+| 4 | Score assembly | first paint; score dialog opened by pointer | order: segments in order of contribution | once per report; occasional | yes, with the total, level cells and word shown from frame 0 | sequencer, WAAPI (scaleX from the segment's start) | `score-segment` 120, `score-stagger` 50; ease-out | input skips; closing the dialog destroys the sequence | final state | contract, frames | C12.4 |
+| 5 | Ring focus band | pointer on a ring label | connection | occasional | yes | CSS transition (opacity) | `ring-focus` 180, `ring-release` 120 | transitions retarget | instant | css, frames | C12.4 |
+| 6 | Inspector drawer (1024 and phone) | pointer selection | spatial: comes in from its edge | tens per session | yes | Svelte `rise` | `panel` 220, `easing-panel`; `exit` 140 | transitions retarget | `reduced-fade` | frames | C12.4 |
+| 7 | Press scale | pointer press on buttons, chips, segments, tabs, sort headers, rows | feedback | tens per session | yes (exists; audit) | CSS `:active` | `press` 120, `press-release` 160, `press-scale` 0.97 | CSS retargets | colour only | css | C12.4 |
+| 8 | Hover | fine pointer | feedback | tens per session | colour only (exists) | CSS | `hover` 150 | CSS | same | css | C12.7 |
+| 9 | Tooltip, popover, dialog, toast | open and close | spatial | occasional | yes (exists; audit) | CSS `@starting-style`, Svelte `rise` | `tooltip`, `popover`, `dialog`, `toast`, `exit` | CSS retargets; a neighbour tooltip shows at once | `reduced-fade` without scale | css, frames | C12.7 |
+| 10 | Copy confirmation | click on Copy (explorer, site) | feedback | occasional | yes | CSS opacity crossfade, no blur | `copy` 160, `copy-hold` 1600 | a second click restarts the hold | colour only | css | C12.4 |
+| 11 | Theme change | pointer on Day · Night | prevents a jarring change | rare | yes, where `document.startViewTransition` exists; never in the demo embed | view transition (opacity) | `theme` 160 | a second click ends the first | instant | frames | C12.4 |
+| 12 | Home: scroll narrative | a step crosses 40 % of the viewport | order, then cause | once per visit | yes; the first item cut if C12 runs over | sequencer, GSAP engine, IntersectionObserver; ring groups read from the report's layout data, not from the explorer's sounding code | `scroll-step` 280, in-out | reaching step n by a jump, an anchor or a restored scroll draws steps 1 to n−1 at their end state at once; scrolling up goes back at once | the static sections, also used without JS | contract, frames, trace | C12.5 |
+| 13 | Stageshow demos | the demo comes into view | explanation | once per visit | yes; plays once, with Replay and Pause; the second item cut if C12 runs over | Stageshow `Act`, a React island on `demo/tour/` | its own timing inside the island (ADR-0049, which records weight, licence and age before any code) | Pause; leaving the viewport pauses it | the final-frame poster and its text | frames, trace | C12.6 |
+| 14 | Spinner | loading | state | rare | yes (exists) | CSS, linear | `spinner` 720 | n/a | none | css | n/a |
+
+**Stageshow content:** each demo is labelled a demo. Its content comes from a real report of a generated fixture repository, the way the C11 samples are made (honest-impact 12). Nothing in it is invented.
+
+**Evidence before judging:**
+- C12.2 adds the frame harness and the C10 shots follow-up: a selection with its course line, ring focus, the Key, and the page states.
+- Shots run with reduced motion on, so the animated rows are judged from frames and traces, not from shots.
+
+## We will not animate
+
+| Element | Why not |
+|---|---|
+| Roving focus; arrow keys on the plot, list and tabs | keyboard, high frequency |
+| Enter or Space selection, ring focus by Enter, Escape, a screen reader's click | keyboard action (ADR-0048): the same end state, at once |
+| Tab underline and tab panel crossfade | navigation activated by arrows (APG); tens per session |
+| Plot · List switch | storyboard rule: a view switch is navigation |
+| Filter chips (marks fading, count swap) | the plot is laid out again, so marks would jump while others fade; counts are numbers as text |
+| Sort reorder (FLIP) | people are reading the table, and moving rows delay reading; windowed rows make the measurement partial |
+| Opening an aggregated sector | cut at C10 (PROGRESS Cuts) |
+| Search typing and its dimming | every keystroke |
+| Hover on nodes and rows beyond colour | tens per minute, on data being read |
+| List scrolling, window refill | high frequency, data |
+| Any number shown as text (score, counts, hops) | nothing counts up, rolls or is held back |
+| Findings "show all", test groups, banners, page states | reading content; nothing moves under the pointer |
+| Site hero, docs pages, docs navigation | reading; first screen |
+| The Markdown comment, print | static by nature |
+| README animation | cut at C7 |

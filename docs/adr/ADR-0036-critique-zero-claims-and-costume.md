@@ -1,6 +1,6 @@
 # ADR-0036 Critique 0: limits at every width, counts that match the drawing, no sonar costume
 
-Status: accepted · Date: 2026-12-04 · Chunk: CD1.4
+Status: accepted; the first-paint decision superseded by ADR-0048 · Date: 2026-12-04 · Chunk: CD1.4
 
 ## Context
 CD1.4 critiqued the Soundings canvas (CD1.2 and CD1.3) and had it reviewed by a second opinion ([CRITIQUE-0.md](../design/CRITIQUE-0.md)). Several findings change what the explorer claims (HC3) or reverse a CD1.3 motion decision.

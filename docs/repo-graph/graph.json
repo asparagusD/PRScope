@@ -1098,6 +1098,11 @@
       "purpose": "ADR: the comment footer names the analyze run's explorer artifact only with --run-id equal to the triggering run, on github.com, and when that attempt uploaded exactly one prscope-explorer-<attempt>; link from the slug and numeric id"
     },
     {
+      "id": "docs/adr/ADR-0048-c12-motion-plan.md",
+      "layer": "docs",
+      "purpose": "ADR: C12 motion plan; a fixed 480 ms ring-by-ring sounding at first paint (supersedes ADR-0036 on first paint), only pointer actions animate (amends storyboards 2 and 4), no GSAP in the explorer, the home narrative on a GSAP timeline started by IntersectionObserver, ScrollTrigger and Flip loaded nowhere, three storyboard rows cut"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -1156,6 +1161,11 @@
       "id": "docs/design/MOTION.md",
       "layer": "docs",
       "purpose": "The motion language in one page: purpose, duration and easing tokens, what moves and what never animates, enter and exit, interruption, reduced motion, which tool does which job and GSAP's measured cost"
+    },
+    {
+      "id": "docs/design/MOTION_PLAN.md",
+      "layer": "docs",
+      "purpose": "The C12 motion plan: every element that moves with its trigger, job, frequency, tool, tokens, interruption, reduced-motion version and subchunk; GSAP core and plugin costs and where each loads; the list of what is never animated and why"
     },
     {
       "id": "docs/design/REFERENCES.md",
