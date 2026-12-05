@@ -10,6 +10,9 @@
 #   (workflow path, base branch, conclusion, head commit, repository and branch, protected
 #   paths), renders the comment itself, and creates or edits the one PRScope comment, or
 #   posts a trusted notice, or nothing.
+# - The triggering run's id goes in as `--run-id`: when that attempt uploaded
+#   `prscope-explorer-<attempt>`, the comment's footer links to the run (ADR-0047), a URL
+#   built only from this repository's slug and the numeric id.
 # - The token is passed in the environment of that one step and sent only in an
 #   Authorization header to the GitHub API.
 name: PRScope publish
@@ -66,9 +69,10 @@ runs:
         BASE_BRANCHES: ${{ inputs.base-branches }}
         PROTECTED_PATHS: ${{ inputs.protected-paths }}
         COMMENT_AUTHOR: ${{ inputs.comment-author }}
+        RUN_ID: ${{ github.event.workflow_run.id }}
       run: |
         set -euo pipefail
-        args=(--analyze-path "$ANALYZE_PATH" --author "$COMMENT_AUTHOR")
+        args=(--analyze-path "$ANALYZE_PATH" --author "$COMMENT_AUTHOR" --run-id "$RUN_ID")
         read -r -a branches <<< "$BASE_BRANCHES"
         for branch in "${branches[@]}"; do args+=(--base-branch "$branch"); done
         read -r -a protected <<< "$PROTECTED_PATHS"

@@ -10,13 +10,13 @@ import json
 import zipfile
 from collections.abc import Iterator
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
 from prscope import cli
-from prscope.github.artifacts import ArtifactRefused, report_from_zip
-from prscope.github.client import Client
+from prscope.github.artifacts import ArtifactRefused, has_explorer, report_from_zip
+from prscope.github.client import Client, GitHubError
 from prscope.github.run import parse_event
 from prscope.model.policy import ExitCode, PublishPolicy
 from prscope.reporting.markdown import MARKER
@@ -346,3 +346,113 @@ def test_parse_event_refuses_missing_or_odd_fields() -> None:
     deleted["workflow_run"]["head_repository"] = None
     run = parse_event(json.dumps(deleted).encode())
     assert run is not None and run.head_repository is None
+
+
+def _explorer(server: FakeGitHub, attempt: int = 1) -> None:
+    server.artifacts.setdefault(RUN, []).append(
+        {"id": 8000 + attempt, "name": f"prscope-explorer-{attempt}", "expired": False}
+    )
+
+
+LINK = f"[workflow run {RUN}](https://github.com/{REPO}/actions/runs/{RUN})"
+
+
+def test_the_footer_names_the_runs_explorer_artifact(
+    api: tuple[FakeGitHub, FakeGitHub], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    server, storage = api
+    _artifact(server, storage, _valid_zip())
+    _explorer(server)
+    code, _ = _run(tmp_path, capsys, "--run-id", str(RUN))
+    body = server.bodies(PR)[0]
+    assert code == ExitCode.OK and LINK in body and "<code>prscope-explorer-1</code>" in body
+
+
+@pytest.mark.parametrize(
+    ("flag", "explorer_attempt"),
+    [((), 1), (("--run-id", str(RUN)), None), (("--run-id", str(RUN)), 2)],
+)
+def test_no_footer_link_without_the_flag_or_the_attempts_explorer(
+    api: tuple[FakeGitHub, FakeGitHub],
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    flag: tuple[str, ...],
+    explorer_attempt: int | None,
+) -> None:
+    server, storage = api
+    _artifact(server, storage, _valid_zip())
+    if explorer_attempt is not None:
+        _explorer(server, explorer_attempt)
+    code, _ = _run(tmp_path, capsys, *flag)
+    assert code == ExitCode.OK and "Interactive report" not in server.bodies(PR)[0]
+
+
+def test_no_footer_link_off_github_com(
+    api: tuple[FakeGitHub, FakeGitHub],
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    server, storage = api
+    monkeypatch.setenv("GITHUB_API_URL", "https://ghe.example.com/api/v3")
+    _artifact(server, storage, _valid_zip())
+    _explorer(server)
+    code, _ = _run(tmp_path, capsys, "--run-id", str(RUN))
+    assert code == ExitCode.OK and "Interactive report" not in server.bodies(PR)[0]
+
+
+def test_a_run_id_that_is_not_the_triggering_runs_is_refused(
+    api: tuple[FakeGitHub, FakeGitHub], capsys: pytest.CaptureFixture[str]
+) -> None:
+    server, _ = api
+    code = cli.main(["publish-run", "--analyze-path", ANALYZE, "--run-id", str(RUN + 1)])
+    assert code == ExitCode.USAGE and server.bodies(PR) == []
+    assert "not the triggering run's id" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("value", ["0", "-5", "12a", "1" * 16, "١"])
+def test_a_run_id_must_be_plain_digits(value: str, capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as raised:
+        cli.main(["publish-run", "--analyze-path", ANALYZE, "--run-id", value])
+    assert raised.value.code == ExitCode.USAGE
+    assert "expected a workflow run id" in capsys.readouterr().err
+
+
+class _Answer:
+    def __init__(self, value: object) -> None:
+        self.value = value
+
+    def json(self) -> object:
+        if isinstance(self.value, Exception):
+            raise self.value
+        return self.value
+
+
+class _Client:
+    def __init__(self, answer: object) -> None:
+        self.answer = answer
+
+    def request(self, method: str, path: str) -> _Answer:
+        if isinstance(self.answer, GitHubError):
+            raise self.answer
+        return _Answer(self.answer)
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        GitHubError(502, "Bad Gateway"),
+        ValueError("not JSON"),
+        {"artifacts": "nope"},
+        {"artifacts": [{"name": "prscope-explorer-1", "expired": True}]},
+        {"artifacts": [{"name": "prscope-explorer-1", "expired": False}] * 2},
+    ],
+)
+def test_an_odd_or_failed_listing_means_no_line_never_a_failed_comment(answer: object) -> None:
+    client = cast(Client, _Client(answer))
+    assert has_explorer(client, REPO, RUN, 1) is False
+
+
+def test_exactly_one_unexpired_explorer_means_a_line() -> None:
+    listing = {"artifacts": [{"name": "prscope-explorer-1", "expired": False}]}
+    assert has_explorer(cast(Client, _Client(listing)), REPO, RUN, 1) is True

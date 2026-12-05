@@ -14,6 +14,7 @@ from __future__ import annotations
 import io
 import zipfile
 import zlib
+from typing import Any
 from urllib.parse import quote
 
 from prscope.github.client import Client, GitHubError
@@ -32,19 +33,39 @@ def artifact_name(attempt: int) -> str:
     return f"prscope-report-{attempt}"
 
 
-def find(client: Client, repository: str, run_id: int, attempt: int) -> int:
-    """The id of the triggering attempt's report artifact; exactly one must exist."""
-    name = artifact_name(attempt)
+def explorer_name(attempt: int) -> str:
+    """The analyze action's explorer artifact for one run attempt (ADR-0047)."""
+    return f"prscope-explorer-{attempt}"
+
+
+def _matching(client: Client, repository: str, run_id: int, name: str) -> list[dict[str, Any]]:
+    """The run's unexpired artifacts with exactly this name."""
     path = f"/repos/{repository}/actions/runs/{run_id}/artifacts?name={quote(name)}&per_page=100"
     listing = client.request("GET", path).json()
     artifacts = listing.get("artifacts") if isinstance(listing, dict) else None
     if not isinstance(artifacts, list):
         raise ArtifactRefused("the artifact list is not a list")
-    matches = [
+    return [
         a
         for a in artifacts
         if isinstance(a, dict) and a.get("name") == name and a.get("expired") is False
     ]
+
+
+def has_explorer(client: Client, repository: str, run_id: int, attempt: int) -> bool:
+    """Whether the run attempt uploaded exactly one explorer artifact; only then may the
+    comment say an interactive report is attached (ADR-0047). Its content is never read.
+    The line is optional, so a failed or odd answer means no line, never a failed comment."""
+    try:
+        return len(_matching(client, repository, run_id, explorer_name(attempt))) == 1
+    except (ArtifactRefused, GitHubError, ValueError):
+        return False
+
+
+def find(client: Client, repository: str, run_id: int, attempt: int) -> int:
+    """The id of the triggering attempt's report artifact; exactly one must exist."""
+    name = artifact_name(attempt)
+    matches = _matching(client, repository, run_id, name)
     if len(matches) != 1 or type(matches[0].get("id")) is not int:
         raise ArtifactRefused(f"{len(matches)} artifacts named {name}")
     return int(matches[0]["id"])

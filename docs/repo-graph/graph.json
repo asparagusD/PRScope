@@ -285,12 +285,12 @@
     {
       "id": "actions/analyze/action.yml",
       "layer": "actions",
-      "purpose": "Composite action, unprivileged: checks out the PR as data only, installs PRScope from its own source with no pip, runs analyze with -I from RUNNER_TEMP, uploads prscope-report-<attempt> even on failure"
+      "purpose": "Composite action, unprivileged: checks out the PR as data only, installs PRScope from its own source with no pip, runs analyze with -I from RUNNER_TEMP, uploads prscope-report-<attempt> even on failure and, with the explorer input (default true), prscope-explorer-<attempt>"
     },
     {
       "id": "actions/publish/action.yml",
       "layer": "actions",
-      "purpose": "Composite action, privileged: no checkout, PRScope from its own source, runs publish-run (verify the workflow_run, then report, notice or nothing)"
+      "purpose": "Composite action, privileged: no checkout, PRScope from its own source, runs publish-run with the triggering run's id (verify the workflow_run, then report, notice or nothing; the footer names the run's explorer artifact when there is one)"
     },
     {
       "id": "design/HANDOFF_SUMMARY.md",
@@ -1088,6 +1088,11 @@
       "purpose": "ADR: the explorer's hash-only CSP written after the build, and a byte drift check of the packaged copy wherever verify runs (Linux build authoritative); supersedes ADR-0013's two-level check"
     },
     {
+      "id": "docs/adr/ADR-0047-explorer-link-in-the-comment.md",
+      "layer": "docs",
+      "purpose": "ADR: the comment footer names the analyze run's explorer artifact only with --run-id equal to the triggering run, on github.com, and when that attempt uploaded exactly one prscope-explorer-<attempt>; link from the slug and numeric id"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -1519,7 +1524,7 @@
     {
       "id": "src/prscope/cli.py",
       "layer": "cli",
-      "purpose": "Command-line entry point: analyze, changes, imports, graph and why subcommands, --version, one-line errors, exit codes 0/1/2 (SPEC 6, A17); hands PATH and SYSTEMROOT to the git runner (ADR-0018)",
+      "purpose": "Command-line entry point: analyze (--json, --markdown, --html), render, publish, publish-run (--run-id), gate and the debugging subcommands, --version, one-line errors, exit codes 0/1/2 (SPEC 6, A17); hands PATH and SYSTEMROOT to the git runner (ADR-0018)",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -1531,6 +1536,8 @@
         "prscope.git",
         "prscope.git.runner",
         "prscope.github",
+        "prscope.github.artifacts",
+        "prscope.github.artifacts.has_explorer",
         "prscope.github.client",
         "prscope.github.context",
         "prscope.github.context.event_path",
@@ -1555,6 +1562,7 @@
         "prscope.reporting.changes",
         "prscope.reporting.explain_risk",
         "prscope.reporting.graph",
+        "prscope.reporting.html",
         "prscope.reporting.imports",
         "prscope.reporting.markdown",
         "prscope.reporting.notices",
@@ -1671,13 +1679,14 @@
     {
       "id": "src/prscope/github/artifacts.py",
       "layer": "github",
-      "purpose": "Reads report.json from the triggering attempt's artifact: one match only, downloaded through the 302 without the token, zip entries and sizes capped, never extracted",
+      "purpose": "Reads report.json from the triggering attempt's artifact: one match only, downloaded through the 302 without the token, zip entries and sizes capped, never extracted; checks by name only that the attempt uploaded its explorer artifact (ADR-0047)",
       "modules": [
         "__future__",
         "__future__.annotations",
         "io",
         "prscope.github.client",
         "prscope.model.policy",
+        "typing",
         "urllib.parse",
         "urllib.parse.quote",
         "zipfile",
@@ -2118,6 +2127,17 @@
       ]
     },
     {
+      "id": "src/prscope/reporting/html.py",
+      "layer": "reporting",
+      "purpose": "The one-file HTML explorer page: reads the packaged template, writes the validated report.json into its one empty data block with <, >, &, U+2028 and U+2029 as backslash-u escapes, changes nothing else (ADR-0046, T12)",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "importlib.resources",
+        "importlib.resources.files"
+      ]
+    },
+    {
       "id": "src/prscope/reporting/imports.py",
       "layer": "reporting",
       "purpose": "Output of prscope imports: one file's records with basis and reasons, flags and diagnostics as escaped tab-separated lines or JSON",
@@ -2138,7 +2158,7 @@
     {
       "id": "src/prscope/reporting/markdown.py",
       "layer": "reporting",
-      "purpose": "Markdown comment (pre-C8.2): marker, honesty sentences, commit ids, changed Python files, potential change impact with the verbatim statement, factor table and floors, findings, affected modules with basis, related tests with the Related-means sentence and untested lists, limitations; every path escaped",
+      "purpose": "Markdown comment (pre-C8.2): marker, honesty sentences, commit ids, changed Python files, potential change impact with the verbatim statement, factor table and floors, findings, affected modules with basis, related tests with the Related-means sentence and untested lists, limitations; every path escaped; an optional footer line linking the analyze run that holds the explorer artifact, built from a checked slug and numeric ids (ADR-0047)",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -2159,7 +2179,8 @@
         "prscope.reporting.risk.floor_sentences",
         "prscope.reporting.risk.reason_sentence",
         "prscope.reporting.view",
-        "prscope.reporting.view.of_report"
+        "prscope.reporting.view.of_report",
+        "re"
       ]
     },
     {
@@ -2952,6 +2973,20 @@
       ]
     },
     {
+      "id": "tests/integration/test_wheel.py",
+      "layer": "tests",
+      "purpose": "Builds the wheel with uv and checks it carries the explorer template byte for byte",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "pathlib",
+        "pytest",
+        "shutil",
+        "subprocess",
+        "zipfile"
+      ]
+    },
+    {
       "id": "tests/integration/test_worked_example.py",
       "layer": "tests",
       "purpose": "Tests that DATA_MODEL 11's worked example equals the real report and stages up to the blast radius: changes, stats, affected records, the finding, graph edges with the ghost, test dependents and the merge-base parse count",
@@ -3100,6 +3135,7 @@
         "prscope",
         "prscope.cli",
         "prscope.github.artifacts",
+        "prscope.github.artifacts.has_explorer",
         "prscope.github.artifacts.report_from_zip",
         "prscope.github.client",
         "prscope.github.run",
@@ -3113,6 +3149,7 @@
         "publish.fake_github",
         "pytest",
         "typing",
+        "typing.cast",
         "zipfile"
       ]
     },
@@ -3312,6 +3349,8 @@
         "prscope",
         "prscope.cli",
         "prscope.model.policy",
+        "prscope.reporting",
+        "prscope.reporting.html",
         "prscope.reporting.summary",
         "pytest",
         "support.catalogue",
@@ -4100,6 +4139,20 @@
       ]
     },
     {
+      "id": "tests/unit/reporting/test_html.py",
+      "layer": "tests",
+      "purpose": "Embedding tests: hostile strings (</script>, <!--, quotes, U+2028/9) cannot end the block and round-trip exactly, the rest of the template is untouched, same report same bytes, malformed templates refused",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "json",
+        "prscope.reporting",
+        "prscope.reporting.html",
+        "pytest",
+        "re"
+      ]
+    },
+    {
       "id": "tests/unit/reporting/test_markdown.py",
       "layer": "tests",
       "purpose": "Comment tests: marker and verdict, every fixture renders with limitations under budget, hostile paths form no markup, zero and no-Python cases, collapse and budget trimming",
@@ -4109,6 +4162,7 @@
         "collections.abc",
         "dataclasses",
         "dataclasses.replace",
+        "json",
         "prscope.model.policy",
         "prscope.model.report",
         "prscope.pipeline",
@@ -4119,6 +4173,8 @@
         "prscope.reporting.escape.middle",
         "prscope.reporting.markdown",
         "prscope.reporting.risk",
+        "prscope.reporting.view",
+        "prscope.reporting.view.from_json",
         "pytest",
         "re",
         "support.catalogue",
@@ -4407,7 +4463,7 @@
     {
       "id": "tools/dev.py",
       "layer": "tools",
-      "purpose": "Standard-library task runner: graph, graph-query, graph-check, static-only, workflows, shots (node web/scripts/shots.mjs) and verify (ruff, format, mypy, pytest, static-only, graph-check, workflows, then the web workspace verify unless PRSCOPE_SKIP_WEB=1); goldens --update through uv run",
+      "purpose": "Standard-library task runner: graph, graph-query, graph-check, static-only, workflows, shots (node web/scripts/shots.mjs), explorer-browser (tools/explorer_pages.py, then web/scripts/explorer-browser.mjs) and verify (ruff, format, mypy, pytest, static-only, graph-check, workflows, then the web workspace verify and explorer-browser unless PRSCOPE_SKIP_WEB=1); goldens --update through uv run",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -4416,7 +4472,23 @@
         "shutil",
         "subprocess",
         "sys",
+        "tempfile",
         "workflow_rules"
+      ]
+    },
+    {
+      "id": "tools/explorer_pages.py",
+      "layer": "tools",
+      "purpose": "Writes explorer pages for the browser check through prscope.reporting.html: the hostile-paths sample with U+2028/U+2029 added, and the strings the page must show as text",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "json",
+        "pathlib",
+        "prscope.reporting",
+        "prscope.reporting.html",
+        "prscope.reporting.validate",
+        "sys"
       ]
     },
     {
@@ -6705,6 +6777,11 @@
     },
     {
       "from": "src/prscope/cli.py",
+      "to": "src/prscope/github/artifacts.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
       "to": "src/prscope/github/client.py",
       "kind": "python"
     },
@@ -6766,6 +6843,11 @@
     {
       "from": "src/prscope/cli.py",
       "to": "src/prscope/reporting/graph.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/cli.py",
+      "to": "src/prscope/reporting/html.py",
       "kind": "python"
     },
     {
@@ -7667,6 +7749,11 @@
       "from": "src/prscope/reporting/graph.py",
       "to": "src/prscope/reporting/text.py",
       "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/html.py",
+      "to": "src/prscope/reporting/assets/explorer.html",
+      "kind": "package-data"
     },
     {
       "from": "src/prscope/reporting/imports.py",
@@ -9335,6 +9422,11 @@
     },
     {
       "from": "tests/test_cli_render.py",
+      "to": "src/prscope/reporting/html.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/test_cli_render.py",
       "to": "src/prscope/reporting/summary.py",
       "kind": "python"
     },
@@ -10679,6 +10771,21 @@
       "kind": "path-ref"
     },
     {
+      "from": "tests/unit/reporting/test_html.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_html.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/unit/reporting/test_html.py",
+      "to": "src/prscope/reporting/html.py",
+      "kind": "python"
+    },
+    {
       "from": "tests/unit/reporting/test_markdown.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -10721,6 +10828,11 @@
     {
       "from": "tests/unit/reporting/test_markdown.py",
       "to": "src/prscope/reporting/risk.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/unit/reporting/test_markdown.py",
+      "to": "src/prscope/reporting/view.py",
       "kind": "python"
     },
     {
@@ -11177,6 +11289,26 @@
       "from": "tools/dev.py",
       "to": "tools/workflow_rules.py",
       "kind": "python-sibling"
+    },
+    {
+      "from": "tools/explorer_pages.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/explorer_pages.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/explorer_pages.py",
+      "to": "src/prscope/reporting/html.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/explorer_pages.py",
+      "to": "src/prscope/reporting/validate.py",
+      "kind": "python"
     },
     {
       "from": "tools/repo_graph/build.py",

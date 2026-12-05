@@ -10,6 +10,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import workflow_rules  # tools/, next to this file
@@ -110,7 +111,14 @@ def explorer_browser() -> int:
         print("explorer-browser FAIL: playwright-core is missing; run `npm ci --prefix web`")
         return 2
     script = str(ROOT / "web" / "scripts" / "explorer-browser.mjs")
-    return subprocess.call([node, script], cwd=ROOT / "web")
+    with tempfile.TemporaryDirectory(prefix="prscope-pages-") as scratch:
+        pages = [sys.executable, str(ROOT / "tools" / "explorer_pages.py"), scratch]
+        if subprocess.call(pages, cwd=ROOT) != 0:
+            print("explorer-browser FAIL: tools/explorer_pages.py failed")
+            return 1
+        expect = (Path(scratch) / "hostile.expect.json").read_text(encoding="utf-8")
+        page = str(Path(scratch) / "hostile.html")
+        return subprocess.call([node, script, "--page", page, "--expect", expect], cwd=ROOT / "web")
 
 
 def _verify_steps(uv: str) -> list[tuple[str, list[str]]]:

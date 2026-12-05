@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Callable
 from dataclasses import replace
@@ -13,7 +14,9 @@ from prscope.model.report import Report
 from prscope.pipeline import AnalyzeRequest, analyze
 from prscope.reporting import markdown
 from prscope.reporting.escape import code, middle
+from prscope.reporting.markdown import ExplorerLink
 from prscope.reporting.risk import SCORE_STATEMENT
+from prscope.reporting.view import from_json
 from support.catalogue import CATALOGUE
 from support.goldens import GOLDEN_DIR
 from support.repo_builder import BuiltRepo
@@ -120,3 +123,37 @@ def test_a_long_path_is_middle_truncated(repo: Callable[[str], BuiltRepo]) -> No
     text = markdown.render_report(_report(repo, "worked-example"), policy)
     shown = code(middle("src/payments.py", 12))
     assert shown == "<code>src/p…nts&#46;py</code>" and shown in text
+
+
+def test_the_explorer_link_is_the_last_footer_line_and_built_from_ids_only() -> None:
+    view = from_json(json.loads((GOLDEN_DIR / "worked-example" / "report.json").read_bytes()))
+    plain = markdown.render(view)
+    linked = markdown.render(view, explorer=ExplorerLink("octo/demo", 555, 2))
+    assert linked.startswith(plain.rstrip("\n"))
+    last = linked.rstrip("\n").splitlines()[-1]
+    assert last == (
+        "<sub>Interactive report: open [workflow run 555]"
+        "(https://github.com/octo/demo/actions/runs/555), then in its Artifacts section "
+        "download <code>prscope-explorer-2</code> (kept for up to 7 days), unzip it and "
+        "open explorer.html in a browser.</sub>"
+    )
+
+
+@pytest.mark.parametrize(
+    ("repository", "run_id", "attempt"),
+    [
+        ("octo/demo/x", 1, 1),
+        ("octo", 1, 1),
+        ("../demo", 1, 1),
+        ("octo/demo)](javascript:x", 1, 1),
+        ("octo/demo", 0, 1),
+        ("octo/demo", 10**15, 1),
+        ("octo/demo", 1, 0),
+        ("octo/demo", True, 1),
+    ],
+)
+def test_an_explorer_link_needs_a_slug_and_positive_ids(
+    repository: str, run_id: int, attempt: int
+) -> None:
+    with pytest.raises(ValueError):
+        ExplorerLink(repository, run_id, attempt)

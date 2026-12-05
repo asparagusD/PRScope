@@ -10,6 +10,9 @@
 # - Event values reach scripts through `env:` only.
 # - The report is uploaded as `prscope-report-<run attempt>` even when the analysis failed
 #   (A21); the step fails afterwards, so the run's conclusion says so.
+# - With `explorer` (the default), the one-file HTML explorer with the report embedded is
+#   uploaded as `prscope-explorer-<run attempt>` (ADR-0013, ADR-0046); its CSP lets it run
+#   only its own code and fetch nothing.
 # - Linux and macOS runners (bash and the venv's bin/ layout).
 name: PRScope analyze
 description: Static blast-radius report for a pull request. Reads; never runs pull-request code.
@@ -29,8 +32,8 @@ inputs:
     description: Python minor that runs PRScope; its grammar decides what parses (ADR-0001).
     default: "3.15"
   explorer:
-    description: Also build the HTML explorer (wired in C10; ignored until then).
-    default: "false"
+    description: Also write the one-file HTML explorer and upload it as prscope-explorer-<attempt>.
+    default: "true"
   upload:
     description: Upload report.json as the prscope-report-<attempt> artifact.
     default: "true"
@@ -85,15 +88,18 @@ runs:
         PR_NUMBER: ${{ inputs.pr-number }}
         REPOSITORY: ${{ github.repository }}
         REPO_DIR: ${{ github.workspace }}/.prscope/repo
+        EXPLORER: ${{ inputs.explorer }}
       run: |
         set -uo pipefail
         out="$RUNNER_TEMP/prscope-out"
         mkdir -p "$out"
+        html=()
+        if [ "$EXPLORER" = "true" ]; then html=(--html "$out/explorer.html"); fi
         status=0
         "$PRSCOPE_PYTHON" -I -m prscope analyze \
           --repo "$REPO_DIR" --base "$BASE_SHA" --head "$HEAD_SHA" \
           --repository "$REPOSITORY" --pr-number "$PR_NUMBER" \
-          --json "$out/report.json" --markdown "$out/comment.md" --summary || status=$?
+          --json "$out/report.json" --markdown "$out/comment.md" "${html[@]}" --summary || status=$?
         echo "report=$out/report.json" >> "$GITHUB_OUTPUT"
         echo "status=$status" >> "$GITHUB_OUTPUT"
 
@@ -103,6 +109,15 @@ runs:
       with:
         name: prscope-report-${{ github.run_attempt }}
         path: ${{ runner.temp }}/prscope-out/report.json
+        if-no-files-found: ignore
+        retention-days: 7
+
+    - name: Upload explorer.html
+      if: always() && inputs.upload == 'true' && inputs.explorer == 'true'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: prscope-explorer-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/prscope-out/explorer.html
         if-no-files-found: ignore
         retention-days: 7
 

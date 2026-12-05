@@ -11,6 +11,7 @@ import pytest
 
 from prscope import cli
 from prscope.model.policy import ExitCode
+from prscope.reporting import html
 from prscope.reporting.summary import WHERE_IS_THE_COMMENT
 from support.catalogue import CATALOGUE
 from support.repo_builder import BuiltRepo
@@ -165,3 +166,36 @@ def test_an_internal_error_still_writes_an_incomplete_report(
     assert comment.splitlines()[1].startswith("**Analysis did not complete** · head <code>")
     code = cli.main(["validate", str(tmp_path / "report.json")])
     assert code == ExitCode.OK
+
+
+def _embedded(page: bytes) -> object:
+    text = page.decode("utf-8")
+    start = text.index(html.DATA_OPEN) + len(html.DATA_OPEN)
+    return json.loads(text[start : text.index(html.DATA_CLOSE, start)])
+
+
+def test_html_from_analyze_and_render_is_the_same_page(
+    repo: Callable[[str], BuiltRepo], tmp_path: Path
+) -> None:
+    page = tmp_path / "a.html"
+    assert _analyze(repo("hostile-paths"), tmp_path, "--html", str(page)) == ExitCode.OK
+    report = json.loads((tmp_path / "report.json").read_bytes())
+    assert _embedded(page.read_bytes()) == report
+    again = tmp_path / "r.html"
+    source = str(tmp_path / "report.json")
+    assert cli.main(["render", "--from", source, "--html", str(again)]) == ExitCode.OK
+    assert again.read_bytes() == page.read_bytes()
+    assert cli.main(["render", "--from", source, "--html", str(again)]) == ExitCode.OK
+    assert again.read_bytes() == page.read_bytes()  # byte-identical for the same report
+
+
+def test_render_needs_an_output(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert cli.main(["render", "--from", str(tmp_path / "x.json")]) == ExitCode.USAGE
+    assert "give --markdown, --html or both" in capsys.readouterr().err
+
+
+def test_render_html_refuses_a_tampered_report(tmp_path: Path) -> None:
+    (tmp_path / "bad.json").write_text('{"schema_version": "0.1"}', encoding="utf-8")
+    page = tmp_path / "x.html"
+    code = cli.main(["render", "--from", str(tmp_path / "bad.json"), "--html", str(page)])
+    assert code == ExitCode.INVALID_REPORT and not page.exists()
