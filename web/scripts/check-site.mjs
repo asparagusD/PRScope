@@ -85,7 +85,8 @@ function scriptsOf(html) {
     if (seen.has(file) || !existsSync(file)) continue;
     seen.add(file);
     const code = readFileSync(file, 'utf8');
-    for (const m of code.matchAll(/(?:\bimport\s*\(?|\bfrom)\s*["']([^"']+\.js)["']/g)) {
+    // Quotes or backticks: Vite writes a dynamic import as import(`./chunk.js`) (C12.5).
+    for (const m of code.matchAll(/(?:\bimport\s*\(?|\bfrom)\s*["'`]([^"'`]+\.js)["'`]/g)) {
       const target = m[1] ?? '';
       queue.push(target.startsWith('/') ? (fileOf(target) ?? '') : join(file, '..', target));
     }

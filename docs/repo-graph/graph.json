@@ -1108,6 +1108,11 @@
       "purpose": "ADR: the demo pages' JavaScript cap follows the explorer's ADR-0045 budget (80,000 B gzip after the drawer's Svelte transitions became one Web Animation); the tour page is not a demo page and carries React only; over-budget pages are listed chunk by chunk"
     },
     {
+      "id": "docs/adr/ADR-0051-home-narrative-scrubbed-without-scrolltrigger.md",
+      "layer": "docs",
+      "purpose": "ADR: the home narrative is a GSAP core timeline scrubbed by scroll position and pinned by CSS sticky, without ScrollTrigger (budget, no pin spacer); supersedes ADR-0048's home-narrative line"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -5135,6 +5140,14 @@
       "purpose": "The PRScope mark (a course line in the double neatline, ink only) as an inline SVG for the site, the same geometry as the title block's"
     },
     {
+      "id": "web/site/src/components/Narrative.svelte",
+      "layer": "web",
+      "purpose": "The home narrative island (client:visible): an empty track beside the three steps; loads the narrative and GSAP only when the effect can run and cleans up on destroy",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
       "id": "web/site/src/components/PlotFigure.astro",
       "layer": "web",
       "purpose": "A plot of the home page sample rendered to SVG at build time by Plot.svelte (no JavaScript), at two sizes chosen by a container query, inert, with the plot's summary as its text alternative; show=centre hides all but the change"
@@ -5399,6 +5412,29 @@
       "modules": [
         "gsap"
       ]
+    },
+    {
+      "id": "web/site/src/motion/narrative.test.ts",
+      "layer": "web",
+      "purpose": "Narrative tests on the real home sample: progress and holds, state 0 hides exactly what static step 1 hides, 0/50/100 % states, rewind, leg order, copied ids, island clean-up",
+      "modules": [
+        "@testing-library/svelte",
+        "node:fs",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/site/src/motion/narrative.ts",
+      "layer": "web",
+      "purpose": "The home page's narrative: a stage copied from the static plots of steps 2 and 3, sticky beside the steps, and a GSAP timeline set from the scroll position (rings hop by hop, then the course line); the static steps return on any fallback",
+      "modules": [
+        "gsap"
+      ]
+    },
+    {
+      "id": "web/site/src/motion/scrub-media.ts",
+      "layer": "web",
+      "purpose": "The media query the home narrative needs (at least 1024 px wide, no reduced motion), kept apart so the island tests it before loading GSAP"
     },
     {
       "id": "web/site/src/pages/404.astro",
@@ -12615,6 +12651,16 @@
       "kind": "js"
     },
     {
+      "from": "web/site/src/components/Narrative.svelte",
+      "to": "web/site/src/motion/narrative.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/Narrative.svelte",
+      "to": "web/site/src/motion/scrub-media.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/site/src/components/PlotFigure.astro",
       "to": "web/site/src/data/home.ts",
       "kind": "js"
@@ -12965,6 +13011,51 @@
       "kind": "js"
     },
     {
+      "from": "web/site/src/motion/narrative.test.ts",
+      "to": "web/site/src/data/home.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/narrative.test.ts",
+      "to": "web/site/src/motion/narrative.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/narrative.test.ts",
+      "to": "web/site/src/motion/scrub-media.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/narrative.test.ts",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/narrative.test.ts",
+      "to": "web/tests/support/browser.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/narrative.test.ts",
+      "to": "web/tests/support/motion-tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/narrative.ts",
+      "to": "web/site/src/motion/gsap-engine.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/narrative.ts",
+      "to": "web/site/src/motion/scrub-media.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/narrative.ts",
+      "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/site/src/pages/404.astro",
       "to": "web/site/src/layouts/SiteLayout.astro",
       "kind": "js"
@@ -13092,6 +13183,11 @@
     {
       "from": "web/site/src/pages/index.astro",
       "to": "web/site/src/components/CodeBlock.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "web/site/src/components/Narrative.svelte",
       "kind": "js"
     },
     {

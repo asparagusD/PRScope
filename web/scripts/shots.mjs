@@ -2,7 +2,7 @@
 // and site screen, at 1440, 1024 and 390 px in Day and Night with reduced motion on, into
 // design/shots/ (git-ignored) with a contact sheet. Fails on any console error or warning, page
 // error, CSP violation, sideways scroll, or request outside the harness's own server.
-// Usage: node scripts/shots.mjs [--only <page>]
+// Usage: node scripts/shots.mjs [--only <page> | explorer | site | narrative | motion]
 import { spawnSync } from 'node:child_process';
 import {
   existsSync,
@@ -765,6 +765,307 @@ async function regionsAndKeys(page, label) {
   }
 }
 
+/** Pixels two PNGs of one size differ by (any channel by more than 24 of 255), read in Chrome.
+ * @param {Browser} browser @param {Buffer} a @param {Buffer} b */
+async function pixelDiff(browser, a, b) {
+  const page = await browser.newPage();
+  const result = await page.evaluate(
+    async ([x64, y64]) => {
+      const load = async (/** @type {string} */ b64) => {
+        const img = new Image();
+        img.src = `data:image/png;base64,${b64}`;
+        await img.decode();
+        return img;
+      };
+      const [x, y] = await Promise.all([load(x64 ?? ''), load(y64 ?? '')]);
+      if (x.width !== y.width || x.height !== y.height) return { total: 0, off: -1 };
+      const canvas = new OffscreenCanvas(x.width, x.height);
+      const g = /** @type {OffscreenCanvasRenderingContext2D} */ (canvas.getContext('2d'));
+      g.drawImage(x, 0, 0);
+      const p = g.getImageData(0, 0, x.width, x.height).data;
+      g.clearRect(0, 0, x.width, x.height);
+      g.drawImage(y, 0, 0);
+      const q = g.getImageData(0, 0, x.width, x.height).data;
+      let off = 0;
+      for (let i = 0; i < p.length; i += 4) {
+        if ([0, 1, 2].some((c) => Math.abs((p[i + c] ?? 0) - (q[i + c] ?? 0)) > 24)) off++;
+      }
+      return { total: p.length / 4, off };
+    },
+    [a.toString('base64'), b.toString('base64')],
+  );
+  await page.close();
+  return result;
+}
+
+/** Scrolls so step `i`'s shown plot is centred in the viewport (0, 50 and 100 % of the
+ *  narrative), waits for frames, and returns the plot's box in the viewport.
+ * @param {Page} page @param {number} i */
+async function centreStep(page, i) {
+  return page.evaluate(async (i) => {
+    const drawing = () =>
+      [...([...document.querySelectorAll('.step .plot-figure')][i]?.children ?? [])].find(
+        (d) => d.classList.contains('drawing') && d.getBoundingClientRect().height > 0,
+      );
+    const before = drawing()?.getBoundingClientRect();
+    if (!before) return null;
+    window.scrollTo(0, window.scrollY + before.top + before.height / 2 - window.innerHeight / 2);
+    for (let k = 0; k < 3; k++) await new Promise((r) => requestAnimationFrame(r));
+    const r = /** @type {Element} */ (drawing()).getBoundingClientRect();
+    return { x: r.left, y: r.top, width: r.width, height: r.height };
+  }, i);
+}
+
+/** The narrative's progress as the page reports it, and as its plots' centres give it now. */
+const NARRATIVE_STATE = () => {
+  const mid = (/** @type {Element} */ el) => {
+    const d = [...el.children].find(
+      (x) => x.classList.contains('drawing') && x.getBoundingClientRect().height > 0,
+    );
+    const r = d ? d.getBoundingClientRect() : { top: 0, height: 0 };
+    return r.top + r.height / 2;
+  };
+  const [a = 0, b = 0, c = 0] = [...document.querySelectorAll('.step .plot-figure')].map(mid);
+  const y = window.innerHeight / 2;
+  const expected =
+    y <= a ? 0 : y >= c ? 1 : y < b ? (0.5 * (y - a)) / (b - a) : 0.5 + (0.5 * (y - b)) / (c - b);
+  return {
+    scrubbing: document.querySelector('.narrative')?.classList.contains('scrubbing') ?? false,
+    reported: Number(document.querySelector('.narrative .track')?.getAttribute('data-progress')),
+    expected,
+    hidden: [...document.querySelectorAll('.step .drawing')].some(
+      (d) => getComputedStyle(d).opacity !== '1',
+    ),
+  };
+};
+
+const NARRATIVE_CHUNK = /\/narrative\.[\w-]+\.js$/;
+
+/**
+ * The home page's narrative (C12.5, ADR-0051). With motion, at 1440 (wide plot) and 1024
+ * (narrow): at 0, 50 and 100 % (each step's plot centred) the stage matches that step's static
+ * plot pixel for pixel; scrolling back rewinds to the same pixels; wheel scrolling fast and slow
+ * and a jump by anchor leave the stage at the progress its position gives; no layout shift and
+ * no long frame while scrolling. Then the fallbacks: reduced motion, JavaScript off, 390 px and
+ * a viewport too short for the plot stay static (the narrative never loads); crossing 1280 px and
+ * the height threshold mid-scroll keep the stage right, and nothing stays hidden.
+ * @param {Browser} browser
+ * @param {string} origin
+ * @returns {Promise<Shot[]>}
+ */
+async function narrativeChecks(browser, origin) {
+  /** @type {Shot[]} */
+  const shots = [];
+  mkdirSync(join(OUT, 'frames'), { recursive: true });
+  const home = `${origin}${SITE_BASE}/`;
+  /** @param {import('playwright-core').BrowserContextOptions} options */
+  const open = async (options) => {
+    const context = await browser.newContext({
+      deviceScaleFactor: 1,
+      serviceWorkers: 'block',
+      ...options,
+    });
+    const page = await context.newPage();
+    /** @type {string[]} */
+    const requested = [];
+    page.on('request', (r) => requested.push(r.url()));
+    return { context, page, requested };
+  };
+  /** @param {Page} page */
+  const settle = (page) =>
+    page.evaluate(
+      () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(0)))),
+    );
+  /** @param {Page} page @param {{ x: number, y: number, width: number, height: number }} clip */
+  const shoot = (page, clip) => page.screenshot({ clip, animations: 'disabled' });
+
+  for (const { width, height } of [
+    { width: 1440, height: 900 },
+    { width: 1024, height: 800 },
+  ]) {
+    const label = `narrative-${width}`;
+    const motion = await open({ viewport: { width, height }, reducedMotion: 'no-preference' });
+    const still = await open({ viewport: { width, height }, reducedMotion: 'reduce' });
+    watch(motion.page, origin, label);
+    watch(still.page, origin, `${label} (reduced)`);
+    await motion.page.addInitScript(() => {
+      const w = /** @type {Record<string, number>} */ (/** @type {unknown} */ (window));
+      w['__shift'] = 0;
+      w['__long'] = 0;
+      new PerformanceObserver((l) => {
+        for (const e of l.getEntries())
+          w['__shift'] = (w['__shift'] ?? 0) + Reflect.get(e, 'value');
+      }).observe({ type: 'layout-shift', buffered: true });
+      new PerformanceObserver((l) => {
+        for (const e of l.getEntries()) w['__long'] = Math.max(w['__long'] ?? 0, e.duration);
+      }).observe({ type: 'long-animation-frame' });
+    });
+    for (const p of [motion.page, still.page]) {
+      await p.goto(home);
+      await p.evaluate(() => document.fonts.ready);
+    }
+    // From here on: the hero's font swap on load is not the narrative's.
+    await motion.page.evaluate(() => {
+      Reflect.set(window, '__shift', 0);
+      Reflect.set(window, '__long', 0);
+    });
+    /** @type {Buffer[]} */
+    const frames = [];
+    for (const i of [0, 1, 2]) {
+      await centreStep(motion.page, i);
+      const box = await centreStep(motion.page, i);
+      const fixed = await centreStep(still.page, i);
+      const state = await motion.page.evaluate(NARRATIVE_STATE);
+      if (!box || !fixed || !state.scrubbing) {
+        problems.push(`${label}: the narrative did not run at step ${i + 1}`);
+        continue;
+      }
+      if (Math.abs(state.reported - i / 2) > 0.002) {
+        problems.push(`${label}: step ${i + 1} centred gives progress ${state.reported}`);
+      }
+      const shot = await shoot(motion.page, box);
+      const truth = await shoot(still.page, fixed);
+      frames.push(shot);
+      const name = `narrative-${width}-${i * 50}`;
+      writeFileSync(join(OUT, 'frames', `${name}.png`), shot);
+      shots.push({ name, file: `frames/${name}.png` });
+      const diff = await pixelDiff(browser, shot, truth);
+      if (diff.off !== 0) {
+        problems.push(
+          `${label}: at ${i * 50} % the stage differs from step ${i + 1}'s plot by ${diff.off} of ${diff.total} px`,
+        );
+      }
+      console.log(`shots: ${label}: ${i * 50} % against step ${i + 1}: ${diff.off} px differ`);
+    }
+    // Rewind: back to step 1 from step 3, the same pixels as on the way down.
+    const back = await centreStep(motion.page, 0);
+    if (back && frames[0]) {
+      const diff = await pixelDiff(browser, await shoot(motion.page, back), frames[0]);
+      if (diff.off !== 0) problems.push(`${label}: scrolling back left ${diff.off} px different`);
+    }
+    // Wheel scrolling, fast and slow, both ways: the stage follows the position, never time.
+    await motion.page.mouse.move(width / 2, height / 2);
+    for (const [delta, steps, pause] of [
+      [1200, 3, 0],
+      [-60, 40, 16],
+      [90, 30, 0],
+      [-2400, 2, 0],
+    ]) {
+      for (let k = 0; k < (steps ?? 0); k++) {
+        await motion.page.mouse.wheel(0, delta ?? 0);
+        if (pause) await motion.page.waitForTimeout(pause);
+      }
+      await settle(motion.page);
+      const s = await motion.page.evaluate(NARRATIVE_STATE);
+      if (s.scrubbing && Math.abs(s.reported - s.expected) > 0.002) {
+        problems.push(
+          `${label}: after wheel ${delta}x${steps} progress ${s.reported}, position gives ${s.expected.toFixed(3)}`,
+        );
+      }
+    }
+    const [shift, longest] = await motion.page.evaluate(() => [
+      Number(Reflect.get(window, '__shift')),
+      Number(Reflect.get(window, '__long')),
+    ]);
+    if (shift !== 0) problems.push(`${label}: layout shift ${shift} while scrolling the narrative`);
+    if ((longest ?? 0) > 50) {
+      problems.push(`${label}: a ${Math.round(longest ?? 0)} ms frame while scrolling`);
+    }
+    const below = (/** @type {Page} */ p) =>
+      p.evaluate(() => {
+        window.scrollTo(0, 0);
+        return document.querySelector('#install')?.getBoundingClientRect().top ?? 0;
+      });
+    if ((await below(motion.page)) !== (await below(still.page))) {
+      problems.push(`${label}: the page below the narrative moved`);
+    }
+    console.log(
+      `shots: ${label}: layout shift ${shift}, longest frame ${Math.round(longest ?? 0)} ms`,
+    );
+    // A jump by anchor lands at the progress its position gives.
+    for (const anchor of ['#step-3', '#step-2', '#install']) {
+      await motion.page.goto(`${home}${anchor}`);
+      await motion.page.waitForTimeout(400);
+      const s = await motion.page.evaluate(NARRATIVE_STATE);
+      if (s.scrubbing && Math.abs(s.reported - s.expected) > 0.002) {
+        problems.push(
+          `${label}: after ${anchor} progress ${s.reported}, position gives ${s.expected.toFixed(3)}`,
+        );
+      }
+    }
+    // Reduced motion: the static steps, and the narrative never loads.
+    const quiet = await still.page.evaluate(NARRATIVE_STATE);
+    if (quiet.scrubbing || quiet.hidden)
+      problems.push(`${label}: reduced motion is not the static page`);
+    if (still.requested.some((u) => NARRATIVE_CHUNK.test(u))) {
+      problems.push(`${label}: reduced motion loaded the narrative`);
+    }
+    await motion.context.close();
+    await still.context.close();
+  }
+
+  /** @type {[string, import('playwright-core').BrowserContextOptions][]} */
+  const fallbacks = [
+    ['JavaScript off', { viewport: { width: 1440, height: 900 }, javaScriptEnabled: false }],
+    ['390 px', { viewport: { width: 390, height: 844 } }],
+    ['a short viewport', { viewport: { width: 1440, height: 560 } }],
+  ];
+  for (const [what, options] of fallbacks) {
+    const { context, page, requested } = await open({ reducedMotion: 'no-preference', ...options });
+    watch(page, origin, `narrative (${what})`);
+    await page.goto(home);
+    await page.evaluate(() => document.querySelector('#step-2')?.scrollIntoView());
+    await page.waitForTimeout(300);
+    const s = await page.evaluate(NARRATIVE_STATE);
+    if (s.scrubbing || s.hidden) problems.push(`narrative (${what}): not the static page`);
+    if (requested.some((u) => NARRATIVE_CHUNK.test(u)) && what !== 'a short viewport') {
+      problems.push(`narrative (${what}): loaded the narrative`);
+    }
+    await context.close();
+  }
+
+  // Crossing 1280 px (the wide drawing to the narrow) and the height threshold mid-scroll.
+  const moving = await open({
+    viewport: { width: 1300, height: 900 },
+    reducedMotion: 'no-preference',
+  });
+  const fixed = await open({ viewport: { width: 1279, height: 900 }, reducedMotion: 'reduce' });
+  watch(moving.page, origin, 'narrative (resized)');
+  for (const p of [moving.page, fixed.page]) {
+    await p.goto(home);
+    await p.evaluate(() => document.fonts.ready);
+  }
+  await centreStep(moving.page, 1);
+  await moving.page.setViewportSize({ width: 1279, height: 900 });
+  await centreStep(moving.page, 1);
+  const box = await centreStep(moving.page, 1);
+  const truth = await centreStep(fixed.page, 1);
+  if (box && truth) {
+    const diff = await pixelDiff(
+      browser,
+      await shoot(moving.page, box),
+      await shoot(fixed.page, truth),
+    );
+    if (diff.off !== 0)
+      problems.push(`narrative (1300 to 1279 px): the stage differs by ${diff.off} px`);
+  }
+  await moving.page.setViewportSize({ width: 1279, height: 380 });
+  await moving.page.waitForTimeout(300);
+  const short = await moving.page.evaluate(NARRATIVE_STATE);
+  if (short.scrubbing || short.hidden)
+    problems.push('narrative (900 to 380 px tall): did not fall back');
+  await moving.page.setViewportSize({ width: 1279, height: 900 });
+  await moving.page.waitForTimeout(300);
+  await centreStep(moving.page, 2);
+  const tall = await moving.page.evaluate(NARRATIVE_STATE);
+  if (!tall.scrubbing || Math.abs(tall.reported - 1) > 0.002) {
+    problems.push('narrative (380 to 900 px tall): did not come back at the right progress');
+  }
+  await moving.context.close();
+  await fixed.context.close();
+  return shots;
+}
+
 /**
  * The site (C11): every page at each width in Day and Night from the production build, served
  * under its Pages base; then each page once at 1440 with JavaScript off, which must still show
@@ -785,6 +1086,7 @@ async function siteShots(browser) {
   /** @type {Shot[]} */
   const shots = [];
   try {
+    if (only === 'narrative') return await narrativeChecks(browser, origin);
     for (const theme of THEMES) {
       for (const width of WIDTHS) {
         const context = await browser.newContext({
@@ -802,6 +1104,7 @@ async function siteShots(browser) {
       }
     }
     await demoSmoke(browser, origin);
+    shots.push(...(await narrativeChecks(browser, origin)));
     const off = await browser.newContext({
       viewport: { width: 1440, height: 900 },
       javaScriptEnabled: false,
@@ -981,7 +1284,7 @@ async function main() {
     return names;
   })();
   const smoked = !only || only === 'explorer' ? await smoke(browser, origin, samples) : 0;
-  if (!only || only === 'site') shots.push(...(await siteShots(browser)));
+  if (!only || only === 'site' || only === 'narrative') shots.push(...(await siteShots(browser)));
 
   /** @type {Record<string, string | null>} */
   const contracts = {};
