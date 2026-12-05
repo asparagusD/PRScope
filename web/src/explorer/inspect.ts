@@ -115,9 +115,20 @@ function nearestModule(modules: readonly string[]): string | null {
   );
 }
 
-function legsOf(report: Report, why: readonly string[], hops: number): LegRow[] {
+const moduleCache = new WeakMap<Report, ReadonlyMap<string, string | null>>();
+
+function modulesOf(report: Report): ReadonlyMap<string, string | null> {
+  const cached = moduleCache.get(report);
+  if (cached) return cached;
+  const map = new Map(report.graph.nodes.map((n) => [n.path, nearestModule(n.modules)]));
+  moduleCache.set(report, map);
+  return map;
+}
+
+/** The legs of a why-path, from the module to the change; the List view's "via" reads them. */
+export function legsFor(report: Report, why: readonly string[], hops: number): LegRow[] {
   const edges = edgesOf(report);
-  const modules = new Map(report.graph.nodes.map((n) => [n.path, nearestModule(n.modules)]));
+  const modules = modulesOf(report);
   const cut = why.length < hops + 1 ? Math.floor(why.length / 2) : -1;
   const trueIndex = (i: number) => (cut >= 0 && i >= cut ? i + hops + 1 - why.length : i);
   return why.slice(0, -1).map((importer, i) => {
@@ -211,7 +222,7 @@ export function inspect(view: View, id: string): Inspection | null {
   const why = record?.why ?? test?.why ?? [];
   const hops = record?.hops ?? test?.hops ?? 0;
   const whyBasis = record?.why_basis ?? test?.basis ?? 'not-analysed';
-  const legs = legsOf(report, why, hops);
+  const legs = legsFor(report, why, hops);
   if (legs.some((l) => l.elided))
     notices.push(
       'The report keeps the first and last 16 files of a long path; the steps between are not listed.',

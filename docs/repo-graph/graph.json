@@ -4992,6 +4992,22 @@
       "purpose": "githubFileUrl: the one URL built from report data (ADR-0044); any doubt gives no link"
     },
     {
+      "id": "web/src/explorer/list.test.ts",
+      "layer": "web",
+      "purpose": "Tests: list counts after each filter equal a recomputation from the report; chip counts; sort orders; plot input never drops the change",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/list.ts",
+      "layer": "web",
+      "purpose": "The List view's data: rows per tab from report records, via and origin, filters by basis, tests and search, counts, deterministic sorting, the plot's filtered input"
+    },
+    {
       "id": "web/src/explorer/main.ts",
       "layer": "web",
       "purpose": "Explorer entry: mounts App.svelte with the shared base styles",
@@ -5023,6 +5039,23 @@
         "node:url",
         "vitest"
       ]
+    },
+    {
+      "id": "web/src/explorer/state.test.ts",
+      "layer": "web",
+      "purpose": "Tests: the fragment round-trips every state, is empty for defaults, has one field order and turns hostile or stale values into defaults",
+      "modules": [
+        "fast-check",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/state.ts",
+      "layer": "web",
+      "purpose": "The explorer's shareable state in the URL fragment: parse with every value checked against closed sets or the report, write only non-defaults in a fixed order"
     },
     {
       "id": "web/src/motion/README.md",
@@ -11649,6 +11682,56 @@
       "kind": "js"
     },
     {
+      "from": "web/src/explorer/list.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/list.test.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/list.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/list.test.ts",
+      "to": "web/src/explorer/list.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/list.test.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/list.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/list.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/list.ts",
+      "to": "web/src/explorer/inspect.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/list.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/list.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/explorer/main.ts",
       "to": "web/src/explorer/App.svelte",
       "kind": "js"
@@ -11701,6 +11784,46 @@
     {
       "from": "web/src/explorer/plot.test.ts",
       "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/state.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/state.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/state.test.ts",
+      "to": "web/src/explorer/list.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/state.test.ts",
+      "to": "web/src/explorer/state.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/state.test.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/state.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/state.ts",
+      "to": "web/src/explorer/list.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/state.ts",
+      "to": "web/src/ui/marks/basis.ts",
       "kind": "js"
     },
     {
