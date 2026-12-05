@@ -78,6 +78,7 @@ def workflows() -> int:
 
 
 GOLDENS_ABOUT = "rewrite golden files deliberately: goldens --update <case>... (via uv run)"
+SAMPLES_ABOUT = "real reports for the explorer into web/samples/: samples [<name>...] (via uv run)"
 SHOTS_ABOUT = "lab screenshots at 1440/1024/390, Day and Night, into design/shots/ (Chrome)"
 
 
@@ -155,7 +156,7 @@ def verify() -> int:
 
 
 def main(argv: list[str]) -> int:
-    known = (*TASKS, "verify", "goldens", "workflows", "shots")
+    known = (*TASKS, "verify", "goldens", "samples", "workflows", "shots")
     if not argv or argv[0] in ("-h", "--help", "help") or argv[0] not in known:
         print((__doc__ or "").strip())
         print("\nTasks:")
@@ -163,6 +164,7 @@ def main(argv: list[str]) -> int:
             print(f"  {name:<12} {about}")
         print(f"  {'verify':<12} {VERIFY_ABOUT}")
         print(f"  {'goldens':<12} {GOLDENS_ABOUT}")
+        print(f"  {'samples':<12} {SAMPLES_ABOUT}")
         print(f"  {'workflows':<12} {WORKFLOWS_ABOUT}")
         print(f"  {'shots':<12} {SHOTS_ABOUT}")
         return 0 if argv and argv[0] in ("-h", "--help", "help") else 2
@@ -172,12 +174,12 @@ def main(argv: list[str]) -> int:
         return workflows()
     if argv[0] == "shots":
         return shots(argv[1:])
-    if argv[0] == "goldens":
+    if argv[0] in ("goldens", "samples"):
         uv = shutil.which("uv")
         if uv is None:
-            print("goldens FAIL: `uv` is not on PATH")
+            print(f"{argv[0]} FAIL: `uv` is not on PATH")
             return 2
-        script = str(ROOT / "tools" / "goldens.py")
+        script = str(ROOT / "tools" / f"{argv[0]}.py")
         return subprocess.call([uv, "run", "--locked", "python", script, *argv[1:]], cwd=ROOT)
     script, _ = TASKS[argv[0]]
     return subprocess.call([sys.executable, str(ROOT / script), *argv[1:]], cwd=ROOT)

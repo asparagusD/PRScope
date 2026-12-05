@@ -211,7 +211,8 @@ Time: planned 8 (2.5 in the close brief) / actual 7.3 (about 7 h 20 min, a lower
 
 ## C10 explorer
 Time: planned 12 / actual —
-- [ ] C10.1 data contract
+- [x] C10.1 data contract. `web/src/explorer/data/`: `report.gen.ts` (readonly `Report` types and `SCHEMA` as data) is generated from `report.schema.json` by `web/scripts/report-types.mjs` (own script, no dependency, ADR-0011's "tool chosen in C10.1"); it refuses any keyword `check.ts` does not implement, and `contract.test.ts` fails on drift. `readEmbeddedReport()` reads `<script type="application/json" id="prscope-report">` as text, parses, checks (types, required and unknown fields, enums, code-point caps, patterns, ranges, plus edge endpoints from SCHEMA_GAPS) and returns a `Report` or a `missing` / `damaged` (pointer and reason, 80 code points) / `newer-version` problem; a newer report is never read in part. `view.ts` is the only thing components read: rings by hops (ring 0 the changed Python files), sectors by top-level package, counts by basis, tests by relation. C9.6 finding 7 settled: a changed module has no basis (it is the origin), only its analysis status. `python tools/dev.py samples` writes 11 real reports to `web/samples/` (9 catalogue fixtures including a 2,000-module synthetic, and this repository's C7 and C8 merges), normalised like the goldens; `tests/tools/test_samples.py` regenerates one byte for byte.
+  - **Not covered by the TS check** (the Python validator has them): list orders and the other SCHEMA_GAPS rules; `1.0` versus `1` (JSON.parse cannot tell them apart).
 - [ ] C10.2 plot layout
 - [ ] C10.3 plot rendering
 - [ ] C10.4 inspector

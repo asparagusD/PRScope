@@ -1,0 +1,514 @@
+{
+  "affected": [
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 2,
+      "origins": [
+        "src/auth.py",
+        "src/notifications.py"
+      ],
+      "package_init_only": false,
+      "path": "src/admin.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/admin.py",
+        "src/auth.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 1,
+      "origins": [
+        "src/auth.py"
+      ],
+      "package_init_only": false,
+      "path": "src/payments.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/payments.py",
+        "src/auth.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 1,
+      "origins": [
+        "src/auth.py"
+      ],
+      "package_init_only": false,
+      "path": "src/users.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/users.py",
+        "src/auth.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 2,
+      "limiting_edge": null,
+      "origin_count": 1,
+      "origins": [
+        "src/auth.py"
+      ],
+      "package_init_only": false,
+      "path": "src/main.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/main.py",
+        "src/users.py",
+        "src/auth.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    }
+  ],
+  "ambiguous_name_matches": [],
+  "changed": [
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 4,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "src/auth.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "deleted",
+      "lines_added": 0,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "src/notifications.py",
+      "role": "source"
+    }
+  ],
+  "changed_dependencies": [],
+  "config": {
+    "changed_in_pr": false,
+    "changed_keys": [],
+    "projects": [],
+    "roots": [
+      "src",
+      "."
+    ],
+    "source": "merge-base:pyproject.toml"
+  },
+  "conftest_scopes": [],
+  "diagnostics": [],
+  "findings": [
+    {
+      "code": "import-no-longer-resolves",
+      "evidence": [
+        [
+          "line",
+          "2"
+        ],
+        [
+          "module",
+          "notifications"
+        ],
+        [
+          "target",
+          "src/notifications.py"
+        ]
+      ],
+      "severity": "notice",
+      "subject": "src/admin.py"
+    }
+  ],
+  "graph": {
+    "edges": [
+      [
+        0,
+        1,
+        "import",
+        "confirmed",
+        [],
+        [
+          1
+        ],
+        1
+      ],
+      [
+        0,
+        3,
+        "import",
+        "confirmed",
+        [],
+        [
+          2
+        ],
+        1
+      ],
+      [
+        2,
+        5,
+        "import",
+        "confirmed",
+        [],
+        [
+          1
+        ],
+        1
+      ],
+      [
+        4,
+        1,
+        "import",
+        "confirmed",
+        [],
+        [
+          1
+        ],
+        1
+      ],
+      [
+        5,
+        1,
+        "import",
+        "confirmed",
+        [],
+        [
+          1
+        ],
+        1
+      ]
+    ],
+    "nodes": [
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "admin",
+          "src.admin"
+        ],
+        "path": "src/admin.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "auth",
+          "src.auth"
+        ],
+        "path": "src/auth.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "main",
+          "src.main"
+        ],
+        "path": "src/main.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "notifications",
+          "src.notifications"
+        ],
+        "path": "src/notifications.py",
+        "role": "source",
+        "status": "ghost"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "payments",
+          "src.payments"
+        ],
+        "path": "src/payments.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "src.users",
+          "users"
+        ],
+        "path": "src/users.py",
+        "role": "source",
+        "status": "parsed"
+      }
+    ],
+    "truncated": false
+  },
+  "limitations": [
+    {
+      "code": "dynamic-not-traced",
+      "count": 1
+    },
+    {
+      "code": "merge-base-only",
+      "count": 0
+    },
+    {
+      "code": "python-version",
+      "count": 1
+    },
+    {
+      "code": "static-only",
+      "count": 1
+    },
+    {
+      "code": "unsupported-imports",
+      "count": 1
+    }
+  ],
+  "no_importing_test": [],
+  "no_related_test": [
+    "src/admin.py",
+    "src/main.py"
+  ],
+  "pull_request": {
+    "base": "57e437469eafac1ad71a599725750ab699cd1871",
+    "behind_base": 0,
+    "head": "ca32d66975aba61bb746266bb0fc5529c33ad999",
+    "merge_base": "57e437469eafac1ad71a599725750ab699cd1871",
+    "number": null,
+    "repository": null
+  },
+  "risk": {
+    "factors": [
+      {
+        "detail": {
+          "conditional": "0",
+          "direct": "3",
+          "package_init_only": "0",
+          "type_checking_only": "0"
+        },
+        "id": "direct_reach",
+        "normalised": 333,
+        "points": 8,
+        "raw": 3,
+        "reason": "direct-reach",
+        "saturation": 32,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 25
+      },
+      {
+        "detail": {
+          "affected": "4",
+          "denominator": "40",
+          "package_init_only": "0",
+          "population": "6",
+          "through_package_init": "0",
+          "type_checking_only": "0"
+        },
+        "id": "transitive_reach",
+        "normalised": 400,
+        "points": 8,
+        "raw": 4,
+        "reason": "transitive-reach",
+        "saturation": 10,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 20
+      },
+      {
+        "detail": {
+          "also_changed": "0",
+          "below": "5",
+          "fan_in": "3",
+          "others": "5",
+          "population": "6"
+        },
+        "id": "hub_position",
+        "normalised": 1000,
+        "points": 15,
+        "raw": 5,
+        "reason": "hub-position",
+        "saturation": 5,
+        "subject_count": 1,
+        "subjects": [
+          "src/auth.py"
+        ],
+        "weight": 15
+      },
+      {
+        "detail": {
+          "changed": "2",
+          "deleted": "1",
+          "renamed": "0"
+        },
+        "id": "change_breadth",
+        "normalised": 400,
+        "points": 4,
+        "raw": 2,
+        "reason": "change-breadth",
+        "saturation": 16,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 10
+      },
+      {
+        "detail": {
+          "live": "1",
+          "untested": "0"
+        },
+        "id": "test_gap",
+        "normalised": 0,
+        "points": 0,
+        "raw": 0,
+        "reason": "test-gap",
+        "saturation": 3,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 15
+      },
+      {
+        "detail": {
+          "import_no_longer_resolves": "8"
+        },
+        "id": "structural_flags",
+        "normalised": 533,
+        "points": 8,
+        "raw": 8,
+        "reason": "structural-flags",
+        "saturation": 15,
+        "subject_count": 1,
+        "subjects": [
+          "import_no_longer_resolves"
+        ],
+        "weight": 15
+      }
+    ],
+    "floors": [
+      {
+        "applied": false,
+        "id": "analysis-truncated",
+        "minimum": 30,
+        "minimum_level": "medium"
+      },
+      {
+        "applied": true,
+        "id": "import-no-longer-resolves",
+        "minimum": 30,
+        "minimum_level": "medium"
+      }
+    ],
+    "level": "medium",
+    "lower_bound": false,
+    "note": null,
+    "pre_floor": 43,
+    "score": 43
+  },
+  "schema_version": "1.1",
+  "stats": {
+    "changed_other": 0,
+    "changed_python": 2,
+    "cycles": 0,
+    "diagnostics_by_code": {},
+    "direct": 3,
+    "edges": 8,
+    "edges_by_basis": {
+      "conditional": 0,
+      "confirmed": 8
+    },
+    "modules": 8,
+    "no_importing_test": 0,
+    "no_related_test": 2,
+    "not_analysed": 0,
+    "package_init_only": 0,
+    "parsed": 8,
+    "python_files": 8,
+    "python_source_changed": true,
+    "related_tests": 3,
+    "transitive": 1,
+    "unresolved_imports": 0
+  },
+  "status": "complete",
+  "tests": [
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/test_auth.py",
+      "relation": "imports-changed",
+      "subject": "src/auth.py",
+      "via": null,
+      "why": [
+        "tests/test_auth.py",
+        "src/auth.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 2,
+      "path": "tests/test_payments.py",
+      "relation": "imports-affected",
+      "subject": "src/auth.py",
+      "via": "src/payments.py",
+      "why": [
+        "tests/test_payments.py",
+        "src/payments.py",
+        "src/auth.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 2,
+      "path": "tests/test_users.py",
+      "relation": "imports-affected",
+      "subject": "src/auth.py",
+      "via": "src/users.py",
+      "why": [
+        "tests/test_users.py",
+        "src/users.py",
+        "src/auth.py"
+      ]
+    }
+  ],
+  "tool": {
+    "git": "<normalised>",
+    "name": "prscope",
+    "python": "<normalised>",
+    "version": "<normalised>"
+  },
+  "truncation": {}
+}

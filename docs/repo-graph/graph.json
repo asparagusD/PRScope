@@ -3444,6 +3444,19 @@
       ]
     },
     {
+      "id": "tests/tools/test_samples.py",
+      "layer": "tests",
+      "purpose": "web/samples/ holds exactly the samples tools/samples.py makes, and one regenerates byte for byte",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "importlib.util",
+        "pathlib",
+        "sys",
+        "types"
+      ]
+    },
+    {
       "id": "tests/tools/test_sandbox.py",
       "layer": "tests",
       "purpose": "Tests tools/sandbox.py's pure parts: workflow pinning and the log, outcome and mention readers",
@@ -4470,6 +4483,26 @@
       ]
     },
     {
+      "id": "tools/samples.py",
+      "layer": "tools",
+      "purpose": "Writes web/samples/*.json by running the real CLI on catalogue fixtures and this repository's history (dev.py samples)",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "argparse",
+        "pathlib",
+        "support.catalogue",
+        "support.goldens",
+        "support.goldens.cli",
+        "support.goldens.normalise_report",
+        "support.repo_builder",
+        "support.repo_builder.build",
+        "support.repo_builder.large_synthetic",
+        "sys",
+        "tempfile"
+      ]
+    },
+    {
       "id": "tools/sandbox.py",
       "layer": "tools",
       "purpose": "Dev tool (C8.6): creates the private prscope-sandbox through gh, pins the fork-safe workflows, opens the end-to-end case PRs and collects comments, run logs and timings as evidence",
@@ -4652,6 +4685,61 @@
       "purpose": "The web workspace manifest: exact versions of Svelte 5, Vite 8, Astro 7, the test, lint and format tools, GSAP core (site only) and the singlefile plugin; scripts dev, build, check, test, lint and verify"
     },
     {
+      "id": "web/samples/chain.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the chain fixture (3 direct, 1 transitive)"
+    },
+    {
+      "id": "web/samples/cycle.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the cycle fixture"
+    },
+    {
+      "id": "web/samples/deleted-module.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the deleted-module fixture (a ghost origin)"
+    },
+    {
+      "id": "web/samples/fan-in.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the fan-in fixture, with related tests"
+    },
+    {
+      "id": "web/samples/hostile-paths.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the hostile-paths fixture (markup, quotes and @ in file names)"
+    },
+    {
+      "id": "web/samples/large-synthetic-2000.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for a 2,000-module synthetic repository (the plot's aggregation case)"
+    },
+    {
+      "id": "web/samples/no-python-change.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the no-python-change fixture (nothing scored)"
+    },
+    {
+      "id": "web/samples/prscope-c7.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for this repository's C7 merge (test impact and the score)"
+    },
+    {
+      "id": "web/samples/prscope-c8.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for this repository's C8 merge (report, publisher, actions)"
+    },
+    {
+      "id": "web/samples/syntax-error-hub.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the syntax-error-hub fixture (a changed module that cannot be parsed)"
+    },
+    {
+      "id": "web/samples/worked-example.json",
+      "layer": "web",
+      "purpose": "Explorer sample report.json (real CLI output, tools/samples.py) for the DATA_MODEL §11 worked example"
+    },
+    {
       "id": "web/scripts/astro.mjs",
       "layer": "web",
       "purpose": "Runs the Astro CLI on web/site with ASTRO_TELEMETRY_DISABLED=1, the same on every OS",
@@ -4666,6 +4754,16 @@
       "purpose": "Checks the built explorer: one self-contained file, a data: icon, no GSAP, every CSS url() inlined, six woff2 faces, JS, CSS and font bytes inside the ADR-0013 budgets",
       "modules": [
         "node:fs",
+        "node:url"
+      ]
+    },
+    {
+      "id": "web/scripts/report-types.mjs",
+      "layer": "web",
+      "purpose": "Generates web/src/explorer/data/report.gen.ts (Report types and SCHEMA as data) from report.schema.json; refuses unchecked keywords",
+      "modules": [
+        "node:fs",
+        "node:path",
         "node:url"
       ]
     },
@@ -4727,6 +4825,66 @@
       "id": "web/src/explorer/App.svelte",
       "layer": "web",
       "purpose": "Explorer root component, a stub until C10"
+    },
+    {
+      "id": "web/src/explorer/data/check.ts",
+      "layer": "web",
+      "purpose": "Checks a value against SCHEMA: types, required and unknown fields, enums, code-point caps, patterns, ranges"
+    },
+    {
+      "id": "web/src/explorer/data/contract.test.ts",
+      "layer": "web",
+      "purpose": "report.gen.ts is current with report.schema.json; the generator refuses unchecked keywords",
+      "modules": [
+        "node:fs",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/data/read.test.ts",
+      "layer": "web",
+      "purpose": "Every sample passes the runtime check; damaged, missing and newer-version payloads give their problem",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/data/read.ts",
+      "layer": "web",
+      "purpose": "readEmbeddedReport: reads the JSON data block as text, parses and checks it; returns a Report or a missing, damaged or newer-version problem"
+    },
+    {
+      "id": "web/src/explorer/data/report.gen.ts",
+      "layer": "web",
+      "purpose": "Generated Report types and SCHEMA (report.schema.json as data, without descriptions) for the runtime check",
+      "modules": [
+        " | ",
+        ", "
+      ]
+    },
+    {
+      "id": "web/src/explorer/data/shape.ts",
+      "layer": "web",
+      "purpose": "The JSON Schema subset the report schema uses, as a TypeScript type"
+    },
+    {
+      "id": "web/src/explorer/data/view.test.ts",
+      "layer": "web",
+      "purpose": "The view-model's counts equal each sample's stats; rings, sectors and test groups hold every record once",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/data/view.ts",
+      "layer": "web",
+      "purpose": "The explorer view-model: modules by ring and sector, counts by basis, tests by relation; the only thing components read"
     },
     {
       "id": "web/src/explorer/main.ts",
@@ -10971,6 +11129,56 @@
     {
       "from": "web/src/explorer/App.svelte",
       "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/data/check.ts",
+      "to": "web/src/explorer/data/shape.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/data/contract.test.ts",
+      "to": "web/scripts/report-types.mjs",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/data/read.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/data/read.test.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/data/read.ts",
+      "to": "web/src/explorer/data/check.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/data/read.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/data/report.gen.ts",
+      "to": "web/src/explorer/data/shape.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/data/view.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/data/view.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/data/view.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
       "kind": "js"
     },
     {

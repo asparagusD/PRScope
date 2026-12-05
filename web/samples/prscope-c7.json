@@ -1,0 +1,5527 @@
+{
+  "affected": [
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 18,
+      "origins": [
+        "src/prscope/analysis/graph.py",
+        "src/prscope/analysis/imports.py",
+        "src/prscope/analysis/init_change.py",
+        "src/prscope/analysis/risk.py",
+        "src/prscope/analysis/test_impact.py",
+        "src/prscope/cli.py",
+        "src/prscope/config.py",
+        "src/prscope/git/snapshot.py",
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py",
+        "src/prscope/model/report.py",
+        "src/prscope/model/risk.py",
+        "src/prscope/pipeline.py",
+        "src/prscope/reporting/explain_risk.py",
+        "src/prscope/reporting/markdown.py",
+        "src/prscope/reporting/risk.py"
+      ],
+      "package_init_only": false,
+      "path": "src/prscope/__main__.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/prscope/__main__.py",
+        "src/prscope/cli.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 4,
+      "origins": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py"
+      ],
+      "package_init_only": false,
+      "path": "src/prscope/analysis/blast_radius.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/prscope/analysis/blast_radius.py",
+        "src/prscope/model/basis.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 4,
+      "origins": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py"
+      ],
+      "package_init_only": false,
+      "path": "src/prscope/analysis/changeset.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/prscope/analysis/changeset.py",
+        "src/prscope/model/impact.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 2,
+      "origins": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/policy.py"
+      ],
+      "package_init_only": false,
+      "path": "src/prscope/analysis/classify.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/prscope/analysis/classify.py",
+        "src/prscope/model/policy.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 5,
+      "origins": [
+        "src/prscope/analysis/graph.py",
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py"
+      ],
+      "package_init_only": false,
+      "path": "src/prscope/analysis/findings.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/prscope/analysis/findings.py",
+        "src/prscope/analysis/graph.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 4,
+      "origins": [
+        "src/prscope/analysis/imports.py",
+        "src/prscope/model/basis.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py"
+      ],
+      "package_init_only": false,
+      "path": "src/prscope/analysis/parse_cache.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/prscope/analysis/parse_cache.py",
+        "src/prscope/analysis/imports.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 2,
+      "origins": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/policy.py"
+      ],
+      "package_init_only": false,
+      "path": "src/prscope/analysis/parser.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/prscope/analysis/parser.py",
+        "src/prscope/model/policy.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 6,
+      "origins": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py",
+        "src/prscope/model/report.py",
+        "src/prscope/model/risk.py"
+      ],
+      "package_init_only": false,
+      "path": "src/prscope/analysis/report_graph.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/prscope/analysis/report_graph.py",
+        "src/prscope/model/impact.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 3,
+      "origins": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py"
+      ],
+      "package_init_only": false,
+      "path": "src/prscope/analysis/resolver.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/prscope/analysis/resolver.py",
+        "src/prscope/model/basis.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 2,
+      "origins": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/policy.py"
+      ],
+      "package_init_only": false,
+      "path": "src/prscope/analysis/roots.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/prscope/analysis/roots.py",
+        "src/prscope/model/policy.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 2,
+      "origins": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/policy.py"
+      ],
+      "package_init_only": false,
+      "path": "src/prscope/git/changes.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/prscope/git/changes.py",
+        "src/prscope/model/policy.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 2,
+      "origins": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/policy.py"
+      ],
+      "package_init_only": false,
+      "path": "src/prscope/git/runner.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/prscope/git/runner.py",
+        "src/prscope/model/policy.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 2,
+      "origins": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/imports.py"
+      ],
+      "package_init_only": false,
+      "path": "src/prscope/model/graph.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/prscope/model/graph.py",
+        "src/prscope/model/basis.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 1,
+      "origins": [
+        "src/prscope/model/basis.py"
+      ],
+      "package_init_only": false,
+      "path": "src/prscope/model/resolution.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/prscope/model/resolution.py",
+        "src/prscope/model/basis.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 6,
+      "origins": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py",
+        "src/prscope/model/report.py",
+        "src/prscope/model/risk.py"
+      ],
+      "package_init_only": false,
+      "path": "src/prscope/reporting/changes.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/prscope/reporting/changes.py",
+        "src/prscope/model/report.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 6,
+      "origins": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py",
+        "src/prscope/model/report.py",
+        "src/prscope/model/risk.py"
+      ],
+      "package_init_only": false,
+      "path": "src/prscope/reporting/graph.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/prscope/reporting/graph.py",
+        "src/prscope/model/basis.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 6,
+      "origins": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py",
+        "src/prscope/model/report.py",
+        "src/prscope/model/risk.py"
+      ],
+      "package_init_only": false,
+      "path": "src/prscope/reporting/imports.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/prscope/reporting/imports.py",
+        "src/prscope/model/imports.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 3,
+      "origins": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py"
+      ],
+      "package_init_only": false,
+      "path": "src/prscope/reporting/why.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "src/prscope/reporting/why.py",
+        "src/prscope/model/impact.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 14,
+      "origins": [
+        "src/prscope/analysis/graph.py",
+        "src/prscope/analysis/imports.py",
+        "src/prscope/analysis/init_change.py",
+        "src/prscope/analysis/risk.py",
+        "src/prscope/analysis/test_impact.py",
+        "src/prscope/config.py",
+        "src/prscope/git/snapshot.py",
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py",
+        "src/prscope/model/report.py",
+        "src/prscope/model/risk.py",
+        "src/prscope/pipeline.py"
+      ],
+      "package_init_only": false,
+      "path": "tools/bench_blast.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "tools/bench_blast.py",
+        "src/prscope/model/basis.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 14,
+      "origins": [
+        "src/prscope/analysis/graph.py",
+        "src/prscope/analysis/imports.py",
+        "src/prscope/analysis/init_change.py",
+        "src/prscope/analysis/risk.py",
+        "src/prscope/analysis/test_impact.py",
+        "src/prscope/config.py",
+        "src/prscope/git/snapshot.py",
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py",
+        "src/prscope/model/report.py",
+        "src/prscope/model/risk.py",
+        "src/prscope/pipeline.py"
+      ],
+      "package_init_only": false,
+      "path": "tools/bench_graph.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "tools/bench_graph.py",
+        "src/prscope/analysis/graph.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 14,
+      "origins": [
+        "src/prscope/analysis/graph.py",
+        "src/prscope/analysis/imports.py",
+        "src/prscope/analysis/init_change.py",
+        "src/prscope/analysis/risk.py",
+        "src/prscope/analysis/test_impact.py",
+        "src/prscope/config.py",
+        "src/prscope/git/snapshot.py",
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py",
+        "src/prscope/model/report.py",
+        "src/prscope/model/risk.py",
+        "src/prscope/pipeline.py"
+      ],
+      "package_init_only": false,
+      "path": "tools/bench_parse.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "tools/bench_parse.py",
+        "src/prscope/git/snapshot.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "limiting_edge": null,
+      "origin_count": 3,
+      "origins": [
+        "src/prscope/git/snapshot.py",
+        "src/prscope/model/basis.py",
+        "src/prscope/model/policy.py"
+      ],
+      "package_init_only": false,
+      "path": "tools/bench_snapshot.py",
+      "strongest_hops": null,
+      "strongest_why": null,
+      "type_checking_only": false,
+      "why": [
+        "tools/bench_snapshot.py",
+        "src/prscope/git/snapshot.py"
+      ],
+      "why_basis": "confirmed",
+      "why_notes": []
+    }
+  ],
+  "ambiguous_name_matches": [
+    {
+      "candidate_count": 1,
+      "candidates": [
+        "tests/unit/model/test_graph.py"
+      ],
+      "subject": "src/prscope/analysis/graph.py"
+    }
+  ],
+  "changed": [
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 56,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "docs/DEBUG_LOG.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 24,
+      "lines_removed": 11,
+      "old_path": null,
+      "path": "docs/PROGRESS.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 6,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "docs/SPEC_AMENDMENTS.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 31,
+      "lines_removed": 5,
+      "old_path": null,
+      "path": "docs/TEST_REPORT.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "docs/adr/ADR-0008-test-mapping.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "docs/adr/ADR-0015-possibly-internal-imports.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 39,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "docs/adr/ADR-0024-lazy-imports.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 36,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "docs/adr/ADR-0025-django-tests-py.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 31,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "docs/adr/ADR-0026-namespace-portions-are-not-lookalikes.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 36,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "docs/adr/ADR-0027-changed-modules-rank-below-the-hub.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 49,
+      "lines_removed": 13,
+      "old_path": null,
+      "path": "docs/architecture/DATA_MODEL.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 4,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "docs/architecture/IMPORT_RESOLUTION.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 10,
+      "lines_removed": 8,
+      "old_path": null,
+      "path": "docs/architecture/RISK_MODEL.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "docs/architecture/TEST_STRATEGY.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 131,
+      "lines_removed": 61,
+      "old_path": null,
+      "path": "docs/repo-graph/REPO_MAP.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 1247,
+      "lines_removed": 31,
+      "old_path": null,
+      "path": "docs/repo-graph/graph.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 35,
+      "lines_removed": 3,
+      "old_path": null,
+      "path": "docs/repo-graph/purposes.json",
+      "role": "other"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 75,
+      "lines_removed": 6,
+      "old_path": null,
+      "path": "src/prscope/analysis/graph.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 20,
+      "lines_removed": 4,
+      "old_path": null,
+      "path": "src/prscope/analysis/imports.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 121,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "src/prscope/analysis/init_change.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 397,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "src/prscope/analysis/risk.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 293,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "src/prscope/analysis/test_impact.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 46,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "src/prscope/cli.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 280,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "src/prscope/config.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 23,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "src/prscope/git/snapshot.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "src/prscope/model/basis.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 118,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "src/prscope/model/impact.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 4,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "src/prscope/model/imports.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 137,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "src/prscope/model/policy.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 116,
+      "lines_removed": 16,
+      "old_path": null,
+      "path": "src/prscope/model/report.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 167,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "src/prscope/model/risk.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 227,
+      "lines_removed": 32,
+      "old_path": null,
+      "path": "src/prscope/pipeline.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 78,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "src/prscope/reporting/explain_risk.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 96,
+      "lines_removed": 10,
+      "old_path": null,
+      "path": "src/prscope/reporting/markdown.py",
+      "role": "source"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 107,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "src/prscope/reporting/risk.py",
+      "role": "source"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 23,
+      "lines_removed": 2,
+      "old_path": null,
+      "path": "tests/golden/chain/comment.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 39,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/golden/chain/explain-risk.txt",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 145,
+      "lines_removed": 4,
+      "old_path": null,
+      "path": "tests/golden/chain/report.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 23,
+      "lines_removed": 2,
+      "old_path": null,
+      "path": "tests/golden/cycle/comment.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 143,
+      "lines_removed": 4,
+      "old_path": null,
+      "path": "tests/golden/cycle/report.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 23,
+      "lines_removed": 2,
+      "old_path": null,
+      "path": "tests/golden/deleted-module/comment.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 40,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/golden/deleted-module/explain-risk.txt",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 139,
+      "lines_removed": 4,
+      "old_path": null,
+      "path": "tests/golden/deleted-module/report.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 3,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/golden/fan-in/changes.txt",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 53,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/golden/fan-in/comment.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 38,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/golden/fan-in/explain-risk.txt",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 406,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/golden/fan-in/report.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 23,
+      "lines_removed": 2,
+      "old_path": null,
+      "path": "tests/golden/multi-change/comment.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 149,
+      "lines_removed": 4,
+      "old_path": null,
+      "path": "tests/golden/multi-change/report.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 25,
+      "lines_removed": 2,
+      "old_path": null,
+      "path": "tests/golden/renamed-module/comment.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "modified",
+      "lines_added": 152,
+      "lines_removed": 4,
+      "old_path": null,
+      "path": "tests/golden/renamed-module/report.json",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 4,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/golden/worked-example/changes.txt",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 60,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/golden/worked-example/comment.md",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 40,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/golden/worked-example/explain-risk.txt",
+      "role": "other"
+    },
+    {
+      "is_python": false,
+      "kind": "added",
+      "lines_added": 462,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/golden/worked-example/report.json",
+      "role": "other"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 118,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "tests/integration/test_changeset_fixtures.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 67,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/integration/test_config_fixtures.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 217,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/integration/test_gate_g5.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 157,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/property/test_score.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 175,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/support/catalogue.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 7,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/support/goldens.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 59,
+      "lines_removed": 4,
+      "old_path": null,
+      "path": "tests/test_cli_analyze.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 68,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/test_cli_explain_risk.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 16,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/unit/analysis/test_changeset.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 6,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "tests/unit/analysis/test_classify.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 58,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/unit/analysis/test_context.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 74,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "tests/unit/analysis/test_graph.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 75,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/unit/analysis/test_init_change.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 245,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/unit/analysis/test_related_tests.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 369,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/unit/analysis/test_risk.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 170,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/unit/analysis/test_score.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 165,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/unit/analysis/test_test_impact.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 34,
+      "lines_removed": 1,
+      "old_path": null,
+      "path": "tests/unit/git/test_snapshot.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "modified",
+      "lines_added": 1,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/unit/model/test_imports.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 147,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/unit/reporting/test_risk_text.py",
+      "role": "test"
+    },
+    {
+      "is_python": true,
+      "kind": "added",
+      "lines_added": 173,
+      "lines_removed": 0,
+      "old_path": null,
+      "path": "tests/unit/test_config.py",
+      "role": "test"
+    }
+  ],
+  "changed_dependencies": [
+    {
+      "depends_on": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py"
+      ],
+      "depends_on_count": 3,
+      "path": "src/prscope/analysis/graph.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py"
+      ],
+      "depends_on_count": 3,
+      "path": "src/prscope/analysis/imports.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/analysis/imports.py",
+        "src/prscope/model/basis.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py"
+      ],
+      "depends_on_count": 4,
+      "path": "src/prscope/analysis/init_change.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py",
+        "src/prscope/model/risk.py"
+      ],
+      "depends_on_count": 5,
+      "path": "src/prscope/analysis/risk.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py"
+      ],
+      "depends_on_count": 4,
+      "path": "src/prscope/analysis/test_impact.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/analysis/graph.py",
+        "src/prscope/analysis/imports.py",
+        "src/prscope/analysis/init_change.py",
+        "src/prscope/analysis/risk.py",
+        "src/prscope/analysis/test_impact.py",
+        "src/prscope/config.py",
+        "src/prscope/git/snapshot.py",
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py",
+        "src/prscope/model/report.py",
+        "src/prscope/model/risk.py",
+        "src/prscope/pipeline.py",
+        "src/prscope/reporting/explain_risk.py",
+        "src/prscope/reporting/markdown.py",
+        "src/prscope/reporting/risk.py"
+      ],
+      "depends_on_count": 17,
+      "path": "src/prscope/cli.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/policy.py"
+      ],
+      "depends_on_count": 2,
+      "path": "src/prscope/config.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/policy.py"
+      ],
+      "depends_on_count": 2,
+      "path": "src/prscope/git/snapshot.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/imports.py"
+      ],
+      "depends_on_count": 2,
+      "path": "src/prscope/model/impact.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/model/basis.py"
+      ],
+      "depends_on_count": 1,
+      "path": "src/prscope/model/imports.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/model/basis.py"
+      ],
+      "depends_on_count": 1,
+      "path": "src/prscope/model/policy.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py",
+        "src/prscope/model/risk.py"
+      ],
+      "depends_on_count": 5,
+      "path": "src/prscope/model/report.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py"
+      ],
+      "depends_on_count": 4,
+      "path": "src/prscope/model/risk.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/analysis/graph.py",
+        "src/prscope/analysis/imports.py",
+        "src/prscope/analysis/init_change.py",
+        "src/prscope/analysis/risk.py",
+        "src/prscope/analysis/test_impact.py",
+        "src/prscope/config.py",
+        "src/prscope/git/snapshot.py",
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py",
+        "src/prscope/model/report.py",
+        "src/prscope/model/risk.py"
+      ],
+      "depends_on_count": 13,
+      "path": "src/prscope/pipeline.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py",
+        "src/prscope/model/risk.py",
+        "src/prscope/reporting/risk.py"
+      ],
+      "depends_on_count": 6,
+      "path": "src/prscope/reporting/explain_risk.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py",
+        "src/prscope/model/report.py",
+        "src/prscope/model/risk.py",
+        "src/prscope/reporting/risk.py"
+      ],
+      "depends_on_count": 7,
+      "path": "src/prscope/reporting/markdown.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py",
+        "src/prscope/model/risk.py"
+      ],
+      "depends_on_count": 5,
+      "path": "src/prscope/reporting/risk.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/analysis/graph.py",
+        "src/prscope/analysis/imports.py",
+        "src/prscope/analysis/init_change.py",
+        "src/prscope/analysis/risk.py",
+        "src/prscope/analysis/test_impact.py",
+        "src/prscope/config.py",
+        "src/prscope/git/snapshot.py",
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py",
+        "src/prscope/model/report.py",
+        "src/prscope/model/risk.py",
+        "src/prscope/pipeline.py"
+      ],
+      "depends_on_count": 14,
+      "path": "tests/integration/test_changeset_fixtures.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/analysis/graph.py",
+        "src/prscope/analysis/imports.py",
+        "src/prscope/analysis/init_change.py",
+        "src/prscope/analysis/risk.py",
+        "src/prscope/analysis/test_impact.py",
+        "src/prscope/config.py",
+        "src/prscope/git/snapshot.py",
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py",
+        "src/prscope/model/report.py",
+        "src/prscope/model/risk.py",
+        "src/prscope/pipeline.py"
+      ],
+      "depends_on_count": 14,
+      "path": "tests/integration/test_config_fixtures.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/analysis/graph.py",
+        "src/prscope/analysis/imports.py",
+        "src/prscope/analysis/init_change.py",
+        "src/prscope/analysis/risk.py",
+        "src/prscope/analysis/test_impact.py",
+        "src/prscope/config.py",
+        "src/prscope/git/snapshot.py",
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py",
+        "src/prscope/model/report.py",
+        "src/prscope/model/risk.py",
+        "src/prscope/pipeline.py",
+        "src/prscope/reporting/explain_risk.py",
+        "src/prscope/reporting/markdown.py",
+        "src/prscope/reporting/risk.py"
+      ],
+      "depends_on_count": 17,
+      "path": "tests/integration/test_gate_g5.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/analysis/risk.py",
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py",
+        "src/prscope/model/risk.py"
+      ],
+      "depends_on_count": 6,
+      "path": "tests/property/test_score.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py",
+        "src/prscope/model/risk.py",
+        "src/prscope/reporting/risk.py"
+      ],
+      "depends_on_count": 6,
+      "path": "tests/test_cli_analyze.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py"
+      ],
+      "depends_on_count": 4,
+      "path": "tests/unit/analysis/test_changeset.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/policy.py"
+      ],
+      "depends_on_count": 2,
+      "path": "tests/unit/analysis/test_classify.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/analysis/imports.py",
+        "src/prscope/git/snapshot.py",
+        "src/prscope/model/basis.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py"
+      ],
+      "depends_on_count": 5,
+      "path": "tests/unit/analysis/test_context.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/analysis/graph.py",
+        "src/prscope/analysis/imports.py",
+        "src/prscope/model/basis.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py"
+      ],
+      "depends_on_count": 5,
+      "path": "tests/unit/analysis/test_graph.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/analysis/imports.py",
+        "src/prscope/analysis/init_change.py",
+        "src/prscope/model/basis.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py"
+      ],
+      "depends_on_count": 5,
+      "path": "tests/unit/analysis/test_init_change.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/analysis/test_impact.py",
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py"
+      ],
+      "depends_on_count": 5,
+      "path": "tests/unit/analysis/test_related_tests.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/analysis/risk.py",
+        "src/prscope/analysis/test_impact.py",
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py",
+        "src/prscope/model/risk.py"
+      ],
+      "depends_on_count": 7,
+      "path": "tests/unit/analysis/test_risk.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/analysis/risk.py",
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py",
+        "src/prscope/model/risk.py"
+      ],
+      "depends_on_count": 6,
+      "path": "tests/unit/analysis/test_score.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/analysis/test_impact.py",
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py"
+      ],
+      "depends_on_count": 5,
+      "path": "tests/unit/analysis/test_test_impact.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/git/snapshot.py",
+        "src/prscope/model/basis.py",
+        "src/prscope/model/policy.py"
+      ],
+      "depends_on_count": 3,
+      "path": "tests/unit/git/test_snapshot.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/model/basis.py",
+        "src/prscope/model/imports.py"
+      ],
+      "depends_on_count": 2,
+      "path": "tests/unit/model/test_imports.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/analysis/risk.py",
+        "src/prscope/model/basis.py",
+        "src/prscope/model/impact.py",
+        "src/prscope/model/imports.py",
+        "src/prscope/model/policy.py",
+        "src/prscope/model/risk.py",
+        "src/prscope/reporting/risk.py"
+      ],
+      "depends_on_count": 7,
+      "path": "tests/unit/reporting/test_risk_text.py"
+    },
+    {
+      "depends_on": [
+        "src/prscope/config.py",
+        "src/prscope/model/basis.py",
+        "src/prscope/model/policy.py"
+      ],
+      "depends_on_count": 3,
+      "path": "tests/unit/test_config.py"
+    }
+  ],
+  "config": {
+    "changed_in_pr": false,
+    "changed_keys": [],
+    "projects": [],
+    "roots": [
+      "src",
+      "."
+    ],
+    "source": "defaults"
+  },
+  "conftest_scopes": [],
+  "diagnostics": [
+    {
+      "code": "roots-suspect",
+      "detail": "possibly-internal",
+      "line": null,
+      "path": null,
+      "severity": "warning"
+    },
+    {
+      "code": "possibly-internal",
+      "detail": "weak",
+      "line": null,
+      "path": "tests/conftest.py",
+      "severity": "info"
+    },
+    {
+      "code": "possibly-internal",
+      "detail": "strong",
+      "line": null,
+      "path": "tests/support",
+      "severity": "info"
+    },
+    {
+      "code": "possibly-internal",
+      "detail": "weak",
+      "line": null,
+      "path": "tools/check_static_only.py",
+      "severity": "info"
+    },
+    {
+      "code": "possibly-internal",
+      "detail": "weak",
+      "line": null,
+      "path": "tools/repo_graph/build.py",
+      "severity": "info"
+    }
+  ],
+  "findings": [],
+  "graph": {
+    "edges": [
+      [
+        0,
+        15,
+        "import",
+        "confirmed",
+        [],
+        [
+          3
+        ],
+        1
+      ],
+      [
+        1,
+        20,
+        "import",
+        "confirmed",
+        [],
+        [
+          34
+        ],
+        1
+      ],
+      [
+        1,
+        21,
+        "import",
+        "confirmed",
+        [],
+        [
+          35
+        ],
+        1
+      ],
+      [
+        1,
+        22,
+        "import",
+        "confirmed",
+        [],
+        [
+          36
+        ],
+        1
+      ],
+      [
+        1,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          38
+        ],
+        1
+      ],
+      [
+        1,
+        26,
+        "import",
+        "confirmed",
+        [],
+        [
+          39
+        ],
+        1
+      ],
+      [
+        2,
+        1,
+        "import",
+        "confirmed",
+        [],
+        [
+          31
+        ],
+        1
+      ],
+      [
+        2,
+        21,
+        "import",
+        "confirmed",
+        [],
+        [
+          38
+        ],
+        1
+      ],
+      [
+        2,
+        22,
+        "import",
+        "confirmed",
+        [],
+        [
+          39
+        ],
+        1
+      ],
+      [
+        2,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          41
+        ],
+        1
+      ],
+      [
+        3,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          15
+        ],
+        1
+      ],
+      [
+        4,
+        5,
+        "import",
+        "confirmed",
+        [],
+        [
+          32
+        ],
+        1
+      ],
+      [
+        4,
+        11,
+        "import",
+        "confirmed",
+        [],
+        [
+          33
+        ],
+        1
+      ],
+      [
+        4,
+        13,
+        "import",
+        "confirmed",
+        [],
+        [
+          34
+        ],
+        1
+      ],
+      [
+        4,
+        22,
+        "import",
+        "confirmed",
+        [],
+        [
+          35
+        ],
+        1
+      ],
+      [
+        4,
+        23,
+        "import",
+        "confirmed",
+        [],
+        [
+          36
+        ],
+        1
+      ],
+      [
+        4,
+        26,
+        "import",
+        "confirmed",
+        [],
+        [
+          38
+        ],
+        1
+      ],
+      [
+        5,
+        3,
+        "import",
+        "confirmed",
+        [],
+        [
+          29
+        ],
+        1
+      ],
+      [
+        5,
+        11,
+        "import",
+        "confirmed",
+        [],
+        [
+          30
+        ],
+        1
+      ],
+      [
+        5,
+        13,
+        "import",
+        "confirmed",
+        [],
+        [
+          31
+        ],
+        1
+      ],
+      [
+        5,
+        20,
+        "import",
+        "confirmed",
+        [],
+        [
+          32
+        ],
+        1
+      ],
+      [
+        5,
+        21,
+        "import",
+        "confirmed",
+        [],
+        [
+          35
+        ],
+        1
+      ],
+      [
+        5,
+        23,
+        "import",
+        "confirmed",
+        [],
+        [
+          36
+        ],
+        1
+      ],
+      [
+        5,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          38
+        ],
+        1
+      ],
+      [
+        5,
+        26,
+        "import",
+        "confirmed",
+        [],
+        [
+          39
+        ],
+        1
+      ],
+      [
+        6,
+        23,
+        "import",
+        "confirmed",
+        [],
+        [
+          43
+        ],
+        1
+      ],
+      [
+        6,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          44
+        ],
+        1
+      ],
+      [
+        7,
+        6,
+        "import",
+        "confirmed",
+        [],
+        [
+          24
+        ],
+        1
+      ],
+      [
+        7,
+        9,
+        "import",
+        "confirmed",
+        [],
+        [
+          25
+        ],
+        1
+      ],
+      [
+        7,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          26
+        ],
+        1
+      ],
+      [
+        8,
+        6,
+        "import",
+        "confirmed",
+        [],
+        [
+          11
+        ],
+        1
+      ],
+      [
+        8,
+        9,
+        "import",
+        "confirmed",
+        [],
+        [
+          12
+        ],
+        1
+      ],
+      [
+        8,
+        23,
+        "import",
+        "confirmed",
+        [],
+        [
+          15
+        ],
+        1
+      ],
+      [
+        8,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          16
+        ],
+        1
+      ],
+      [
+        9,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          32
+        ],
+        1
+      ],
+      [
+        10,
+        21,
+        "import",
+        "confirmed",
+        [],
+        [
+          17
+        ],
+        1
+      ],
+      [
+        10,
+        22,
+        "import",
+        "confirmed",
+        [],
+        [
+          18
+        ],
+        1
+      ],
+      [
+        10,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          20
+        ],
+        1
+      ],
+      [
+        10,
+        25,
+        "import",
+        "confirmed",
+        [],
+        [
+          21
+        ],
+        1
+      ],
+      [
+        11,
+        13,
+        "import",
+        "confirmed",
+        [],
+        [
+          27
+        ],
+        1
+      ],
+      [
+        11,
+        20,
+        "import",
+        "confirmed",
+        [],
+        [
+          28
+        ],
+        1
+      ],
+      [
+        11,
+        23,
+        "import",
+        "confirmed",
+        [],
+        [
+          30
+        ],
+        1
+      ],
+      [
+        11,
+        26,
+        "import",
+        "confirmed",
+        [],
+        [
+          32
+        ],
+        1
+      ],
+      [
+        12,
+        1,
+        "import",
+        "confirmed",
+        [],
+        [
+          61
+        ],
+        1
+      ],
+      [
+        12,
+        20,
+        "import",
+        "confirmed",
+        [],
+        [
+          62
+        ],
+        1
+      ],
+      [
+        12,
+        21,
+        "import",
+        "confirmed",
+        [],
+        [
+          65
+        ],
+        1
+      ],
+      [
+        12,
+        22,
+        "import",
+        "confirmed",
+        [],
+        [
+          66
+        ],
+        1
+      ],
+      [
+        12,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          68
+        ],
+        1
+      ],
+      [
+        12,
+        26,
+        "import",
+        "confirmed",
+        [],
+        [
+          69
+        ],
+        1
+      ],
+      [
+        12,
+        27,
+        "import",
+        "confirmed",
+        [],
+        [
+          70
+        ],
+        1
+      ],
+      [
+        13,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          29
+        ],
+        1
+      ],
+      [
+        14,
+        1,
+        "import",
+        "confirmed",
+        [],
+        [
+          44
+        ],
+        1
+      ],
+      [
+        14,
+        20,
+        "import",
+        "confirmed",
+        [],
+        [
+          45
+        ],
+        1
+      ],
+      [
+        14,
+        21,
+        "import",
+        "confirmed",
+        [],
+        [
+          48
+        ],
+        1
+      ],
+      [
+        14,
+        22,
+        "import",
+        "confirmed",
+        [],
+        [
+          49
+        ],
+        1
+      ],
+      [
+        14,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          60
+        ],
+        1
+      ],
+      [
+        15,
+        18,
+        "import",
+        "confirmed",
+        [],
+        [
+          22
+        ],
+        1
+      ],
+      [
+        15,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          24
+        ],
+        1
+      ],
+      [
+        15,
+        28,
+        "import",
+        "confirmed",
+        [],
+        [
+          25
+        ],
+        1
+      ],
+      [
+        15,
+        29,
+        "import",
+        "confirmed",
+        [],
+        [
+          36
+        ],
+        1
+      ],
+      [
+        15,
+        30,
+        "import",
+        "confirmed",
+        [],
+        [
+          37
+        ],
+        1
+      ],
+      [
+        15,
+        31,
+        "import",
+        "confirmed",
+        [],
+        [
+          38
+        ],
+        1
+      ],
+      [
+        15,
+        32,
+        "import",
+        "confirmed",
+        [],
+        [
+          39
+        ],
+        1
+      ],
+      [
+        15,
+        33,
+        "import",
+        "confirmed",
+        [],
+        [
+          40
+        ],
+        1
+      ],
+      [
+        15,
+        35,
+        "import",
+        "confirmed",
+        [],
+        [
+          41
+        ],
+        1
+      ],
+      [
+        16,
+        13,
+        "import",
+        "confirmed",
+        [],
+        [
+          27
+        ],
+        1
+      ],
+      [
+        16,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          29
+        ],
+        1
+      ],
+      [
+        17,
+        18,
+        "import",
+        "confirmed",
+        [],
+        [
+          34
+        ],
+        1
+      ],
+      [
+        17,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          39
+        ],
+        1
+      ],
+      [
+        18,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          41
+        ],
+        1
+      ],
+      [
+        19,
+        18,
+        "import",
+        "confirmed",
+        [],
+        [
+          25
+        ],
+        1
+      ],
+      [
+        19,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          30
+        ],
+        1
+      ],
+      [
+        21,
+        20,
+        "import",
+        "confirmed",
+        [],
+        [
+          16
+        ],
+        1
+      ],
+      [
+        21,
+        23,
+        "import",
+        "confirmed",
+        [],
+        [
+          19
+        ],
+        1
+      ],
+      [
+        21,
+        26,
+        "import",
+        "confirmed",
+        [],
+        [
+          21
+        ],
+        1
+      ],
+      [
+        22,
+        20,
+        "import",
+        "confirmed",
+        [],
+        [
+          17
+        ],
+        1
+      ],
+      [
+        22,
+        21,
+        "import",
+        "confirmed",
+        [],
+        [
+          20
+        ],
+        1
+      ],
+      [
+        22,
+        26,
+        "import",
+        "confirmed",
+        [],
+        [
+          22
+        ],
+        1
+      ],
+      [
+        23,
+        20,
+        "import",
+        "confirmed",
+        [],
+        [
+          17
+        ],
+        1
+      ],
+      [
+        24,
+        20,
+        "import",
+        "confirmed",
+        [],
+        [
+          14
+        ],
+        1
+      ],
+      [
+        25,
+        20,
+        "import",
+        "confirmed",
+        [],
+        [
+          18
+        ],
+        1
+      ],
+      [
+        25,
+        21,
+        "import",
+        "confirmed",
+        [],
+        [
+          21
+        ],
+        1
+      ],
+      [
+        25,
+        22,
+        "import",
+        "confirmed",
+        [],
+        [
+          22
+        ],
+        1
+      ],
+      [
+        25,
+        26,
+        "import",
+        "confirmed",
+        [],
+        [
+          23
+        ],
+        1
+      ],
+      [
+        25,
+        27,
+        "import",
+        "confirmed",
+        [],
+        [
+          24
+        ],
+        1
+      ],
+      [
+        26,
+        20,
+        "import",
+        "confirmed",
+        [],
+        [
+          13
+        ],
+        1
+      ],
+      [
+        27,
+        22,
+        "import",
+        "confirmed",
+        [],
+        [
+          18
+        ],
+        1
+      ],
+      [
+        27,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          20
+        ],
+        1
+      ],
+      [
+        28,
+        1,
+        "import",
+        "confirmed",
+        [],
+        [
+          22
+        ],
+        1
+      ],
+      [
+        28,
+        2,
+        "import",
+        "confirmed",
+        [],
+        [
+          23
+        ],
+        1
+      ],
+      [
+        28,
+        3,
+        "import",
+        "confirmed",
+        [],
+        [
+          24
+        ],
+        1
+      ],
+      [
+        28,
+        4,
+        "import",
+        "confirmed",
+        [],
+        [
+          25
+        ],
+        1
+      ],
+      [
+        28,
+        5,
+        "import",
+        "confirmed",
+        [],
+        [
+          26
+        ],
+        1
+      ],
+      [
+        28,
+        7,
+        "import",
+        "confirmed",
+        [],
+        [
+          27
+        ],
+        1
+      ],
+      [
+        28,
+        8,
+        "import",
+        "confirmed",
+        [],
+        [
+          28
+        ],
+        1
+      ],
+      [
+        28,
+        10,
+        "import",
+        "confirmed",
+        [],
+        [
+          29
+        ],
+        1
+      ],
+      [
+        28,
+        11,
+        "import",
+        "confirmed",
+        [],
+        [
+          30
+        ],
+        1
+      ],
+      [
+        28,
+        12,
+        "import",
+        "confirmed",
+        [],
+        [
+          31
+        ],
+        1
+      ],
+      [
+        28,
+        13,
+        "import",
+        "confirmed",
+        [],
+        [
+          32
+        ],
+        1
+      ],
+      [
+        28,
+        14,
+        "import",
+        "confirmed",
+        [],
+        [
+          33
+        ],
+        1
+      ],
+      [
+        28,
+        16,
+        "import",
+        "confirmed",
+        [],
+        [
+          34,
+          35
+        ],
+        2
+      ],
+      [
+        28,
+        17,
+        "import",
+        "confirmed",
+        [],
+        [
+          36
+        ],
+        1
+      ],
+      [
+        28,
+        18,
+        "import",
+        "confirmed",
+        [],
+        [
+          37
+        ],
+        1
+      ],
+      [
+        28,
+        19,
+        "import",
+        "confirmed",
+        [],
+        [
+          38
+        ],
+        1
+      ],
+      [
+        28,
+        20,
+        "import",
+        "confirmed",
+        [],
+        [
+          39
+        ],
+        1
+      ],
+      [
+        28,
+        22,
+        "import",
+        "confirmed",
+        [],
+        [
+          43
+        ],
+        1
+      ],
+      [
+        28,
+        23,
+        "import",
+        "confirmed",
+        [],
+        [
+          52
+        ],
+        1
+      ],
+      [
+        28,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          54
+        ],
+        1
+      ],
+      [
+        28,
+        25,
+        "import",
+        "confirmed",
+        [],
+        [
+          63
+        ],
+        1
+      ],
+      [
+        28,
+        26,
+        "import",
+        "confirmed",
+        [],
+        [
+          74
+        ],
+        1
+      ],
+      [
+        28,
+        27,
+        "import",
+        "confirmed",
+        [],
+        [
+          75
+        ],
+        1
+      ],
+      [
+        29,
+        25,
+        "import",
+        "confirmed",
+        [],
+        [
+          16
+        ],
+        1
+      ],
+      [
+        30,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          11
+        ],
+        1
+      ],
+      [
+        30,
+        27,
+        "import",
+        "confirmed",
+        [],
+        [
+          12
+        ],
+        1
+      ],
+      [
+        30,
+        34,
+        "import",
+        "confirmed",
+        [],
+        [
+          13
+        ],
+        1
+      ],
+      [
+        31,
+        20,
+        "import",
+        "confirmed",
+        [],
+        [
+          16
+        ],
+        1
+      ],
+      [
+        31,
+        21,
+        "import",
+        "confirmed",
+        [],
+        [
+          18
+        ],
+        1
+      ],
+      [
+        31,
+        23,
+        "import",
+        "confirmed",
+        [],
+        [
+          20
+        ],
+        1
+      ],
+      [
+        31,
+        25,
+        "import",
+        "confirmed",
+        [],
+        [
+          21
+        ],
+        1
+      ],
+      [
+        31,
+        26,
+        "import",
+        "confirmed",
+        [],
+        [
+          22
+        ],
+        1
+      ],
+      [
+        32,
+        23,
+        "import",
+        "confirmed",
+        [],
+        [
+          17
+        ],
+        1
+      ],
+      [
+        32,
+        25,
+        "import",
+        "confirmed",
+        [],
+        [
+          19
+        ],
+        1
+      ],
+      [
+        33,
+        22,
+        "import",
+        "confirmed",
+        [],
+        [
+          16
+        ],
+        1
+      ],
+      [
+        33,
+        25,
+        "import",
+        "confirmed",
+        [],
+        [
+          17
+        ],
+        1
+      ],
+      [
+        33,
+        34,
+        "import",
+        "confirmed",
+        [],
+        [
+          18
+        ],
+        1
+      ],
+      [
+        34,
+        27,
+        "import",
+        "confirmed",
+        [],
+        [
+          14
+        ],
+        1
+      ],
+      [
+        35,
+        21,
+        "import",
+        "confirmed",
+        [],
+        [
+          12
+        ],
+        1
+      ],
+      [
+        35,
+        22,
+        "import",
+        "confirmed",
+        [],
+        [
+          13
+        ],
+        1
+      ],
+      [
+        36,
+        1,
+        "import",
+        "confirmed",
+        [],
+        [
+          10
+        ],
+        1
+      ],
+      [
+        36,
+        22,
+        "import",
+        "confirmed",
+        [],
+        [
+          11
+        ],
+        1
+      ],
+      [
+        36,
+        27,
+        "import",
+        "confirmed",
+        [],
+        [
+          12
+        ],
+        1
+      ],
+      [
+        36,
+        28,
+        "import",
+        "confirmed",
+        [],
+        [
+          13
+        ],
+        1
+      ],
+      [
+        37,
+        22,
+        "import",
+        "confirmed",
+        [],
+        [
+          8
+        ],
+        1
+      ],
+      [
+        37,
+        28,
+        "import",
+        "confirmed",
+        [],
+        [
+          9
+        ],
+        1
+      ],
+      [
+        38,
+        28,
+        "import",
+        "confirmed",
+        [],
+        [
+          32
+        ],
+        1
+      ],
+      [
+        38,
+        30,
+        "import",
+        "confirmed",
+        [],
+        [
+          33
+        ],
+        1
+      ],
+      [
+        38,
+        33,
+        "import",
+        "confirmed",
+        [],
+        [
+          33
+        ],
+        1
+      ],
+      [
+        39,
+        12,
+        "import",
+        "confirmed",
+        [],
+        [
+          17
+        ],
+        1
+      ],
+      [
+        39,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          18
+        ],
+        1
+      ],
+      [
+        39,
+        27,
+        "import",
+        "confirmed",
+        [],
+        [
+          19
+        ],
+        1
+      ],
+      [
+        42,
+        34,
+        "import",
+        "confirmed",
+        [],
+        [
+          14
+        ],
+        1
+      ],
+      [
+        44,
+        2,
+        "import",
+        "confirmed",
+        [],
+        [
+          6
+        ],
+        1
+      ],
+      [
+        44,
+        20,
+        "import",
+        "confirmed",
+        [],
+        [
+          7
+        ],
+        1
+      ],
+      [
+        44,
+        21,
+        "import",
+        "confirmed",
+        [],
+        [
+          9
+        ],
+        1
+      ],
+      [
+        44,
+        22,
+        "import",
+        "confirmed",
+        [],
+        [
+          10
+        ],
+        1
+      ],
+      [
+        44,
+        23,
+        "import",
+        "confirmed",
+        [],
+        [
+          11
+        ],
+        1
+      ],
+      [
+        44,
+        26,
+        "import",
+        "confirmed",
+        [],
+        [
+          13
+        ],
+        1
+      ],
+      [
+        45,
+        3,
+        "import",
+        "confirmed",
+        [],
+        [
+          7
+        ],
+        1
+      ],
+      [
+        45,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          10
+        ],
+        1
+      ],
+      [
+        46,
+        6,
+        "import",
+        "confirmed",
+        [],
+        [
+          12
+        ],
+        1
+      ],
+      [
+        46,
+        9,
+        "import",
+        "confirmed",
+        [],
+        [
+          13
+        ],
+        1
+      ],
+      [
+        46,
+        19,
+        "import",
+        "confirmed",
+        [],
+        [
+          14
+        ],
+        1
+      ],
+      [
+        46,
+        20,
+        "import",
+        "confirmed",
+        [],
+        [
+          15
+        ],
+        1
+      ],
+      [
+        46,
+        23,
+        "import",
+        "confirmed",
+        [],
+        [
+          17
+        ],
+        1
+      ],
+      [
+        47,
+        5,
+        "import",
+        "confirmed",
+        [],
+        [
+          13
+        ],
+        1
+      ],
+      [
+        47,
+        6,
+        "import",
+        "confirmed",
+        [],
+        [
+          14
+        ],
+        1
+      ],
+      [
+        47,
+        13,
+        "import",
+        "confirmed",
+        [],
+        [
+          15
+        ],
+        1
+      ],
+      [
+        47,
+        20,
+        "import",
+        "confirmed",
+        [],
+        [
+          16
+        ],
+        1
+      ],
+      [
+        47,
+        21,
+        "import",
+        "confirmed",
+        [],
+        [
+          19
+        ],
+        1
+      ],
+      [
+        47,
+        23,
+        "import",
+        "confirmed",
+        [],
+        [
+          20
+        ],
+        1
+      ],
+      [
+        47,
+        26,
+        "import",
+        "confirmed",
+        [],
+        [
+          22
+        ],
+        1
+      ],
+      [
+        48,
+        7,
+        "import",
+        "confirmed",
+        [],
+        [
+          8
+        ],
+        1
+      ],
+      [
+        49,
+        2,
+        "import",
+        "confirmed",
+        [],
+        [
+          6
+        ],
+        1
+      ],
+      [
+        49,
+        14,
+        "import",
+        "confirmed",
+        [],
+        [
+          7
+        ],
+        1
+      ],
+      [
+        49,
+        20,
+        "import",
+        "confirmed",
+        [],
+        [
+          8
+        ],
+        1
+      ],
+      [
+        49,
+        21,
+        "import",
+        "confirmed",
+        [],
+        [
+          11
+        ],
+        1
+      ],
+      [
+        49,
+        22,
+        "import",
+        "confirmed",
+        [],
+        [
+          12
+        ],
+        1
+      ],
+      [
+        49,
+        23,
+        "import",
+        "confirmed",
+        [],
+        [
+          13
+        ],
+        1
+      ],
+      [
+        49,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          15
+        ],
+        1
+      ],
+      [
+        49,
+        26,
+        "import",
+        "confirmed",
+        [],
+        [
+          16
+        ],
+        1
+      ],
+      [
+        50,
+        2,
+        "import",
+        "confirmed",
+        [],
+        [
+          8
+        ],
+        1
+      ],
+      [
+        50,
+        12,
+        "import",
+        "confirmed",
+        [],
+        [
+          9
+        ],
+        1
+      ],
+      [
+        50,
+        14,
+        "import",
+        "confirmed",
+        [],
+        [
+          10
+        ],
+        1
+      ],
+      [
+        50,
+        20,
+        "import",
+        "confirmed",
+        [],
+        [
+          11
+        ],
+        1
+      ],
+      [
+        50,
+        21,
+        "import",
+        "confirmed",
+        [],
+        [
+          13
+        ],
+        1
+      ],
+      [
+        50,
+        22,
+        "import",
+        "confirmed",
+        [],
+        [
+          14
+        ],
+        1
+      ],
+      [
+        50,
+        23,
+        "import",
+        "confirmed",
+        [],
+        [
+          15
+        ],
+        1
+      ],
+      [
+        50,
+        26,
+        "import",
+        "confirmed",
+        [],
+        [
+          17
+        ],
+        1
+      ],
+      [
+        50,
+        27,
+        "import",
+        "confirmed",
+        [],
+        [
+          18
+        ],
+        1
+      ],
+      [
+        51,
+        12,
+        "import",
+        "confirmed",
+        [],
+        [
+          10
+        ],
+        1
+      ],
+      [
+        51,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          11
+        ],
+        1
+      ],
+      [
+        51,
+        27,
+        "import",
+        "confirmed",
+        [],
+        [
+          12
+        ],
+        1
+      ],
+      [
+        52,
+        2,
+        "import",
+        "confirmed",
+        [],
+        [
+          9
+        ],
+        1
+      ],
+      [
+        52,
+        14,
+        "import",
+        "confirmed",
+        [],
+        [
+          10
+        ],
+        1
+      ],
+      [
+        52,
+        20,
+        "import",
+        "confirmed",
+        [],
+        [
+          11
+        ],
+        1
+      ],
+      [
+        52,
+        21,
+        "import",
+        "confirmed",
+        [],
+        [
+          13
+        ],
+        1
+      ],
+      [
+        52,
+        22,
+        "import",
+        "confirmed",
+        [],
+        [
+          14
+        ],
+        1
+      ],
+      [
+        52,
+        23,
+        "import",
+        "confirmed",
+        [],
+        [
+          15
+        ],
+        1
+      ],
+      [
+        52,
+        26,
+        "import",
+        "confirmed",
+        [],
+        [
+          17
+        ],
+        1
+      ],
+      [
+        53,
+        18,
+        "import",
+        "confirmed",
+        [],
+        [
+          13,
+          14
+        ],
+        2
+      ],
+      [
+        53,
+        19,
+        "import",
+        "confirmed",
+        [],
+        [
+          15
+        ],
+        1
+      ],
+      [
+        53,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          19
+        ],
+        1
+      ],
+      [
+        54,
+        20,
+        "import",
+        "confirmed",
+        [],
+        [
+          10
+        ],
+        1
+      ],
+      [
+        54,
+        23,
+        "import",
+        "confirmed",
+        [],
+        [
+          12
+        ],
+        1
+      ],
+      [
+        55,
+        12,
+        "import",
+        "confirmed",
+        [],
+        [
+          9
+        ],
+        1
+      ],
+      [
+        55,
+        27,
+        "import",
+        "confirmed",
+        [],
+        [
+          10
+        ],
+        1
+      ],
+      [
+        55,
+        34,
+        "import",
+        "confirmed",
+        [],
+        [
+          11
+        ],
+        1
+      ],
+      [
+        56,
+        16,
+        "import",
+        "confirmed",
+        [],
+        [
+          9
+        ],
+        1
+      ],
+      [
+        56,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          11
+        ],
+        1
+      ],
+      [
+        57,
+        1,
+        "import",
+        "confirmed",
+        [],
+        [
+          34
+        ],
+        1
+      ],
+      [
+        57,
+        2,
+        "import",
+        "confirmed",
+        [],
+        [
+          35
+        ],
+        1
+      ],
+      [
+        57,
+        4,
+        "import",
+        "confirmed",
+        [],
+        [
+          36
+        ],
+        1
+      ],
+      [
+        57,
+        8,
+        "import",
+        "confirmed",
+        [],
+        [
+          37
+        ],
+        1
+      ],
+      [
+        57,
+        10,
+        "import",
+        "confirmed",
+        [],
+        [
+          38
+        ],
+        1
+      ],
+      [
+        57,
+        13,
+        "import",
+        "confirmed",
+        [],
+        [
+          39
+        ],
+        1
+      ],
+      [
+        57,
+        18,
+        "import",
+        "confirmed",
+        [],
+        [
+          40
+        ],
+        1
+      ],
+      [
+        57,
+        20,
+        "import",
+        "confirmed",
+        [],
+        [
+          41
+        ],
+        1
+      ],
+      [
+        57,
+        21,
+        "import",
+        "confirmed",
+        [],
+        [
+          43
+        ],
+        1
+      ],
+      [
+        57,
+        26,
+        "import",
+        "confirmed",
+        [],
+        [
+          45
+        ],
+        1
+      ],
+      [
+        57,
+        28,
+        "import",
+        "confirmed",
+        [],
+        [
+          33
+        ],
+        1
+      ],
+      [
+        58,
+        5,
+        "import",
+        "confirmed",
+        [],
+        [
+          30
+        ],
+        1
+      ],
+      [
+        58,
+        8,
+        "import",
+        "confirmed",
+        [],
+        [
+          31
+        ],
+        1
+      ],
+      [
+        58,
+        13,
+        "import",
+        "confirmed",
+        [],
+        [
+          32
+        ],
+        1
+      ],
+      [
+        58,
+        18,
+        "import",
+        "confirmed",
+        [],
+        [
+          33
+        ],
+        1
+      ],
+      [
+        58,
+        19,
+        "import",
+        "confirmed",
+        [],
+        [
+          34
+        ],
+        1
+      ],
+      [
+        58,
+        28,
+        "import",
+        "confirmed",
+        [],
+        [
+          36
+        ],
+        1
+      ],
+      [
+        59,
+        8,
+        "import",
+        "confirmed",
+        [],
+        [
+          27
+        ],
+        1
+      ],
+      [
+        59,
+        18,
+        "import",
+        "confirmed",
+        [],
+        [
+          28
+        ],
+        1
+      ],
+      [
+        59,
+        19,
+        "import",
+        "confirmed",
+        [],
+        [
+          29
+        ],
+        1
+      ],
+      [
+        59,
+        28,
+        "import",
+        "confirmed",
+        [],
+        [
+          31
+        ],
+        1
+      ],
+      [
+        60,
+        3,
+        "import",
+        "confirmed",
+        [],
+        [
+          24
+        ],
+        1
+      ],
+      [
+        60,
+        17,
+        "import",
+        "confirmed",
+        [],
+        [
+          26
+        ],
+        1
+      ],
+      [
+        60,
+        18,
+        "import",
+        "confirmed",
+        [],
+        [
+          25
+        ],
+        1
+      ],
+      [
+        60,
+        19,
+        "import",
+        "confirmed",
+        [],
+        [
+          27
+        ],
+        1
+      ],
+      [
+        60,
+        24,
+        "import",
+        "confirmed",
+        [],
+        [
+          29
+        ],
+        1
+      ]
+    ],
+    "nodes": [
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.__main__",
+          "src.prscope.__main__"
+        ],
+        "path": "src/prscope/__main__.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.analysis.blast_radius",
+          "src.prscope.analysis.blast_radius"
+        ],
+        "path": "src/prscope/analysis/blast_radius.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.analysis.changeset",
+          "src.prscope.analysis.changeset"
+        ],
+        "path": "src/prscope/analysis/changeset.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.analysis.classify",
+          "src.prscope.analysis.classify"
+        ],
+        "path": "src/prscope/analysis/classify.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.analysis.findings",
+          "src.prscope.analysis.findings"
+        ],
+        "path": "src/prscope/analysis/findings.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.analysis.graph",
+          "src.prscope.analysis.graph"
+        ],
+        "path": "src/prscope/analysis/graph.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.analysis.imports",
+          "src.prscope.analysis.imports"
+        ],
+        "path": "src/prscope/analysis/imports.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.analysis.init_change",
+          "src.prscope.analysis.init_change"
+        ],
+        "path": "src/prscope/analysis/init_change.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.analysis.parse_cache",
+          "src.prscope.analysis.parse_cache"
+        ],
+        "path": "src/prscope/analysis/parse_cache.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.analysis.parser",
+          "src.prscope.analysis.parser"
+        ],
+        "path": "src/prscope/analysis/parser.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.analysis.report_graph",
+          "src.prscope.analysis.report_graph"
+        ],
+        "path": "src/prscope/analysis/report_graph.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.analysis.resolver",
+          "src.prscope.analysis.resolver"
+        ],
+        "path": "src/prscope/analysis/resolver.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.analysis.risk",
+          "src.prscope.analysis.risk"
+        ],
+        "path": "src/prscope/analysis/risk.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.analysis.roots",
+          "src.prscope.analysis.roots"
+        ],
+        "path": "src/prscope/analysis/roots.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.analysis.test_impact",
+          "src.prscope.analysis.test_impact"
+        ],
+        "path": "src/prscope/analysis/test_impact.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.cli",
+          "src.prscope.cli"
+        ],
+        "path": "src/prscope/cli.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.config",
+          "src.prscope.config"
+        ],
+        "path": "src/prscope/config.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.git.changes",
+          "src.prscope.git.changes"
+        ],
+        "path": "src/prscope/git/changes.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.git.runner",
+          "src.prscope.git.runner"
+        ],
+        "path": "src/prscope/git/runner.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.git.snapshot",
+          "src.prscope.git.snapshot"
+        ],
+        "path": "src/prscope/git/snapshot.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.model.basis",
+          "src.prscope.model.basis"
+        ],
+        "path": "src/prscope/model/basis.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.model.graph",
+          "src.prscope.model.graph"
+        ],
+        "path": "src/prscope/model/graph.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.model.impact",
+          "src.prscope.model.impact"
+        ],
+        "path": "src/prscope/model/impact.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.model.imports",
+          "src.prscope.model.imports"
+        ],
+        "path": "src/prscope/model/imports.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.model.policy",
+          "src.prscope.model.policy"
+        ],
+        "path": "src/prscope/model/policy.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.model.report",
+          "src.prscope.model.report"
+        ],
+        "path": "src/prscope/model/report.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.model.resolution",
+          "src.prscope.model.resolution"
+        ],
+        "path": "src/prscope/model/resolution.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.model.risk",
+          "src.prscope.model.risk"
+        ],
+        "path": "src/prscope/model/risk.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.pipeline",
+          "src.prscope.pipeline"
+        ],
+        "path": "src/prscope/pipeline.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.reporting.changes",
+          "src.prscope.reporting.changes"
+        ],
+        "path": "src/prscope/reporting/changes.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.reporting.explain_risk",
+          "src.prscope.reporting.explain_risk"
+        ],
+        "path": "src/prscope/reporting/explain_risk.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.reporting.graph",
+          "src.prscope.reporting.graph"
+        ],
+        "path": "src/prscope/reporting/graph.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.reporting.imports",
+          "src.prscope.reporting.imports"
+        ],
+        "path": "src/prscope/reporting/imports.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.reporting.markdown",
+          "src.prscope.reporting.markdown"
+        ],
+        "path": "src/prscope/reporting/markdown.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.reporting.risk",
+          "src.prscope.reporting.risk"
+        ],
+        "path": "src/prscope/reporting/risk.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 2,
+        "modules": [
+          "prscope.reporting.why",
+          "src.prscope.reporting.why"
+        ],
+        "path": "src/prscope/reporting/why.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tests.integration.test_changeset_fixtures"
+        ],
+        "path": "tests/integration/test_changeset_fixtures.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tests.integration.test_config_fixtures"
+        ],
+        "path": "tests/integration/test_config_fixtures.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tests.integration.test_gate_g5"
+        ],
+        "path": "tests/integration/test_gate_g5.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tests.property.test_score"
+        ],
+        "path": "tests/property/test_score.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tests.support.catalogue"
+        ],
+        "path": "tests/support/catalogue.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tests.support.goldens"
+        ],
+        "path": "tests/support/goldens.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tests.test_cli_analyze"
+        ],
+        "path": "tests/test_cli_analyze.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tests.test_cli_explain_risk"
+        ],
+        "path": "tests/test_cli_explain_risk.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tests.unit.analysis.test_changeset"
+        ],
+        "path": "tests/unit/analysis/test_changeset.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tests.unit.analysis.test_classify"
+        ],
+        "path": "tests/unit/analysis/test_classify.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tests.unit.analysis.test_context"
+        ],
+        "path": "tests/unit/analysis/test_context.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tests.unit.analysis.test_graph"
+        ],
+        "path": "tests/unit/analysis/test_graph.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tests.unit.analysis.test_init_change"
+        ],
+        "path": "tests/unit/analysis/test_init_change.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tests.unit.analysis.test_related_tests"
+        ],
+        "path": "tests/unit/analysis/test_related_tests.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tests.unit.analysis.test_risk"
+        ],
+        "path": "tests/unit/analysis/test_risk.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tests.unit.analysis.test_score"
+        ],
+        "path": "tests/unit/analysis/test_score.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tests.unit.analysis.test_test_impact"
+        ],
+        "path": "tests/unit/analysis/test_test_impact.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tests.unit.git.test_snapshot"
+        ],
+        "path": "tests/unit/git/test_snapshot.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tests.unit.model.test_imports"
+        ],
+        "path": "tests/unit/model/test_imports.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tests.unit.reporting.test_risk_text"
+        ],
+        "path": "tests/unit/reporting/test_risk_text.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tests.unit.test_config"
+        ],
+        "path": "tests/unit/test_config.py",
+        "role": "test",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tools.bench_blast"
+        ],
+        "path": "tools/bench_blast.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tools.bench_graph"
+        ],
+        "path": "tools/bench_graph.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tools.bench_parse"
+        ],
+        "path": "tools/bench_parse.py",
+        "role": "source",
+        "status": "parsed"
+      },
+      {
+        "dynamic_site_count": 0,
+        "dynamic_sites": [],
+        "is_init": false,
+        "module_count": 1,
+        "modules": [
+          "tools.bench_snapshot"
+        ],
+        "path": "tools/bench_snapshot.py",
+        "role": "source",
+        "status": "parsed"
+      }
+    ],
+    "truncated": false
+  },
+  "limitations": [
+    {
+      "code": "dynamic-not-traced",
+      "count": 1
+    },
+    {
+      "code": "merge-base-only",
+      "count": 0
+    },
+    {
+      "code": "possibly-internal",
+      "count": 4
+    },
+    {
+      "code": "python-version",
+      "count": 1
+    },
+    {
+      "code": "roots-suspect",
+      "count": 1
+    },
+    {
+      "code": "static-only",
+      "count": 1
+    },
+    {
+      "code": "unsupported-imports",
+      "count": 1
+    }
+  ],
+  "no_importing_test": [
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/prscope/cli.py"
+    },
+    {
+      "name_match_count": 0,
+      "name_matches": [],
+      "path": "src/prscope/model/report.py"
+    }
+  ],
+  "no_related_test": [
+    "src/prscope/__main__.py",
+    "src/prscope/cli.py",
+    "src/prscope/reporting/changes.py",
+    "src/prscope/reporting/imports.py",
+    "src/prscope/reporting/why.py",
+    "tools/bench_blast.py",
+    "tools/bench_graph.py",
+    "tools/bench_parse.py",
+    "tools/bench_snapshot.py"
+  ],
+  "pull_request": {
+    "base": "219bad38038b2172808c22ce3a354d2fdf3264c8",
+    "behind_base": 0,
+    "head": "de6eacbdf025bf43a7169cd033c799da4e88fdfc",
+    "merge_base": "219bad38038b2172808c22ce3a354d2fdf3264c8",
+    "number": null,
+    "repository": null
+  },
+  "risk": {
+    "factors": [
+      {
+        "detail": {
+          "conditional": "0",
+          "direct": "22",
+          "package_init_only": "0",
+          "type_checking_only": "0"
+        },
+        "id": "direct_reach",
+        "normalised": 833,
+        "points": 20,
+        "raw": 22,
+        "reason": "direct-reach",
+        "saturation": 32,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 25
+      },
+      {
+        "detail": {
+          "affected": "22",
+          "denominator": "57",
+          "package_init_only": "0",
+          "population": "57",
+          "through_package_init": "0",
+          "type_checking_only": "0"
+        },
+        "id": "transitive_reach",
+        "normalised": 1000,
+        "points": 20,
+        "raw": 22,
+        "reason": "transitive-reach",
+        "saturation": 15,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 20
+      },
+      {
+        "detail": {
+          "also_changed": "0",
+          "below": "54",
+          "fan_in": "20",
+          "others": "56",
+          "population": "57"
+        },
+        "id": "hub_position",
+        "normalised": 964,
+        "points": 14,
+        "raw": 54,
+        "reason": "hub-position",
+        "saturation": 56,
+        "subject_count": 1,
+        "subjects": [
+          "src/prscope/model/policy.py"
+        ],
+        "weight": 15
+      },
+      {
+        "detail": {
+          "changed": "17",
+          "deleted": "0",
+          "renamed": "0"
+        },
+        "id": "change_breadth",
+        "normalised": 1000,
+        "points": 10,
+        "raw": 17,
+        "reason": "change-breadth",
+        "saturation": 16,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 10
+      },
+      {
+        "detail": {
+          "live": "17",
+          "untested": "2"
+        },
+        "id": "test_gap",
+        "normalised": 666,
+        "points": 10,
+        "raw": 2,
+        "reason": "test-gap",
+        "saturation": 3,
+        "subject_count": 2,
+        "subjects": [
+          "src/prscope/cli.py",
+          "src/prscope/model/report.py"
+        ],
+        "weight": 15
+      },
+      {
+        "detail": {},
+        "id": "structural_flags",
+        "normalised": 0,
+        "points": 0,
+        "raw": 0,
+        "reason": "structural-flags",
+        "saturation": 15,
+        "subject_count": 0,
+        "subjects": [],
+        "weight": 15
+      }
+    ],
+    "floors": [
+      {
+        "applied": false,
+        "id": "analysis-truncated",
+        "minimum": 30,
+        "minimum_level": "medium"
+      },
+      {
+        "applied": false,
+        "id": "import-no-longer-resolves",
+        "minimum": 30,
+        "minimum_level": "medium"
+      }
+    ],
+    "level": "high",
+    "lower_bound": false,
+    "note": null,
+    "pre_floor": 74,
+    "score": 74
+  },
+  "schema_version": "1.1",
+  "stats": {
+    "changed_other": 37,
+    "changed_python": 39,
+    "cycles": 0,
+    "diagnostics_by_code": {
+      "possibly-internal": 4,
+      "roots-suspect": 1
+    },
+    "direct": 22,
+    "edges": 756,
+    "edges_by_basis": {
+      "conditional": 0,
+      "confirmed": 756
+    },
+    "modules": 132,
+    "no_importing_test": 2,
+    "no_related_test": 9,
+    "not_analysed": 0,
+    "package_init_only": 0,
+    "parsed": 136,
+    "python_files": 136,
+    "python_source_changed": true,
+    "related_tests": 29,
+    "transitive": 0,
+    "unresolved_imports": 0
+  },
+  "status": "complete",
+  "tests": [
+    {
+      "basis": "confirmed",
+      "hops": 2,
+      "path": "tests/conftest.py",
+      "relation": "imports-affected",
+      "subject": "src/prscope/model/policy.py",
+      "via": "src/prscope/git/runner.py",
+      "why": [
+        "tests/conftest.py",
+        "src/prscope/git/runner.py",
+        "src/prscope/model/policy.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/integration/test_blast_fixtures.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/analysis/graph.py",
+      "via": null,
+      "why": [
+        "tests/integration/test_blast_fixtures.py",
+        "src/prscope/analysis/graph.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/integration/test_gate_g1.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/git/snapshot.py",
+      "via": null,
+      "why": [
+        "tests/integration/test_gate_g1.py",
+        "src/prscope/git/snapshot.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/integration/test_gate_g2.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/analysis/imports.py",
+      "via": null,
+      "why": [
+        "tests/integration/test_gate_g2.py",
+        "src/prscope/analysis/imports.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/integration/test_gate_g3.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/analysis/graph.py",
+      "via": null,
+      "why": [
+        "tests/integration/test_gate_g3.py",
+        "src/prscope/analysis/graph.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/integration/test_gate_g4.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/model/basis.py",
+      "via": null,
+      "why": [
+        "tests/integration/test_gate_g4.py",
+        "src/prscope/model/basis.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/integration/test_graph_fixtures.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/analysis/graph.py",
+      "via": null,
+      "why": [
+        "tests/integration/test_graph_fixtures.py",
+        "src/prscope/analysis/graph.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/integration/test_index_fixtures.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/git/snapshot.py",
+      "via": null,
+      "why": [
+        "tests/integration/test_index_fixtures.py",
+        "src/prscope/git/snapshot.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/integration/test_parse_stage.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/git/snapshot.py",
+      "via": null,
+      "why": [
+        "tests/integration/test_parse_stage.py",
+        "src/prscope/git/snapshot.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/integration/test_removed_modules.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/model/impact.py",
+      "via": null,
+      "why": [
+        "tests/integration/test_removed_modules.py",
+        "src/prscope/model/impact.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/integration/test_resolution_fixtures.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/git/snapshot.py",
+      "via": null,
+      "why": [
+        "tests/integration/test_resolution_fixtures.py",
+        "src/prscope/git/snapshot.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/integration/test_self_graph.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/pipeline.py",
+      "via": null,
+      "why": [
+        "tests/integration/test_self_graph.py",
+        "src/prscope/pipeline.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/integration/test_worked_example.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/pipeline.py",
+      "via": null,
+      "why": [
+        "tests/integration/test_worked_example.py",
+        "src/prscope/pipeline.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/property/test_parse.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/analysis/imports.py",
+      "via": null,
+      "why": [
+        "tests/property/test_parse.py",
+        "src/prscope/analysis/imports.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/property/test_traversal.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/model/basis.py",
+      "via": null,
+      "why": [
+        "tests/property/test_traversal.py",
+        "src/prscope/model/basis.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/unit/analysis/test_bindings.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/analysis/imports.py",
+      "via": null,
+      "why": [
+        "tests/unit/analysis/test_bindings.py",
+        "src/prscope/analysis/imports.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/unit/analysis/test_blast_radius.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/model/basis.py",
+      "via": null,
+      "why": [
+        "tests/unit/analysis/test_blast_radius.py",
+        "src/prscope/model/basis.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/unit/analysis/test_dynamic.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/analysis/imports.py",
+      "via": null,
+      "why": [
+        "tests/unit/analysis/test_dynamic.py",
+        "src/prscope/analysis/imports.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/unit/analysis/test_imports.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/analysis/imports.py",
+      "via": null,
+      "why": [
+        "tests/unit/analysis/test_imports.py",
+        "src/prscope/analysis/imports.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/unit/analysis/test_parse_cache.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/model/policy.py",
+      "via": null,
+      "why": [
+        "tests/unit/analysis/test_parse_cache.py",
+        "src/prscope/model/policy.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/unit/analysis/test_parser.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/git/snapshot.py",
+      "via": null,
+      "why": [
+        "tests/unit/analysis/test_parser.py",
+        "src/prscope/git/snapshot.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/unit/analysis/test_report_graph.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/model/basis.py",
+      "via": null,
+      "why": [
+        "tests/unit/analysis/test_report_graph.py",
+        "src/prscope/model/basis.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/unit/analysis/test_resolver.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/analysis/imports.py",
+      "via": null,
+      "why": [
+        "tests/unit/analysis/test_resolver.py",
+        "src/prscope/analysis/imports.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 2,
+      "path": "tests/unit/analysis/test_roots.py",
+      "relation": "imports-affected",
+      "subject": "src/prscope/model/policy.py",
+      "via": "src/prscope/analysis/roots.py",
+      "why": [
+        "tests/unit/analysis/test_roots.py",
+        "src/prscope/analysis/roots.py",
+        "src/prscope/model/policy.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/unit/git/test_changes.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/model/policy.py",
+      "via": null,
+      "why": [
+        "tests/unit/git/test_changes.py",
+        "src/prscope/model/policy.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 2,
+      "path": "tests/unit/git/test_runner.py",
+      "relation": "imports-affected",
+      "subject": "src/prscope/model/policy.py",
+      "via": "src/prscope/git/runner.py",
+      "why": [
+        "tests/unit/git/test_runner.py",
+        "src/prscope/git/runner.py",
+        "src/prscope/model/policy.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/unit/model/test_changes_and_diagnostics.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/model/policy.py",
+      "via": null,
+      "why": [
+        "tests/unit/model/test_changes_and_diagnostics.py",
+        "src/prscope/model/policy.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/unit/model/test_graph.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/model/basis.py",
+      "via": null,
+      "why": [
+        "tests/unit/model/test_graph.py",
+        "src/prscope/model/basis.py"
+      ]
+    },
+    {
+      "basis": "confirmed",
+      "hops": 1,
+      "path": "tests/unit/model/test_paths.py",
+      "relation": "imports-changed",
+      "subject": "src/prscope/model/policy.py",
+      "via": null,
+      "why": [
+        "tests/unit/model/test_paths.py",
+        "src/prscope/model/policy.py"
+      ]
+    }
+  ],
+  "tool": {
+    "git": "<normalised>",
+    "name": "prscope",
+    "python": "<normalised>",
+    "version": "<normalised>"
+  },
+  "truncation": {}
+}
