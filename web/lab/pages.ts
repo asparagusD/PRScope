@@ -13,6 +13,10 @@ import stress from '../../design/screens/explorer-stress-150-day-1024.png';
 import selectedShot from '../../design/screens/explorer-plot-selected-day-1440.png';
 import listDay from '../../design/screens/explorer-list-transitive-day-1440.png';
 import listNight from '../../design/screens/explorer-list-transitive-night-1440.png';
+import calmDay1024 from '../../design/screens/explorer-plot-calm-day-1024.png';
+import findingsTests from '../../design/screens/explorer-findings-tests-day-1440.png';
+import keyPopover from '../../design/screens/explorer-key-popover-day-1440.png';
+import keyReference from '../../design/screens/explorer-key-reference-day-1440.png';
 import scoreDay from '../../design/screens/explorer-score-day-1440.png';
 import scoreNight from '../../design/screens/explorer-score-night-1440.png';
 
@@ -36,7 +40,8 @@ export interface LabPage {
     | 'plot-large'
     | 'inspector'
     | 'list'
-    | 'score';
+    | 'score'
+    | 'explorer';
   title: string;
   about: string;
   references: Reference[];
@@ -149,6 +154,19 @@ export const PAGES: readonly LabPage[] = [
     references: [
       { src: scoreDay, caption: 'E06 Score, Day 1440' },
       { src: scoreNight, caption: 'E06 Score, Night 1440' },
+    ],
+  },
+  {
+    id: 'explorer',
+    title: 'Explorer',
+    about:
+      'The whole shell: title block, toolbar, findings strip, findings, test impact, limits, score, inspector and the Key. 1440 has three columns; below it one side column with tabs. #view=key opens the Key page.',
+    references: [
+      { src: plotCalm, caption: 'E01 Plot, calm, Day 1440' },
+      { src: calmDay1024, caption: 'E01 Plot, calm, Day 1024' },
+      { src: findingsTests, caption: 'E07 Findings and tests, Day 1440' },
+      { src: keyPopover, caption: 'E08a Key popover, Day 1440' },
+      { src: keyReference, caption: 'E08b Key reference, Day 1440' },
     ],
   },
 ];

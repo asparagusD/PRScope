@@ -7,15 +7,20 @@
   interface Props {
     /** The heading level the surrounding page needs (C01 draws an h2). */
     level?: 2 | 3 | 4;
+    /** False inside a surface that already says "Key" (the popover): the heading is hidden
+     *  but still names the list. */
+    titled?: boolean;
   }
 
-  let { level = 2 }: Props = $props();
+  let { level = 2, titled = true }: Props = $props();
   const id = $props.id();
 </script>
 
 <!-- Built from the same mark components it explains, so it cannot drift from them (C9.3). -->
 <section class="key" aria-labelledby={id}>
-  <svelte:element this={`h${level}`} {id} class="title">Key</svelte:element>
+  <svelte:element this={`h${level}`} {id} class={['title', { hidden: !titled }]}>
+    Key
+  </svelte:element>
   <ul>
     {#each BASES as basis (basis)}
       <li data-basis={basis}>
@@ -44,6 +49,7 @@
 
 <style>
   .key {
+    position: relative;
     min-inline-size: 0;
   }
 
@@ -55,6 +61,21 @@
     font-size: var(--type-body-size);
     line-height: var(--type-body-line);
     font-weight: var(--weight-semibold);
+  }
+
+  /* Named, not shown: the popover's own title already says "Key" (VisuallyHidden's clip). */
+  .title.hidden {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
 
   ul {

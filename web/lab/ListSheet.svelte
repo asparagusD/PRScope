@@ -19,7 +19,7 @@
 <section aria-labelledby="sheet-list" class="sheet">
   <h2 id="sheet-list">Explorer: {sample}</h2>
   {#if view}
-    <Explorer {view} />
+    <Explorer {view} titleLevel={3} />
   {:else}
     <p>The sample did not pass the contract.</p>
   {/if}

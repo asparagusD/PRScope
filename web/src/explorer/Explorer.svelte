@@ -1,15 +1,32 @@
 <script lang="ts">
-  // The explorer's working surface (handoff E01–E05): the toolbar, the Plot or the List, and
-  // the inspector beside them. One state drives both views: the filters, the search and the
-  // selection, kept in the URL fragment so a link can be shared. Nothing goes to storage.
+  // The explorer (handoff E01-E08): the title block, the toolbar, the Plot or the List with
+  // the findings strip above, and the panels around them: findings, test impact and the
+  // limits on the left, the score and the inspector on the right at 1440; at 1024 one side
+  // column with Impact, Findings and Tests tabs and the limits under them. One state drives
+  // every view, kept in the URL fragment so a link can be shared. Nothing goes to storage.
+  import { tick } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
+  import { MediaQuery } from 'svelte/reactivity';
   import { layoutPlot } from '$web/plot/layout';
   import Plot from '$web/plot/Plot.svelte';
+  import CautionsBox from '$web/ui/CautionsBox.svelte';
   import Checkbox from '$web/ui/Checkbox.svelte';
   import FilterChip from '$web/ui/FilterChip.svelte';
+  import Button from '$web/ui/Button.svelte';
   import { BASES, type Basis } from '$web/ui/marks/basis';
+  import Key from '$web/ui/marks/Key.svelte';
+  import Popover from '$web/ui/Popover.svelte';
   import SearchField from '$web/ui/SearchField.svelte';
   import SegmentedControl from '$web/ui/SegmentedControl.svelte';
+  import Tabs from '$web/ui/Tabs.svelte';
+  import TitleBlock from '$web/ui/TitleBlock.svelte';
+  import FindingsPanel from './FindingsPanel.svelte';
+  import FindingsStrip from './FindingsStrip.svelte';
+  import KeyPage from './KeyPage.svelte';
+  import { scoreModel } from './score';
+  import ScorePanel from './ScorePanel.svelte';
+  import TestsPanel from './TestsPanel.svelte';
+  import { limitationLines } from './words';
   import type { View } from './data/view';
   import { courseFor, inspect } from './inspect';
   import Inspector from './Inspector.svelte';
@@ -31,9 +48,24 @@
     view: View;
     /** Keep the state in location.hash (the explorer page); off where the host owns the URL. */
     fragment?: boolean;
+    /** The title's heading level: 1 in the explorer page, lower inside another page. */
+    titleLevel?: 1 | 2 | 3;
   }
 
-  let { view, fragment = true }: Props = $props();
+  let { view, fragment = true, titleLevel = 1 }: Props = $props();
+
+  /** Three columns from 1440 (E01 1440); one side column with tabs below it (E01 1024). */
+  const wide = new MediaQuery('min-width: 1440px', false);
+  let side = $state<'impact' | 'findings' | 'tests'>('impact');
+  let keyOpen = $state(false);
+  let theme = $state<'day' | 'night'>(
+    typeof document !== 'undefined' &&
+      (document.documentElement.dataset['theme'] === 'night' ||
+        (document.documentElement.dataset['theme'] !== 'day' &&
+          matchMedia('(prefers-color-scheme: dark)').matches))
+      ? 'night'
+      : 'day',
+  );
 
   /** The plot is laid out at the width it is drawn, never scaled (C10.3 caller's duty). */
   const LARGEST = 720;
@@ -65,6 +97,24 @@
   const inspection = $derived(selected ? inspect(view, selected) : null);
   const course = $derived(selected ? courseFor(view, layout, selected) : []);
   const chips = $derived(basisCounts(view, filters));
+  const score = $derived(scoreModel(view.report));
+  const limits = $derived(limitationLines(view.report));
+  const basesOn = $derived(BASES.length - hidden.size);
+  const report = $derived(view.report);
+  const short = (sha: string | null) => (sha ? sha.slice(0, 7) : 'none');
+  const title = $derived(
+    report.pull_request.number !== null
+      ? `Pull request #${report.pull_request.number}`
+      : `Change ${short(report.pull_request.merge_base)} … ${short(report.pull_request.head)}`,
+  );
+  const meta = $derived([
+    ...(report.pull_request.repository ? [report.pull_request.repository] : []),
+    `merge-base ${short(report.pull_request.merge_base)}`,
+    `head ${short(report.pull_request.head)}`,
+    `${report.stats.modules} modules`,
+    `PRScope ${report.tool.version}`,
+    `Python ${report.tool.python}`,
+  ]);
   const testTotal = $derived(testCount(view, filters));
 
   /** Writes the state into the fragment without adding history entries. */
@@ -112,6 +162,24 @@
     keepSelection({ hidden, tests: shown, query });
   }
 
+  /** Theme for this page only: the root's data-theme, never stored. */
+  function setTheme(next: string) {
+    theme = next === 'night' ? 'night' : 'day';
+    document.documentElement.dataset['theme'] = theme;
+  }
+
+  function select(target: string | null) {
+    selected = target;
+    if (target !== null) side = 'impact';
+  }
+
+  /** The strip's "Read the findings": show the findings panel and move focus to it. */
+  async function showFindings() {
+    side = 'findings';
+    await tick();
+    document.getElementById('explorer-findings')?.focus();
+  }
+
   function clearFilters() {
     hidden = new Set();
     tests = true;
@@ -121,7 +189,39 @@
 
 <svelte:window {onhashchange} />
 
-<div class="explorer" {@attach syncFragment}>
+{#snippet chipSet()}
+  <div class="chips" role="group" aria-label="Show by basis">
+    {#each BASES as basis (basis)}
+      <FilterChip
+        {basis}
+        count={chips[basis]}
+        pressed={!hidden.has(basis)}
+        onchange={(shown) => toggleBasis(basis, shown)}
+      />
+    {/each}
+  </div>
+{/snippet}
+
+{#snippet impact()}
+  <ScorePanel model={score} />
+  <Inspector {inspection} onclose={() => (selected = null)} />
+{/snippet}
+
+<div class={['explorer', wide.current ? 'wide' : 'medium']} {@attach syncFragment}>
+  <TitleBlock {title} {meta} level={titleLevel}>
+    {#snippet actions()}
+      <SegmentedControl
+        label="Theme"
+        options={[
+          { value: 'day', label: 'Day' },
+          { value: 'night', label: 'Night' },
+        ]}
+        value={theme}
+        onchange={setTheme}
+      />
+    {/snippet}
+  </TitleBlock>
+
   <div class="toolbar" role="group" aria-label="View and filters">
     <SegmentedControl
       label="View"
@@ -129,62 +229,112 @@
         { value: 'plot', label: 'Plot', icon: 'plot' },
         { value: 'list', label: 'List', icon: 'list' },
       ]}
-      value={mode}
+      value={mode === 'key' ? '' : mode}
       onchange={(value) => (mode = value === 'list' ? 'list' : 'plot')}
     />
     <SearchField label="Search paths" shortcut bind:value={query} />
-    <div class="chips" role="group" aria-label="Show by basis">
-      {#each BASES as basis (basis)}
-        <FilterChip
-          {basis}
-          count={chips[basis]}
-          pressed={!hidden.has(basis)}
-          onchange={(shown) => toggleBasis(basis, shown)}
-        />
-      {/each}
-      <Checkbox checked={tests} onchange={setTests}>
-        Show tests <span class="count">
-          {testTotal.shown === testTotal.total
-            ? testTotal.total
-            : `${testTotal.shown} of ${testTotal.total}`}
-        </span>
-      </Checkbox>
+    {#if wide.current}
+      {@render chipSet()}
+    {:else}
+      <Popover label="Filters" title="Show by basis">
+        {@render chipSet()}
+      </Popover>
+      <span class="bases-on">{basesOn} {basesOn === 1 ? 'basis' : 'bases'} on</span>
+    {/if}
+    <Checkbox checked={tests} onchange={setTests}>
+      Show tests <span class="count">
+        {testTotal.shown === testTotal.total
+          ? testTotal.total
+          : `${testTotal.shown} of ${testTotal.total}`}
+      </span>
+    </Checkbox>
+    <div class="key-trigger">
+      <Popover label="Key" title="Key" bind:open={keyOpen}>
+        <Key titled={false} level={3} />
+        <p class="key-note">Rings are hops, compressed so deep rings fit. Counts are linear.</p>
+        <Button
+          variant="ghost"
+          onclick={() => {
+            keyOpen = false;
+            mode = 'key';
+          }}
+        >
+          Full key
+        </Button>
+      </Popover>
     </div>
   </div>
 
-  <div class="body">
-    <div class="main" bind:clientWidth={width}>
-      {#if mode === 'plot'}
-        <Plot
-          {layout}
-          notAnalysed={view.report.stats.not_analysed}
-          changedCount={view.counts.changedPython}
-          {course}
-          {query}
-          {selected}
-          onselect={(id) => (selected = id)}
-        />
-      {:else}
-        <ListView
-          {view}
-          {filters}
-          {tab}
-          {sort}
-          {selected}
-          ontab={(next) => {
-            tab = next;
-            sort = null;
-          }}
-          onsort={(next) => (sort = next)}
-          onselect={(target) => (selected = target)}
-          onclearfilters={clearFilters}
-        />
+  {#if mode === 'key'}
+    <KeyPage limitations={limits} onback={() => (mode = 'plot')} />
+  {:else}
+    <div class="body">
+      {#if wide.current}
+        <aside class="left" aria-label="Findings, tests and limits">
+          <FindingsPanel {view} onselect={select} />
+          <TestsPanel {view} />
+          <CautionsBox items={limits} level={2} />
+        </aside>
       {/if}
+      <div class="main" bind:clientWidth={width}>
+        <FindingsStrip {view} onshow={showFindings} />
+        {#if mode === 'plot'}
+          <Plot
+            {layout}
+            notAnalysed={view.report.stats.not_analysed}
+            changedCount={view.counts.changedPython}
+            {course}
+            {query}
+            {selected}
+            onselect={(id) => (selected = id)}
+          />
+        {:else}
+          <ListView
+            {view}
+            {filters}
+            {tab}
+            {sort}
+            {selected}
+            ontab={(next) => {
+              tab = next;
+              sort = null;
+            }}
+            onsort={(next) => (sort = next)}
+            onselect={(target) => (selected = target)}
+            onclearfilters={clearFilters}
+          />
+        {/if}
+      </div>
+      <aside class="side" aria-label="Impact, findings and tests">
+        {#if wide.current}
+          {@render impact()}
+        {:else}
+          <Tabs
+            label="Side panels"
+            tabs={[
+              { id: 'impact', label: 'Impact' },
+              { id: 'findings', label: 'Findings', count: view.report.findings.length },
+              { id: 'tests', label: 'Tests', count: view.counts.relatedTests },
+            ]}
+            value={side}
+            onchange={(id) =>
+              (side = id === 'findings' ? 'findings' : id === 'tests' ? 'tests' : 'impact')}
+          >
+            {#snippet panel(t)}
+              {#if t.id === 'impact'}
+                {@render impact()}
+              {:else if t.id === 'findings'}
+                <FindingsPanel {view} onselect={select} level={3} />
+              {:else}
+                <TestsPanel {view} level={3} />
+              {/if}
+            {/snippet}
+          </Tabs>
+          <CautionsBox items={limits} level={2} />
+        {/if}
+      </aside>
     </div>
-    <aside class="side" aria-label="Selected module">
-      <Inspector {inspection} onclose={() => (selected = null)} />
-    </aside>
-  </div>
+  {/if}
 </div>
 
 <style>
@@ -199,6 +349,8 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-8) var(--space-16);
+    padding-block-end: var(--space-12);
+    border-block-end: var(--border-hairline) solid var(--rule);
   }
 
   .chips {
@@ -208,9 +360,22 @@
     gap: var(--space-8);
   }
 
-  .count {
+  .key-trigger {
+    margin-inline-start: auto;
+  }
+
+  .count,
+  .bases-on {
     font-family: var(--font-data);
     font-size: var(--type-micro-size);
+    color: var(--text-secondary);
+  }
+
+  .key-note {
+    max-inline-size: calc(var(--space-96) * 3.5);
+    margin: var(--space-8) 0 0;
+    font-size: var(--type-micro-size);
+    line-height: var(--type-micro-line);
     color: var(--text-secondary);
   }
 
@@ -218,15 +383,42 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-24);
+    align-items: start;
   }
 
+  /* E01 1024: the plot and one scrolling side column. */
   @media (min-width: 1024px) {
-    .body {
-      grid-template-columns: minmax(0, 1fr) calc(var(--space-96) * 3.5);
+    .medium .body {
+      grid-template-columns: minmax(0, 1fr) calc(var(--space-96) * 4);
+    }
+
+    .medium .side {
+      position: sticky;
+      inset-block-start: var(--space-16);
+      max-block-size: calc(100vh - var(--space-32));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-inline-end: var(--space-4);
     }
   }
 
-  .main {
+  /* E01 1440: findings, tests and limits; the plot; the score and the inspector. */
+  .wide .body {
+    grid-template-columns:
+      calc(var(--space-96) * 3.125) minmax(0, 1fr)
+      calc(var(--space-96) * 3.5);
+  }
+
+  .main,
+  .left,
+  .side {
+    display: grid;
+    gap: var(--space-24);
+    align-content: start;
     min-inline-size: 0;
+  }
+
+  .main {
+    gap: var(--space-12);
   }
 </style>

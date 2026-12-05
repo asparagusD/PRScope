@@ -6,7 +6,7 @@ import { BASES, isBasis, type Basis } from '$web/ui/marks/basis';
 import type { View } from './data/view';
 import { allRows, DEFAULT_SORT, LIST_TABS, type ListTab, type Sort, type SortKey } from './list';
 
-export type ExplorerView = 'plot' | 'list';
+export type ExplorerView = 'plot' | 'list' | 'key';
 
 export interface ExplorerState {
   readonly view: ExplorerView;
@@ -60,7 +60,7 @@ export function parseFragment(fragment: string, view: View): ExplorerState {
   const hidden = new Set((get('hide') ?? '').split(',').filter(isBasis));
   const selected = get('sel');
   return {
-    view: viewName === 'list' ? 'list' : 'plot',
+    view: viewName === 'list' || viewName === 'key' ? viewName : 'plot',
     tab: isTab(tab) ? tab : DEFAULT_STATE.tab,
     sort,
     hidden,

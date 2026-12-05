@@ -20,7 +20,7 @@ const ids = [
 ].sort();
 
 const state = fc.record({
-  view: fc.constantFrom('plot' as const, 'list' as const),
+  view: fc.constantFrom('plot' as const, 'list' as const, 'key' as const),
   tab: fc.constantFrom(...LIST_TABS),
   sort: fc.option(
     fc.record({

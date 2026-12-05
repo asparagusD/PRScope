@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { setMedia } from '../../tests/support/browser';
 import { parseReport } from './data/read';
 import type { Report } from './data/report.gen';
 import { buildView } from './data/view';
@@ -24,6 +25,8 @@ const c8 = buildView(read('prscope-c8.json'));
 // jsdom has no layout, no ResizeObserver and no canvas; bind:clientWidth needs an observer to
 // exist, and PathLabel measures nothing without a canvas context.
 beforeAll(() => {
+  // The 1440 layout: chips in the toolbar, findings and tests in the left column.
+  setMedia('(min-width: 1440px)', true);
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   vi.stubGlobal(
     'ResizeObserver',
@@ -57,9 +60,7 @@ describe('the List view', () => {
     await user.click(screen.getByRole('button', { name: 'Plot' }));
     const mark = document.querySelector(`[data-stop="${CSS.escape(id)}"]`);
     expect(mark).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('complementary', { name: 'Selected module' })).toHaveTextContent(
-      id.slice(2),
-    );
+    expect(screen.getByRole('region', { name: 'Selected module' })).toHaveTextContent(id.slice(2));
 
     await user.click(screen.getByRole('button', { name: 'List' }));
     const again = grid().querySelector(`tr[data-id="${CSS.escape(id)}"]`);

@@ -4875,9 +4875,24 @@
       ]
     },
     {
+      "id": "web/src/explorer/FindingsPanel.svelte",
+      "layer": "web",
+      "purpose": "Findings (E01, E07): each finding in the report's words with severity, code, evidence and a jump to its module; the designed none line"
+    },
+    {
+      "id": "web/src/explorer/FindingsStrip.svelte",
+      "layer": "web",
+      "purpose": "The findings strip above the plot and the list: count, severities, kinds and a way to read them; not drawn when there are none"
+    },
+    {
       "id": "web/src/explorer/Inspector.svelte",
       "layer": "web",
       "purpose": "The inspector panel (E02): the path, kind and hops, each leg with file:line and basis, the change, the reason, notices, Copy path and the GitHub link"
+    },
+    {
+      "id": "web/src/explorer/KeyPage.svelte",
+      "layer": "web",
+      "purpose": "The Key as a page (E08b): lines, marks, levels and this report's limitations, built from the mark components; back to the explorer"
     },
     {
       "id": "web/src/explorer/ListTable.svelte",
@@ -4896,6 +4911,11 @@
       "id": "web/src/explorer/ScorePanel.svelte",
       "layer": "web",
       "purpose": "Potential change impact (E01, E06): number, level cells and word, the scale, what the score is not; in full the six-factor table, floors, configuration and method note"
+    },
+    {
+      "id": "web/src/explorer/TestsPanel.svelte",
+      "layer": "web",
+      "purpose": "Test impact in three groups (by import, by heuristic, changed modules no test imports), each entry with relation and basis, designed empty lines"
     },
     {
       "id": "web/src/explorer/__snapshots__/layout.test.ts.snap",
@@ -5121,6 +5141,24 @@
       ]
     },
     {
+      "id": "web/src/explorer/shell.test.ts",
+      "layer": "web",
+      "purpose": "Tests: the shell at 1440 and 1024, test groups and empty lines on every sample, findings words and evidence, jump, strip, Key popover and page, theme",
+      "modules": [
+        ")).toBeInTheDocument();\n    expect(\n      within(page).getByRole(",
+        ")).toBeInTheDocument();\n    full.click();\n    await tick();\n    const page = screen.getByRole(",
+        ", byImport, ",
+        "@testing-library/svelte",
+        "@testing-library/user-event",
+        "]",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "svelte",
+        "vitest"
+      ]
+    },
+    {
       "id": "web/src/explorer/state.test.ts",
       "layer": "web",
       "purpose": "Tests: the fragment round-trips every state, is empty for defaults, has one field order and turns hostile or stale values into defaults",
@@ -5136,6 +5174,25 @@
       "id": "web/src/explorer/state.ts",
       "layer": "web",
       "purpose": "The explorer's shareable state in the URL fragment: parse with every value checked against closed sets or the report, write only non-defaults in a fixed order"
+    },
+    {
+      "id": "web/src/explorer/words.test.ts",
+      "layer": "web",
+      "purpose": "Tests: findings, test relations, heuristic and untested lines and limitations equal the golden comment.md lines for every golden",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/words.ts",
+      "layer": "web",
+      "purpose": "The report's words for findings, test relations, heuristic lines, untested modules and limitations, as reporting/markdown.py prints them",
+      "modules": [
+        ": "
+      ]
     },
     {
       "id": "web/src/motion/README.md",
@@ -5717,6 +5774,17 @@
       "id": "web/tests/hardcoded-values.test.ts",
       "layer": "web",
       "purpose": "Scans web/src, web/lab and web/site/src: no hex or rgb() colour, px radius or ms duration outside tokens.css, and no primitive --p-* token outside web/src/styles",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/tests/honest-words.test.ts",
+      "layer": "web",
+      "purpose": "Tests: honest-impact 6 forbidden words absent from every string in web/src (sources whole, test files by quoted strings), with probes",
       "modules": [
         "node:fs",
         "node:path",
@@ -11533,6 +11601,21 @@
     },
     {
       "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-findings-tests-day-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-key-popover-day-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-key-reference-day-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
       "to": "design/screens/explorer-large-2000-day-1440.png",
       "kind": "js"
     },
@@ -11544,6 +11627,11 @@
     {
       "from": "web/lab/pages.ts",
       "to": "design/screens/explorer-list-transitive-night-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-plot-calm-day-1024.png",
       "kind": "js"
     },
     {
@@ -11638,12 +11726,37 @@
     },
     {
       "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/FindingsPanel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/FindingsStrip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
       "to": "web/src/explorer/Inspector.svelte",
       "kind": "js"
     },
     {
       "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/KeyPage.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
       "to": "web/src/explorer/ListView.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/ScorePanel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/TestsPanel.svelte",
       "kind": "js"
     },
     {
@@ -11663,7 +11776,17 @@
     },
     {
       "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/score.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
       "to": "web/src/explorer/state.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/words.ts",
       "kind": "js"
     },
     {
@@ -11678,12 +11801,27 @@
     },
     {
       "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/CautionsBox.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
       "to": "web/src/ui/Checkbox.svelte",
       "kind": "js"
     },
     {
       "from": "web/src/explorer/Explorer.svelte",
       "to": "web/src/ui/FilterChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/Popover.svelte",
       "kind": "js"
     },
     {
@@ -11698,7 +11836,72 @@
     },
     {
       "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/Tabs.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/TitleBlock.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/marks/Key.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
       "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/FindingsPanel.svelte",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/FindingsPanel.svelte",
+      "to": "web/src/explorer/words.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/FindingsPanel.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/FindingsPanel.svelte",
+      "to": "web/src/ui/Icon.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/FindingsPanel.svelte",
+      "to": "web/src/ui/marks/PathLabel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/FindingsPanel.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/FindingsStrip.svelte",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/FindingsStrip.svelte",
+      "to": "web/src/explorer/list.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/FindingsStrip.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/FindingsStrip.svelte",
+      "to": "web/src/ui/Icon.svelte",
       "kind": "js"
     },
     {
@@ -11734,6 +11937,46 @@
     {
       "from": "web/src/explorer/Inspector.svelte",
       "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/KeyPage.svelte",
+      "to": "web/src/explorer/score.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/KeyPage.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/KeyPage.svelte",
+      "to": "web/src/ui/CautionsBox.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/KeyPage.svelte",
+      "to": "web/src/ui/marks/HopNumeral.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/KeyPage.svelte",
+      "to": "web/src/ui/marks/LevelMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/KeyPage.svelte",
+      "to": "web/src/ui/marks/LineStyle.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/KeyPage.svelte",
+      "to": "web/src/ui/marks/NodeMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/KeyPage.svelte",
+      "to": "web/src/ui/marks/basis.ts",
       "kind": "js"
     },
     {
@@ -11838,6 +12081,41 @@
     },
     {
       "from": "web/src/explorer/ScorePanel.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/TestsPanel.svelte",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/TestsPanel.svelte",
+      "to": "web/src/explorer/words.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/TestsPanel.svelte",
+      "to": "web/src/ui/Button.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/TestsPanel.svelte",
+      "to": "web/src/ui/marks/BasisChip.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/TestsPanel.svelte",
+      "to": "web/src/ui/marks/NodeMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/TestsPanel.svelte",
+      "to": "web/src/ui/marks/PathLabel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/TestsPanel.svelte",
       "to": "web/src/ui/text.ts",
       "kind": "js"
     },
@@ -12082,6 +12360,11 @@
       "kind": "js"
     },
     {
+      "from": "web/src/explorer/listview.test.ts",
+      "to": "web/tests/support/browser.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/explorer/main.ts",
       "to": "web/src/explorer/App.svelte",
       "kind": "js"
@@ -12177,6 +12460,46 @@
       "kind": "js"
     },
     {
+      "from": "web/src/explorer/shell.test.ts",
+      "to": "web/src/explorer/Explorer.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/shell.test.ts",
+      "to": "web/src/explorer/FindingsPanel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/shell.test.ts",
+      "to": "web/src/explorer/TestsPanel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/shell.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/shell.test.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/shell.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/shell.test.ts",
+      "to": "web/src/explorer/words.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/shell.test.ts",
+      "to": "web/tests/support/browser.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/explorer/state.test.ts",
       "to": "web/src/explorer/data/read.ts",
       "kind": "js"
@@ -12214,6 +12537,21 @@
     {
       "from": "web/src/explorer/state.ts",
       "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/words.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/words.test.ts",
+      "to": "web/src/explorer/words.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/words.ts",
+      "to": "web/src/explorer/data/report.gen.ts",
       "kind": "js"
     },
     {
