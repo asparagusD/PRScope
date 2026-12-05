@@ -428,10 +428,15 @@ export function layoutPlot(input: PlotInput, options: LayoutOptions): Layout {
   const changed = items.filter((i) => i.ring === 0);
   if (changed.length) {
     const pad = Math.ceil(d / 2);
+    // Several changed files leave the centre to their "n changed" caption: rows start one
+    // spacing further out (E01). Too many for the disc become one counted aggregate.
     const rows =
       changed.length === 1
         ? [0]
-        : Array.from({ length: Math.max(1, Math.floor((r0 - pad) / d)) }, (_, j) => (j + 1) * d);
+        : Array.from(
+            { length: Math.max(0, Math.floor((r0 - pad) / d) - 1) },
+            (_, j) => (j + 2) * d,
+          );
     const geometry = { inner: 0, outer: r0, start: 0, end: TURN };
     segments.push({
       ring: 0,

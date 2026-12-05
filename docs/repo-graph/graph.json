@@ -4642,6 +4642,11 @@
       ]
     },
     {
+      "id": "web/lab/PlotSheet.svelte",
+      "layer": "web",
+      "purpose": "Lab sheet: the plot of a real sample, laid out at its container width, through the contract, view-model and layout"
+    },
+    {
       "id": "web/lab/StateSheet.svelte",
       "layer": "web",
       "purpose": "Lab sheet: each control, tab, tree row and table row in all six states (n/a where C03 says a state cannot happen); hover, active and focus-visible cells are marked for the shots harness to force"
@@ -4837,6 +4842,11 @@
       "purpose": "Pinned plot positions (rings, sectors, marks, labels) for the chain and fan-in samples"
     },
     {
+      "id": "web/src/explorer/__snapshots__/plot.ssr.test.ts.snap",
+      "layer": "web",
+      "purpose": "Pinned server-rendered SVG of the plot for the chain and fan-in samples"
+    },
+    {
       "id": "web/src/explorer/data/check.ts",
       "layer": "web",
       "purpose": "Checks a value against SCHEMA: types, required and unknown fields, enums, code-point caps, patterns, ranges"
@@ -4916,6 +4926,30 @@
       ]
     },
     {
+      "id": "web/src/explorer/plot.ssr.test.ts",
+      "layer": "web",
+      "purpose": "The plot renders on the server from real samples: snapshots for chain and fan-in, one mark per placed module, hostile names as text",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "svelte",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/plot.test.ts",
+      "layer": "web",
+      "purpose": "The plot in jsdom keeps mark elements across a filter (keyed by path); anchors stay inside the sheet on real samples",
+      "modules": [
+        "@testing-library/svelte",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
       "id": "web/src/motion/README.md",
       "layer": "web",
       "purpose": "Index of the shared motion code: tokens, reduced motion, Svelte transitions, the sequencer and its Web Animations engine, the number stepper and the engine contract; GSAP only on the site"
@@ -4970,9 +5004,19 @@
       ]
     },
     {
+      "id": "web/src/plot/Plot.svelte",
+      "layer": "web",
+      "purpose": "The Soundings plot in SVG: ring tints and rules, sector labels, aggregate bars, node marks and labels, ring labels, the not-analysed place and the neatline; draws layout data only and renders on the server"
+    },
+    {
       "id": "web/src/plot/README.md",
       "layer": "web",
       "purpose": "Contract for the plot layer: SVG from report data, deterministic layout, imports only styles, ui and motion"
+    },
+    {
+      "id": "web/src/plot/anchors.ts",
+      "layer": "web",
+      "purpose": "Drawing anchors for the plot as data: double neatline, ring labels in the north gap, sector ticks and labels (dropped on collision), aggregate bars as linear counts, the not-analysed place, the centre caption"
     },
     {
       "id": "web/src/plot/layout.test.ts",
@@ -4987,6 +5031,17 @@
       "id": "web/src/plot/layout.ts",
       "layer": "web",
       "purpose": "The radial plot layout: positions, sub-rings, aggregates, labels and course-line legs as data, from the plotted modules and a size (ADR-0014)"
+    },
+    {
+      "id": "web/src/plot/plot-boundary.test.ts",
+      "layer": "web",
+      "purpose": "Lint boundary: plot components use no Math and no arithmetic in geometry attributes, so positions come only from layout.ts and anchors.ts",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
     },
     {
       "id": "web/src/plot/sheet.test.ts",
@@ -8947,6 +9002,11 @@
     },
     {
       "from": "tests/tools/test_repo_graph_web.py",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "path-ref"
+    },
+    {
+      "from": "tests/tools/test_repo_graph_web.py",
       "to": "web/tsconfig.json",
       "kind": "path-ref"
     },
@@ -10827,6 +10887,11 @@
     },
     {
       "from": "web/lab/Lab.svelte",
+      "to": "web/lab/PlotSheet.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/Lab.svelte",
       "to": "web/lab/StateSheet.svelte",
       "kind": "js"
     },
@@ -10963,6 +11028,26 @@
     {
       "from": "web/lab/OverlaySheet.svelte",
       "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/PlotSheet.svelte",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/PlotSheet.svelte",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/PlotSheet.svelte",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/PlotSheet.svelte",
+      "to": "web/src/plot/layout.ts",
       "kind": "js"
     },
     {
@@ -11122,6 +11207,21 @@
     },
     {
       "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-large-2000-day-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-plot-calm-day-1440.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
+      "to": "design/screens/explorer-stress-150-day-1024.png",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/pages.ts",
       "to": "design/screens/system-components-day-1440.png",
       "kind": "js"
     },
@@ -11261,6 +11361,51 @@
       "kind": "js"
     },
     {
+      "from": "web/src/explorer/plot.ssr.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot.ssr.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot.ssr.test.ts",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot.ssr.test.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot.test.ts",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot.test.ts",
+      "to": "web/src/plot/anchors.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot.test.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/motion/contract.ts",
       "to": "web/src/motion/sequencer.ts",
       "kind": "js"
@@ -11328,6 +11473,46 @@
     {
       "from": "web/src/motion/transitions.ts",
       "to": "web/src/motion/tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/plot/anchors.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/ui/marks/HatchPattern.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/ui/marks/NodeGlyph.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/ui/marks/geometry.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/anchors.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/anchors.ts",
+      "to": "web/src/plot/trig.ts",
       "kind": "js"
     },
     {

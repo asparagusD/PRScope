@@ -590,5 +590,12 @@
   "web/src/plot/layout.ts": "The radial plot layout: positions, sub-rings, aggregates, labels and course-line legs as data, from the plotted modules and a size (ADR-0014)",
   "web/src/plot/layout.test.ts": "Properties of the layout over generated inputs: placed once or aggregated, spacing, band and sector, shuffle-invariance, labels, course line",
   "web/src/explorer/layout.test.ts": "The plot layout on real samples: position snapshots for chain and fan-in, the 2,000-module synthetic and the 900-dependent hub",
-  "web/src/explorer/__snapshots__/layout.test.ts.snap": "Pinned plot positions (rings, sectors, marks, labels) for the chain and fan-in samples"
+  "web/src/explorer/__snapshots__/layout.test.ts.snap": "Pinned plot positions (rings, sectors, marks, labels) for the chain and fan-in samples",
+  "web/src/plot/anchors.ts": "Drawing anchors for the plot as data: double neatline, ring labels in the north gap, sector ticks and labels (dropped on collision), aggregate bars as linear counts, the not-analysed place, the centre caption",
+  "web/src/plot/Plot.svelte": "The Soundings plot in SVG: ring tints and rules, sector labels, aggregate bars, node marks and labels, ring labels, the not-analysed place and the neatline; draws layout data only and renders on the server",
+  "web/src/plot/plot-boundary.test.ts": "Lint boundary: plot components use no Math and no arithmetic in geometry attributes, so positions come only from layout.ts and anchors.ts",
+  "web/src/explorer/plot.ssr.test.ts": "The plot renders on the server from real samples: snapshots for chain and fan-in, one mark per placed module, hostile names as text",
+  "web/src/explorer/plot.test.ts": "The plot in jsdom keeps mark elements across a filter (keyed by path); anchors stay inside the sheet on real samples",
+  "web/src/explorer/__snapshots__/plot.ssr.test.ts.snap": "Pinned server-rendered SVG of the plot for the chain and fan-in samples",
+  "web/lab/PlotSheet.svelte": "Lab sheet: the plot of a real sample, laid out at its container width, through the contract, view-model and layout"
 }

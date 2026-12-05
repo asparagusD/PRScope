@@ -7,6 +7,9 @@ import legibility from '../../design/screens/system-legibility-both-1440.png';
 import motion from '../../design/screens/craft-motion-both-1440.png';
 import states from '../../design/screens/system-states-both-1440.png';
 import tokens from '../../design/screens/system-tokens-both-1440.png';
+import plotCalm from '../../design/screens/explorer-plot-calm-day-1440.png';
+import plotLarge from '../../design/screens/explorer-large-2000-day-1440.png';
+import stress from '../../design/screens/explorer-stress-150-day-1024.png';
 
 export interface Reference {
   src: string;
@@ -15,7 +18,17 @@ export interface Reference {
 }
 
 export interface LabPage {
-  id: 'tokens' | 'marks' | 'controls' | 'states' | 'surfaces' | 'overlays' | 'dialog' | 'motion';
+  id:
+    | 'tokens'
+    | 'marks'
+    | 'controls'
+    | 'states'
+    | 'surfaces'
+    | 'overlays'
+    | 'dialog'
+    | 'motion'
+    | 'plot'
+    | 'plot-large';
   title: string;
   about: string;
   references: Reference[];
@@ -85,6 +98,23 @@ export const PAGES: readonly LabPage[] = [
     title: 'Motion',
     about: 'The course line on the explorer engine and the sequencer contract.',
     references: [{ src: motion, caption: 'D02 Motion storyboards' }],
+  },
+  {
+    id: 'plot',
+    title: 'Plot',
+    about:
+      "The plot of this repository's C8 merge (web/samples/prscope-c8.json), from real CLI output.",
+    references: [
+      { src: plotCalm, caption: 'E01 Plot, calm, Day 1440' },
+      { src: stress, caption: 'E11 150-module stress, Day 1024' },
+    ],
+  },
+  {
+    id: 'plot-large',
+    title: 'Plot, 2,000',
+    about:
+      'The 2,000-module synthetic (web/samples/large-synthetic-2000.json): aggregated sectors.',
+    references: [{ src: plotLarge, caption: 'E09 2,000 modules, Day 1440' }],
   },
 ];
 

@@ -22,6 +22,14 @@ describe('marks render on the server', () => {
     expect(node.includes('<pattern')).toBe(basis === 'not-analysed');
   });
 
+  test('a changed node needs no basis and claims none', () => {
+    const changed = render(NodeMark, {
+      props: { kind: 'source', basis: null, changed: true },
+    }).body;
+    expect(changed).toContain('data-changed="true"');
+    expect(changed).not.toContain('data-basis');
+  });
+
   test('numerals, levels, hatch and the Key', () => {
     expect(render(HopNumeral, { props: { hops: 3, variant: 'badge' } }).body).toContain(' hops');
     expect(render(LevelMark, { props: { level: 'medium' } }).body).toContain('Level Medium');

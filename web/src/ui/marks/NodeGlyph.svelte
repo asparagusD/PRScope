@@ -5,7 +5,8 @@
 
   export interface NodeGlyphProps {
     kind: NodeKind;
-    basis: Basis;
+    /** Required, except for a changed node: the change is the origin and has no basis. */
+    basis: Basis | null;
     /** Changed in this pull request: filled magenta, the one use of magenta on the plot. */
     changed?: boolean;
     selected?: boolean;
@@ -37,10 +38,12 @@
   }: NodeGlyphProps = $props();
 
   const id = $props.id();
-  const checked = $derived(requireBasis(basis, 'NodeGlyph'));
+  const checked = $derived(changed && basis === null ? null : requireBasis(basis, 'NodeGlyph'));
   const scale = $derived(size / NODE_BASE_SIZE);
   // A changed node is solid magenta: its own basis is not drawn (it is the change itself).
-  const stroke = $derived(outlineStroke(kind, changed ? 'confirmed' : checked, size));
+  const stroke = $derived(
+    outlineStroke(kind, checked === null || changed ? 'confirmed' : checked, size),
+  );
   const hatched = $derived(!changed && checked === 'not-analysed');
   const r = $derived(size / 2 + (changed && kind === 'source' ? NODE.changedGrowth * scale : 0));
 </script>
@@ -48,7 +51,7 @@
 <g
   class={['node', kind, checked, { changed, selected, focused, dimmed }]}
   data-kind={kind}
-  data-basis={checked}
+  data-basis={checked ?? undefined}
   data-changed={changed}
 >
   {#if hatched}

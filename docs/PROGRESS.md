@@ -219,6 +219,15 @@ Time: planned 12 / actual —
   - **Hub fixture (ADR-0014 gate):** 900 direct dependents in 12 packages become 12 counted aggregates on a 220 px ring 1 (75 each, weakest basis confirmed); no module is lost. Whether the focused ring's labels stay legible is a rendering question, so it is judged in C10.3, where the plot draws.
   - Fixed on the way (cc11e58): the view took a file's module name in sort order, so `src/users.py` was `src.users` and chain split into two sectors.
 - [ ] C10.3 plot rendering
+  - C10.3a drawing: `web/src/plot/Plot.svelte` draws a layout's data in SVG and computes no position; `plot-boundary.test.ts` fails on `Math` or arithmetic in a geometry attribute. It draws:
+    - ring tints by depth, 0.75 px ring rules and ring labels ("1 hop 29") in the north gap;
+    - sector ticks and sector labels with magenta changed counts;
+    - aggregate bars as linear counts, with the weakest basis's line style;
+    - node marks from `NodeGlyph`, and mark labels with a ground halo;
+    - the "n changed" caption, the hatched not-analysed place and the double neatline.
+    The anchors come from `anchors.ts`; a sector label gives way to the place, ring labels, marks and their labels. It renders on the server (snapshots for chain and fan-in), keys marks by path, and lab pages show it on prscope-c8 and the 2,000-module sample.
+    - **Not done as asked:** the brief's neatline "graduated ticks" were retired in the handoff (CD1.4: "No degree ticks"); only sector-boundary ticks are drawn.
+    - **Caller's duty:** the plot is laid out at the width it is drawn, never scaled down, so its text stays at 12 px; the lab does this, and the explorer must in C10.7.
 - [ ] C10.4 inspector
 - [ ] C10.5 list view + filters
 - [ ] C10.6 score + tests + findings + key
