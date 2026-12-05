@@ -1,9 +1,12 @@
 <script lang="ts">
-  // The motion language at work (docs/design/MOTION.md): a short course line on the explorer's
-  // engine (Web Animations), drawn leg by leg from the change outward, with the controls the
-  // sequencer offers; and the sequencer contract run in this browser on that engine.
+  // The motion language at work (docs/design/MOTION.md): storyboard 2's course line on the
+  // explorer's engine (Web Animations). Selecting dims the unrelated marks to ink4, the legs draw
+  // from the change outward with their hop badges, and the inspector rows follow; deselect
+  // retracts at twice the speed. Below it, the sequencer contract run in this browser.
   import type { Attachment } from 'svelte/attachments';
   import Button from '$web/ui/Button.svelte';
+  import HopNumeral from '$web/ui/marks/HopNumeral.svelte';
+  import NodeGlyph from '$web/ui/marks/NodeGlyph.svelte';
   import { lineStroke } from '$web/ui/marks/geometry';
   import { runContract, type Outcome } from '$web/motion/contract';
   import { useSequencer, waapi } from '$web/motion/sequencer';
@@ -11,29 +14,46 @@
   const id = $props.id();
   const confirmed = lineStroke('confirmed', 'edge');
   const conditional = lineStroke('conditional', 'edge');
+  // The course, in the svg's own pixels (drawn at 1x, so the patterns never scale): the change
+  // at the origin, three stops, and one unrelated module off the second stop.
+  const Y = 14;
+  const STOPS = [8, 84, 164, 244] as const;
+  const legMid = (i: number) => ((STOPS[i] ?? 0) + (STOPS[i + 1] ?? 0)) / 2;
   // Elements the sequencer moves; it reads them on the first play, when they exist.
   const legs: Element[] = [];
+  const badges: Element[] = [];
   const rows: Element[] = [];
   const keep =
     (list: Element[], i: number): Attachment =>
     (node) => {
       list[i] = node;
     };
+  let selected = $state(false);
   let last = $state('—');
   let outcomes = $state<Outcome[] | undefined>(undefined);
   const stage: Element[] = [];
 
-  // Legs draw outward 90 ms each; the inspector rows follow (storyboard 2). The dashed leg is
-  // revealed by its solid mask path, so its dashes never change while it draws.
+  // Each leg draws in 90 ms with its badge fading in beside it; the rows follow (storyboard 2).
+  // The dashed leg is revealed by its solid mask path, so its dashes never change while it draws.
   const course = useSequencer(
     () => [
-      ...legs.map((leg) => ({
-        targets: [leg],
-        from: { draw: 0 },
-        to: { draw: 1 },
-        duration: 'course-leg' as const,
-        easing: 'in-out' as const,
-      })),
+      ...legs.flatMap((leg, i) => [
+        {
+          targets: [leg],
+          from: { draw: 0 },
+          to: { draw: 1 },
+          duration: 'course-leg' as const,
+          easing: 'in-out' as const,
+        },
+        {
+          targets: badges[i] ? [badges[i]] : [],
+          from: { opacity: 0 },
+          to: { opacity: 1 },
+          duration: 'course-leg' as const,
+          easing: 'in-out' as const,
+          with: true,
+        },
+      ]),
       {
         targets: rows,
         from: { opacity: 0, y: 4 },
@@ -46,6 +66,16 @@
     { engine: waapi, oncomplete: (d) => (last = d) },
   );
 
+  function play() {
+    selected = true;
+    course.play();
+  }
+
+  function deselect() {
+    selected = false;
+    course.reverse(2);
+  }
+
   async function contract() {
     const host = stage[0];
     if (!host) return;
@@ -57,31 +87,46 @@
 
 <section aria-labelledby="{id}-motion">
   <h2 id="{id}-motion">Motion</h2>
-  <svg class="course" viewBox="0 0 240 24" aria-hidden="true" focusable="false">
-    <defs>
-      <mask id="{id}-reveal" maskUnits="userSpaceOnUse">
-        <path {@attach keep(legs, 1)} d="M80 12 H160" stroke="white" stroke-width="4" />
-      </mask>
-    </defs>
-    <path {@attach keep(legs, 0)} d="M8 12 H80" stroke-width={confirmed.width} />
-    <path
-      d="M80 12 H160"
-      mask="url(#{id}-reveal)"
-      stroke-width={conditional.width}
-      stroke-dasharray={conditional.dasharray}
-    />
-    <path {@attach keep(legs, 2)} d="M160 12 H232" stroke-width={confirmed.width} />
-  </svg>
+  <div class={['course', { selected }]}>
+    <svg width="252" height="44" viewBox="0 0 252 44" aria-hidden="true" focusable="false">
+      <defs>
+        <mask id="{id}-reveal" maskUnits="userSpaceOnUse">
+          <path {@attach keep(legs, 1)} d="M84 {Y} H164" stroke="white" stroke-width="4" />
+        </mask>
+      </defs>
+      <g class="unrelated">
+        <path d="M84 {Y} L124 36" stroke-width={confirmed.width} />
+        <NodeGlyph kind="source" basis="confirmed" dimmed={selected} cx={124} cy={36} />
+      </g>
+      <path {@attach keep(legs, 0)} d="M8 {Y} H84" stroke-width={confirmed.width} />
+      <path
+        d="M84 {Y} H164"
+        mask="url(#{id}-reveal)"
+        stroke-width={conditional.width}
+        stroke-dasharray={conditional.dasharray}
+      />
+      <path {@attach keep(legs, 2)} d="M164 {Y} H244" stroke-width={confirmed.width} />
+      <NodeGlyph kind="source" basis="confirmed" cx={84} cy={Y} />
+      <NodeGlyph kind="source" basis="conditional" cx={164} cy={Y} />
+      <NodeGlyph kind="test" basis="confirmed" cx={244} cy={Y} />
+      <NodeGlyph kind="source" basis="confirmed" changed cx={8} cy={Y} />
+    </svg>
+    {#each [0, 1, 2] as i (i)}
+      <span class="hop-at" style:left="{legMid(i)}px" style:top="{Y}px" {@attach keep(badges, i)}>
+        <HopNumeral hops={i + 1} variant="badge" />
+      </span>
+    {/each}
+  </div>
   <ul class="rows">
     {#each ['graph.py', 'report.py', 'test_graph.py'] as row, i (row)}
       <li {@attach keep(rows, i)}>{row}</li>
     {/each}
   </ul>
   <div class="controls">
-    <Button onclick={() => course.play()}>Play</Button>
-    <Button variant="secondary" onclick={() => course.reverse(2)}>Deselect</Button>
+    <Button variant="primary" onclick={play}>Select</Button>
+    <Button variant="secondary" onclick={deselect}>Deselect</Button>
     <Button variant="secondary" onclick={() => course.skip()}>Skip</Button>
-    <Button variant="ghost" onclick={() => course.interrupt()}>Interrupt</Button>
+    <Button variant="secondary" onclick={() => course.interrupt()}>Interrupt</Button>
     <output data-testid="completed">Completed: {last}</output>
   </div>
   <div class="controls">
@@ -114,10 +159,31 @@
   }
 
   .course {
-    inline-size: 100%;
-    max-inline-size: calc(var(--space-96) * 4);
+    position: relative;
+    inline-size: max-content;
+    max-inline-size: 100%;
+  }
+
+  svg {
+    display: block;
     fill: none;
     stroke: var(--mark);
+  }
+
+  /* Storyboard 2: unrelated marks dim to ink4 as a colour cross-fade, never by movement. */
+  .unrelated path,
+  .unrelated :global(.core) {
+    transition: stroke var(--duration-course-dim) var(--easing-hover);
+  }
+
+  .selected .unrelated path {
+    stroke: var(--mark-dimmed);
+  }
+
+  .hop-at {
+    position: absolute;
+    translate: -50% -50%;
+    display: inline-flex;
   }
 
   .rows,

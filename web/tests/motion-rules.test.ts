@@ -18,6 +18,8 @@ export const ALLOWED = new Set([
   'color',
   'background-color',
   'border-color',
+  // An SVG mark's colour: storyboard 2 dims unrelated marks to ink4 as a cross-fade.
+  'stroke',
   'overlay',
   'display',
 ]);

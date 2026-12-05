@@ -27,7 +27,7 @@ Curves: **ease-out** for anything entering, leaving or answering the user; **in-
 
 ## What moves
 
-- Only **transform, opacity and stroke-dashoffset** move. Colour, background and border colour may cross-fade on a state change (the hover token). `overlay` and `display` only switch (`allow-discrete`) so an exit can finish. Nothing animates layout, size, clip-path, filter or a shadow. `tests/motion-rules.test.ts` scans every stylesheet.
+- Only **transform, opacity and stroke-dashoffset** move. Colour, background, border colour and an SVG mark's stroke colour may cross-fade on a state change (the hover token; storyboard 2's dim to ink4). `overlay` and `display` only switch (`allow-discrete`) so an exit can finish. Nothing animates layout, size, clip-path, filter or a shadow. `tests/motion-rules.test.ts` scans every stylesheet.
 - A **line draws** by stroke-dashoffset over its measured length. A dashed or dotted line keeps its pattern: a solid copy of the path sits in a `<mask>`, the mask path draws, and the patterned line shows through it. The basis encoding never changes while a line draws. (The handoff said "clip reveal"; this replaces it.)
 - **Hover effects apply to fine pointers only:** `@media (hover: hover) and (pointer: fine)`.
 

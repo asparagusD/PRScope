@@ -1,6 +1,9 @@
 <script lang="ts">
   // The token sheet: every semantic colour, the four basis patterns, the type scale and the
   // spacing scale, drawn from tokens only. C9.5 grows the lab around it.
+  import { BASES, BASIS_WORD } from '$web/ui/marks/basis';
+  import LineStyle from '$web/ui/marks/LineStyle.svelte';
+
   const colours = [
     ['--surface', 'Sheet and page ground'],
     ['--surface-raised', 'Popover, dialog, inspector'],
@@ -17,8 +20,6 @@
     ['--pull-request', 'This pull request'],
     ['--pull-request-wash', 'Changed-row wash'],
   ] as const;
-
-  const bases = ['confirmed', 'conditional', 'heuristic'] as const;
 
   const scale = [
     'micro',
@@ -55,27 +56,15 @@
 <section aria-labelledby="sheet-basis">
   <h2 id="sheet-basis">Basis</h2>
   <ul class="bases">
-    {#each bases as basis (basis)}
+    <!-- The real marks (CRITIQUE-1 finding 26): the edge and the underline as LineStyle draws
+         them, on whole pixels, not lines restyled from the tokens. -->
+    {#each BASES as basis (basis)}
       <li>
-        <svg viewBox="0 0 120 12" aria-hidden="true">
-          <line
-            x1="0"
-            y1="6"
-            x2="120"
-            y2="6"
-            style:stroke={`var(--basis-${basis}-stroke)`}
-            style:stroke-width={`var(--basis-${basis}-width)`}
-            style:stroke-dasharray={`var(--basis-${basis}-dash)`}
-            style:stroke-linecap={`var(--basis-${basis}-cap)`}
-          />
-        </svg>
-        <span>{basis}</span>
+        <LineStyle {basis} role="edge" width={120} height={12} />
+        <LineStyle {basis} role="underline" width={120} height={4} />
+        <span>{BASIS_WORD[basis]}</span>
       </li>
     {/each}
-    <li>
-      <span class="hatch" aria-hidden="true"></span>
-      <span>not analysed</span>
-    </li>
   </ul>
 </section>
 
@@ -163,20 +152,10 @@
     gap: var(--space-16);
   }
 
-  .bases svg {
-    inline-size: var(--space-96);
-    block-size: var(--space-12);
-    overflow: visible;
-  }
-
-  .hatch {
-    inline-size: var(--space-96);
-    block-size: var(--space-12);
-    background: repeating-linear-gradient(
-      var(--basis-not-analysed-angle),
-      var(--basis-not-analysed-stroke) 0 var(--basis-not-analysed-width),
-      transparent var(--basis-not-analysed-width) var(--basis-not-analysed-pitch)
-    );
+  /* Drawn at their own size: a swatch squeezed into a narrower box scaled its pattern and drew
+     the heuristic dots thin and faint (finding 26). */
+  .bases :global(.line-style) {
+    flex: none;
   }
 
   .scale {

@@ -10705,6 +10705,16 @@
     },
     {
       "from": "web/lab/MotionSheet.svelte",
+      "to": "web/src/ui/marks/HopNumeral.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MotionSheet.svelte",
+      "to": "web/src/ui/marks/NodeGlyph.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/MotionSheet.svelte",
       "to": "web/src/ui/marks/geometry.ts",
       "kind": "js"
     },
@@ -10861,6 +10871,16 @@
     {
       "from": "web/lab/SurfaceSheet.svelte",
       "to": "web/src/ui/TreeRow.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/TokenSheet.svelte",
+      "to": "web/src/ui/marks/LineStyle.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/lab/TokenSheet.svelte",
+      "to": "web/src/ui/marks/basis.ts",
       "kind": "js"
     },
     {
