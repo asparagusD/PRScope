@@ -5784,6 +5784,20 @@
       ]
     },
     {
+      "id": "web/src/explorer/sounding.test.ts",
+      "layer": "web",
+      "purpose": "Tests: the sounding on real samples; ring k holds exactly the report's modules and tests k hops away with their real count, opacity-only keyframes, skip by key or pointer and a click on a module end on the calm plot, reduced motion, no replay on a new layout or a view switch",
+      "modules": [
+        "@testing-library/svelte",
+        "@testing-library/user-event",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "svelte",
+        "vitest"
+      ]
+    },
+    {
       "id": "web/src/explorer/state.test.ts",
       "layer": "web",
       "purpose": "Tests: the fragment round-trips every state, is empty for defaults, has one field order and turns hostile or stale values into defaults",
@@ -5984,6 +5998,11 @@
       "id": "web/src/plot/sheet.ts",
       "layer": "web",
       "purpose": "The plotting sheet frame: centre disc and outer radius, ring bands by the √ rule weighted by population, sector spans outside the 14° north gap"
+    },
+    {
+      "id": "web/src/plot/sounding.ts",
+      "layer": "web",
+      "purpose": "The sounding's order and its one step: ring 0 then every ring band outward (hop order, the engine's own), each ring's data-sound layers as one group, starts spread over a fixed span (ADR-0048)"
     },
     {
       "id": "web/src/plot/trig.ts",
@@ -13976,6 +13995,46 @@
       "kind": "js"
     },
     {
+      "from": "web/src/explorer/sounding.test.ts",
+      "to": "web/src/explorer/Explorer.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/sounding.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/sounding.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/sounding.test.ts",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/sounding.test.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/sounding.test.ts",
+      "to": "web/src/plot/sounding.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/sounding.test.ts",
+      "to": "web/tests/support/browser.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/sounding.test.ts",
+      "to": "web/tests/support/motion-tokens.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/explorer/state.test.ts",
       "to": "web/src/explorer/data/read.ts",
       "kind": "js"
@@ -14132,6 +14191,11 @@
     },
     {
       "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
       "to": "web/src/plot/PlotTooltip.svelte",
       "kind": "js"
     },
@@ -14158,6 +14222,11 @@
     {
       "from": "web/src/plot/Plot.svelte",
       "to": "web/src/plot/names.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/plot/sounding.ts",
       "kind": "js"
     },
     {
@@ -14278,6 +14347,16 @@
     {
       "from": "web/src/plot/sheet.ts",
       "to": "web/src/plot/trig.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/sounding.ts",
+      "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/sounding.ts",
+      "to": "web/src/plot/layout.ts",
       "kind": "js"
     },
     {

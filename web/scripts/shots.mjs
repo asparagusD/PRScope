@@ -215,6 +215,176 @@ async function contract(browser, origin, reducedMotion) {
   return result;
 }
 
+/** The sounding's frames (C12.2): milliseconds into the sequence, pinned, not timed. */
+const SOUNDING_FRAMES = [0, 60, 120, 180, 240, 300, 360, 420, 480];
+const SOUNDING_SAMPLES = ['chain', 'large-synthetic-2000'];
+/** What the sequencer may move (MOTION.md); the rest of a keyframe is timing. */
+const MOVABLE = new Set(['opacity', 'transform', 'strokeDashoffset']);
+const TIMING = new Set(['offset', 'computedOffset', 'easing', 'composite']);
+
+/**
+ * The sounding in Chrome with motion on (ADR-0048, MOTION_PLAN row 1), on a small and the
+ * 2,000-module sample. With playback held, each frame is pinned by time and shot into
+ * design/shots/frames/. Checks: only opacity, transform and stroke-dashoffset move; ring k starts
+ * after ring k-1 and the whole lasts 480 ms; a key press and a click on a module skip it to the
+ * same sheet as finishing; nothing is left animating; no long animation frame over 50 ms after
+ * it starts. Then the selected and ring-focused sheets (the C10 shots follow-up).
+ * @param {Browser} browser
+ * @param {string} origin
+ * @returns {Promise<Shot[]>}
+ */
+async function soundingFrames(browser, origin) {
+  /** @type {Shot[]} */
+  const shots = [];
+  mkdirSync(join(OUT, 'frames'), { recursive: true });
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    deviceScaleFactor: 1,
+    reducedMotion: 'no-preference',
+  });
+  await context.addInitScript(() => {
+    // Held: the engine creates its animations and asks them to play; they wait to be pinned.
+    const play = Animation.prototype.play;
+    Animation.prototype.play = function () {
+      if (Reflect.get(window, '__soundStart') === undefined) {
+        Reflect.set(window, '__soundStart', performance.now());
+      }
+      if (Reflect.get(window, '__hold')) return;
+      play.call(this);
+    };
+    /** @type {PerformanceEntry[]} */
+    const long = [];
+    Reflect.set(window, '__long', long);
+    new PerformanceObserver((list) => long.push(...list.getEntries())).observe({
+      type: 'long-animation-frame',
+      buffered: true,
+    });
+  });
+  const open = async (/** @type {string} */ sample, /** @type {boolean} */ hold) => {
+    const page = await context.newPage();
+    watch(page, origin, `sounding ${sample}`);
+    if (hold) await page.addInitScript(() => Reflect.set(window, '__hold', true));
+    await page.goto(`${origin}/index.html?page=explorer&bare=1&theme=day&sample=${sample}`);
+    await page.waitForSelector('svg.plot');
+    return page;
+  };
+  /** The sheet with the per-instance id taken out. */
+  const sheet = (/** @type {Page} */ page) =>
+    page.evaluate(() => {
+      const svg = /** @type {SVGSVGElement} */ (document.querySelector('svg.plot'));
+      const id = (svg.getAttribute('aria-labelledby') ?? '').replace(/-title$/, '');
+      return svg.outerHTML.replaceAll(id, 'ID');
+    });
+  const settled = (/** @type {Page} */ page) =>
+    page.evaluate(() => ({
+      animating: document.getAnimations().filter((a) => {
+        const t = a.effect instanceof KeyframeEffect ? a.effect.target : null;
+        return t?.closest('[data-sound]');
+      }).length,
+      hidden: [...document.querySelectorAll('[data-sound]')].filter(
+        (el) => getComputedStyle(el).opacity !== '1',
+      ).length,
+    }));
+
+  for (const sample of SOUNDING_SAMPLES) {
+    const label = `sounding ${sample}`;
+    const held = await open(sample, true);
+    const timing = await held.evaluate(
+      ({ movable, timing }) => {
+        const animations = document.getAnimations().filter((a) => {
+          const t = a.effect instanceof KeyframeEffect ? a.effect.target : null;
+          return t?.hasAttribute('data-sound');
+        });
+        const keys = new Set();
+        const starts = new Map();
+        let end = 0;
+        for (const a of animations) {
+          const effect = /** @type {KeyframeEffect} */ (a.effect);
+          for (const k of effect.getKeyframes()) for (const key of Object.keys(k)) keys.add(key);
+          const t = effect.getTiming();
+          const ring = Number(/** @type {Element} */ (effect.target).getAttribute('data-sound'));
+          starts.set(ring, Number(t.delay));
+          end = Math.max(end, Number(t.delay) + Number(t.duration));
+        }
+        const order = [...starts].sort(([a], [b]) => a - b).map(([, start]) => start);
+        return {
+          count: animations.length,
+          bad: [...keys].filter((k) => !movable.includes(k) && !timing.includes(k)),
+          increasing: order.every((s, i) => i === 0 || s > order[i - 1]),
+          end,
+        };
+      },
+      { movable: [...MOVABLE], timing: [...TIMING] },
+    );
+    if (timing.count === 0) problems.push(`${label}: no sounding animation`);
+    if (timing.bad.length) problems.push(`${label}: animates ${timing.bad.join(', ')}`);
+    if (!timing.increasing) problems.push(`${label}: rings do not start in hop order`);
+    if (timing.end !== 480) problems.push(`${label}: lasts ${timing.end} ms, not 480`);
+    for (const ms of SOUNDING_FRAMES) {
+      await held.evaluate((t) => {
+        for (const a of document.getAnimations()) {
+          a.pause();
+          a.currentTime = t;
+        }
+      }, ms);
+      const name = `frames/sounding-${sample}-${String(ms).padStart(3, '0')}`;
+      await held.locator('svg.plot').screenshot({ path: join(OUT, `${name}.png`) });
+      shots.push({ name, file: `${name}.png` });
+    }
+    // Skip by a key, then by a click on a module: both end on the finished sheet.
+    await held.keyboard.press('Shift');
+    await held.waitForTimeout(50);
+    const keyed = await settled(held);
+    const skippedSheet = await sheet(held);
+    const natural = await open(sample, false);
+    await natural.waitForTimeout(900);
+    const finished = await settled(natural);
+    const finishedSheet = await sheet(natural);
+    const longest = await natural.evaluate(() => {
+      const start = Number(Reflect.get(window, '__soundStart') ?? 0);
+      /** @type {PerformanceEntry[]} */
+      const entries = Reflect.get(window, '__long');
+      return Math.max(0, ...entries.filter((e) => e.startTime > start).map((e) => e.duration));
+    });
+    const clicked = await open(sample, true);
+    // Aggregate hit circles overlap on the 2,000 plot (C10 follow-up): the top one takes it.
+    await clicked.locator('svg.plot [data-sound="1"] .stop').first().click({ force: true });
+    const afterClick = await settled(clicked);
+    /** @type {[string, { animating: number, hidden: number }][]} */
+    const ends = [
+      ['a key', keyed],
+      ['finishing', finished],
+      ['a click', afterClick],
+    ];
+    for (const [how, state] of ends) {
+      if (state.animating || state.hidden) {
+        problems.push(
+          `${label}: after ${how}, ${state.animating} animating, ${state.hidden} hidden`,
+        );
+      }
+    }
+    if (skippedSheet !== finishedSheet) problems.push(`${label}: skipping ends on another sheet`);
+    if (longest > 50) problems.push(`${label}: a ${Math.round(longest)} ms frame after it started`);
+    console.log(
+      `shots: ${label}: ${timing.count} animations, longest frame after start ${Math.round(longest)} ms`,
+    );
+    if (sample === 'chain') {
+      // The selected sheet (its course line) and a focused ring, shot calm.
+      const name = 'frames/explorer-chain-selected';
+      await clicked.locator('svg.plot').screenshot({ path: join(OUT, `${name}.png`) });
+      shots.push({ name, file: `${name}.png` });
+      await clicked.keyboard.press('Escape');
+      await clicked.locator('svg.plot .ring-stop').first().click();
+      const ring = 'frames/explorer-chain-ring-focus';
+      await clicked.locator('svg.plot').screenshot({ path: join(OUT, `${ring}.png`) });
+      shots.push({ name: ring, file: `${ring}.png` });
+    }
+    for (const page of [held, natural, clicked]) await page.close();
+  }
+  await context.close();
+  return shots;
+}
+
 /**
  * The contact sheet as HTML, every shot as a thumbnail; `srcOf` picks file or data URLs.
  * @param {Shot[]} shots
@@ -569,6 +739,7 @@ async function main() {
   if (!only || only === 'motion') {
     contracts['reduce'] = await contract(browser, origin, 'reduce');
     contracts['no-preference'] = await contract(browser, origin, 'no-preference');
+    shots.push(...(await soundingFrames(browser, origin)));
   }
 
   writeFileSync(

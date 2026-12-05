@@ -184,6 +184,10 @@
   --duration-course-detail: 120ms;
   --easing-course: var(--ease-in-out);
   --duration-first-paint: 200ms;
+  /* The sounding (ADR-0048): each ring fades in over sounding-ring; the rings' starts spread
+     over sounding-spread whatever their number, so it lasts 480 ms for every report. */
+  --duration-sounding-ring: 120ms;
+  --duration-sounding-spread: 360ms;
   --duration-score-segment: 120ms;
   --duration-score-stagger: 50ms;
   --duration-ring-focus: 180ms;

@@ -93,6 +93,9 @@
   let tests = $state(start.tests);
   let query = $state(start.query);
   let selected = $state<string | null>(start.selected);
+  /** The sounding plays once per load (ADR-0048): not again after a view switch remounts the
+   *  plot, and never for a page opened with a selection already in its fragment. */
+  let sounded = $state(start.selected !== null);
   let width = $state(0);
 
   const filters = $derived<Filters>({ hidden, tests, query });
@@ -274,6 +277,8 @@
     {query}
     {selected}
     onselect={(id) => (selected = id)}
+    sound={!sounded}
+    onsounded={() => (sounded = true)}
   />
 {/snippet}
 

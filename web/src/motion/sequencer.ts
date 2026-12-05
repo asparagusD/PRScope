@@ -20,13 +20,17 @@ export interface Frame {
 }
 
 export interface Step {
-  targets: readonly Element[];
+  /** An element, or a group of elements that start together. */
+  targets: readonly (Element | readonly Element[])[];
   from: Frame;
   to: Frame;
   duration: DurationName;
   easing: EasingName;
   /** Each target after the first starts this much later than the one before. */
   stagger?: DurationName;
+  /** Instead of a stagger: the targets' starts are spread evenly over this span, so the step
+   *  lasts the same however many targets it has (the sounding, ADR-0048). */
+  spread?: DurationName;
   /** Starts with the previous step instead of after it. */
   with?: boolean;
 }
@@ -85,18 +89,28 @@ export function place(steps: readonly Step[], root?: Element): { placed: Placed[
   for (const step of steps) {
     const start = step.with ? previous : cursor;
     const length = duration(step.duration, root);
-    const gap = step.stagger ? duration(step.stagger, root) : 0;
+    const count = step.targets.length;
+    const gap = step.spread
+      ? count > 1
+        ? duration(step.spread, root) / (count - 1)
+        : 0
+      : step.stagger
+        ? duration(step.stagger, root)
+        : 0;
     const ease = easing(step.easing, root);
-    step.targets.forEach((target, i) => {
+    step.targets.forEach((entry, i) => {
       const at = start + i * gap;
-      placed.push({
-        target,
-        from: step.from,
-        to: step.to,
-        start: at,
-        duration: length,
-        easing: ease,
-      });
+      const members: readonly Element[] = entry instanceof Element ? [entry] : entry;
+      for (const target of members) {
+        placed.push({
+          target,
+          from: step.from,
+          to: step.to,
+          start: at,
+          duration: length,
+          easing: ease,
+        });
+      }
     });
     previous = start;
     cursor = Math.max(cursor, start + Math.max(0, step.targets.length - 1) * gap + length);

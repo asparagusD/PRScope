@@ -22,6 +22,8 @@ export const DURATIONS = [
   'course-cap',
   'course-detail',
   'first-paint',
+  'sounding-ring',
+  'sounding-spread',
   'score-segment',
   'score-stagger',
   'ring-focus',

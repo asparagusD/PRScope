@@ -318,7 +318,15 @@ Gate: G7
   - **Cut storyboard rows:** tab underline, sort FLIP, filter fades and count swap.
   - **Score:** the total shows from frame 0.
   - **Over-budget order:** the C12 brief brings back the scroll narrative (cut at C8). If C12 runs more than 50 % over, the narrative is cut first, then the Stageshow demos.
-- [ ] C12.2 the sounding
+- [x] C12.2 the sounding. On the explorer's first paint the plot appears ring by ring in hop order, which is the engine's breadth-first order.
+  - **How it is built:** `plot/sounding.ts` gives the order and one step. Every layer of ring k (band, rule, label with its count, marks, aggregates) carries `data-sound="k"` and fades in as one group. The sector labels and ticks appear with the last ring.
+  - **Timing:** tokens `sounding-ring` 120 and `sounding-spread` 360, so it lasts 480 ms whatever the number of rings. The sequencer gains groups and `spread`.
+  - **Interruption:** it plays once per load (`Explorer` `sounded`) and never after a filter, a view switch or a page opened with a selection. Any pointer, key or wheel input skips it. Finishing, skipping and a click on a module all cancel the animations and end on the calm plot.
+  - **Reduced motion:** nothing moves.
+  - **Frames:** `dev.py shots` captures pinned frames (`design/shots/frames/`) on chain and the 2,000-module sample. It checks opacity-only keyframes, the hop order, the 480 ms length, skip against finish, nothing left animating and no long animation frame after the start. It also adds the selected and ring-focus shots (part of the C10 shots follow-up).
+  - **Kept to ADR-0048, not the brief:** no expanding wavefront ring (sonar costume, ADR-0036 and design-language). No counters stepping in the title block; every count is final from the frame it appears in. No bearing order inside a ring (the report has none). The Web Animations engine, not GSAP (ADR-0040, ADR-0048). 480 ms rather than up to 1.4 s. No 150 ms fade under reduced motion (not a token).
+  - **Size:** explorer JS 197,478 of 222,000 B (+4,872 B: the sequencer ships for the first time).
+  - **Still open from the C10 shots follow-up:** the Key popover and page states (C12.3).
 - [ ] C12.3 course line
 - [ ] C12.4 score + micro-interactions
 - [ ] C12.5 scroll narrative
@@ -415,6 +423,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **C12.2 over the ~200-line rule:** about 520 hand-written lines (frame harness in shots 190, sounding tests 230, Plot 70 net plus re-indentation, sequencer 25, sounding module 30, docs 25), plus the rebuilt explorer, the snapshots and the graph. The C12.2 brief fixed it as one commit.
 - **d32d3f7 message and the C11.1 tick: JavaScript per page undercounted.** check-site measured script files only, not inline scripts (the theme script, Astro's island loader); with them (C11.2a) the home page is 20,212 B gzip of 60,000 and other pages 19,152 to 19,592 B of 20,000, not 17.7 and 16.9 KB.
 - **C11.2b over the ~200-line rule:** about 700 lines of page prose (eight pages) and 330 of figures and data (pipeline 130, factors 90, levels, statement, sample module), plus the graph. The C11.2 brief fixed one commit per part.
 - **C11.2a over the ~200-line rule:** about 1,300 hand-written lines (docs layout and prose CSS 560, docs tests 170, site_docs tool and test 260, docs model 140, figures 170), plus the generated JSON, two pages and the graph. The C11.2 brief fixed one commit per part.

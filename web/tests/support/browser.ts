@@ -51,6 +51,7 @@ class InstantAnimation {
   }
   pause(): void {}
   play(): void {}
+  updatePlaybackRate(): void {}
 }
 
 export function installAnimate(): void {

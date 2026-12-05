@@ -10,7 +10,7 @@ import { REDUCED, setMedia } from '../../tests/support/browser';
 import { loadMotionTokens } from '../../tests/support/motion-tokens';
 import { interpolateNumber, stepNumber } from './number';
 import { isReduced } from './reduced';
-import { createSequencer, place, type Engine, type Step } from './sequencer';
+import { createSequencer, place, waapi, type Engine, type Step } from './sequencer';
 import { DURATIONS, EASINGS, cubicBezier, duration, easing, easingFunction } from './tokens';
 import { drawStroke, fade, grow, rise } from './transitions';
 
@@ -123,6 +123,41 @@ describe('sequencer', () => {
       [0, 90], // `with`: starts with the step before
     ]);
     expect(total).toBe(220);
+  });
+
+  test('spreads groups over a span: a group starts together, the span is fixed', () => {
+    const group = () => [document.createElement('div'), document.createElement('div')];
+    const spread = (n: number) =>
+      place([
+        {
+          targets: Array.from({ length: n }, group),
+          from: { opacity: 0 },
+          to: { opacity: 1 },
+          duration: 'sounding-ring',
+          easing: 'out',
+          spread: 'sounding-spread',
+        },
+      ]);
+    const three = spread(3);
+    expect(three.placed.map((p) => p.start)).toEqual([0, 0, 180, 180, 360, 360]);
+    expect(three.total).toBe(480);
+    // However many groups, the last starts at the end of the span: the length never grows.
+    expect(spread(9).total).toBe(480);
+    expect(spread(1).placed.map((p) => p.start)).toEqual([0, 0]);
+  });
+
+  test('the Web Animations engine writes only opacity, transform and stroke-dashoffset', () => {
+    const written: string[] = [];
+    const target = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    Object.defineProperty(target, 'animate', {
+      value: (frames: Keyframe[]) => {
+        for (const f of frames) written.push(...Object.keys(f));
+        return { pause() {}, cancel() {}, currentTime: 0 };
+      },
+    });
+    const every = { opacity: 0, x: 1, y: 1, scale: 0.9, draw: 0 };
+    waapi([{ target, from: every, to: {}, start: 0, duration: 10, easing: easing('out') }], 10);
+    expect(new Set(written)).toEqual(new Set(['opacity', 'transform', 'strokeDashoffset']));
   });
 
   test('with reduced motion it jumps to the end and still completes', async () => {

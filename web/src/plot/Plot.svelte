@@ -8,8 +8,14 @@
   // keyboard focus shows a tooltip; click, Enter or Space selects; Escape clears. A ring's label
   // is a stop too: focusing it emphasises its band, and Enter pins the emphasis. Selection and
   // focus are separate marks, both ink, never magenta. Roving focus never animates.
+  //
+  // The sounding (C12.2, ADR-0048): with `sound`, the plot appears once, ring by ring in hop
+  // order (sounding.ts); every layer of ring k carries data-sound="k". Any pointer, key or wheel
+  // input skips to the end; it never replays on a new layout, and the server render is complete.
+  import { untrack } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import { SvelteMap } from 'svelte/reactivity';
+  import { createSequencer } from '$web/motion/sequencer';
   import { lineStroke } from '$web/ui/marks/geometry';
   import HatchPattern from '$web/ui/marks/HatchPattern.svelte';
   import NodeGlyph from '$web/ui/marks/NodeGlyph.svelte';
@@ -21,6 +27,7 @@
   import type { Aggregate, Layout, Leg, Mark, RingBand } from './layout';
   import { aggregateName, markName, ringName, summaryOf } from './names';
   import PlotTooltip from './PlotTooltip.svelte';
+  import { soundingOrder, soundingSteps } from './sounding';
 
   interface Props {
     layout: Layout;
@@ -38,6 +45,10 @@
     query?: string;
     /** An opened sector's key ("source:pkg7"): every other sector is dimmed (E09). */
     openSector?: string | null;
+    /** Play the sounding once, on mount (the explorer's first paint only). */
+    sound?: boolean;
+    /** Called once when the sounding ends: finished, skipped or with reduced motion. */
+    onsounded?: () => void;
   }
 
   let {
@@ -49,6 +60,8 @@
     course = [],
     query = '',
     openSector = null,
+    sound = false,
+    onsounded,
   }: Props = $props();
 
   const id = $props.id();
@@ -114,6 +127,44 @@
     (emphasis !== null && a.ring !== emphasis) ||
     (openSector !== null && a.sector !== openSector) ||
     (needle !== '' && a.members.every(missed));
+
+  /** Items grouped by ring in hop order, so each ring is one target for the sounding. */
+  function byRing<T extends { ring: number }>(items: readonly T[]) {
+    const rings = [...new Set(items.map((item) => item.ring))].sort((a, b) => a - b);
+    return rings.map((ring) => ({ ring, list: items.filter((item) => item.ring === ring) }));
+  }
+  const marksByRing = $derived(byRing(layout.marks));
+  const aggregatesByRing = $derived(byRing(layout.aggregates));
+  /** Sector labels count modules on every ring, so they appear with the last ring. */
+  const lastRing = $derived(soundingOrder(layout).at(-1) ?? 0);
+
+  /** Runs once when the sheet mounts: untracked, so a new layout never replays it. */
+  const sounding: Attachment<SVGSVGElement> = (root) =>
+    untrack(() => {
+      if (!sound) return;
+      const sequencer = createSequencer(() => soundingSteps(root, soundingOrder(layout)), {
+        oncomplete: () => {
+          stop();
+          onsounded?.();
+        },
+      });
+      const skip = () => sequencer.skip();
+      let ended = false;
+      function stop() {
+        if (ended) return;
+        ended = true;
+        window.removeEventListener('pointerdown', skip, true);
+        window.removeEventListener('keydown', skip, true);
+        window.removeEventListener('wheel', skip, true);
+        // Cancelling leaves nothing behind: the plot is exactly the one drawn without the sounding.
+        sequencer.destroy();
+      }
+      window.addEventListener('pointerdown', skip, true);
+      window.addEventListener('keydown', skip, true);
+      window.addEventListener('wheel', skip, { capture: true, passive: true });
+      void sequencer.play();
+      return stop;
+    });
 
   const elements = new SvelteMap<string, SVGGElement>();
   const register =
@@ -223,6 +274,7 @@
 
 <div class="plot-frame">
   <svg
+    {@attach sounding}
     class="plot"
     viewBox="0 0 {layout.size} {layout.size}"
     role="group"
@@ -240,15 +292,17 @@
     <g class="bands" aria-hidden="true">
       {#each bands as band (band.ring)}
         <circle
+          data-sound={band.ring}
           class={['band', tint(band.ring), { on: emphasis === band.ring }]}
           cx={layout.centre}
           cy={layout.centre}
           r={band.outer}
         />
       {/each}
-      <circle class="disc" cx={layout.centre} cy={layout.centre} r={layout.r0} />
+      <circle data-sound="0" class="disc" cx={layout.centre} cy={layout.centre} r={layout.r0} />
       {#each layout.rings as band (band.ring)}
         <circle
+          data-sound={band.ring}
           class={['rule', { on: emphasis === band.ring }]}
           cx={layout.centre}
           cy={layout.centre}
@@ -256,14 +310,17 @@
         />
       {/each}
       {#if layout.rings.length}
-        <circle class="rule" cx={layout.centre} cy={layout.centre} r={layout.r0} />
+        <circle data-sound="0" class="rule" cx={layout.centre} cy={layout.centre} r={layout.r0} />
       {/if}
-      {#each anchors.ticks as tick, i (i)}
-        <line class="tick" x1={tick.x1} y1={tick.y1} x2={tick.x2} y2={tick.y2} />
-      {/each}
+      <!-- Sector bounds cross every ring, so they appear with the last ring and its labels. -->
+      <g data-sound={lastRing}>
+        {#each anchors.ticks as tick, i (i)}
+          <line class="tick" x1={tick.x1} y1={tick.y1} x2={tick.x2} y2={tick.y2} />
+        {/each}
+      </g>
     </g>
 
-    <g class="sectors">
+    <g class="sectors" data-sound={lastRing}>
       {#each anchors.sectorLabels as label (label.key)}
         <text class="sector-label" x={label.x} y={label.y} text-anchor={label.anchor}>
           <tspan>{visible(label.text)}</tspan>
@@ -275,58 +332,62 @@
     </g>
 
     <g class="aggregates">
-      {#each layout.aggregates as aggregate (barKey(aggregate))}
-        {@const stop = aggregateId(aggregate)}
-        {@const bar = barAt.get(barKey(aggregate))}
-        {@const at = focusAt.get(barKey(aggregate))}
-        {@const stroke = barStroke(aggregate)}
-        <g
-          class={['stop', 'aggregate', { dimmed: fadedGroup(aggregate) }]}
-          role="button"
-          tabindex={stop === tabStop ? 0 : -1}
-          aria-label={aggregateLabel(aggregate)}
-          aria-pressed={selected === stop}
-          data-stop={stop}
-          data-count={aggregate.count}
-          {@attach register(stop)}
-          onfocus={(event) => onfocus(stop, event)}
-          onclick={() => onclick(stop)}
-          {onkeydown}
-          onblur={() => (focusShown = false)}
-          onpointerenter={() => hover(stop)}
-          onpointerleave={unhover}
-        >
-          {#if at}
-            {#if selected === stop}
-              <circle class="select-ring" cx={at.x} cy={at.y} />
-            {/if}
-            <circle class="hit" cx={at.x} cy={at.y} />
-          {/if}
-          {#if bar}
-            <line
-              class={['bar', aggregate.weakest]}
-              x1={bar.x1}
-              y1={bar.y1}
-              x2={bar.x2}
-              y2={bar.y2}
-              stroke={stroke ? undefined : `url(#${id}-place)`}
-              stroke-dasharray={stroke?.dasharray}
-              stroke-linecap={stroke?.linecap}
-            />
-          {:else}
-            <NodeGlyph
-              kind="source"
-              basis={null}
-              changed
-              size={CHANGE_MARK}
-              selected={selected === stop}
-              cx={aggregate.x}
-              cy={aggregate.y}
-            />
-          {/if}
-          {#if at && stop === tabStop && focusShown}
-            <circle class="focus-ring" cx={at.x} cy={at.y} />
-          {/if}
+      {#each aggregatesByRing as group (group.ring)}
+        <g data-sound={group.ring}>
+          {#each group.list as aggregate (barKey(aggregate))}
+            {@const stop = aggregateId(aggregate)}
+            {@const bar = barAt.get(barKey(aggregate))}
+            {@const at = focusAt.get(barKey(aggregate))}
+            {@const stroke = barStroke(aggregate)}
+            <g
+              class={['stop', 'aggregate', { dimmed: fadedGroup(aggregate) }]}
+              role="button"
+              tabindex={stop === tabStop ? 0 : -1}
+              aria-label={aggregateLabel(aggregate)}
+              aria-pressed={selected === stop}
+              data-stop={stop}
+              data-count={aggregate.count}
+              {@attach register(stop)}
+              onfocus={(event) => onfocus(stop, event)}
+              onclick={() => onclick(stop)}
+              {onkeydown}
+              onblur={() => (focusShown = false)}
+              onpointerenter={() => hover(stop)}
+              onpointerleave={unhover}
+            >
+              {#if at}
+                {#if selected === stop}
+                  <circle class="select-ring" cx={at.x} cy={at.y} />
+                {/if}
+                <circle class="hit" cx={at.x} cy={at.y} />
+              {/if}
+              {#if bar}
+                <line
+                  class={['bar', aggregate.weakest]}
+                  x1={bar.x1}
+                  y1={bar.y1}
+                  x2={bar.x2}
+                  y2={bar.y2}
+                  stroke={stroke ? undefined : `url(#${id}-place)`}
+                  stroke-dasharray={stroke?.dasharray}
+                  stroke-linecap={stroke?.linecap}
+                />
+              {:else}
+                <NodeGlyph
+                  kind="source"
+                  basis={null}
+                  changed
+                  size={CHANGE_MARK}
+                  selected={selected === stop}
+                  cx={aggregate.x}
+                  cy={aggregate.y}
+                />
+              {/if}
+              {#if at && stop === tabStop && focusShown}
+                <circle class="focus-ring" cx={at.x} cy={at.y} />
+              {/if}
+            </g>
+          {/each}
         </g>
       {/each}
     </g>
@@ -347,48 +408,52 @@
     </g>
 
     <g class="marks">
-      {#each layout.marks as mark (mark.path)}
-        {@const stop = markId(mark.path)}
-        <g
-          class="mark stop"
-          role="button"
-          tabindex={stop === tabStop ? 0 : -1}
-          aria-label={markName(mark)}
-          aria-pressed={selected === stop}
-          data-path={mark.path}
-          data-ring={mark.ring}
-          data-stop={stop}
-          {@attach register(stop)}
-          onfocus={(event) => onfocus(stop, event)}
-          onclick={() => onclick(stop)}
-          {onkeydown}
-          onblur={() => (focusShown = false)}
-          onpointerenter={() => hover(stop)}
-          onpointerleave={unhover}
-        >
-          <circle class="hit" cx={mark.x} cy={mark.y} />
-          <NodeGlyph
-            kind={mark.kind}
-            basis={mark.basis}
-            changed={mark.changed}
-            unparsed={mark.status === 'not-analysed'}
-            selected={selected === stop}
-            focused={stop === tabStop && focusShown}
-            dimmed={faded(mark.path, mark.ring, mark.changed ? undefined : mark.sector)}
-            cx={mark.x}
-            cy={mark.y}
-          />
-          {#if mark.label}
-            <text
-              class={['mark-label', { test: mark.kind === 'test', changed: mark.changed }]}
-              x={mark.label.x}
-              y={mark.label.y}
-              text-anchor={mark.label.anchor}
-              aria-hidden="true"
+      {#each marksByRing as group (group.ring)}
+        <g data-sound={group.ring}>
+          {#each group.list as mark (mark.path)}
+            {@const stop = markId(mark.path)}
+            <g
+              class="mark stop"
+              role="button"
+              tabindex={stop === tabStop ? 0 : -1}
+              aria-label={markName(mark)}
+              aria-pressed={selected === stop}
+              data-path={mark.path}
+              data-ring={mark.ring}
+              data-stop={stop}
+              {@attach register(stop)}
+              onfocus={(event) => onfocus(stop, event)}
+              onclick={() => onclick(stop)}
+              {onkeydown}
+              onblur={() => (focusShown = false)}
+              onpointerenter={() => hover(stop)}
+              onpointerleave={unhover}
             >
-              {visible(mark.label.text)}
-            </text>
-          {/if}
+              <circle class="hit" cx={mark.x} cy={mark.y} />
+              <NodeGlyph
+                kind={mark.kind}
+                basis={mark.basis}
+                changed={mark.changed}
+                unparsed={mark.status === 'not-analysed'}
+                selected={selected === stop}
+                focused={stop === tabStop && focusShown}
+                dimmed={faded(mark.path, mark.ring, mark.changed ? undefined : mark.sector)}
+                cx={mark.x}
+                cy={mark.y}
+              />
+              {#if mark.label}
+                <text
+                  class={['mark-label', { test: mark.kind === 'test', changed: mark.changed }]}
+                  x={mark.label.x}
+                  y={mark.label.y}
+                  text-anchor={mark.label.anchor}
+                  aria-hidden="true"
+                >
+                  {visible(mark.label.text)}
+                </text>
+              {/if}
+            </g>
+          {/each}
         </g>
       {/each}
     </g>
@@ -409,6 +474,7 @@
 
     {#if anchors.caption}
       <text
+        data-sound="0"
         class="caption"
         x={anchors.caption.x}
         y={anchors.caption.y}
@@ -426,6 +492,7 @@
         {@const at = labelAt.get(band.ring)}
         {#if at}
           <g
+            data-sound={band.ring}
             class={['stop', 'ring-stop', { on: emphasis === band.ring }]}
             role="button"
             tabindex={stop === tabStop ? 0 : -1}
