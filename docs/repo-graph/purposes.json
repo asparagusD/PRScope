@@ -585,6 +585,7 @@
   "web/tests/motion-rules.test.ts": "Scans every stylesheet: only transform, opacity, stroke-dashoffset (and colours, discrete overlay and display) transition, and every hover effect is gated to fine pointers",
   "web/tests/setup-browser.ts": "Vitest setup run first: installs the matchMedia and Element.animate stand-ins before anything imports Svelte",
   "web/tests/support/animations.ts": "Test support: Recorded, a Web Animation that moves nothing and records its target, keyframes, timing and playback rate, and recordAnimations() to put it in place of Element.animate",
+  "web/tests/support/measure-order.ts": "Test support: measureOrder(), three logged legs that show whether a motion engine reads every stroke length before it writes any dash",
   "web/tests/support/browser.ts": "Test support: a settable matchMedia (setMedia, REDUCED) and an Element.animate stand-in that finishes at once, for jsdom",
   "web/tests/support/motion-tokens.ts": "Test support: sets every motion token from tokens.css inline on the document element, since jsdom does not cascade custom properties",
   "web/lab/pages.ts": "The lab's eight pages (tokens, marks, controls, states, surfaces, overlays, dialog, motion) and the design/screens handoff artboard each is checked against",

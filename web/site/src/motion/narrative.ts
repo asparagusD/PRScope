@@ -229,12 +229,19 @@ export function startNarrative(root: HTMLElement, track: HTMLElement): () => voi
     return el;
   };
 
-  // Copying the plots and placing every tween costs one long task on a slow CPU, so it runs
-  // while the browser is idle after hydration, not in the first scroll frame.
+  // Copying the plots and placing every tween ran as one 96 ms task at 4x CPU slowdown (C12.7
+  // trace), so each runs in its own idle period after hydration: the copies in the first, the
+  // timeline in the second. A scroll frame before the second shows the static page.
+  let copies: { rings: Element; course: Element } | undefined;
+  const copy = () => {
+    if (!copies) {
+      copies = { rings: layer(ringsFigure, 'rings'), course: layer(courseFigure, 'course') };
+      stage.replaceChildren(copies.rings, copies.course);
+    }
+    return copies;
+  };
   const build = (): Narrative => {
-    const rings = layer(ringsFigure, 'rings');
-    const course = layer(courseFigure, 'course');
-    stage.replaceChildren(rings, course);
+    const { rings, course } = copy();
     return buildNarrative(rings, course);
   };
 
@@ -244,6 +251,7 @@ export function startNarrative(root: HTMLElement, track: HTMLElement): () => voi
     track.removeAttribute('data-progress');
     narrative?.timeline.kill();
     narrative = undefined;
+    copies = undefined;
     stage.replaceChildren();
     stage.removeAttribute('style');
   };
@@ -289,13 +297,23 @@ export function startNarrative(root: HTMLElement, track: HTMLElement): () => voi
   win.addEventListener('resize', schedule);
   media.addEventListener('change', schedule);
   void root.ownerDocument.fonts?.ready.then(schedule);
-  const prepare = () => {
+  const placeTimeline = () => {
     ready = true;
     if (!ended && canScrub(win)) narrative ??= build();
     schedule();
   };
-  const waiting = idle ? win.requestIdleCallback(prepare, { timeout: 500 }) : 0;
-  if (!idle) schedule();
+  let waiting = 0;
+  const prepare = () => {
+    if (ended) return;
+    if (!canScrub(win)) {
+      placeTimeline();
+      return;
+    }
+    copy();
+    waiting = win.requestIdleCallback(placeTimeline, { timeout: 500 });
+  };
+  if (idle) waiting = win.requestIdleCallback(prepare, { timeout: 500 });
+  else schedule();
 
   return () => {
     ended = true;

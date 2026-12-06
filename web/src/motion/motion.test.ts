@@ -6,7 +6,9 @@ import { flushSync } from 'svelte';
 import { Tween } from 'svelte/motion';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import SequencedRows from '../../tests/fixtures/SequencedRows.svelte';
+import { recordAnimations } from '../../tests/support/animations';
 import { REDUCED, setMedia } from '../../tests/support/browser';
+import { measureOrder } from '../../tests/support/measure-order';
 import { loadMotionTokens } from '../../tests/support/motion-tokens';
 import { interpolateNumber, stepNumber } from './number';
 import { isReduced } from './reduced';
@@ -271,6 +273,16 @@ describe('sequencer', () => {
     view.unmount();
     flushSync();
     expect(rec.calls.at(-1)).toBe('kill');
+  });
+});
+
+describe('the Web Animations engine', () => {
+  test('measures every stroke before it writes any dash (C12.7)', () => {
+    const restore = recordAnimations();
+    const log = measureOrder(waapi, document.body);
+    restore();
+    expect(log.slice(0, 3)).toEqual(['read 0', 'read 1', 'read 2']);
+    expect(log.slice(3, 6)).toEqual(['write 0', 'write 1', 'write 2']);
   });
 });
 

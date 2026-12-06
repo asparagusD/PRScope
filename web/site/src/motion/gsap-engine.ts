@@ -2,7 +2,7 @@
 // web/site; ADR-0040). Same contract as the explorer's Web Animations engine
 // ($web/motion/contract.ts): it moves only transform, opacity and stroke-dashoffset.
 import { gsap } from 'gsap';
-import { full, strokeLength, type Engine, type Frame, type Placed } from '$web/motion/sequencer';
+import { drawLengths, full, type Engine, type Frame, type Placed } from '$web/motion/sequencer';
 
 function vars(frame: Frame, keys: Set<keyof Frame>, length: number): gsap.TweenVars {
   const f = full(frame);
@@ -20,9 +20,10 @@ function vars(frame: Frame, keys: Set<keyof Frame>, length: number): gsap.TweenV
 export function timelineOf(placed: readonly Placed[], total: number): gsap.core.Timeline {
   const timeline = gsap.timeline({ paused: true });
   const started = new Set<Element>();
+  const lengths = drawLengths(placed);
   for (const p of placed) {
     const keys = new Set([...Object.keys(p.from), ...Object.keys(p.to)] as (keyof Frame)[]);
-    const length = keys.has('draw') ? strokeLength(p.target) : 0;
+    const length = lengths.get(p.target) ?? 0;
     if (keys.has('draw')) gsap.set(p.target, { strokeDasharray: `${length} ${length}` });
     // Only a target's first tween renders its start at once; later ones would overwrite it.
     const first = !started.has(p.target);

@@ -174,43 +174,47 @@ describe('the stage', () => {
   });
 });
 
+/** The three steps, the stage and a stubbed browser; the frames run when the test says. */
+function island() {
+  const root = document.createElement('div');
+  root.className = 'narrative';
+  document.body.append(root);
+  for (const state of [home.plots.rings, home.plots.rings, home.plots.course]) {
+    const step = document.createElement('section');
+    step.className = 'step';
+    step.append(figure(state));
+    root.append(step);
+  }
+  const track = document.createElement('div');
+  track.innerHTML = '<div class="stage"></div>';
+  root.append(track);
+  const frames: FrameRequestCallback[] = [];
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((fn) => frames.push(fn));
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  vi.stubGlobal('SVGGeometryElement', function SVGGeometryElement() {});
+  vi.stubGlobal('CSS', { supports: () => true });
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    const narrow = this.classList.contains('narrow');
+    return {
+      top: 0,
+      bottom: narrow ? 0 : 600,
+      left: 0,
+      width: 600,
+      height: narrow ? 0 : 600,
+    } as DOMRect;
+  });
+  return { root, track, frames };
+}
+
 describe('the island', () => {
   it('builds the stage, hides the static drawings only while it shows, and cleans up', () => {
-    const root = document.createElement('div');
-    root.className = 'narrative';
-    document.body.append(root);
-    for (const state of [home.plots.rings, home.plots.rings, home.plots.course]) {
-      const step = document.createElement('section');
-      step.className = 'step';
-      step.append(figure(state));
-      root.append(step);
-    }
-    const track = document.createElement('div');
-    track.innerHTML = '<div class="stage"></div>';
-    root.append(track);
-    const frames: FrameRequestCallback[] = [];
-    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((fn) => frames.push(fn));
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe() {}
-        disconnect() {}
-      },
-    );
-    vi.stubGlobal('SVGGeometryElement', function SVGGeometryElement() {});
-    vi.stubGlobal('CSS', { supports: () => true });
-    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
-      this: Element,
-    ) {
-      const narrow = this.classList.contains('narrow');
-      return {
-        top: 0,
-        bottom: narrow ? 0 : 600,
-        left: 0,
-        width: 600,
-        height: narrow ? 0 : 600,
-      } as DOMRect;
-    });
+    const { root, track, frames } = island();
     const removed = vi.spyOn(window, 'removeEventListener');
     setMedia(SCRUB_MEDIA, true);
     const stop = startNarrative(root, track);
@@ -233,6 +237,33 @@ describe('the island', () => {
     );
     // Nothing it added is left on the page: the copies went, the static plots were never styled.
     expect(root.querySelectorAll('[style]')).toHaveLength(0);
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    setMedia(SCRUB_MEDIA, false);
+  });
+
+  it('copies the plots in one idle period and builds the timeline in the next (C12.7)', () => {
+    const { root, track, frames } = island();
+    const idle: IdleRequestCallback[] = [];
+    vi.stubGlobal('requestIdleCallback', (fn: IdleRequestCallback) => idle.push(fn));
+    vi.stubGlobal('cancelIdleCallback', () => {});
+    setMedia(SCRUB_MEDIA, true);
+    const stop = startNarrative(root, track);
+    const deadline = { didTimeout: false, timeRemaining: () => 10 } as IdleDeadline;
+    // Before any idle period a scroll frame leaves the page as Astro rendered it.
+    frames.splice(0).forEach((fn) => fn(0));
+    expect(track.querySelectorAll('.stage > .layer')).toHaveLength(0);
+    idle.splice(0).forEach((fn) => fn(deadline));
+    expect(track.querySelectorAll('.stage > .layer')).toHaveLength(2);
+    // The timeline is not placed yet: GSAP has styled nothing, and no frame is asked for.
+    expect(track.querySelectorAll('.stage [style]')).toHaveLength(0);
+    expect(frames).toHaveLength(0);
+    expect(idle).toHaveLength(1);
+    idle.splice(0).forEach((fn) => fn(deadline));
+    expect(track.querySelectorAll('.stage [style]').length).toBeGreaterThan(0);
+    frames.splice(0).forEach((fn) => fn(0));
+    expect(root.classList.contains(SCRUBBING)).toBe(true);
+    stop();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     setMedia(SCRUB_MEDIA, false);

@@ -6797,6 +6797,11 @@
       "purpose": "Test support: a settable matchMedia (setMedia, REDUCED) and an Element.animate stand-in that finishes at once, for jsdom"
     },
     {
+      "id": "web/tests/support/measure-order.ts",
+      "layer": "web",
+      "purpose": "Test support: measureOrder(), three logged legs that show whether a motion engine reads every stroke length before it writes any dash"
+    },
+    {
       "id": "web/tests/support/motion-tokens.ts",
       "layer": "web",
       "purpose": "Test support: sets every motion token from tokens.css inline on the document element, since jsdom does not cascade custom properties",
@@ -13234,6 +13239,11 @@
     },
     {
       "from": "web/site/src/motion/gsap-engine.test.ts",
+      "to": "web/tests/support/measure-order.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/gsap-engine.test.ts",
       "to": "web/tests/support/motion-tokens.ts",
       "kind": "js"
     },
@@ -14679,7 +14689,17 @@
     },
     {
       "from": "web/src/motion/motion.test.ts",
+      "to": "web/tests/support/animations.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/motion.test.ts",
       "to": "web/tests/support/browser.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/motion.test.ts",
+      "to": "web/tests/support/measure-order.ts",
       "kind": "js"
     },
     {
@@ -15545,6 +15565,11 @@
     {
       "from": "web/tests/setup-browser.ts",
       "to": "web/tests/support/browser.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/tests/support/measure-order.ts",
+      "to": "web/src/motion/sequencer.ts",
       "kind": "js"
     }
   ]

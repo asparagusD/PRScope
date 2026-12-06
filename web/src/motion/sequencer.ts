@@ -214,6 +214,16 @@ export function full(frame: Frame): Required<Frame> {
   return { opacity: 1, x: 0, y: 0, scale: 1, scaleX: 1, draw: 1, ...frame };
 }
 
+/** Every drawn target's stroke length, all read before any engine writes a dash: a read after
+ *  a write would force a style and layout flush once per leg (C12.7). */
+export function drawLengths(placed: readonly Placed[]): Map<Element, number> {
+  const lengths = new Map<Element, number>();
+  for (const p of placed)
+    if (('draw' in p.from || 'draw' in p.to) && !lengths.has(p.target))
+      lengths.set(p.target, strokeLength(p.target));
+  return lengths;
+}
+
 /** The stroke length to dash by, whole pixels so no hairline gap remains at the end. */
 export function strokeLength(el: Element): number {
   const measure = (el as Partial<SVGGeometryElement>).getTotalLength;
@@ -240,9 +250,10 @@ function keyframe(frame: Frame, keys: Set<keyof Frame>, length: number): Keyfram
 export const waapi: Engine = (placed, total) => {
   const owner = {};
   const dashed: SVGElement[] = [];
+  const lengths = drawLengths(placed);
   const animations = placed.map((p) => {
     const keys = new Set([...Object.keys(p.from), ...Object.keys(p.to)] as (keyof Frame)[]);
-    const length = keys.has('draw') ? strokeLength(p.target) : 0;
+    const length = lengths.get(p.target) ?? 0;
     if (keys.has('draw')) {
       const target = p.target as SVGElement;
       target.style.strokeDasharray = `${length} ${length}`;
