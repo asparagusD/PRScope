@@ -414,6 +414,7 @@ Each is a deliberate change, with its reason. Every other difference from the fi
 | E10f phone (390) | No List/Plot control: the tables come first and the plot after under its own heading; the full score scale and "Explain the score" where E10f has one summary sentence; Findings and Tests tabs after the plot | At 390 the page shows both views in one scroll (CRITIQUE-2 #10), so no control is needed; the score reads the same on every width, with its scale and explanation |
 | S01 step 1 | All 12 changed files as paths in two columns | CRITIQUE-2 #18: the step names every changed file, since the plot shows only their count |
 | Related tests heading | "54 tests" where the rows add to 55 | The heading counts each test file once; a file related in two ways (`tests/unit/analysis/test_context.py`, by import and by name) is on both rows. E01's numbers agree only because its sample has no such file |
+| E04, E10c chips | Conditional 0 and Heuristic 0 with tests shown (E04: 2 and 1); Not analysed 0 beside a plot corner reading 1 (E10c: 1 and 1) | A chip counts dependents by basis, the same unit its filter hides; the changed files' own edges and the unparsed changed file are the change, so a chip counting them would offer to hide something it cannot |
 | Home film (shots) | The film's frame is blank in full-page shots | Its still loads lazily and a full-page capture never scrolls to it; scrolled into view it shows whole (chrome-devtools, 1440 Night) |
 
 ## G7 re-run (2026-12-06)
@@ -510,14 +511,14 @@ Unrecorded differences, worst first:
 1. E09 (large-synthetic-2000, 1440): the ring geometry above, and a 75 px disc where E09 draws 40 px (seen at round 2 item 8, never decided).
 2. E04 tests shown (3541022, 1440): no module or test is named (no ring can be named whole with tests on); the changed test's two conditional edges are not drawn; the basis chips read Conditional 0 and Heuristic 0 where E04 shows 2 and 1; the ring labels count tests ("1 hop 62"); the caption is the ordinary counts line, not E04's "plotted with tests · conditional dashed, the name match dotted".
 3. E10d and E10e (1440): the block sits high (centre near y 360-417 of 1000 against E10's 478 of 900) and is 408 px wide against about 512; E10d's action is the secondary "Copy the report format" where E10d has the primary "Copy the PRScope version", without "What the formats mean" or "by PRScope x"; E10e's banner is inset with a "Warning:" lead-in where E10e draws a full-bleed band.
-4. E02 (Day and Night): hop badges sit at each leg's middle; E02 sets each beside the leg's outer node, offset (+12, -12).
+4. E02 (Day and Night): hop badges sit at each leg's middle; E02 sets each beside the leg's outer node, offset (+12, -12). **Fixed (round 5):** each badge sits at its leg's importer plus (12, -12), as E02 (measured: graph.py:21's badge 3 beside the selected mark; the four path names still drawn).
 5. E10c (1440): no "1 changed" numeral at the centre, only the named mark (E10c draws the numeral, the ringed mark and "hub.py, drawn at the centre"); the Not analysed chip reads 0 while the plot's corner reads 1; the sector reads "top level 3" where E10c reads "src 3"; the findings strip pushes the plot below a 1000 px window (CRITIQUE-2 #37 only).
 6. E06 Night: a 16 px title where E06 has 20 px; a Close text button where E06 has a close icon; a longer intro.
 7. Minor: E11 1024's "1 changed" breaks over two lines and a caption sits above the plot; E09 with a sector open puts "15 more in the list" beside Close sector and Modules by hop in the left column; S02 at 390 adds "Full at" and "Points" columns so names wrap; the not-found paragraph wraps at the docs measure, and the page logged one console error (not inspected).
 
 Not checked: the 1024 drawer, the explorer at 390 Night, E10b (no sample), S01's narrative at 390 Night, the system, craft and motion boards.
 
-Verdict: **G7: FAIL** (round 5). Items 1-3 are fidelity failures; item 2's chip counts and the not-found console error need a look beyond fidelity.
+Verdict: **G7: FAIL** (round 5). Items 1-3 are fidelity failures; item 2's chip counts and the not-found console error need a look beyond fidelity. **Checked (round 5), neither is a bug:** the basis chips count dependents by their basis, the filter's own unit: with tests on, 3541022 has no test related by name alone (its name-matched file also imports the change, so its basis is confirmed) and no conditional dependent (the conditional edges leave a changed test, which is the change, not a dependent). E10c's chip reads 0 because its one unparsed file is the change; the plot's corner counts every file not analysed, 1. The not-found page's console line is the 404 response for the page itself. Both chip differences stand (table above).
 
 ## SPEC §11 test cases
 

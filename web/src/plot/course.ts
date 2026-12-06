@@ -1,5 +1,5 @@
 // Where the course line's pieces are drawn (handoff E02): each leg is a straight line from the
-// imported file to its importer, with a hop badge at its middle and "file:line" beside it.
+// imported file to its importer, with a hop badge beside its importer and "file:line" beside it.
 // Pure, like the layout; Plot.svelte only draws these numbers. A leg without both ends placed,
 // without an edge in the report, or across a cut in a long path draws no line.
 import { around, overlaps, textBox, type Box, type Leg } from './layout';
@@ -28,6 +28,7 @@ export interface CourseLeg {
 const LABEL_GAP = 16; // past the 20 px badge's edge, at 12 px text
 const HALF_HEIGHT = 8; // half a 16 px line
 const BADGE_HALF = 10; // the 20 px hop badge
+const BADGE_OFFSET = 12; // E02: (+12, -12) from the importer's mark
 const STEP = 4; // how finely a leg is walked when testing it against a label
 
 const baseName = (path: string) => path.slice(path.lastIndexOf('/') + 1);
@@ -40,10 +41,8 @@ export function courseOf(legs: readonly Leg[], avoid: readonly Box[] = []): Cour
   const taken: Box[] = [...avoid];
   const drawn = legs.flatMap((leg, i) => {
     if (!leg.start || !leg.end || !leg.basis || leg.elided) return [];
-    const badge = {
-      x: Math.round((leg.start.x + leg.end.x) / 2),
-      y: Math.round((leg.start.y + leg.end.y) / 2),
-    };
+    // E02 sets each hop badge beside its leg's far node, the importer, up and to the right.
+    const badge = { x: leg.end.x + BADGE_OFFSET, y: leg.end.y - BADGE_OFFSET };
     const label =
       leg.line === null
         ? null
