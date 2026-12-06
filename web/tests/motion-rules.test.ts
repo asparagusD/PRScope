@@ -163,6 +163,13 @@ describe('motion rules hold in every stylesheet', () => {
     },
   );
 
+  test('under reduced motion the spinner turns slower, never stops (C12.7 review)', () => {
+    const style = sources.find((s) => s.rel === 'src/ui/Spinner.svelte')?.style ?? '';
+    const reduced = style.slice(style.indexOf('@media (prefers-reduced-motion: reduce)'));
+    expect(reduced).not.toMatch(/animation:\s*none/);
+    expect(reduced).toMatch(/animation-duration:\s*calc\(var\(--duration-spinner\) \* 2\.5\)/);
+  });
+
   test('under reduced motion a press changes colour only: the press scale is 1 (C12.7)', () => {
     const base = sources.find((s) => s.rel === 'src/styles/base.css')?.style ?? '';
     const reduced = base.slice(base.indexOf('@media (prefers-reduced-motion: reduce)'));
