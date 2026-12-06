@@ -23,7 +23,7 @@ A plotting sheet with the change at the centre: rings are hops, the change sits 
 Upright for source modules, slanted (Plex Mono italic) for tests, always with the test's square mark and the word "test". Slant never carries certainty or emphasis.
 
 ## Focus and disabled
-- Focus-visible: a 2 px solid `--ink` ring at a 2 px offset, on every interactive element. Keyboard paths are complete; Escape closes what it opened.
+- Focus-visible: a 2 px solid `--ink` ring at a 2 px offset, on every interactive element. Inside a framed group (rows, tabs, the segments of a segmented control) the ring is inset, so it never lies on the frame; on an ink-filled segment it is drawn in the ground colour (CRITIQUE-2 #24). Keyboard paths are complete; Escape closes what it opened.
 - Disabled: `--ink4` text and no hover, still readable; never hatched, never hidden.
 - Every interactive element has default, hover, active, focus-visible, disabled and loading, or a written reason why a state cannot happen (C03).
 

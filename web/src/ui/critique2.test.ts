@@ -188,3 +188,15 @@ describe('finding 48: at 1440 the plot and the score stay in view', () => {
     expect(css).toMatch(/\n {2}\.wide \.side \{[^}]*overflow-y: auto;/);
   });
 });
+
+describe("finding 24: a segment's focus ring never lies on its group's frame", () => {
+  const css = style('SegmentedControl.svelte');
+  test('the ring is inset, and drawn in the ground colour on the pressed segment', () => {
+    expect(rule(css, '.segment:focus-visible')).toContain(
+      'outline-offset: calc(-1 * (var(--focus-width) + var(--space-2)))',
+    );
+    expect(rule(css, ".segment[aria-pressed='true']:focus-visible")).toContain(
+      'var(--control-on-text)',
+    );
+  });
+});

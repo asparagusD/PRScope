@@ -106,6 +106,17 @@
     transform: scale(var(--press-scale));
   }
 
+  /* The ring sits inside the segment, as on rows and tabs: at the usual 2 px outside it would
+     lie on the group's own border and read as part of it; on the pressed (ink) segment it is
+     drawn in the ground colour, so focus never looks like pressed (C12.8, CRITIQUE-2 #24). */
+  .segment:focus-visible {
+    outline-offset: calc(-1 * (var(--focus-width) + var(--space-2)));
+  }
+
+  .segment[aria-pressed='true']:focus-visible {
+    outline-color: var(--control-on-text);
+  }
+
   .segment:disabled {
     color: var(--control-disabled-text);
     cursor: not-allowed;
@@ -130,6 +141,10 @@
   @media (forced-colors: active) {
     .segment[aria-pressed='true'] {
       forced-color-adjust: none;
+    }
+
+    .segment[aria-pressed='true']:focus-visible {
+      outline-color: Highlight;
     }
   }
 </style>
