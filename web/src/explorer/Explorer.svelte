@@ -260,7 +260,10 @@
     selected,
   });
   const size = $derived(width > 0 ? Math.min(width, LARGEST) : LARGEST);
-  const layout = $derived(layoutPlot(plotInputFor(view, filters), { size, includeTests: tests }));
+  // The input depends on the report and the filters that change the plotted set, never on size
+  // or search, so the band rule chosen for it is reused across a resize (ADR-0057 D).
+  const plotInput = $derived(plotInputFor(view, { hidden, tests, query: '' }));
+  const layout = $derived(layoutPlot(plotInput, { size, includeTests: tests }));
   const states = $derived(contentState(view));
   const guide = $derived(largeGuide(view, layout));
   const sector = $derived(openSector(view, layout, selected));

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { layoutPlot, type Layout, type PlotInput } from '$web/plot/layout';
+import { layoutPlot, layoutWith, type Layout, type PlotInput } from '$web/plot/layout';
 import { aggregateName } from '$web/plot/names';
 import { parseReport } from './data/read';
 import { buildView } from './data/view';
@@ -109,5 +109,69 @@ describe('test sectors (E04)', () => {
     expect(tests).toContain('tests/unit');
     expect(tests).toContain('tests/integration');
     expect(tests.every((name) => name.split('/').length <= 2)).toBe(true);
+  });
+});
+
+describe('ring bands on large reports (ADR-0057 D)', () => {
+  const ring1 = (l: Layout) => l.marks.filter((m) => m.ring === 1).length;
+  const edges = (l: Layout) => l.rings.map((b) => b.outer);
+  /** 250 direct dependents in three sectors, then 10, 10 and 120 further out. */
+  function ring1Heavy(): PlotInput {
+    const at = (hops: number, n: number, sectors: number) =>
+      Array.from({ length: n }, (_, i) => ({
+        path: `p${i % sectors}/h${hops}_${i}.py`,
+        hops,
+        changed: false,
+        basis: 'confirmed' as const,
+        status: 'parsed' as const,
+        role: 'source' as const,
+        sector: `source:p${i % sectors}`,
+      }));
+    const change = {
+      ...(at(0, 1, 1)[0] as ReturnType<typeof at>[number]),
+      path: 'c.py',
+      changed: true,
+      basis: null,
+    };
+    const modules = [change, ...at(1, 250, 3), ...at(2, 10, 1), ...at(3, 10, 1), ...at(4, 120, 1)];
+    return {
+      rings: [{ modules }],
+      tests: { importsChanged: [], importsAffected: [], nameMatch: [] },
+    };
+  }
+
+  it("draws E09's pure √ bands on the 2,000-module report at 720", () => {
+    const layout = layoutPlot(viewOf('large-synthetic-2000.json'), { size: 720 });
+    expect(edges(layout)).toEqual([153, 186, 210, 231, 249, 266, 281, 296]);
+  });
+
+  it('keeps the floor where nothing aggregates (E01 to the pixel)', () => {
+    const view = viewOf('prscope-3541022.json');
+    for (const size of [358, 600, 720])
+      expect(edges(layoutPlot(view, { size }))).toEqual(edges(layoutWith(view, { size }, true)));
+  });
+
+  it('never draws fewer direct dependents than either rule at that width', () => {
+    const cases: [PlotInput, number[]][] = [
+      [viewOf('large-synthetic-150.json'), [358, 508, 600]],
+      [viewOf('large-synthetic-2000.json'), [358, 600, 720]],
+      [ring1Heavy(), [430, 600, 646, 720]],
+    ];
+    for (const [input, sizes] of cases)
+      for (const size of sizes) {
+        const most = Math.max(
+          ring1(layoutWith(input, { size }, true)),
+          ring1(layoutWith(input, { size }, false)),
+        );
+        expect(ring1(layoutPlot(input, { size })), `at ${size}`).toBe(most);
+      }
+  });
+
+  it('gives the same layout warm as cold, whatever widths came before', () => {
+    const warm = viewOf('large-synthetic-2000.json');
+    for (const size of [600, 358, 720, 412, 600])
+      expect(layoutPlot(warm, { size })).toEqual(
+        layoutPlot(viewOf('large-synthetic-2000.json'), { size }),
+      );
   });
 });

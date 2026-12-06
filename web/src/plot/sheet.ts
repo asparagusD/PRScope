@@ -51,22 +51,26 @@ export function apportion(total: number, weights: readonly number[]): number[] {
 
 /** The least width, in whole rows of `d`, that holds `n` marks from `inner` outward with a
  *  third to spare (sectors share a ring unevenly): each row holds about 0.96 of its
- *  circumference, since the north gap is 14° of 360. */
+ *  circumference, since the north gap is 14° of 360. A band that cannot hold its modules
+ *  across the whole span aggregates anyway, so it asks only the spacing (ADR-0057 B). */
 function widthFor(n: number, inner: number, d: number, most: number): number {
   let width = 0;
-  for (let held = 0; width < most && held * 3 < n * 4; width += d)
+  let held = 0;
+  for (; width < most && held * 3 < n * 4; width += d)
     held += Math.floor(((2 * (inner + width) + d) * 302) / (100 * d));
-  return Math.max(d, Math.min(width, most));
+  return held * 3 < n * 4 ? d : Math.max(d, Math.min(width, most));
 }
 
-/** Ring bands by the handoff's √ rule, rk = r0 + (rH − r0)·√(k/H) (ADR-0055). A band whose
- *  modules would not fit at the spacing `d` is widened to hold them, and every other band
- *  shares what is left in proportion to its √ width; no band is under `d`. Integer radii. */
+/** Ring bands by the handoff's √ rule, rk = r0 + (rH − r0)·√(k/H) (ADR-0055). With `floor`,
+ *  a band whose modules would not fit at the spacing `d` is widened to hold them, and every
+ *  other band shares what is left in proportion to its √ width; no band is under `d`. Without
+ *  it, the pure √ rule (E09, ADR-0057). Integer radii. */
 export function ringBands(
   counts: readonly number[],
   r0: number,
   rH: number,
   d: number,
+  floor = true,
 ): { inner: number; outer: number }[] {
   const h = counts.length;
   if (h === 0) return [];
@@ -83,7 +87,7 @@ export function ringBands(
   const base = Math.min(d, Math.floor(span / h));
   let inner = r0;
   const wanted = counts.map((n, k) => {
-    const need = widthFor(n, inner, d, span);
+    const need = floor ? widthFor(n, inner, d, span) : base;
     inner += ideal[k] as number;
     return need;
   });

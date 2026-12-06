@@ -507,7 +507,50 @@ export function placeLabels(
   }));
 }
 
+/** The sheet ADR-0057 decides ring bands at: the explorer's reference width (E09's artboard). */
+const BAND_REFERENCE = 720;
+const bandChoice = new WeakMap<PlotInput, Record<string, boolean>>();
+/** Marks per ring, ring 1 first. */
+const perRing = (l: Layout) => l.rings.map((b) => l.marks.filter((m) => m.ring === b.ring).length);
+
+/** The layout (ADR-0014). Ring bands follow the pure √ rule unless the capacity floor draws
+ *  more marks ring by ring from ring 1 (ADR-0055, ADR-0057 D), decided once per report and
+ *  options at BAND_REFERENCE and kept at every width, so a resize moves the rule only where
+ *  ring 1 would otherwise lose marks. */
 export function layoutPlot(input: PlotInput, options: LayoutOptions): Layout {
+  const o = { ...DEFAULTS, includeTests: false, ...options };
+  const key = JSON.stringify({ ...o, size: 0 });
+  const known = bandChoice.get(input) ?? {};
+  bandChoice.set(input, known);
+  let floor = known[key];
+  let atReference: Layout | null = null;
+  if (floor === undefined) {
+    // Nothing aggregates under the floor: it stands (ADR-0055, E01 to the pixel). Otherwise
+    // pure √ unless the floor draws more marks, ring by ring; a full tie goes to pure √.
+    const reference = { ...options, size: BAND_REFERENCE };
+    atReference = layoutWith(input, reference, true);
+    floor = !atReference.aggregates.some((a) => a.ring > 0);
+    if (!floor) {
+      // More marks wins at the first ring where the two differ, ring 1 first.
+      const pure = layoutWith(input, reference, false);
+      const [a, b] = [perRing(atReference), perRing(pure)];
+      const k = a.findIndex((n, i) => n !== b[i]);
+      floor = (a[k] as number) > (b[k] as number);
+      if (!floor) atReference = pure;
+    }
+    known[key] = floor;
+  }
+  const chosen =
+    atReference && Math.round(options.size) === BAND_REFERENCE
+      ? atReference
+      : layoutWith(input, options, floor);
+  // Direct dependents are never demoted (HC3): where the other rule draws more of ring 1 at
+  // this width (only possible when the chosen one aggregates some of it), it stands here.
+  const other = layoutWith(input, options, !floor);
+  return (perRing(other)[0] as number) > (perRing(chosen)[0] as number) ? other : chosen;
+}
+
+export function layoutWith(input: PlotInput, options: LayoutOptions, floor: boolean): Layout {
   const o = { ...DEFAULTS, includeTests: false, ...options };
   const size = Math.round(o.size);
   const centre = Math.floor(size / 2);
@@ -526,7 +569,7 @@ export function layoutPlot(input: PlotInput, options: LayoutOptions): Layout {
     { length: deepest },
     (_, k) => items.filter((i) => i.ring === k + 1).length,
   );
-  const bands = ringBands(counts, r0, rH, d);
+  const bands = ringBands(counts, r0, rH, d, floor);
   const farther = items.some((i) => i.hops > o.maxRings && !i.changed);
   const rings: RingBand[] = bands.map((band, k) => ({
     ring: k + 1,
