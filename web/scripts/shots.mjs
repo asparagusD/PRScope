@@ -2,7 +2,7 @@
 // and site screen, at 1440, 1024 and 390 px in Day and Night with reduced motion on, into
 // design/shots/ (git-ignored) with a contact sheet. Fails on any console error or warning, page
 // error, CSP violation, sideways scroll, or request outside the harness's own server.
-// Usage: node scripts/shots.mjs [--only <page> | explorer | site | narrative | motion]
+// Usage: node scripts/shots.mjs [--only <page> | explorer | site | narrative | film | motion]
 import { spawnSync } from 'node:child_process';
 import {
   existsSync,
@@ -1067,6 +1067,146 @@ async function narrativeChecks(browser, origin) {
 }
 
 /**
+ * The review film on the home page (C12.6a, ADR-0050). Under reduced motion only the still is in
+ * the page and no film is requested; with motion the film arrives on screen and plays, stops off
+ * screen and while the tab is hidden, and picks the compact film at 390 px and Night's film in
+ * the dark scheme. Saves a shot of each case into design/shots/frames/.
+ * @param {Browser} browser
+ * @param {string} origin
+ * @returns {Promise<Shot[]>}
+ */
+async function reviewFilmChecks(browser, origin) {
+  /** @type {Shot[]} */
+  const shots = [];
+  const home = `${origin}${SITE_BASE}/`;
+  /** @param {Page} page */
+  const show = (page) =>
+    page.evaluate(() =>
+      document.querySelector('[data-review-film]')?.scrollIntoView({ block: 'center' }),
+    );
+  /** @param {Page} page */
+  const state = (page) =>
+    page.evaluate(() => {
+      const figure = document.querySelector('[data-review-film]');
+      const video = figure?.querySelector('video');
+      const still = [...(figure?.querySelectorAll('img') ?? [])].find(
+        (img) => img.classList.contains('still') && getComputedStyle(img).display !== 'none',
+      );
+      return {
+        video: video
+          ? { src: video.getAttribute('src'), paused: video.paused, time: video.currentTime }
+          : null,
+        playing: figure?.hasAttribute('data-playing') ?? false,
+        still: still ? { src: still.getAttribute('src'), loaded: still.naturalWidth > 0 } : null,
+      };
+    });
+  /** @param {string} label @param {import('playwright-core').BrowserContextOptions} options */
+  const open = async (label, options) => {
+    const context = await browser.newContext({
+      deviceScaleFactor: 1,
+      serviceWorkers: 'block',
+      ...options,
+    });
+    const page = await context.newPage();
+    /** @type {string[]} */
+    const films = [];
+    page.on('request', (r) => {
+      if (r.url().endsWith('.webm')) films.push(r.url());
+    });
+    watch(page, origin, label);
+    await page.goto(home);
+    await show(page);
+    return { context, page, films };
+  };
+  /** @param {Page} page @param {string} name */
+  const shoot = async (page, name) => {
+    const file = `frames/${name}.png`;
+    await page
+      .locator('[data-review-film]')
+      .screenshot({ path: join(OUT, file), animations: 'disabled' });
+    shots.push({ name, file });
+  };
+
+  // Reduced motion: the still alone, loaded, and no film requested.
+  const still = await open('review-film (reduced)', {
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: 'reduce',
+  });
+  await still.page.waitForTimeout(800);
+  const quiet = await state(still.page);
+  if (quiet.video) problems.push('review-film: a video is in the page under reduced motion');
+  if (!quiet.still?.loaded)
+    problems.push('review-film: the still did not load under reduced motion');
+  if (still.films.length) problems.push('review-film: a film was requested under reduced motion');
+  await shoot(still.page, 'review-film-reduced-1440');
+  await still.context.close();
+
+  // Motion: plays on screen, pauses off screen and while the tab is hidden.
+  const moving = await open('review-film', {
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: 'no-preference',
+  });
+  try {
+    await moving.page.waitForSelector('[data-review-film][data-playing]', { timeout: 10_000 });
+  } catch {
+    problems.push('review-film: the film did not start on screen');
+  }
+  const first = await state(moving.page);
+  await moving.page.waitForTimeout(1000);
+  const later = await state(moving.page);
+  if (!first.video || first.video.src !== `${SITE_BASE}/demos/review-day-wide.webm`)
+    problems.push(`review-film: the film at 1440 Day is ${first.video?.src}`);
+  if (!later.video || later.video.time <= (first.video?.time ?? 0))
+    problems.push('review-film: the film does not advance while on screen');
+  await shoot(moving.page, 'review-film-playing-1440');
+  await moving.page.evaluate(() => window.scrollTo(0, 0));
+  await moving.page.waitForTimeout(400);
+  if (!(await state(moving.page)).video?.paused)
+    problems.push('review-film: the film plays off screen');
+  await show(moving.page);
+  await moving.page.waitForTimeout(400);
+  if ((await state(moving.page)).video?.paused)
+    problems.push('review-film: the film did not resume on screen');
+  await moving.page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await moving.page.waitForTimeout(200);
+  if (!(await state(moving.page)).video?.paused)
+    problems.push('review-film: the film plays in a hidden tab');
+  await moving.context.close();
+
+  // Width and theme pick the film.
+  for (const [label, options, want] of /** @type {const} */ ([
+    ['390 Day', { viewport: { width: 390, height: 844 } }, 'review-day-compact.webm'],
+    [
+      '1440 Night',
+      { viewport: { width: 1440, height: 900 }, colorScheme: 'dark' },
+      'review-night-wide.webm',
+    ],
+  ])) {
+    const { context, page } = await open(`review-film (${label})`, {
+      reducedMotion: 'no-preference',
+      ...options,
+    });
+    try {
+      await page.waitForSelector('[data-review-film][data-playing]', { timeout: 10_000 });
+    } catch {
+      problems.push(`review-film (${label}): the film did not start`);
+    }
+    const s = await state(page);
+    if (!s.video?.src?.endsWith(want))
+      problems.push(`review-film (${label}): film ${s.video?.src}, not ${want}`);
+    await shoot(page, `review-film-${label.replace(' ', '-').toLowerCase()}`);
+    await context.close();
+  }
+  console.log(
+    `shots: review-film: ${problems.filter((p) => p.startsWith('review-film')).length} problem(s)`,
+  );
+  return shots;
+}
+
+/**
  * The site (C11): every page at each width in Day and Night from the production build, served
  * under its Pages base; then each page once at 1440 with JavaScript off, which must still show
  * its heading and must not show the theme switch.
@@ -1087,6 +1227,7 @@ async function siteShots(browser) {
   const shots = [];
   try {
     if (only === 'narrative') return await narrativeChecks(browser, origin);
+    if (only === 'film') return await reviewFilmChecks(browser, origin);
     for (const theme of THEMES) {
       for (const width of WIDTHS) {
         const context = await browser.newContext({
@@ -1105,6 +1246,7 @@ async function siteShots(browser) {
     }
     await demoSmoke(browser, origin);
     shots.push(...(await narrativeChecks(browser, origin)));
+    shots.push(...(await reviewFilmChecks(browser, origin)));
     const off = await browser.newContext({
       viewport: { width: 1440, height: 900 },
       javaScriptEnabled: false,
@@ -1284,7 +1426,8 @@ async function main() {
     return names;
   })();
   const smoked = !only || only === 'explorer' ? await smoke(browser, origin, samples) : 0;
-  if (!only || only === 'site' || only === 'narrative') shots.push(...(await siteShots(browser)));
+  if (!only || only === 'site' || only === 'narrative' || only === 'film')
+    shots.push(...(await siteShots(browser)));
 
   /** @type {Record<string, string | null>} */
   const contracts = {};

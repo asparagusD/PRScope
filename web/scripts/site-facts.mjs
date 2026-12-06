@@ -153,7 +153,8 @@ function homeFacts(doc) {
 
   // Every number in the prose is the report's (or a step numeral, or a short commit name).
   const prose = /** @type {Element} */ (main.cloneNode(true));
-  for (const el of prose.querySelectorAll('svg, pre, .lines, .numeral, .code-block')) el.remove();
+  for (const el of prose.querySelectorAll('svg, pre, script, style, .lines, .numeral, .code-block'))
+    el.remove();
   const allowed = new Set([...want.numbers].map(String));
   for (const n of ['1', '2', '3']) allowed.add(n);
   for (const sha of [want.base, want.head]) if (/^\d+$/.test(sha)) allowed.add(sha);

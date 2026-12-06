@@ -12,7 +12,10 @@
 //   <link href>, url()), its CSS (url(), @import) and its scripts (import, fetch and the
 //   other request APIs). A <meta> naming the social image and <a> links are not requests;
 // - every <img> has alt text and every <svg role="img"> an accessible name;
-// - React only on the tour page (demo/tour/, C12.6), which has no budget until its ADR sets one;
+// - no React and no demo code on any page (ADR-0050: the review demo ships as film, not code);
+// - the review film's media (ADR-0050): every file the page's script can choose exists, each and
+//   all within their byte budgets, and the film is not older than its sources (its manifest's
+//   hash against site/src/demos/source-hash.mjs);
 // - before the release (lib/release.ts): the release notice, and no real PRScope action pin
 //   in any install snippet, only the placeholder.
 // Page-specific facts (the home page's numbers against its sample) are checked by
@@ -21,6 +24,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { demoSourceHash } from '../site/src/demos/source-hash.mjs';
 import { siteFacts } from './site-facts.mjs';
 
 const WEB = fileURLToPath(new URL('..', import.meta.url));
@@ -34,12 +38,19 @@ const BUDGETS = { home: 60_000, demo: 80_000, other: 20_000 };
 /** The demo's pages hold the whole explorer (C11.3): its island and the Svelte runtime. The same
  *  code as one offline file is held to its own budget (build-explorer.mjs, ADR-0045); this cap is
  *  what a demo page weighs when the explorer reaches that budget (ADR-0049), so it keeps the
- *  island from growing unnoticed. The tour page (C12.6) is not a demo page here. */
-const DEMO_PAGE = /^demo\/(?!tour\/)(?:[a-z0-9-]+\/)?index\.html$/;
-/** The Stageshow tour (C12.6): the only page that may carry React, and over budget until the
- *  ADR that decides its weight sets one (ADR-0049). */
-const TOUR_PAGE = /^demo\/tour\/index\.html$/;
-const TOUR_BUDGET = 0;
+ *  island from growing unnoticed. */
+const DEMO_PAGE = /^demo\/(?:[a-z0-9-]+\/)?index\.html$/;
+/** The Stageshow kit's class prefix: a page script carrying it carries demo code (ADR-0050). */
+const DEMO_CODE = /\bss-stage\b|__stageshow/;
+/** The review film (ADR-0050): every name the page's script can pick, and the byte budgets. A
+ *  visit loads one still and one film; the totals keep the repository's history in check. */
+const FILM_NAMES = ['day', 'night'].flatMap((theme) =>
+  ['wide', 'compact'].flatMap((layout) => [
+    `review-${theme}-${layout}.jpg`,
+    `review-${theme}-${layout}.webm`,
+  ]),
+);
+const FILM_BUDGETS = { '.webm': 450_000, '.jpg': 150_000, total: 2_000_000 };
 /** lib/release.ts PRE_RELEASE_NOTICE; the notice and the placeholder go together. */
 const PRE_RELEASE = 'PRScope is not released yet; the install steps below will work from v0.1.0.';
 const REAL_PIN = /asparagusD\/PRScope\/actions\/[a-z-]+@[0-9a-f]{40}/;
@@ -179,17 +190,12 @@ function checkPage(rel, html) {
     const request = code.match(SCRIPT_REQUEST);
     if (request) out.push(`a script requests an absolute URL: ${request[0].slice(0, 60)}`);
   }
-  if (!TOUR_PAGE.test(rel) && [html, ...scripts].some((code) => REACT.test(code)))
-    out.push('React on a page other than the tour');
+  if ([html, ...scripts].some((code) => REACT.test(code))) out.push('React on a page');
+  if (scripts.some((code) => DEMO_CODE.test(code))) out.push('demo code in a page script');
 
   const bytes = jsBytes(html);
-  const budget = TOUR_PAGE.test(rel)
-    ? TOUR_BUDGET
-    : rel === 'index.html'
-      ? BUDGETS.home
-      : DEMO_PAGE.test(rel)
-        ? BUDGETS.demo
-        : BUDGETS.other;
+  const budget =
+    rel === 'index.html' ? BUDGETS.home : DEMO_PAGE.test(rel) ? BUDGETS.demo : BUDGETS.other;
   if (bytes > budget) {
     out.push(`JavaScript ${bytes} B gzip, over the ${budget} B budget: ${breakdown(html)}`);
   }
@@ -225,6 +231,35 @@ for (const js of files(SITE).filter((f) => f.endsWith('.js'))) {
   if (request) problems.push(`${relative(SITE, js)}: requests ${request[0].slice(0, 60)}`);
 }
 problems.push(...siteFacts(SITE));
+problems.push(...filmChecks());
+
+/** The review film's media in the build (ADR-0050). @returns {string[]} */
+function filmChecks() {
+  const dir = join(SITE, 'demos');
+  const manifestPath = join(dir, 'manifest.json');
+  if (!existsSync(manifestPath)) return ['demos/manifest.json is missing; run film-review.mjs'];
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  const out = [];
+  if (manifest.source !== demoSourceHash())
+    out.push('the review film is older than its sources; run node site/src/demos/film-review.mjs');
+  let total = 0;
+  for (const name of FILM_NAMES) {
+    const file = join(dir, name);
+    if (!existsSync(file)) {
+      out.push(`demos/${name} is missing`);
+      continue;
+    }
+    const bytes = statSync(file).size;
+    total += bytes;
+    const budget =
+      FILM_BUDGETS[/** @type {'.webm' | '.jpg'} */ (name.slice(name.lastIndexOf('.')))];
+    if (bytes > budget) out.push(`demos/${name} is ${bytes} B, over its ${budget} B budget`);
+    if (manifest.files?.[name] !== bytes) out.push(`demos/${name} does not match the manifest`);
+  }
+  if (total > FILM_BUDGETS.total)
+    out.push(`the review film is ${total} B, over ${FILM_BUDGETS.total} B`);
+  return out;
+}
 
 if (problems.length) {
   console.error(`check-site FAIL: ${problems.length} problem(s)`);

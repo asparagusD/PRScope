@@ -84,6 +84,10 @@ export function checkExplorer(html) {
   if (/gsap|greensock/i.test(html)) {
     problems.push('GSAP is in the explorer (ADR-0013 allows it on the site only)');
   }
+  // ADR-0050: React and the Stageshow demo code live in web/site/src/demos and ship nowhere.
+  if (/Symbol\.for\(\s*["'`]react\.|react-dom/.test(html))
+    problems.push('React is in the explorer');
+  if (/\bss-stage\b|__stageshow/.test(html)) problems.push('demo code is in the explorer');
 
   const styles = inline(html, 'style');
   const fontData = [...styles.matchAll(FONT_DATA)].map((m) => m[1] ?? '');

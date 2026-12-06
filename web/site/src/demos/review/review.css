@@ -1,0 +1,521 @@
+/* The review demo (C12.6a). Every rule is scoped to the stage's .rv root. Positions are design
+   pixels of the 720 x 420 stage (and 358 x 460 compact), as Stageshow lays out a stage; colours,
+   radii, type and durations are the site's tokens (look.css maps the kit's). Corner bleed: the
+   pull request runs off the right and bottom; the explorer comes forward over its side column. */
+.rv {
+  & .ss-stage {
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  & .rv-pr {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    width: 800px;
+    height: 440px;
+  }
+
+  & .rv-page {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 20px;
+    height: 100%;
+    padding: 16px 20px;
+    background: var(--surface);
+  }
+
+  & .rv-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  & .rv-head {
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+
+  & .rv-title {
+    font-weight: var(--weight-semibold);
+    color: var(--text);
+  }
+
+  & .rv-number {
+    color: var(--text-secondary);
+  }
+
+  & .rv-meta {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 8px;
+  }
+
+  & .rv-state {
+    padding: 2px 8px;
+    border: var(--border-hairline) solid var(--border-control);
+    border-radius: var(--radius-control);
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--text);
+  }
+
+  & .rv-tabs {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    margin-top: 12px;
+    border-bottom: var(--border-hairline) solid var(--rule);
+  }
+
+  & .rv-tab {
+    padding-bottom: 7px;
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--text);
+    box-shadow: inset 0 -2px 0 var(--mark);
+  }
+
+  & .rv-timeline {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding-top: 12px;
+  }
+
+  & .rv-item {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+    padding-bottom: 12px;
+  }
+
+  & .rv-card {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 12px;
+    border: var(--border-hairline) solid var(--rule);
+    border-radius: var(--radius-surface);
+    background: var(--surface);
+  }
+
+  & .rv-commit {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    align-items: center;
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--text);
+  }
+
+  & .rv-commit-dot {
+    justify-self: center;
+    width: 10px;
+    height: 10px;
+    border: var(--border-strong) solid var(--text-secondary);
+    border-radius: var(--radius-disc);
+    background: var(--surface);
+  }
+
+  & .rv-commit-text {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  & .rv-sha,
+  & .rv-row code {
+    font-family: var(--font-data);
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  & .rv-mark {
+    width: 20px;
+    height: 20px;
+
+    & svg {
+      display: block;
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  & .rv-mark-frame,
+  & .rv-mark-node {
+    fill: var(--surface);
+    stroke: var(--mark);
+    stroke-width: 1.5;
+  }
+
+  & .rv-mark-node {
+    stroke-width: 1;
+  }
+
+  & .rv-mark-line {
+    fill: none;
+    stroke: var(--mark);
+    stroke-width: 1.5;
+  }
+
+  & .rv-mark-dot {
+    fill: var(--mark);
+  }
+
+  & .rv-comment {
+    gap: 8px;
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--text-body);
+  }
+
+  & .rv-comment-head {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  & .rv-author {
+    font-weight: var(--weight-semibold);
+    color: var(--text);
+  }
+
+  & .rv-badge {
+    padding: 0 5px;
+    border: var(--border-hairline) solid var(--chip-border);
+    border-radius: var(--radius-control);
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  & .rv-verdict {
+    font-weight: var(--weight-semibold);
+    color: var(--text);
+  }
+
+  & .rv-summary {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    gap: 0 16px;
+    padding: 6px 0;
+    border-block: var(--border-hairline) solid var(--rule);
+    font-size: 11px;
+    color: var(--text-secondary);
+
+    & b {
+      font-family: var(--font-data);
+      font-weight: var(--weight-medium);
+      color: var(--text);
+    }
+  }
+
+  & .rv-list-title {
+    font-weight: var(--weight-semibold);
+    color: var(--text);
+  }
+
+  & .rv-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  & .rv-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 15px;
+  }
+
+  & .rv-basis {
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  & .rv-footer {
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  & .rv-link {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  & .rv-side {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding-top: 58px;
+    padding-left: 18px;
+    border-left: var(--border-hairline) solid var(--rule);
+  }
+
+  & .rv-side-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  /* The explorer: a second window that comes forward over the side column, moving as it
+     arrives (a solid thing never fades through on its own). */
+  & .rv-explorer {
+    position: absolute;
+    top: 52px;
+    left: 420px;
+    width: 340px;
+    height: 400px;
+    opacity: 0;
+    transform: translateY(28px);
+    /* Kept on its layer, so its text never hops as the move lands. */
+    will-change: transform;
+    transition:
+      opacity var(--duration-panel) var(--ease-out),
+      transform calc(var(--duration-panel) * 2.4) var(--ease-out);
+  }
+
+  & .rv-explorer[data-show='true'] {
+    opacity: 1;
+    transform: none;
+  }
+
+  & .rv-explorer-body {
+    height: 100%;
+    padding: 14px;
+    background: var(--surface);
+  }
+
+  /* The inspector's sentence, in one line: the module, its distance and its weakest link. */
+  & .rv-why {
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--text-body);
+    opacity: 0;
+    transition: opacity calc(var(--duration-course-leg) * 3) var(--ease-out);
+
+    & code {
+      font-family: var(--font-data);
+      font-size: 11px;
+      color: var(--text);
+    }
+  }
+
+  & .rv-why[data-shown] {
+    opacity: 1;
+  }
+
+  /* Where the explorer's first window light sits, for the cursor's close. */
+  & .rv-close {
+    position: absolute;
+    top: 64px;
+    left: 433px;
+    width: 12px;
+    height: 12px;
+  }
+
+  & .rv-plot {
+    display: block;
+    width: 262px;
+    height: 262px;
+    font-family: var(--font-lettering);
+    font-size: 12px;
+  }
+
+  & .rv-band {
+    fill: none;
+  }
+
+  & .rv-band-1 {
+    stroke: var(--ring-1);
+  }
+
+  & .rv-band-2 {
+    stroke: var(--ring-2);
+  }
+
+  & .rv-band-3 {
+    stroke: var(--ring-3);
+  }
+
+  & .rv-disc {
+    fill: var(--surface);
+  }
+
+  & .rv-rule {
+    fill: none;
+    stroke: var(--mark-dimmed);
+    stroke-width: var(--ring-rule-width);
+  }
+
+  & .rv-ring-label {
+    font-family: var(--font-soundings);
+    font-weight: var(--weight-soundings);
+    font-size: 11px;
+    fill: var(--text);
+    dominant-baseline: middle;
+  }
+
+  & .rv-node {
+    fill: var(--surface);
+    stroke: var(--mark);
+    stroke-width: var(--basis-confirmed-width);
+    transition: stroke var(--duration-course-dim) var(--easing-hover);
+  }
+
+  & .rv-node[data-dim] {
+    stroke: var(--mark-dimmed);
+  }
+
+  & .rv-select {
+    fill: none;
+    stroke: var(--mark);
+    stroke-width: var(--border-hairline);
+    opacity: 0;
+    transition: opacity var(--duration-course-dim) var(--ease-out);
+  }
+
+  & .rv-select[data-show] {
+    opacity: 1;
+  }
+
+  & .rv-changed {
+    fill: var(--pull-request);
+  }
+
+  & .rv-changed-label {
+    font-family: var(--font-data);
+    font-size: 11px;
+    fill: var(--pull-request);
+    dominant-baseline: middle;
+  }
+
+  & .rv-leg {
+    stroke: var(--mark);
+    stroke-width: var(--basis-confirmed-width);
+  }
+
+  & .rv-conditional {
+    stroke-dasharray: var(--basis-conditional-dash);
+    stroke-width: var(--basis-conditional-width);
+  }
+
+  /* Each leg draws through a solid copy in its mask, so a dashed leg is dashed from its first
+     pixel (as the explorer does, C12.3). */
+  & .rv-reveal {
+    fill: none;
+    stroke: white;
+    stroke-width: 16;
+    stroke-dashoffset: var(--len);
+    transition: stroke-dashoffset calc(var(--duration-course-leg) * 6) var(--ease-out);
+  }
+
+  & [data-drawn] .rv-reveal {
+    stroke-dashoffset: 0;
+  }
+
+  & .rv-leg-detail {
+    opacity: 0;
+    transition: opacity calc(var(--duration-course-leg) * 3) var(--ease-out);
+  }
+
+  & .rv-leg-detail[data-shown] {
+    opacity: 1;
+  }
+
+  & .rv-badge-ring {
+    fill: var(--surface);
+    stroke: var(--mark);
+    stroke-width: var(--hop-badge-ring);
+  }
+
+  & .rv-badge-num {
+    font-family: var(--font-soundings);
+    font-weight: var(--weight-soundings);
+    font-size: 10px;
+    fill: var(--text);
+    dominant-baseline: central;
+  }
+
+  & .rv-leg-label {
+    font-family: var(--font-data);
+    font-size: 11px;
+    fill: var(--text);
+    dominant-baseline: middle;
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: var(--label-halo);
+    stroke-linejoin: round;
+  }
+
+  & .rv-neat-outer,
+  & .rv-neat-inner {
+    fill: none;
+    stroke: var(--mark);
+  }
+
+  & .rv-neat-outer {
+    stroke-width: var(--neatline-outer-width);
+  }
+
+  & .rv-neat-inner {
+    stroke-width: var(--border-neatline-inner);
+  }
+
+  /* Compact (358 wide): a second design, not a squeeze. The pull request shows as much of itself
+     as is wide (a window keeps its shape), so its comment keeps the verdict and the line that
+     opens the explorer, and leaves the table and the list out. The explorer comes forward over
+     the page; its plot is 220 px with larger type, so every label reads at 10 px or more. */
+  & .ss-stage[data-layout='compact'] .rv-pr {
+    top: 16px;
+    left: 16px;
+    width: 400px;
+    height: 400px;
+  }
+
+  & .ss-stage[data-layout='compact'] .rv-page {
+    grid-template-columns: 326px;
+    padding: 14px 16px;
+  }
+
+  & .ss-stage[data-layout='compact'] :is(.rv-summary, .rv-list-title, .rv-list) {
+    display: none;
+  }
+
+  & .ss-stage[data-layout='compact'] .rv-explorer {
+    top: 64px;
+    left: 16px;
+    width: 380px;
+    height: 360px;
+  }
+
+  & .ss-stage[data-layout='compact'] .rv-close {
+    top: 77px;
+    left: 29px;
+  }
+
+  & .ss-stage[data-layout='compact'] .rv-plot {
+    width: 220px;
+    height: 220px;
+    margin-left: 47px;
+  }
+
+  & .ss-stage[data-layout='compact'] :is(.rv-ring-label, .rv-leg-label, .rv-changed-label) {
+    font-size: 14px;
+  }
+
+  & .ss-stage[data-layout='compact'] .rv-badge-num {
+    font-size: 13px;
+  }
+
+  & .ss-stage[data-layout='compact'] .rv-why {
+    display: none;
+  }
+}

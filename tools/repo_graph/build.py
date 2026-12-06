@@ -32,7 +32,9 @@ SPINE = ["cli", "pipeline", "analysis", "model"]
 PRODUCT_SUBPACKAGES = {"pipeline", "analysis", "model", "git", "github", "reporting"}
 JS_EXTS = (".js", ".mjs", ".cjs", ".ts", ".mts", ".cts", ".jsx", ".tsx")
 JS_RESOLVE_EXTS = (".ts", ".js", ".mjs", ".cjs", ".tsx", ".jsx", ".svelte", ".astro", ".json", ".css")
-GROUP_ALLOWED = ".claude/skills/"  # only vendored skill folders may share one "/**" purpose
+# Only vendored folders may share one "/**" purpose: the skills, and the copies of the Stageshow
+# kit and its filming scripts that the home page's demo is built and filmed with (ADR-0050).
+GROUP_ALLOWED = (".claude/skills/", "web/site/src/demos/kit/", "web/site/src/demos/scripts/")
 COMMAND_FILES = {".mcp.json", ".claude/settings.json", "pyproject.toml"}
 COMMAND_BASENAMES = {"package.json", "Makefile"}
 COMMAND_EXTS = (".sh", ".ps1")
@@ -171,7 +173,7 @@ def assign_nodes(g: Graph) -> None:
     groups = []
     for key in g.purposes:
         if key.endswith("/**"):
-            if key.startswith(GROUP_ALLOWED):
+            if key.startswith(GROUP_ALLOWED) or f"{key[:-3]}/" in GROUP_ALLOWED:
                 groups.append(key[:-3])
             else:
                 g.errors.append(f"folder purpose key outside {GROUP_ALLOWED}: {key}")

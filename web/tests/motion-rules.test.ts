@@ -131,7 +131,9 @@ export function keyboardPress(style: string): string[] {
 
 const sources = ROOTS.flatMap((root) => files(join(WEB, root)))
   .filter((path) => /\.(css|svelte|astro)$/.test(path))
-  .map((path) => ({ rel: relative(WEB, path).split(sep).join('/'), style: css(path) }));
+  .map((path) => ({ rel: relative(WEB, path).split(sep).join('/'), style: css(path) }))
+  // The vendored Stageshow kit is filmed, never shipped (ADR-0050); its own CSS stays as written.
+  .filter(({ rel }) => !rel.startsWith('site/src/demos/kit/'));
 
 describe('motion rules hold in every stylesheet', () => {
   test('the scan reaches the components and the base styles', () => {

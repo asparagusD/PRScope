@@ -1,0 +1,44 @@
+/* PRScope's look for Stageshow (ADR-0050): every --ss-* token the scene's kit parts read, set
+   from the site's own semantic tokens, so the demo is drawn in the same inks, grounds, radii
+   and type as the explorer and follows Day and Night through the same file. Stageshow cannot
+   import the Svelte components, so the scene redraws what it needs on these tokens. */
+@import '../../../../src/styles/tokens.css';
+@import '../../../../src/styles/fonts.css';
+
+.rv .ss-stage,
+.rv .ss-stage[data-theme] {
+  --ss-canvas: var(--surface-raised);
+  --ss-surface: var(--surface);
+  --ss-chrome: var(--surface-raised);
+  --ss-raised: var(--surface);
+  --ss-well: var(--surface-raised);
+  --ss-ink-1: color-mix(in srgb, var(--text) 5%, transparent);
+  --ss-ink-2: color-mix(in srgb, var(--text) 8%, transparent);
+  --ss-ink-3: color-mix(in srgb, var(--text) 11%, transparent);
+  --ss-ink-4: color-mix(in srgb, var(--text) 15%, transparent);
+  --ss-ink-5: color-mix(in srgb, var(--text) 22%, transparent);
+  --ss-fill: color-mix(in srgb, var(--text) 10%, var(--surface));
+  --ss-line: var(--rule);
+  --ss-line-faint: color-mix(in srgb, var(--rule) 60%, transparent);
+  --ss-text: var(--text-secondary);
+  --ss-text-strong: var(--text);
+  --ss-text-faint: var(--text-disabled);
+  --ss-icon: var(--text-secondary);
+  --ss-icon-faint: var(--text-disabled);
+  /* Controls are ink; magenta stays for the pull request's own change (design-language). */
+  --ss-accent: var(--mark);
+  --ss-accent-soft: var(--row-selected-fill);
+  --ss-accent-text: var(--text);
+  --ss-font: var(--font-lettering);
+  --ss-mono: var(--font-data);
+  --ss-radius-sm: var(--radius-control);
+  --ss-radius-md: var(--radius-control);
+  --ss-radius-lg: var(--radius-surface);
+  --ss-radius-window: var(--radius-surface);
+  --ss-shadow-window: 0 0 0 var(--border-hairline) var(--rule), var(--shadow);
+  --ss-shadow-hero: 0 0 0 var(--border-hairline) var(--rule), var(--shadow);
+  --ss-shadow-satellite: 0 0 0 var(--border-hairline) var(--rule), var(--shadow);
+  --ss-shadow-float: 0 0 0 var(--border-hairline) var(--rule), var(--shadow);
+  --ss-shadow-card: none;
+  --ss-shadow-ground: 0 0 0 var(--border-hairline) var(--rule);
+}

@@ -54,7 +54,12 @@ export function findings(path: string, text: string): string[] {
 const sources = ROOTS.flatMap((root) => files(join(WEB, root)))
   .map((path) => relative(WEB, path).split(sep).join('/'))
   .filter((rel) => EXTENSIONS.some((ext) => rel.endsWith(ext)))
-  .filter((rel) => !rel.endsWith('.test.ts') && rel !== TOKENS);
+  .filter((rel) => !rel.endsWith('.test.ts') && rel !== TOKENS)
+  // The vendored Stageshow kit keeps its own defaults; review/look.css maps every one of them
+  // to the site's tokens (ADR-0050).
+  .filter(
+    (rel) => !rel.startsWith('site/src/demos/kit/') && !rel.startsWith('site/src/demos/scripts/'),
+  );
 
 describe('no hard-coded design values outside tokens.css', () => {
   test('the scan reaches the shared code, the lab and the site', () => {
