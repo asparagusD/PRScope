@@ -49,13 +49,6 @@
     preview,
   }: Props = $props();
 
-  const NOUN: Readonly<Record<ListTab, string>> = {
-    changed: 'changed files',
-    direct: 'direct dependents',
-    transitive: 'transitive dependents',
-    tests: 'related tests',
-    findings: 'findings',
-  };
   /** The table "Show all" opened; another tab starts short again. */
   let opened = $state<ListTab | null>(null);
 
@@ -156,7 +149,7 @@
         {#if short}
           <Button variant="ghost" onclick={() => (opened = tab)}>
             Show all {rows.length}
-            {NOUN[tab]}
+            {WHAT[tab].replace(/:.*/, '').toLowerCase()}
           </Button>
         {/if}
       {:else if hiddenBy.total === 0}

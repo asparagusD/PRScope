@@ -1,6 +1,6 @@
 # ADR-0014 Deterministic radial layout in SVG
 
-Status: accepted · Date: 2026-12-03 · Chunk: C1.6
+Status: accepted; "Ring radius scales with population" superseded by ADR-0055 · Date: 2026-12-03 · Chunk: C1.6
 
 ## Context
 D14 asks how the explorer places the affected subgraph. The constraints:

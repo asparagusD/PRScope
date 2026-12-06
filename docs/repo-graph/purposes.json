@@ -788,5 +788,6 @@
   "docs/adr/ADR-0053-mark-pitch-from-the-handoff.md": "ADR-0053: plot marks at the handoff's 12 px pitch, hit circles that never overlap, view-only plot on coarse pointers, north gutter kept by row clipping",
   "web/src/explorer/RingPanel.svelte": "E03 pinned-ring panel: the ring's modules, each with the report's own import path back to the change (tests from their test record), set slanted for tests",
   "web/src/explorer/ringpanel.test.ts": "Tests: RingPanel wording (imports / via ... to ...) on the 3541022 sample, and the plot reporting its pinned ring on Enter and Escape",
-  "docs/adr/ADR-0054-demo-page-cap-rederived.md": "ADR-0054: the demo pages' gzip JavaScript cap derived again by ADR-0049's rule, 81,000 B, with the growth attributed"
+  "docs/adr/ADR-0054-demo-page-cap-rederived.md": "ADR-0054: the demo pages' gzip JavaScript cap derived again by ADR-0049's rule, 81,000 B, with the growth attributed",
+  "docs/adr/ADR-0055-ring-bands-sqrt-rule-with-capacity-floor.md": "ADR-0055: ring bands by the handoff's √ rule, widened only where a ring's modules would not fit at the pitch; supersedes ADR-0014's population-scaled rings"
 }

@@ -193,3 +193,19 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 - Cause: the first `lintText` constructs the config and loads the TypeScript and Svelte parsers; under the full parallel test run that took over 5 s and was charged to the first probe.
 - Fix: a `beforeAll` lints a one-line warm-up file with a 60 s timeout, so no probe pays the load (the C11.1a entry's planned remedy).
 - Recognize it next time: a timeout on the first probe only, passing alone. If a probe after the warm-up times out, the cost is per lint, not the load.
+
+## 2026-12-06 · C12.G · build-explorer reports a stale explorer asset
+- Reproduce: `python tools/dev.py verify`, step 8 (web): `build-explorer FAIL: src/prscope/reporting/assets/explorer.html differs from this build`. Expected a pass: every earlier step passed (ruff, mypy, pytest, vitest 2230, svelte-check).
+- Layer: web (the bundled explorer), after the ring-band change in `web/src/plot/sheet.ts` (G7 item 9).
+- Hypotheses: (1) the committed asset predates the edit: confirmed, since no `build:explorer` had run since and the asset was not in `git status`; (2) a build that differs by operating system: not needed, since (1) explained it and the rebuilt asset passed build-explorer.
+- Cause: I edited layout code and ran verify without rebuilding the bundled explorer.
+- Fix: `npm --prefix web run build:explorer`, then verify again; the asset is committed with the item 9 change. No check was skipped or weakened.
+- Recognize it next time: build-explorer's mismatch right after a web/src edit; rebuild before verify.
+
+## 2026-12-06 · C12.G · the demo pages go 27 B over their cap
+- Reproduce: verify again after the rebuild, step 8 (web): `check-site FAIL: 5 problem(s)`, every demo page `JavaScript 81027 B gzip, over the 81000 B budget` (DemoExplorer 54,421 B). Expected a pass; the pages were 80,919 B before item 9.
+- Layer: web (the site build), the code of item 9's capacity floor.
+- Hypotheses: (1) the floor's two helpers cost the 108 B: confirmed, since the cap holds again once they are smaller; (2) the ADR-0049 rule allows a new cap: refuted, since 220,082 B raw at 0.338 leaves about 649 B gzip, and 81,017 + 649 rounds down to 81,000 again.
+- Cause: new code where the pages had 81 B of room.
+- Fix: no budget change. The capacity check became one loop, a redundant `Math.max` went, and the phone list's "Show all" noun is taken from the table caption instead of a second map: 80,998 B. The measured marks and radii are unchanged.
+- Recognize it next time: under 100 B of room on the demo pages; measure `build:site` before verify.

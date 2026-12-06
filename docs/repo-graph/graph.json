@@ -1133,6 +1133,11 @@
       "purpose": "ADR-0054: the demo pages' gzip JavaScript cap derived again by ADR-0049's rule, 81,000 B, with the growth attributed"
     },
     {
+      "id": "docs/adr/ADR-0055-ring-bands-sqrt-rule-with-capacity-floor.md",
+      "layer": "docs",
+      "purpose": "ADR-0055: ring bands by the handoff's √ rule, widened only where a ring's modules would not fit at the pitch; supersedes ADR-0014's population-scaled rings"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"

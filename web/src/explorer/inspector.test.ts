@@ -99,6 +99,8 @@ describe('the course line on the plot', () => {
 
   it('draws every one of the 150 modules as its own node, as E11 does (ADR-0053)', () => {
     expect(layout.aggregates).toHaveLength(0);
+    // At E11's own 560 too: the √ bands widen the ring that would not hold its modules (ADR-0055).
+    expect(layoutPlot(view, { size: 560 }).aggregates.filter((a) => a.ring > 0)).toHaveLength(0);
   });
 
   it('restores every mark when the selection is cleared', async () => {
