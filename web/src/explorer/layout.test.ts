@@ -85,18 +85,19 @@ describe('the hub fixture (ADR-0014: 900 direct dependents)', () => {
   it('names each aggregate by package, count and weakest basis (the ADR-0014 legibility gate)', () => {
     const layout = layoutPlot(input, { size: 720 });
     const names = layout.aggregates.map((a) => aggregateName(a, '1'));
-    expect(names).toContain('pkg3, 1 hop: 75 modules, 75 confirmed; weakest confirmed');
-    expect(new Set(names).size).toBe(12);
+    expect(names.some((n) => / 1 hop: 75 modules, 75 confirmed; weakest confirmed$/.test(n))).toBe(
+      true,
+    );
+    expect(new Set(names).size).toBe(names.length);
   });
 
-  it('gives ring 1 the whole plot, and shows each overfull package as one counted aggregate', () => {
+  it('gives ring 1 the whole plot, and counts whole packages until 300 marks are left', () => {
     const layout = layoutPlot(input, { size: 720 });
     const band = layout.rings[0];
     expect(band && band.outer - band.inner).toBeGreaterThan(150);
-    expect(layout.aggregates.map((a) => [a.sector, a.count])).toEqual(
-      Array.from({ length: 12 }, (_, i) => `pkg${i}`)
-        .sort()
-        .map((pkg) => [`source:${pkg}`, 75]),
-    );
+    // At the 12 px pitch every package fits; the 300-mark cap (ADR-0014) counts whole packages
+    // of 75 until the rest fit: 9 aggregates, 225 marks (ADR-0053).
+    expect(layout.aggregates.map((a) => a.count)).toEqual(Array.from({ length: 9 }, () => 75));
+    expect(layout.marks.filter((m) => m.ring === 1)).toHaveLength(225);
   });
 });

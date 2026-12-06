@@ -4,11 +4,11 @@ exports[`the layout of real samples > chain.json is placed as pinned 1`] = `
 {
   "aggregates": [],
   "marks": [
-    "src/admin.py r1 (520, 284) label start",
+    "src/admin.py r1 (518, 300) label start",
     "src/auth.py r0 (360, 360) label start",
     "src/main.py r2 (360, 632) label start",
-    "src/payments.py r1 (360, 537) label start",
-    "src/users.py r1 (200, 284) label end",
+    "src/payments.py r1 (360, 529) label start",
+    "src/users.py r1 (202, 300) label end",
   ],
   "rings": [
     "1: 76-249 (3)",
@@ -24,14 +24,14 @@ exports[`the layout of real samples > fan-in.json is placed as pinned 1`] = `
 {
   "aggregates": [],
   "marks": [
-    "src/admin.py r1 (469, 230) label start",
+    "src/admin.py r1 (473, 253) label start",
     "src/auth.py r0 (360, 360) label start",
-    "src/main.py r2 (633, 436)",
-    "src/payments.py r1 (524, 406) label start",
-    "src/users.py r1 (385, 528) label start",
-    "tests/test_auth.py r1 (192, 334) label end",
-    "tests/test_payments.py r2 (111, 495)",
-    "tests/test_users.py r2 (163, 157) label end",
+    "src/main.py r2 (623, 437)",
+    "src/payments.py r1 (507, 412) label start",
+    "src/users.py r1 (380, 515) label start",
+    "tests/test_auth.py r1 (205, 347) label end",
+    "tests/test_payments.py r2 (120, 492)",
+    "tests/test_users.py r2 (165, 167) label end",
   ],
   "rings": [
     "1: 76-237 (4)",

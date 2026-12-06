@@ -1,8 +1,8 @@
-// The home plot draws each changed file at the centre, as S01 does (G7): it is an inert
-// figure, so the change keeps the handoff's pitch, not the explorer's 24 px hit target.
+// The home plot draws each changed file at the centre, as S01 does (G7), at the layout's
+// 18 px centre pitch, the same as the explorer's.
 import { describe, expect, it } from 'vitest';
-import { layoutPlot } from '$web/plot/layout';
 import { anchorsFor } from '$web/plot/anchors';
+import { layoutPlot } from '$web/plot/layout';
 import { home } from './home';
 import { sample } from './sample';
 
@@ -26,8 +26,8 @@ describe('the home plot centre (G7)', () => {
         if (a !== b) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(18);
   });
 
-  it('leaves the explorer at its hit-target spacing', () => {
+  it('is the layout the explorer draws at the same size', () => {
     const explorer = layoutPlot(sample.view, { size: 600 });
-    expect(explorer.aggregates.filter((a) => a.ring === 0)).toHaveLength(1);
+    expect(explorer.marks.filter((m) => m.ring === 0)).toHaveLength(12);
   });
 });

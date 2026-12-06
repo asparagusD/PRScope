@@ -204,6 +204,12 @@
   const tipFor = $derived(hovered ?? (focusShown ? tabStop : null));
   const tipAnchor = $derived(tipFor ? (elements.get(tipFor) ?? null) : null);
   const markById = $derived(new Map(layout.marks.map((m) => [markId(m.path), m])));
+  const raised = $derived(
+    [...new Set([selected, focusShown ? tabStop : null])].flatMap((stop) => {
+      const mark = stop ? markById.get(stop) : undefined;
+      return mark ? [mark] : [];
+    }),
+  );
   const aggregateById = $derived(new Map(layout.aggregates.map((a) => [aggregateId(a), a])));
 
   function tipLines(stop: string | null): string[] {
@@ -396,7 +402,7 @@
                 {#if selected === stop}
                   <circle class="select-ring" cx={at.x} cy={at.y} />
                 {/if}
-                <circle class="hit" cx={at.x} cy={at.y} />
+                <circle class="hit" cx={at.x} cy={at.y} r={anchors.hits.get(barKey(aggregate))} />
               {/if}
               {#if bar}
                 <line
@@ -495,7 +501,7 @@
               onpointerenter={() => hover(stop)}
               onpointerleave={unhover}
             >
-              <circle class="hit" cx={mark.x} cy={mark.y} />
+              <circle class="hit" cx={mark.x} cy={mark.y} r={anchors.hits.get(mark.path)} />
               <NodeGlyph
                 kind={mark.kind}
                 basis={mark.basis}
@@ -521,6 +527,23 @@
             </g>
           {/each}
         </g>
+      {/each}
+    </g>
+
+    <!-- The selected and the keyboard-focused mark are drawn again on top, so a neighbour at the
+         12 px pitch never covers their rings (ADR-0053). -->
+    <g class="raised" aria-hidden="true">
+      {#each raised as mark (mark.path)}
+        <NodeGlyph
+          kind={mark.kind}
+          basis={mark.basis}
+          changed={mark.changed}
+          unparsed={mark.status === 'not-analysed'}
+          selected={selected === markId(mark.path)}
+          focused={markId(mark.path) === tabStop && focusShown}
+          cx={mark.x}
+          cy={mark.y}
+        />
       {/each}
     </g>
 
@@ -849,9 +872,22 @@
     outline: none;
   }
 
+  /* Each hit circle's radius comes from anchors.ts (a CSS r would override it): at most half
+     the 24 px target, never overlapping a neighbour's (ADR-0053). */
   .hit {
-    r: calc(var(--hit-target) / 2);
     fill: transparent;
+  }
+
+  /* Touch: a finger needs 44 px, which the plot's pitch cannot give, so on a coarse pointer the
+     plot only shows and the list is the control (handoff Gaps, "Phone plot touch targets"). */
+  @media (pointer: coarse) {
+    .stop {
+      pointer-events: none;
+    }
+  }
+
+  .raised {
+    pointer-events: none;
   }
 
   .label-box {

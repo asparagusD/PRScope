@@ -242,7 +242,7 @@ describe('the change caption has a box for its knockout (CRITIQUE-2 #3)', () => 
     expect(caption.box.x).toBeLessThan(caption.x);
     expect(caption.box.x + caption.box.width).toBeGreaterThan(caption.x);
     expect(caption.box.y).toBeLessThan(caption.y);
-    expect(caption.box.height).toBe(32);
+    expect(caption.box.height).toBe(46); // the 34 px count and "changed" under it
   });
 });
 
@@ -281,6 +281,70 @@ describe('an aggregated change always keeps its caption (G7)', () => {
       }
     }
   });
+});
+
+describe('hit circles and the pitch (ADR-0053)', () => {
+  const samples = readdirSync(SAMPLES)
+    .filter((n) => n.endsWith('.json'))
+    .sort();
+  it.each([720, 358])(
+    'no two hit circles overlap, and marks keep a 12 px pitch (%i)',
+    (size) => {
+      for (const name of samples) {
+        const layout = layoutPlot(viewOf(name), { size, includeTests: true });
+        const anchors = anchorsFor(layout);
+        const stops = [
+          ...layout.marks.map((m) => ({ key: m.path, x: m.x, y: m.y, mark: true })),
+          ...anchors.aggregateFocus.map((f) => ({ key: f.key, x: f.x, y: f.y, mark: false })),
+        ];
+        for (const [i, a] of stops.entries()) {
+          const ra = anchors.hits.get(a.key) ?? 0;
+          expect(ra, `${name} ${a.key}`).toBeGreaterThan(0);
+          expect(ra).toBeLessThanOrEqual(12);
+          for (const b of stops.slice(i + 1)) {
+            const gap = Math.hypot(a.x - b.x, a.y - b.y);
+            expect(
+              ra + (anchors.hits.get(b.key) ?? 0),
+              `${name}: ${a.key} and ${b.key}`,
+            ).toBeLessThanOrEqual(gap);
+            // The largest glyph is 12 px (D01) and is an aggregated change, alone at the centre;
+            // two module nodes (8 px) keep at least 4 px between them.
+            if (a.mark && b.mark)
+              expect(gap, `${name}: ${a.key} and ${b.key}`).toBeGreaterThanOrEqual(12);
+          }
+        }
+      }
+    },
+    30_000,
+  );
+});
+
+describe('the north gutter holds only the ring labels (E01-E05, G7)', () => {
+  const samples = readdirSync(SAMPLES)
+    .filter((n) => n.endsWith('.json'))
+    .sort();
+  it.each([720, 358])(
+    'no mark lies under a ring label (%i)',
+    (size) => {
+      for (const name of samples) {
+        for (const includeTests of [false, true]) {
+          const layout = layoutPlot(viewOf(name), { size, includeTests });
+          for (const label of anchorsFor(layout).ringLabels) {
+            const b = label.box;
+            for (const m of layout.marks) {
+              const under =
+                m.x + 4 > b.x &&
+                m.x - 4 < b.x + b.width &&
+                m.y + 4 > b.y &&
+                m.y - 4 < b.y + b.height;
+              expect(under, `${name} at ${size}: ${m.path} under ring ${label.ring}`).toBe(false);
+            }
+          }
+        }
+      }
+    },
+    30_000,
+  );
 });
 
 describe('no radar costume (CRITIQUE-2 #8)', () => {

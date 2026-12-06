@@ -42,14 +42,35 @@ describe('the course line on the plot', () => {
     );
   });
 
+  it('draws every one of the 150 modules as its own node, as E11 does (ADR-0053)', () => {
+    expect(layout.aggregates).toHaveLength(0);
+  });
+
   it('restores every mark when the selection is cleared', async () => {
     const { container, rerender } = render(Plot, props(courseFor(view, layout, `m:${deep.path}`)));
     expect(container.querySelectorAll('.node.dimmed').length).toBeGreaterThan(0);
-    expect(container.querySelectorAll('g.aggregate.dimmed').length).toBeGreaterThan(0);
     await rerender(props([]));
     expect(container.querySelectorAll('.node.dimmed')).toHaveLength(0);
-    expect(container.querySelectorAll('g.aggregate.dimmed')).toHaveLength(0);
     expect(container.querySelectorAll('line.leg')).toHaveLength(0);
+  });
+
+  it('restores every aggregate when the selection is cleared (2,000 modules)', async () => {
+    const big = buildView(read('large-synthetic-2000.json'));
+    const bigLayout = layoutPlot(big, { size: 720 });
+    const far = bigLayout.marks.find((m) => m.hops > 1) ?? bigLayout.marks[0];
+    const bigProps = (course: ReturnType<typeof courseFor>) => ({
+      layout: bigLayout,
+      notAnalysed: 0,
+      changedCount: 1,
+      course,
+    });
+    const { container, rerender } = render(
+      Plot,
+      bigProps(courseFor(big, bigLayout, `m:${far?.path}`)),
+    );
+    expect(container.querySelectorAll('g.aggregate.dimmed').length).toBeGreaterThan(0);
+    await rerender(bigProps([]));
+    expect(container.querySelectorAll('g.aggregate.dimmed')).toHaveLength(0);
   });
 });
 

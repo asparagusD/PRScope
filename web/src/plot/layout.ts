@@ -40,14 +40,15 @@ export interface PlotInput {
 
 export interface LayoutOptions {
   readonly size: number;
-  /** Least centre-to-centre distance between two marks: the 24 px desktop hit target. */
+  /** Least centre-to-centre distance between two marks: the handoff's pitch (E11, the phone
+   *  plot), 12 px. Hit circles shrink to fit it (anchors.ts hitRadii, ADR-0053). */
   readonly minSpacing?: number;
   /** Rings beyond this merge into one final "n+" ring. */
   readonly maxRings?: number;
   /** Individual marks above this become aggregates, largest segments first (ADR-0014: 300). */
   readonly maxMarks?: number;
-  /** Least distance between two changed marks at the centre; minSpacing when not given. Only a
-   *  plot nobody can point at (the site's inert figures) sets it lower, to the handoff's pitch. */
+  /** Least distance between two changed marks at the centre: 18 px, about S01's and E01's
+   *  pitch, so the 34 px count sits clear between them (58343ac). */
   readonly centreSpacing?: number;
   /** Past this many marks the plot names nothing; names come from the list (handoff E11). */
   readonly labelLimit?: number;
@@ -131,11 +132,20 @@ export interface Layout {
   readonly unplotted: readonly { readonly path: string; readonly reason: 'name-match' }[];
 }
 
-export const DEFAULTS = { minSpacing: 24, maxRings: 8, maxMarks: 300, labelLimit: 50 } as const;
+export const DEFAULTS = {
+  minSpacing: 12,
+  centreSpacing: 18,
+  maxRings: 8,
+  maxMarks: 300,
+  labelLimit: 50,
+} as const;
 const MARK_BOX = 6;
 const AGGREGATE_BOX = 8;
 /** How far an aggregated change sits above the centre: half its caption's two 16 px lines. */
 export const CHANGE_LIFT = 16;
+/** How far from the centre the first ring's marks stay when the change is one counted mark:
+ *  its 12 px caption (56 x 32 px, under the lifted mark) plus a mark's half-box. */
+const CAPTION_CLEAR = 47;
 const LABEL_OFFSET = 10;
 const LABEL_GAP = 8;
 const LABEL_HALF_HEIGHT = 8;
@@ -242,6 +252,26 @@ function point(centre: number, r: number, units: number): Point {
   return { x: centre + Math.round(r * s), y: centre - Math.round(r * c), units };
 }
 
+/** Half a ring label's width (anchors.ts: "8+ hops " and the count, 7 px a character) plus a
+ *  mark's half-box and 2 px, as turn units at radius r: how far from north a mark must stay.
+ *  Found on sinCosTurn, so it is the same on every engine. */
+function ringLabelHalf(count: number): number {
+  return Math.ceil(((8 + String(count).length) * 7) / 2) + 6 + 2;
+}
+
+function northClear(count: number, r: number): number {
+  const half = ringLabelHalf(count);
+  if (half >= r) return TURN / 4;
+  let lo = 0;
+  let hi = TURN / 4;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (r * sinCosTurn(mid)[0] >= half) hi = mid;
+    else lo = mid + 1;
+  }
+  return lo;
+}
+
 /** Row radii inside a band, each at least d apart and d/2 from the band's edges. */
 function rowsFor(inner: number, outer: number, d: number): number[] {
   const pad = Math.ceil(d / 2);
@@ -262,6 +292,8 @@ function placeSegment(
   end: number,
   d: number,
   centre: number,
+  /** A row's own span, when it must stop short of something (the north labels). */
+  limit: (r: number) => { start: number; end: number } = () => ({ start, end }),
 ) {
   const span = end - start;
   const full = span >= TURN;
@@ -271,7 +303,11 @@ function placeSegment(
   // never a radius of its own, so this holds between sectors too.
   const single = rows.length > 1 && !full ? [rows[Math.floor(rows.length / 2)] as number] : rows;
   for (const use of full ? [rows] : [single, rows]) {
-    const caps = use.map((r) => capacity(r, span, d));
+    const spans = use.map((r) => (full ? { start, end } : limit(r)));
+    const caps = use.map((r, j) => {
+      const own = spans[j] as { start: number; end: number };
+      return own.end > own.start ? capacity(r, own.end - own.start, d) : 0;
+    });
     let take = use.length;
     if (full) {
       let sum = 0;
@@ -283,8 +319,12 @@ function placeSegment(
     const counts = apportion(n, caps.slice(0, take));
     const points: Point[] = [];
     counts.forEach((count, j) => {
+      const own = spans[j] as { start: number; end: number };
+      const width = own.end - own.start;
       for (let i = 0; i < count; i += 1)
-        points.push(point(centre, use[j] as number, start + ((2 * i + 1) * span) / (2 * count)));
+        points.push(
+          point(centre, use[j] as number, own.start + ((2 * i + 1) * width) / (2 * count)),
+        );
     });
     return points;
   }
@@ -448,7 +488,7 @@ export function layoutPlot(input: PlotInput, options: LayoutOptions): Layout {
   const segments: Segment[] = [];
   const changed = items.filter((i) => i.ring === 0);
   if (changed.length) {
-    const dc = (o.centreSpacing ?? o.minSpacing) + 2;
+    const dc = o.centreSpacing + 2;
     const pad = Math.ceil(dc / 2);
     // Several changed files leave the centre to their "n changed" caption: rows start one
     // spacing further out (E01). Too many for the disc become one counted aggregate.
@@ -468,8 +508,19 @@ export function layoutPlot(input: PlotInput, options: LayoutOptions): Layout {
       points: placeSegment(changed.length, rows, 0, TURN, dc, centre),
     });
   }
+  // A change too large for the disc is one counted mark with its caption under it (anchors.ts):
+  // the first ring's marks then keep clear of that caption, however small the sheet (G7).
+  const countedChange = segments.some((s) => s.ring === 0 && s.points === null);
   for (const band of rings) {
-    const rows = rowsFor(band.inner, band.outer, d);
+    const inner =
+      band.ring === 1 && countedChange
+        ? Math.max(band.inner, CAPTION_CLEAR - Math.ceil(d / 2))
+        : band.inner;
+    const rows = rowsFor(inner, band.outer, d);
+    // The band's ring label sits at north in the gap. A row at the label's radius stops short
+    // of it on either side, so no mark lies under the label (handoff north gutter, E01-E05;
+    // the 12 px pitch can otherwise reach it, G7). Other rows keep their whole span.
+    const labelAt = Math.floor((band.inner + band.outer) / 2);
     for (const sector of sectors) {
       const members = items.filter((i) => i.ring === band.ring && i.sector === sector.key);
       if (!members.length) continue;
@@ -479,12 +530,24 @@ export function layoutPlot(input: PlotInput, options: LayoutOptions): Layout {
         start: sector.start,
         end: sector.end,
       };
+      const limit = (r: number) => {
+        // A row meets the label's box if it passes between its top and bottom edges: from the
+        // box's near edge out to its far corners, each widened by a mark's half-box.
+        const near = labelAt - LABEL_HALF_HEIGHT - MARK_BOX;
+        const far = Math.hypot(labelAt + LABEL_HALF_HEIGHT + MARK_BOX, ringLabelHalf(band.count));
+        if (r < near || r > far) return geometry;
+        const clear = northClear(band.count, r);
+        return {
+          start: Math.max(geometry.start, clear),
+          end: Math.min(geometry.end, TURN - clear),
+        };
+      };
       segments.push({
         ring: band.ring,
         sector: sector.key,
         items: members,
         geometry,
-        points: placeSegment(members.length, rows, sector.start, sector.end, d, centre),
+        points: placeSegment(members.length, rows, geometry.start, geometry.end, d, centre, limit),
       });
     }
   }

@@ -52,6 +52,8 @@ export interface PlotAnchors {
   readonly bars: readonly (Line & { readonly key: string; readonly mid: Point })[];
   /** Where an aggregate's focus and selection rings are drawn, by aggregate key. */
   readonly aggregateFocus: readonly (Point & { readonly key: string })[];
+  /** Hit-circle radius by mark path and aggregate key: never overlapping (ADR-0053). */
+  readonly hits: ReadonlyMap<string, number>;
   /** The not-analysed place in the bottom-right corner: a hatched swatch and its words. */
   readonly notAnalysed: {
     readonly swatch: Rect;
@@ -75,6 +77,8 @@ const TICK_TO = 10;
 const SECTOR_LABEL_GAP = 18;
 const LETTER_ADVANCE = 6.5; // Plex Sans Condensed at 12 px, per code point, generously
 const LINE_HEIGHT = 16;
+/** Half the 24 px desktop hit target (--hit-target). */
+const HIT_RADIUS = 12;
 const FRAME_PAD = 4;
 const BAR_PAD = 4;
 const CAPTION_BELOW = 18;
@@ -392,6 +396,11 @@ export function anchorsFor(layout: Layout): PlotAnchors {
           },
         }
       : null;
+  const aggregateFocus = layout.aggregates.map((a) => {
+    const bar = bars.find((b) => b.key === barKey(a));
+    if (bar) return { key: barKey(a), ...bar.mid };
+    return { key: barKey(a), ...(a.ring > 0 ? singleAt(a) : { x: a.x, y: a.y }) };
+  });
   return {
     bands: layout.rings.map((band) => ({
       ring: band.ring,
@@ -404,14 +413,34 @@ export function anchorsFor(layout: Layout): PlotAnchors {
     sectorLabels,
     shed,
     bars,
-    aggregateFocus: layout.aggregates.map((a) => {
-      const bar = bars.find((b) => b.key === barKey(a));
-      if (bar) return { key: barKey(a), ...bar.mid };
-      return { key: barKey(a), ...(a.ring > 0 ? singleAt(a) : { x: a.x, y: a.y }) };
-    }),
+    aggregateFocus,
+    hits: hitRadii(layout, aggregateFocus),
     notAnalysed: { swatch, text: placeText },
     caption,
   };
+}
+
+/** Each stop's hit circle: the 24 px target, or half the distance to its nearest neighbour
+ *  (marks and aggregates alike) when that is less, so no two circles overlap and a pointer
+ *  never picks a neighbour (ADR-0053). Keyed by mark path and by aggregate key. */
+function hitRadii(
+  layout: Layout,
+  focus: readonly (Point & { readonly key: string })[],
+): ReadonlyMap<string, number> {
+  const stops = [
+    ...layout.marks.map((m) => ({ key: m.path, x: m.x, y: m.y })),
+    ...focus.map((f) => ({ key: f.key, x: f.x, y: f.y })),
+  ];
+  const radii = new Map<string, number>();
+  for (const a of stops) {
+    let nearest = Number.POSITIVE_INFINITY;
+    for (const b of stops) {
+      if (a === b) continue;
+      nearest = Math.min(nearest, Math.hypot(a.x - b.x, a.y - b.y));
+    }
+    radii.set(a.key, Math.min(HIT_RADIUS, Math.floor(nearest / 2)));
+  }
+  return radii;
 }
 
 export { barKey };

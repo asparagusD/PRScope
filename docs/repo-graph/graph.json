@@ -1123,6 +1123,11 @@
       "purpose": "ADR: the course line draws as one in-out stroke over the whole path, each leg timed by its length, in the explorer and on the home page (C12.7 review)"
     },
     {
+      "id": "docs/adr/ADR-0053-mark-pitch-from-the-handoff.md",
+      "layer": "docs",
+      "purpose": "ADR-0053: plot marks at the handoff's 12 px pitch, hit circles that never overlap, view-only plot on coarse pointers, north gutter kept by row clipping"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -5407,7 +5412,7 @@
     {
       "id": "web/site/src/data/home.test.ts",
       "layer": "web",
-      "purpose": "Tests: the home plot draws each of the sample's 12 changed files at the centre at 600 (inert figure, centreSpacing 18) while the explorer keeps its hit-target spacing",
+      "purpose": "Tests: the home plot draws each of the sample's 12 changed files at the centre at 600 (18 px centre pitch), the same layout the explorer draws",
       "modules": [
         "vitest"
       ]
