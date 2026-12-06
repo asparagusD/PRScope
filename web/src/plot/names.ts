@@ -1,6 +1,7 @@
 // Accessible names for the plot's stops, and its text summary (honest-impact: potential impact,
 // the basis said in words, zero kept visible, no verdict). Report strings pass through
 // visible(), so a hidden or direction-changing character is named, never acted on.
+import { plural } from '$web/ui/text';
 import type { Basis } from '$web/ui/marks/basis';
 import { visible } from '$web/ui/text';
 
@@ -11,8 +12,6 @@ const BASIS: Readonly<Record<Basis, string>> = {
   'not-analysed': 'not analysed',
 };
 const ORDER: readonly Basis[] = ['confirmed', 'conditional', 'heuristic', 'not-analysed'];
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** "1 hop", "3 hops", "8 or more hops" from a ring label ("1", "3", "8+"). */
 function hopsOf(label: string): string {

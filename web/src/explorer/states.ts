@@ -1,13 +1,9 @@
 // The explorer's content states (handoff E09, E10a-c): what is unusual about this report and
 // what the page says about it. Every sentence is built from report records; each says what
 // was found and what was not analysed, never more (honest-impact 5, 8).
+import { byCodePoint, plural } from '$web/ui/text';
 import { DEFAULTS, type Layout } from '$web/plot/layout';
 import type { View } from './data/view';
-
-const byCodePoint = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
-
-const plural = (n: number, one: string, many: string) =>
-  `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
 
 export interface Note {
   readonly title: string;

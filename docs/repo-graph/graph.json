@@ -14308,6 +14308,11 @@
       "kind": "js"
     },
     {
+      "from": "web/src/explorer/data/view.ts",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/explorer/inspect.test.ts",
       "to": "web/src/explorer/data/read.ts",
       "kind": "js"
@@ -14475,6 +14480,11 @@
     {
       "from": "web/src/explorer/list.ts",
       "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/list.ts",
+      "to": "web/src/ui/text.ts",
       "kind": "js"
     },
     {
@@ -14828,6 +14838,11 @@
       "kind": "js"
     },
     {
+      "from": "web/src/explorer/states.ts",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/explorer/words.test.ts",
       "to": "web/src/explorer/data/read.ts",
       "kind": "js"
@@ -14840,6 +14855,11 @@
     {
       "from": "web/src/explorer/words.ts",
       "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/words.ts",
+      "to": "web/src/ui/text.ts",
       "kind": "js"
     },
     {
@@ -15090,6 +15110,11 @@
     {
       "from": "web/src/plot/layout.ts",
       "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/layout.ts",
+      "to": "web/src/ui/text.ts",
       "kind": "js"
     },
     {

@@ -7,7 +7,7 @@
   import HopNumeral from '$web/ui/marks/HopNumeral.svelte';
   import PathLabel from '$web/ui/marks/PathLabel.svelte';
   import { cssPx } from '$web/ui/position';
-  import { visible } from '$web/ui/text';
+  import { plural, visible } from '$web/ui/text';
   import type { Inspection } from './inspect';
 
   interface Props {
@@ -27,7 +27,6 @@
   let copied = $state(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
 
-  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   const signed = (added: number | null, removed: number | null) =>
     added === null || removed === null ? 'line counts unknown' : `+${added} −${removed}`;
 

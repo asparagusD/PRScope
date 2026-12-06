@@ -1,6 +1,7 @@
 // The view-model: what the explorer's screens need, derived from a checked Report only. It is
 // the only thing components read. It adds no claim: every count is a count of report records,
 // and a basis is copied, never combined (HC3). Everything is sorted (HC4).
+import { byCodePoint } from '$web/ui/text';
 import type { Report } from './report.gen';
 
 export type Affected = Report['affected'][number];
@@ -70,8 +71,6 @@ export interface View {
   readonly truncation: Report['truncation'];
   readonly graphTruncated: boolean;
 }
-
-const byCodePoint = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 /** A file has one module name per source root that holds it ("src.users" and "users"); the
  * name under the nearest root has the fewest parts. Ties go to code-point order. */

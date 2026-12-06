@@ -1,13 +1,12 @@
 // The report's words for findings, test relations and limitations, as the Python reporter
 // prints them (reporting/markdown.py). words.test.ts holds them equal to the goldens, so the
 // explorer, the comment and the CLI say the same thing about the same record.
+import { plural } from '$web/ui/text';
 import type { Report } from './data/report.gen';
 
 type Finding = Report['findings'][number];
 type Test = Report['tests'][number];
 type Basis = Test['basis'];
-
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 /** markdown.py BASIS_WORDS. */
 export const BASIS_PHRASE: Readonly<Record<Basis, string>> = {

@@ -4,6 +4,7 @@
 // that cannot hold its modules at the minimum spacing becomes one counted aggregate mark.
 // Deterministic to the last digit: input is re-sorted, angles are whole turn units, radii and
 // coordinates are integers, and trigonometry comes from ./trig (no Math.sin or Math.cos).
+import { byCodePoint, shortPath } from '$web/ui/text';
 import { BASES, type Basis } from '$web/ui/marks/basis';
 import { apportion, ringBands, sectorSpans, sheetRadii } from './sheet';
 import { TURN, sinCosTurn } from './trig';
@@ -170,7 +171,6 @@ interface Item {
   ring: number;
 }
 
-const byCodePoint = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 const rank = (basis: Basis): number => BASES.indexOf(basis);
 
 /** A test's sector: its first two directories ("tests/unit"), as E04 groups them. */
@@ -388,10 +388,6 @@ const around = (x: number, y: number, half: number): Box => ({
   bottom: y + half,
 });
 
-function shortName(path: string): string {
-  return path.split('/').slice(-2).join('/');
-}
-
 /** Greedy labels: changed first, then nearer rings, then path. A label that would overlap a
  * mark, an aggregate, another label, the ring-label strip or the sheet edge is dropped. */
 function placeLabels(
@@ -423,8 +419,8 @@ function placeLabels(
     // A changed file that could not be parsed says so in words, not by its hatch alone (E10c).
     const text =
       m.changed && m.status === 'not-analysed'
-        ? `${shortName(m.path)} · not parsed`
-        : shortName(m.path);
+        ? `${shortPath(m.path)} · not parsed`
+        : shortPath(m.path);
     const width = Math.ceil([...text].length * LABEL_ADVANCE);
     const box = {
       left: right ? x : x - width,

@@ -2,6 +2,7 @@
 // row is a report record; filters only hide rows, and every count is a count of rows, so a
 // filtered number is always "shown of total" from the same records (honest-impact). Sorting is
 // total and deterministic: ties fall back to the path in code-point order, then the row id.
+import { byCodePoint, shortPath } from '$web/ui/text';
 import type { PlotInput } from '$web/plot/layout';
 import { BASES, type Basis } from '$web/ui/marks/basis';
 import type { Report } from './data/report.gen';
@@ -103,7 +104,6 @@ export interface Filters {
 
 export const NO_FILTERS: Filters = { hidden: new Set(), tests: true, query: '' };
 
-const byCodePoint = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 const ARROW = ' → ';
 const MINUS = '−';
 
@@ -119,9 +119,6 @@ export const FINDING_TITLE: Readonly<Record<Report['findings'][number]['code'], 
 
 /** "line 16 → model/report.py:21 → model/report_schema.py:23": the row's own import line,
  *  then each step before the changed file with its import line; "…" marks a cut path. */
-/** The last two parts of a path ("model/report.py"), as the plot labels a mark. */
-const short = (path: string) => path.split('/').slice(-2).join('/');
-
 /** E05's "Why it is here": "line 21 → model/report.py:21 → model/policy.py", from the module's
  *  own import line to the changed file it reaches, in short names (the Module column and the
  *  inspector give the whole paths). */
@@ -132,10 +129,10 @@ function viaOf(report: Report, why: readonly string[], hops: number): string {
   const parts = [own === null || own === undefined ? 'line ?' : `line ${own}`];
   for (const leg of legs.slice(1)) {
     if (leg.elided) parts.push(`… ${leg.elided} more`);
-    else parts.push(short(leg.importer) + (leg.line === null ? '' : `:${leg.line}`));
+    else parts.push(shortPath(leg.importer) + (leg.line === null ? '' : `:${leg.line}`));
   }
   const origin = why.at(-1);
-  if (origin !== undefined) parts.push(short(origin));
+  if (origin !== undefined) parts.push(shortPath(origin));
   return parts.join(ARROW);
 }
 

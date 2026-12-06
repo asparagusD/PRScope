@@ -84,3 +84,13 @@ export function fitPath(path: string, max?: number): PathParts {
     truncated: true,
   };
 }
+
+/** "1 module", "1,240 modules": a count and its noun, the count in en-US digits. */
+export const plural = (n: number, one: string, many: string): string =>
+  `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
+
+/** Code-point order, the explorer's one order for paths and names (HC4). */
+export const byCodePoint = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
+/** The last two parts of a path ("model/report.py"), as the plot labels a mark. */
+export const shortPath = (path: string): string => path.split('/').slice(-2).join('/');

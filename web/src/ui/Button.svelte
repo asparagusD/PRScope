@@ -4,7 +4,12 @@
   import Icon, { type IconName } from './Icon.svelte';
   import Spinner from './Spinner.svelte';
 
-  interface Props extends Omit<HTMLButtonAttributes, 'children'> {
+  /** The button attributes callers pass, by name: no spread, so the bundle carries no spread
+   *  helper (it brings `<select>` handling along; 600 B gzip on the demo pages, G7). */
+  interface Props extends Pick<
+    HTMLButtonAttributes,
+    'type' | 'disabled' | 'onclick' | 'popovertarget' | 'aria-expanded'
+  > {
     /** primary: one per view; secondary: bordered; ghost: borderless; icon: 32 px square. */
     variant?: 'primary' | 'secondary' | 'ghost' | 'icon';
     icon?: IconName;
@@ -35,7 +40,8 @@
     confirmed = false,
     hang = false,
     children,
-    ...rest
+    popovertarget,
+    'aria-expanded': expanded,
   }: Props = $props();
 
   const swapped = $derived(confirmed && confirmLabel !== undefined);
@@ -55,8 +61,9 @@
 </script>
 
 <button
-  {...rest}
   {type}
+  {popovertarget}
+  aria-expanded={expanded}
   class={['button', variant, { hang: hang && variant === 'ghost' }]}
   {disabled}
   aria-label={name}
