@@ -13,7 +13,7 @@ Status values: `pass`, `fail`, `not run`, `not verified`. Evidence is a command 
 | G4 | C6.G | **pass** | see "G4 evidence" below; CI run 47199073546 |
 | G5 | C7.G | **pass** | see "G5 evidence" below; CI runs with the C7 pull request |
 | G6 | C8.G | **pass** | see "G6 evidence" below; sandbox runs (private repository) |
-| G7 | C12.G | **fail** (first run, re-run and round 3) | see "G7 evidence", "G7 re-run" and "G7 re-run, round 3" below |
+| G7 | C12.G | **fail** (first run, re-run, rounds 3 and 4) | see "G7 evidence", "G7 re-run" and rounds 3 and 4 below |
 | G8 | C13.G | not run | |
 
 ## G0 evidence (2026-12-03)
@@ -473,6 +473,26 @@ Unrecorded differences, worst first:
 Not checked: E09, E10a-e as pages, E11 at 1024, E04, E06 and List in Night, explorer at 390 Night, S02 at 390, S01 at 390 Night, not-found, the 1024 drawer, the system boards (C9.2 parity only).
 
 Verdict: **G7: FAIL** (round 3). Items 1, 5 and 6 undo round-2 claims (items 4, 10 and 8).
+
+## G7 re-run, round 4 (2026-12-07)
+
+After round 3's fixes (cb8f47e, a6a5be7, 11c36a3). `python tools/dev.py shots`: OK, 270 shots, smoke on 19 samples over 114 pages, contract `{"reduce":"pass","no-preference":"pass"}`. A fresh-context sub-agent compared the artboards with the shots, the live site and a 3541022 page rendered from HEAD (Playwright, measured).
+
+Round 3's claims, checked: all six hold (E02's four path names at 1440; the calm view names only 2- and 3-hop modules and no changed file; S01 step 1 shows only "12 changed"; Related tests rows 33, 21, 1; the Key popover and its button share their right edge; "Explain the score" is a 13 px underlined link). One wording is loose: the rows count test files per relation, so a file in two relations counts on both rows (item 7 below).
+
+Unrecorded differences, worst first:
+1. Sector labels (E01, E02, S01, E10f; every width and theme): the count includes the changed modules and its numeral is regular weight in the secondary ink ("github 5 / 4 changed"). The handoff counts dependents only, numeral semibold in ink ("github **1** / 4 changed"). This is round 3's item 3, left unfixed and unmarked.
+2. Explorer page frame (E01-E07 at 1440): the title bar is inset (x 24-1416, y 16, its rule stopping 24 px from each edge), so the toolbar sits at y 89 and the plot frame is 708 px at y 178. E01 has a full-bleed 56 px header with its rule across the page, the toolbar at y 64 and a 720 px frame at y 142. The stands table records the inset bar for E10g only.
+3. S01 "What it cannot see" prints the sample report's seven limits where S01 lists product-level limits.
+4. E10f phone (390): no List/Plot control (the tables come first, the plot after under its own heading); the full score scale and "Explain the score" where E10f has one summary sentence; Findings/Tests tabs after the plot.
+5. S01 step 1 lists all 12 changed files as paths in two columns where S01 shows six short names and "and 6 more" (CRITIQUE-2 #18 only).
+6. E02 at 1440: the selected mark touches the "reporting 11" sector label below it, and its name starts on the mark's halo.
+7. Related tests: the heading counts 54 distinct test files while the rows add to 55, since `tests/unit/analysis/test_context.py` is in two relations. E01's heading equals its rows' sum.
+8. Minor: the "Not analysed 0" swatch follows its words (E01 puts it first); the select hint wraps to three lines (E01: two).
+
+Not checked: E02/E03 Night, E04, E09, E10a-e as pages, E11, the score dialog and List in Night, S02 and S03 at 390, not-found, the 1024 drawer, the system boards.
+
+Verdict: **G7: FAIL** (round 4). Items 1 and 2 show on every explorer screen, item 1 on every home plot too.
 
 ## SPEC §11 test cases
 
