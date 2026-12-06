@@ -61,6 +61,8 @@
     sound?: boolean;
     /** Called once when the sounding ends: finished, skipped or with reduced motion. */
     onsounded?: () => void;
+    /** The pinned ring changed (E03): its number, or null when unpinned. */
+    onring?: (ring: number | null) => void;
   }
 
   let {
@@ -76,6 +78,7 @@
     openSector = null,
     sound = false,
     onsounded,
+    onring,
   }: Props = $props();
 
   const id = $props.id();
@@ -270,6 +273,7 @@
       const ring = Number(stop.slice(2));
       setRingMotion(how === 'pointer');
       pinnedRing = pinnedRing === ring ? null : ring;
+      onring?.(pinnedRing);
       return;
     }
     selected = stop;
@@ -284,7 +288,11 @@
     ringMotion = on;
     if (on) ringTimer = setTimeout(() => (ringMotion = false), duration('ring-focus'));
   }
-  onDestroy(() => clearTimeout(ringTimer));
+  onDestroy(() => {
+    clearTimeout(ringTimer);
+    // A plot that goes (the list view, a new report) takes its pinned ring with it.
+    if (pinnedRing !== null) onring?.(null);
+  });
 
   function onkeydown(event: KeyboardEvent) {
     if (!tabStop) return;
@@ -298,6 +306,7 @@
       event.preventDefault();
       event.stopPropagation();
       selected = null;
+      if (pinnedRing !== null) onring?.(null);
       pinnedRing = null;
       setRingMotion(false); // Escape never animates
       onselect?.(null, 'key');
@@ -905,6 +914,13 @@
 
   .label-box {
     fill: transparent;
+  }
+
+  /* A pinned ring's label is boxed in ink (E03); the focus box stays the focus colour. */
+  .ring-stop.on[aria-pressed='true'] .label-box {
+    stroke: var(--mark);
+    stroke-width: var(--border-strong);
+    rx: var(--radius-control);
   }
 
   .focus-ring {

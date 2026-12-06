@@ -4,6 +4,8 @@
 import { DEFAULTS, type Layout } from '$web/plot/layout';
 import type { View } from './data/view';
 
+const byCodePoint = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
 const plural = (n: number, one: string, many: string) =>
   `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
 
@@ -169,4 +171,53 @@ export function openSector(view: View, layout: Layout, selected: string | null):
     .map((path) => ({ path, hops: view.byPath.get(path)?.hops ?? 0 }))
     .sort((a, b) => a.hops - b.hops || (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
   return { key, name: sector.name, modules };
+}
+
+export interface RingPanel {
+  readonly ring: number;
+  /** "Ring 2: two hops from the change". */
+  readonly title: string;
+  /** What every module on the ring has in common, from the report's hops. */
+  readonly sentence: string;
+  /** Each module on the ring and its path back to the change (the report's own `why`). */
+  readonly modules: readonly {
+    readonly path: string;
+    readonly test: boolean;
+    readonly via: readonly string[];
+  }[];
+}
+
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+
+/** A pinned ring (E03): its modules by path, with the report's import path to the change. */
+export function ringPanel(view: View, layout: Layout, ring: number | null): RingPanel | null {
+  const band = ring === null ? undefined : layout.rings.find((r) => r.ring === ring);
+  if (!band) return null;
+  const deeper = band.label.endsWith('+');
+  const hops = WORDS[band.ring] ?? String(band.ring);
+  const paths = new Set([
+    ...layout.marks.filter((m) => m.ring === band.ring && !m.changed).map((m) => m.path),
+    ...layout.aggregates.filter((a) => a.ring === band.ring).flatMap((a) => a.members),
+  ]);
+  const why = new Map(view.report.affected.map((a) => [a.path, a.why]));
+  // A test's path is its test record's (it is related, not affected): the shortest one, then
+  // the first by subject, so one test shows one path.
+  const tests = view.report.tests
+    .filter((t) => t.relation !== 'name-match')
+    .sort((a, b) => a.why.length - b.why.length || byCodePoint(a.subject, b.subject));
+  for (const t of tests) if (!why.has(t.path)) why.set(t.path, t.why);
+  const modules = [...paths].sort(byCodePoint).map((path) => ({
+    path,
+    test: tests.some((t) => t.path === path),
+    via: (why.get(path) ?? []).slice(1),
+  }));
+  const title = `Ring ${band.label}: ${hops}${deeper ? ' or more' : ''} ${
+    band.ring === 1 && !deeper ? 'hop' : 'hops'
+  } from the change`;
+  const sentence = `Each ${
+    band.ring === 1 && !deeper
+      ? 'imports a changed file'
+      : `reaches a changed file through ${hops}${deeper ? ' or more' : ''} imports in a row`
+  }. Esc returns to the whole plot.`;
+  return { ring: band.ring, title, sentence, modules };
 }

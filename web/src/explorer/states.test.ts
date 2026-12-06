@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { layoutPlot } from '$web/plot/layout';
 import { parseReport } from './data/read';
 import { buildView } from './data/view';
-import { contentState, largeGuide, notReached, openSector, plotCaption } from './states';
+import { contentState, largeGuide, notReached, openSector, plotCaption, ringPanel } from './states';
 
 const SAMPLES = resolve(dirname(fileURLToPath(import.meta.url)), '../../samples');
 const viewOf = (name: string) => {
@@ -115,5 +115,36 @@ describe('a plot drawn in groups', () => {
     expect(plotCaption(layout, view.counts.changedPython)).toMatch(
       /^2,000 modules plotted · 1 changed · 16 at 1 hop · 113 at 2 hops/,
     );
+  });
+});
+
+describe('a pinned ring (E03)', () => {
+  const view = viewOf('prscope-3541022');
+  const layout = layoutPlot(view, { size: 720 });
+
+  it('names ring 2 and lists its modules with their path to the change, from the report', () => {
+    const panel = ringPanel(view, layout, 2);
+    expect(panel?.title).toBe('Ring 2: two hops from the change');
+    expect(panel?.sentence).toMatch(/^Each reaches a changed file through two imports in a row\./);
+    const two = view.report.affected.filter((a) => a.hops === 2).map((a) => a.path);
+    expect(panel?.modules.map((m) => m.path)).toEqual([...two].sort());
+    for (const m of panel?.modules ?? []) {
+      const why = view.report.affected.find((a) => a.path === m.path)?.why ?? [];
+      expect(m.via).toEqual(why.slice(1));
+      expect(m.via).toHaveLength(2);
+    }
+  });
+
+  it('gives a test on the ring its own test record path, set slanted', () => {
+    const shown = layoutPlot(view, { size: 720, includeTests: true });
+    const panel = ringPanel(view, shown, 2);
+    const tests = panel?.modules.filter((m) => m.test) ?? [];
+    expect(tests.length).toBeGreaterThan(0);
+    for (const t of tests) expect(t.via.length).toBeGreaterThan(0);
+  });
+
+  it('is nothing when no ring is pinned or the ring is not drawn', () => {
+    expect(ringPanel(view, layout, null)).toBeNull();
+    expect(ringPanel(view, layout, 9)).toBeNull();
   });
 });

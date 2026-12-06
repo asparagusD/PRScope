@@ -785,5 +785,7 @@
   "web/tests/mark-grammar.test.ts": "Mark grammar (G7): dashed, dotted and hatched patterns and the magenta tokens only in src/ui/marks/ and a named list of sites that draw a mark or a changed file's label, with probes",
   "web/tests/loading-state.test.ts": "Tests: the explorer's static loading state (E10g) in explorer.html before the report data, cleared by main.ts before mount, its format matching SCHEMA_VERSION",
   "web/site/src/data/home.test.ts": "Tests: the home plot draws each of the sample's 12 changed files at the centre at 600 (18 px centre pitch), the same layout the explorer draws",
-  "docs/adr/ADR-0053-mark-pitch-from-the-handoff.md": "ADR-0053: plot marks at the handoff's 12 px pitch, hit circles that never overlap, view-only plot on coarse pointers, north gutter kept by row clipping"
+  "docs/adr/ADR-0053-mark-pitch-from-the-handoff.md": "ADR-0053: plot marks at the handoff's 12 px pitch, hit circles that never overlap, view-only plot on coarse pointers, north gutter kept by row clipping",
+  "web/src/explorer/RingPanel.svelte": "E03 pinned-ring panel: the ring's modules, each with the report's own import path back to the change (tests from their test record), set slanted for tests",
+  "web/src/explorer/ringpanel.test.ts": "Tests: RingPanel wording (imports / via ... to ...) on the 3541022 sample, and the plot reporting its pinned ring on Enter and Escape"
 }

@@ -38,7 +38,15 @@
   import LargeGuide from './LargeGuide.svelte';
   import PrintSummary from './PrintSummary.svelte';
   import SectorPanel from './SectorPanel.svelte';
-  import { contentState, largeGuide, notReached, openSector, plotCaptionParts } from './states';
+  import {
+    contentState,
+    largeGuide,
+    notReached,
+    openSector,
+    plotCaptionParts,
+    ringPanel,
+  } from './states';
+  import RingPanel from './RingPanel.svelte';
   import { limitationLines } from './words';
   import type { View } from './data/view';
   import { courseFor, inspect } from './inspect';
@@ -256,6 +264,9 @@
   const states = $derived(contentState(view));
   const guide = $derived(largeGuide(view, layout));
   const sector = $derived(openSector(view, layout, selected));
+  /** The ring the plot has pinned (E03); its panel leads the right column at 1440. */
+  let pinnedRing = $state<number | null>(null);
+  const ring = $derived(ringPanel(view, layout, pinnedRing));
   /** Below 1024 the score sits above the list, so the Impact tab is offered only when it holds
    *  something: an open sector, a note or the large-report guide (C12.8, CRITIQUE-2 #9). */
   const impactShown = $derived(
@@ -397,6 +408,7 @@
       onclose={() => setSelection(null)}
     />
   {/if}
+  {#if ring && !sector && !inspection}<RingPanel panel={ring} />{/if}
   {#each [states.testsOnly, states.nothingAffected] as note, i (i)}
     {#if note}
       <section class="note" aria-labelledby="note-{i}">
@@ -412,13 +424,13 @@
       onassembled={() => (assembled = true)}
     />{/if}
   {#if guide && !wide.current}<LargeGuide {guide} />{/if}
-  {#if wide.current && !sector}<Inspector
+  {#if wide.current && !sector && (inspection || !ring)}<Inspector
       {inspection}
       hint={selected !== null && selected === hintFor}
       onclose={(event) => choose(null, event && byPointer(event.currentTarget) ? 'pointer' : 'key')}
     />{/if}
   <!-- E01 1440: with nothing selected, the right column ends with the Key. -->
-  {#if wide.current && !sector && !inspection}<Key level={2} />{/if}
+  {#if wide.current && !sector && !inspection && !ring}<Key level={2} />{/if}
 {/snippet}
 
 {#snippet noPythonView()}
@@ -456,6 +468,7 @@
     onselect={choose}
     sound={!sounded}
     onsounded={() => (sounded = true)}
+    onring={(ring) => (pinnedRing = ring)}
   />
 {/snippet}
 

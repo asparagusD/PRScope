@@ -5761,6 +5761,11 @@
       "purpose": "The printed page: a one-page summary in the report's words (score and what it is not, counts, factors, findings, limitations); never shown on screen"
     },
     {
+      "id": "web/src/explorer/RingPanel.svelte",
+      "layer": "web",
+      "purpose": "E03 pinned-ring panel: the ring's modules, each with the report's own import path back to the change (tests from their test record), set slanted for tests"
+    },
+    {
       "id": "web/src/explorer/ScorePanel.svelte",
       "layer": "web",
       "purpose": "Potential change impact (E01, E06): number, level cells and word, the scale, what the score is not; in full the six-factor table, floors, configuration and method note"
@@ -6008,6 +6013,19 @@
         "node:path",
         "node:url",
         "svelte",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/ringpanel.test.ts",
+      "layer": "web",
+      "purpose": "Tests: RingPanel wording (imports / via ... to ...) on the 3541022 sample, and the plot reporting its pinned ring on Enter and Escape",
+      "modules": [
+        "@testing-library/svelte",
+        "@testing-library/user-event",
+        "node:fs",
+        "node:path",
+        "node:url",
         "vitest"
       ]
     },
@@ -13646,6 +13664,11 @@
     },
     {
       "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/RingPanel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
       "to": "web/src/explorer/ScorePanel.svelte",
       "kind": "js"
     },
@@ -14066,6 +14089,21 @@
     },
     {
       "from": "web/src/explorer/PrintSummary.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/RingPanel.svelte",
+      "to": "web/src/explorer/states.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/RingPanel.svelte",
+      "to": "web/src/ui/marks/PathLabel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/RingPanel.svelte",
       "to": "web/src/ui/text.ts",
       "kind": "js"
     },
@@ -14551,6 +14589,36 @@
     },
     {
       "from": "web/src/explorer/ring-focus.test.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ringpanel.test.ts",
+      "to": "web/src/explorer/RingPanel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ringpanel.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ringpanel.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ringpanel.test.ts",
+      "to": "web/src/explorer/states.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ringpanel.test.ts",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ringpanel.test.ts",
       "to": "web/src/plot/layout.ts",
       "kind": "js"
     },
