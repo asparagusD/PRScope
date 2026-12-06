@@ -947,6 +947,10 @@ async function narrativeChecks(browser, origin) {
       if (diff.off !== 0) problems.push(`${label}: scrolling back left ${diff.off} px different`);
     }
     // Wheel scrolling, fast and slow, both ways: the stage follows the position, never time.
+    // Long frames count from here: the step shots above stall frames while Chrome captures
+    // them (seen in C12.7: 55-94 ms frames with no script, no rendering and no blocking time,
+    // right at a screenshot, in some runs only), which is the harness, not the reader's scroll.
+    await motion.page.evaluate(() => Reflect.set(window, '__long', 0));
     await motion.page.mouse.move(width / 2, height / 2);
     for (const [delta, steps, pause] of [
       [1200, 3, 0],
