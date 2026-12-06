@@ -3,7 +3,7 @@
 // declared here.
 import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import SegmentedControl from '$web/ui/SegmentedControl.svelte';
 import { href } from './paths';
 import {
@@ -104,6 +104,18 @@ describe('the theme switch', () => {
     expect(screen.getByRole('button', { name: 'Day' })).toHaveAttribute('aria-pressed', 'false');
     expect(root.dataset['theme']).toBe('night');
     expect(localStorage.getItem(THEME_KEY)).toBe('night');
+  });
+
+  test('a pointer on Night crossfades, the switch watching who pressed it (C12.7)', async () => {
+    const start = vi.fn((update: () => void) => update());
+    Object.defineProperty(document, 'startViewTransition', { configurable: true, value: start });
+    const user = userEvent.setup();
+    const { unwire } = mountSwitch();
+    await user.click(screen.getByRole('button', { name: 'Night' }));
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(root.dataset['theme']).toBe('night');
+    unwire();
+    Reflect.deleteProperty(document, 'startViewTransition');
   });
 
   test('starts from the theme the head script applied', () => {

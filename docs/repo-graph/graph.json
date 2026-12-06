@@ -13224,6 +13224,11 @@
     },
     {
       "from": "web/site/src/lib/theme.ts",
+      "to": "web/src/motion/intent.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/lib/theme.ts",
       "to": "web/src/motion/theme.ts",
       "kind": "js"
     },
@@ -14719,12 +14724,22 @@
     },
     {
       "from": "web/src/motion/theme.test.ts",
+      "to": "web/src/motion/intent.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/theme.test.ts",
       "to": "web/src/motion/theme.ts",
       "kind": "js"
     },
     {
       "from": "web/src/motion/theme.test.ts",
       "to": "web/tests/support/browser.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/theme.ts",
+      "to": "web/src/motion/intent.ts",
       "kind": "js"
     },
     {
