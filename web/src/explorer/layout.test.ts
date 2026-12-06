@@ -101,3 +101,13 @@ describe('the hub fixture (ADR-0014: 900 direct dependents)', () => {
     expect(layout.marks.filter((m) => m.ring === 1)).toHaveLength(225);
   });
 });
+
+describe('test sectors (E04)', () => {
+  it('groups tests by their first two directories', () => {
+    const layout = layoutPlot(viewOf('prscope-3541022.json'), { size: 720, includeTests: true });
+    const tests = layout.sectors.filter((s) => s.group === 'test').map((s) => s.name);
+    expect(tests).toContain('tests/unit');
+    expect(tests).toContain('tests/integration');
+    expect(tests.every((name) => name.split('/').length <= 2)).toBe(true);
+  });
+});

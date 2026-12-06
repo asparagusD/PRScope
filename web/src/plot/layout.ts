@@ -169,6 +169,11 @@ interface Item {
 const byCodePoint = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 const rank = (basis: Basis): number => BASES.indexOf(basis);
 
+/** A test's sector: its first two directories ("tests/unit"), as E04 groups them. */
+function testSector(path: string): string {
+  return `test:${path.split('/').slice(0, -1).slice(0, 2).join('/')}`;
+}
+
 function collect(input: PlotInput, includeTests: boolean): { items: Item[]; unplotted: string[] } {
   const modules = input.rings
     .flatMap((ring) => ring.modules)
@@ -177,7 +182,7 @@ function collect(input: PlotInput, includeTests: boolean): { items: Item[]; unpl
   for (const m of modules) {
     if (items.has(m.path)) continue;
     const kind = m.role === 'test' ? 'test' : 'source';
-    const sector = kind === 'test' ? `test:${m.path.split('/')[0] ?? ''}` : `source:${m.sector}`;
+    const sector = kind === 'test' ? testSector(m.path) : `source:${m.sector}`;
     const hops = m.changed ? 0 : m.hops;
     items.set(m.path, {
       path: m.path,
@@ -201,7 +206,6 @@ function collect(input: PlotInput, includeTests: boolean): { items: Item[]; unpl
   if (includeTests) {
     for (const t of records) {
       if (items.has(t.path)) continue; // the nearest, then strongest, record of this test
-      const top = t.path.includes('/') ? (t.path.split('/')[0] ?? '') : '';
       items.set(t.path, {
         path: t.path,
         kind: 'test',
@@ -209,7 +213,7 @@ function collect(input: PlotInput, includeTests: boolean): { items: Item[]; unpl
         hops: t.hops ?? 1,
         basis: t.basis,
         status: null,
-        sector: `test:${top}`,
+        sector: testSector(t.path),
         ring: 0,
       });
     }
