@@ -107,6 +107,10 @@
   .icon {
     grid-area: 1 / 1;
     display: grid;
+  }
+
+  /* The check cross-fades for a pointer's press; Enter or Space swap it at once (C12.7). */
+  .copy-button:not(:focus-visible) .icon {
     transition: opacity var(--duration-copy) var(--easing-hover);
   }
 

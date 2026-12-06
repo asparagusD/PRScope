@@ -123,6 +123,10 @@
     justify-content: center;
     gap: var(--control-gap);
     min-inline-size: 0;
+  }
+
+  /* The confirmation cross-fades for a pointer's press; Enter or Space swap it at once (C12.7). */
+  .button:not(:focus-visible) .layer {
     transition: opacity var(--duration-copy) var(--easing-hover);
   }
 

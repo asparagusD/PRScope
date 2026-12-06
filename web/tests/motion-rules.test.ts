@@ -153,6 +153,16 @@ describe('motion rules hold in every stylesheet', () => {
     expect(keyboardPress(style)).toEqual([]);
   });
 
+  test.each(['src/ui/Button.svelte', 'site/src/components/CopyButton.svelte'])(
+    '%s cross-fades its copy confirmation for a pointer only (C12.7)',
+    (rel) => {
+      const style = sources.find((s) => s.rel === rel)?.style ?? '';
+      const rules = [...style.matchAll(/([^{}]+)\{([^{}]*--duration-copy[^{}]*)\}/g)];
+      expect(rules.length).toBeGreaterThan(0);
+      for (const [, head] of rules) expect(head).toContain(':not(:focus-visible)');
+    },
+  );
+
   test('under reduced motion a press changes colour only: the press scale is 1 (C12.7)', () => {
     const base = sources.find((s) => s.rel === 'src/styles/base.css')?.style ?? '';
     const reduced = base.slice(base.indexOf('@media (prefers-reduced-motion: reduce)'));
