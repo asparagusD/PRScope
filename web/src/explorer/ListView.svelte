@@ -32,14 +32,43 @@
     onselect: (target: string | null) => void;
     /** Turns every chip back on and clears the search. */
     onclearfilters: () => void;
+    /** The phone (E10f): show this many rows, then "Show all"; the page scrolls, not a box. */
+    preview?: number;
   }
 
-  let { view, filters, tab, sort, selected, ontab, onsort, onselect, onclearfilters }: Props =
-    $props();
+  let {
+    view,
+    filters,
+    tab,
+    sort,
+    selected,
+    ontab,
+    onsort,
+    onselect,
+    onclearfilters,
+    preview,
+  }: Props = $props();
+
+  const NOUN: Readonly<Record<ListTab, string>> = {
+    changed: 'changed files',
+    direct: 'direct dependents',
+    transitive: 'transitive dependents',
+    tests: 'related tests',
+    findings: 'findings',
+  };
+  /** The table "Show all" opened; another tab starts short again. */
+  let opened = $state<ListTab | null>(null);
 
   const counts = $derived(tabCounts(view, filters));
   const order = $derived(sort ?? DEFAULT_SORT[tab]);
   const rows = $derived(rowsFor(view, tab, filters, order));
+  // Short only while the selection is among the first rows, so a selection is never hidden.
+  const short = $derived(
+    preview !== undefined &&
+      opened !== tab &&
+      rows.length > preview &&
+      !rows.slice(preview).some((row) => row.target !== null && row.target === selected),
+  );
   const tabs = $derived(
     LIST_TABS.map((id) => ({
       id,
@@ -109,7 +138,7 @@
   });
 </script>
 
-<section class="list" aria-label="List">
+<section class={['list', { phone: preview !== undefined }]} aria-label="List">
   <p class="lede">The same data as the plot, as tables. Every module is named.</p>
   <Tabs label="Tables" {tabs} value={tab} onchange={(id) => ontab(id as ListTab)}>
     {#snippet panel()}
@@ -118,12 +147,18 @@
         <ListTable
           label={TAB_LABEL[tab]}
           columns={COLUMNS[tab]}
-          {rows}
+          rows={short ? rows.slice(0, preview) : rows}
           sort={order}
           {onsort}
           {selected}
           {onselect}
         />
+        {#if short}
+          <Button variant="ghost" onclick={() => (opened = tab)}>
+            Show all {rows.length}
+            {NOUN[tab]}
+          </Button>
+        {/if}
       {:else if hiddenBy.total === 0}
         <EmptyState title={NONE[tab].title} body={NONE[tab].body} level={3} />
       {:else}
@@ -138,6 +173,11 @@
 </section>
 
 <style>
+  /* The phone scrolls the page, not a box inside it (E10f); a windowed table keeps its box. */
+  .phone :global(.scroller:has(> table:not(.windowed))) {
+    max-block-size: none;
+  }
+
   .list {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

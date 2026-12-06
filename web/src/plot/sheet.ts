@@ -8,15 +8,22 @@ export const NORTH_GAP = { start: TURN - 112, end: 112 } as const;
 export const MIN_SECTOR = 48;
 
 /** The centre disc (r0, where the change sits) and the outer ring's radius (rH) on a sheet of
- * `size` px: r0 = 0.105 × size; rH = size/2 − 10 − 0.075 × size (handoff §1). */
-export function sheetRadii(size: number): {
+ * `size` px: r0 = 0.105 × size, at least 58 for several changed marks; rH = size/2 − 10 − 0.075 × size (handoff §1). */
+export function sheetRadii(
+  size: number,
+  /** Changed marks at the centre: several need E10f's 58 px disc on a small sheet. */
+  changed = 1,
+): {
   readonly centre: number;
   readonly r0: number;
   readonly rH: number;
 } {
   return {
     centre: Math.floor(size / 2),
-    r0: Math.round(size * 0.105),
+    // E10f's phone disc is 58 px where 0.105 of 358 is 38: room for a ring of twelve changed
+    // marks around the 34 px count. Every larger artboard is 0.105 of its sheet, and a single
+    // change keeps the rings their room (G7).
+    r0: Math.max(changed > 1 ? 58 : 0, Math.round(size * 0.105)),
     rH: Math.round(size / 2 - 10 - size * 0.075),
   };
 }

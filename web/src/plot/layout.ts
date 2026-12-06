@@ -447,8 +447,8 @@ export function layoutPlot(input: PlotInput, options: LayoutOptions): Layout {
   const size = Math.round(o.size);
   const centre = Math.floor(size / 2);
   const d = o.minSpacing + 2; // 2 px for rounding both points to whole pixels
-  const { r0, rH } = sheetRadii(size);
   const { items, unplotted } = collect(input, o.includeTests);
+  const { r0, rH } = sheetRadii(size, items.filter((i) => i.changed).length);
   for (const item of items) item.ring = item.changed ? 0 : Math.min(item.hops, o.maxRings);
 
   // A change with no dependents still gets its first ring, drawn empty: "1 hop 0" (E10b).

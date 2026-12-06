@@ -406,6 +406,20 @@ describe('layoutPlot, C10.7 states', () => {
     expect(on.sectors.map((s) => s.key)).toContain('test:tests');
   });
 
+  it('at the phone sheet, draws twelve changed files as twelve marks, as E10f', () => {
+    const modules: PlotModuleInput[] = Array.from({ length: 12 }, (_, i) => ({
+      ...change,
+      path: `core/c${String(i).padStart(2, '0')}.py`,
+    }));
+    const phone = layoutPlot(
+      { rings: [{ modules: [...modules, ...many(30, 'aa', 1)] }], tests: big.tests },
+      { size: 358 },
+    );
+    expect(phone.r0).toBe(58);
+    expect(phone.marks.filter((m) => m.changed)).toHaveLength(12);
+    expect(phone.aggregates.filter((a) => a.ring === 0)).toHaveLength(0);
+  });
+
   it('draws no ring at all when nothing changed in Python', () => {
     const none = layoutPlot({ rings: [], tests: big.tests }, { size: SIZE });
     expect(none.rings).toEqual([]);

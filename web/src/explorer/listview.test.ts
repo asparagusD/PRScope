@@ -11,7 +11,7 @@ import { parseReport } from './data/read';
 import type { Report } from './data/report.gen';
 import { buildView } from './data/view';
 import Explorer from './Explorer.svelte';
-import { COLUMNS, NO_FILTERS, rowsFor, type ListRow } from './list';
+import { COLUMNS, DEFAULT_SORT, NO_FILTERS, rowsFor, type ListRow } from './list';
 import ListTable from './ListTable.svelte';
 
 const SAMPLES = resolve(dirname(fileURLToPath(import.meta.url)), '../../samples');
@@ -247,5 +247,34 @@ describe('rows that wrap and the window (E05, G7)', () => {
     expect(container.querySelectorAll('tbody tr.row').length).toBeLessThan(rows.length);
     const via = container.querySelector('.cell.via .text');
     expect(via?.getAttribute('title')).toBe(rows[0]?.via);
+  });
+});
+
+describe('the phone list (E10f)', () => {
+  const NARROW = '(max-width: 1023px)';
+  afterEach(() => setMedia(NARROW, false));
+  const self = buildView(read('prscope-3541022.json'));
+
+  it('shows nine rows and "Show all 29 direct dependents", then every row', async () => {
+    setMedia(NARROW, true);
+    const user = userEvent.setup();
+    render(Explorer, { view: self, fragment: false });
+    expect(bodyRows()).toHaveLength(9);
+    await user.click(screen.getByRole('button', { name: 'Show all 29 direct dependents' }));
+    expect(bodyRows()).toHaveLength(29);
+    expect(screen.queryByRole('button', { name: /^Show all \d+ direct/ })).toBeNull();
+  });
+
+  it('shows every row when the selected one is past the ninth', () => {
+    setMedia(NARROW, true);
+    const rows = rowsFor(self, 'direct', NO_FILTERS, DEFAULT_SORT.direct);
+    history.replaceState(null, '', `#sel=${encodeURIComponent(rows[20]?.id ?? '')}`);
+    render(Explorer, { view: self });
+    expect(bodyRows()).toHaveLength(29);
+  });
+
+  it('keeps the whole table at 1024 and wider', () => {
+    render(Explorer, { view: self, fragment: false });
+    expect(screen.queryByRole('button', { name: /^Show all \d+ direct/ })).toBeNull();
   });
 });

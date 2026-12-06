@@ -509,6 +509,7 @@
     onsort={(next) => (sort = next)}
     onselect={(target) => setSelection(target)}
     onclearfilters={clearFilters}
+    preview={narrow.current ? 9 : undefined}
   />
 {/snippet}
 

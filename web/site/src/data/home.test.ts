@@ -26,6 +26,13 @@ describe('the home plot centre (G7)', () => {
         if (a !== b) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(18);
   });
 
+  it("draws one mark per changed file at 358 too, on E10f's 58 px disc", () => {
+    const narrow = home.plots.hero.narrow.layout;
+    expect(narrow.r0).toBe(58);
+    expect(narrow.marks.filter((m) => m.ring === 0)).toHaveLength(changed);
+    expect(narrow.aggregates.filter((a) => a.ring === 0)).toHaveLength(0);
+  });
+
   it('is the layout the explorer draws at the same size', () => {
     const explorer = layoutPlot(sample.view, { size: 600 });
     expect(explorer.marks.filter((m) => m.ring === 0)).toHaveLength(12);

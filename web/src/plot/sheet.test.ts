@@ -97,6 +97,15 @@ describe('sectorSpans', () => {
   });
 });
 
+describe('sheetRadii', () => {
+  it("matches every artboard's disc: 0.105 of the sheet, never under E10f's 58 px for several changes", () => {
+    expect(sheetRadii(720, 12)).toMatchObject({ r0: 76, rH: 296 }); // E01 75.6, 296
+    expect(sheetRadii(560, 12).r0).toBe(59); // E01 1024, 58.8
+    expect(sheetRadii(358, 12)).toMatchObject({ r0: 58, rH: 142 }); // E10f 58, 142.2
+    expect(sheetRadii(358, 1).r0).toBe(38); // one change keeps the rings their room
+  });
+});
+
 describe('ringBands', () => {
   const countsArb = fc.array(fc.integer({ min: 0, max: 900 }), { minLength: 1, maxLength: 8 });
 
