@@ -110,3 +110,40 @@ describe('the view of a report with nothing to plot', () => {
     expect(view.sectors).toEqual([]);
   });
 });
+
+describe('source sectors (E01)', () => {
+  it('splits a package that holds most of the change into its subpackages, as E01 draws them', () => {
+    const { view } = viewOf('prscope-3541022.json');
+    const source = [...view.byPath.values()].filter((m) => m.role !== 'test');
+    const names = [...new Set(source.map((m) => m.sector))].sort();
+    expect(names).toEqual([
+      'prscope',
+      'prscope/analysis',
+      'prscope/git',
+      'prscope/github',
+      'prscope/model',
+      'prscope/reporting',
+      'tools',
+    ]);
+    // A module directly in the split package keeps its name; one in a subpackage takes it.
+    expect(view.byPath.get('src/prscope/analysis/blast_radius.py')?.sector).toBe(
+      'prscope/analysis',
+    );
+  });
+
+  it('splits only while one sector holds more than half of the source modules', () => {
+    for (const name of NAMES) {
+      const { view } = viewOf(name);
+      const source = [...view.byPath.values()].filter((m) => m.role !== 'test');
+      const counts = new Map<string, number>();
+      for (const m of source) counts.set(m.sector, (counts.get(m.sector) ?? 0) + 1);
+      for (const [sector, n] of counts) {
+        const deeper = source.some(
+          (m) =>
+            m.sector === sector && m.packagePath.length > (sector ? sector.split('/').length : 0),
+        );
+        expect(n * 2 > source.length && deeper, `${name}: ${sector} ${n}`).toBe(false);
+      }
+    }
+  });
+});

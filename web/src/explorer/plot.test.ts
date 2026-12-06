@@ -403,3 +403,38 @@ describe('a group of one never hides under a ring label (CRITIQUE-2 #8)', () => 
     },
   );
 });
+
+describe('source sector labels (E01)', () => {
+  it('names a split sector by its last package, as E01 prints "analysis 13"', () => {
+    const layout = layoutPlot(viewOf('prscope-3541022.json'), { size: 720 });
+    const source = layout.sectors.filter((s) => s.group === 'source');
+    expect(source.map((s) => s.label)).toEqual([
+      'prscope',
+      'analysis',
+      'git',
+      'github',
+      'model',
+      'reporting',
+      'tools',
+    ]);
+    // The full package path stays the sector's name, for the list's search and the panel.
+    expect(source.find((s) => s.label === 'analysis')?.name).toBe('prscope/analysis');
+  });
+
+  it('keeps the full path when two source sectors would share a label', () => {
+    const modules = ['a/x/m.py', 'b/x/n.py', 'a/y/o.py'].map((path, i) => ({
+      path,
+      hops: i === 0 ? 0 : 1,
+      changed: i === 0,
+      basis: i === 0 ? null : ('confirmed' as const),
+      status: 'parsed' as const,
+      role: 'source' as const,
+      sector: path.split('/').slice(0, 2).join('/'),
+    }));
+    const layout = layoutPlot(
+      { rings: [{ modules }], tests: { importsChanged: [], importsAffected: [], nameMatch: [] } },
+      { size: 720 },
+    );
+    expect(layout.sectors.map((s) => s.label)).toEqual(['a/x', 'y', 'b/x']);
+  });
+});

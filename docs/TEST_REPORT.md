@@ -397,6 +397,7 @@ Each is a deliberate change, with its reason. Every other difference from the fi
 | Phone (E10f) | On a touch screen the plot only shows; "Tap a mark" is not offered | ADR-0053 and the handoff's own Gaps rule: 44 px touch areas would overlap at the plot's pitch, so the list is the control |
 | S01 home | The hero's buttons are "Open the demo" and "Read the docs", not "Add it to a repository" | PRScope is not released. The README's pre-release notice stands until v0.1.0 (CLAUDE.md), so the hero does not invite an install that does not work yet |
 | S01 home, narrow (358) | The 12 changed files are one counted mark with "12 changed" | The 38 px disc cannot hold twelve marks at the 18 px centre pitch with the count between them (58343ac) |
+| E01 (3541022), tests shown | `src/prscope/analysis/test_impact.py` forms a "src/prscope" test sector | The 3541022 report, made before `test_patterns = ["tests/**"]` (25cc3e9), calls it a test by the default `test_*.py`; the explorer never reclassifies a report's role (HC3), and its directory is the sector's true name |
 | Home film (shots) | The film's frame is blank in full-page shots | Its still loads lazily and a full-page capture never scrolls to it; scrolled into view it shows whole (chrome-devtools, 1440 Night) |
 
 ## G7 re-run (2026-12-06)
@@ -422,7 +423,7 @@ Checks re-run:
 
 Still unrecorded differences, worst first. The first run never compared most of these screens; its own list is fixed or stands in the table above.
 1. E10c parse failure: the plot does not name the unparsed changed file in words, and its hatch is hard to read at 1x. **Fixed (round 2):** the mark's label reads "src/hub.py · not parsed" and the caption "1 changed, not parsed", as E10c; the words carry it where the 1x hatch does not.
-2. E01: source sectors are top-level packages, so E01's subpackage sectors (analysis, reporting, model, github, git) collapse into "prscope 40"; and a test under src/ forms a "src/prscope" test sector beside it.
+2. E01: source sectors are top-level packages, so E01's subpackage sectors (analysis, reporting, model, github, git) collapse into "prscope 40"; and a test under src/ forms a "src/prscope" test sector beside it. **Fixed (round 2), source half:** a package holding more than half of the plotted source modules splits into its subpackages, so 3541022 draws E01's prscope 4, analysis 13, git 3, github 5, model 4, reporting 11, tools 5. **Test half stands:** the report of 3541022 calls `src/prscope/analysis/test_impact.py` a test, because it predates `test_patterns = ["tests/**"]` (25cc3e9) and the default `test_*.py` matched; the explorer copies the report's roles and never reclassifies, and the file's directory is its sector's honest name. Seen on the way: the changed tests draw "tests 2" and "tests/publish 2" sector labels while Show tests is off, where E01 draws none (left to item 3, the calm view).
 3. E01: "Show tests" starts on, so E01's calm view (49 marks, names drawn) is never the first view.
 4. E02, E03: a selection and a pinned ring dim the other marks but not their labels.
 5. E09: an opened sector does not dim the rest of the plot (PROGRESS C10.7 says it does).

@@ -137,8 +137,8 @@ const point = (centre: number, r: number, units: number) => {
 };
 
 /** The words a sector label shows: the name (or "top level") and its module count. */
-export function sectorText(sector: Pick<Sector, 'name' | 'modules'>): string {
-  return `${sector.name === '' ? 'top level' : sector.name} ${sector.modules}`;
+export function sectorText(sector: Pick<Sector, 'label' | 'modules'>): string {
+  return `${sector.label === '' ? 'top level' : sector.label} ${sector.modules}`;
 }
 
 function barKey(a: Pick<Aggregate, 'ring' | 'sector'>): string {

@@ -1,6 +1,6 @@
 // The Soundings plot layout (ADR-0014, handoff §1 "Node and ring geometry"): a pure function from
 // the plotted modules and a size to plain data. The change sits at the centre, ring k holds the
-// modules k hops away, sectors are top-level packages (tests in their own group), and a segment
+// modules k hops away, sectors are packages (tests in their own group), and a segment
 // that cannot hold its modules at the minimum spacing becomes one counted aggregate mark.
 // Deterministic to the last digit: input is re-sorted, angles are whole turn units, radii and
 // coordinates are integers, and trigonometry comes from ./trig (no Math.sin or Math.cos).
@@ -113,7 +113,11 @@ export interface RingBand {
 }
 export interface Sector {
   readonly key: string;
+  /** The package path ("prscope/analysis") or a test sector's directories. */
   readonly name: string;
+  /** The words on the plot: a source sector's last package ("analysis", as E01), or its whole
+   *  name when another source sector would print the same. */
+  readonly label: string;
   readonly group: 'source' | 'test';
   readonly start: number;
   readonly end: number;
@@ -470,13 +474,20 @@ export function layoutPlot(input: PlotInput, options: LayoutOptions): Layout {
   const spans = sectorSpans(
     keys.map((k) => items.filter((i) => i.sector === k && i.ring > 0).length),
   );
+  const nameOf = (key: string) => key.slice(key.indexOf(':') + 1);
+  const lastOf = (name: string) => name.slice(name.lastIndexOf('/') + 1);
+  const lasts = keys.filter((k) => k.startsWith('source:')).map((k) => lastOf(nameOf(k)));
   const sectors: Sector[] = keys.map((key, k) => {
     const { start, end } = spans[k] as { start: number; end: number };
     const members = items.filter((i) => i.sector === key);
     const group = key.startsWith('test:') ? 'test' : 'source';
+    const name = nameOf(key);
+    const last = lastOf(name);
+    const shared = lasts.filter((l) => l === last).length > 1;
     return {
       key,
-      name: key.slice(key.indexOf(':') + 1),
+      name,
+      label: group === 'source' && !shared ? last : name,
       group,
       start,
       end,

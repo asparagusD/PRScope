@@ -24,7 +24,8 @@ export interface PlotModule {
   readonly role: Role;
   /** The module's package as dotted parts (["app", "api"]); [] at the top level. */
   readonly packagePath: readonly string[];
-  /** The top-level package; "" for top-level modules. C10.2 splits deeper when needed. */
+  /** The module's sector: its package path joined by "/", as deep as `sectorsOf` splits
+   *  ("prscope/analysis"); "" for top-level modules. */
   readonly sector: string;
 }
 
@@ -88,6 +89,29 @@ function packageOf(node: GraphNode | undefined, path: string): readonly string[]
   return path.split('/').slice(0, -1); // not in the graph: its directories stand in
 }
 
+/** Sectors by package, split where one package holds most of the change (G7, E01). Each
+ *  source module starts in its top-level package. While one sector holds more than half of the
+ *  source modules and some of them sit deeper, it splits one level: each subpackage becomes a
+ *  sector and the package's own modules keep its name. A test keeps its top-level package; the
+ *  layout groups tests by directory. */
+function sectorsOf(modules: readonly PlotModule[]): Map<string, string> {
+  const depth = new Map<string, number>();
+  for (const m of modules) depth.set(m.path, Math.min(1, m.packagePath.length));
+  const source = modules.filter((m) => m.role !== 'test');
+  const keyOf = (m: PlotModule) => m.packagePath.slice(0, depth.get(m.path)).join('/');
+  for (;;) {
+    const counts = new Map<string, number>();
+    for (const m of source) counts.set(keyOf(m), (counts.get(keyOf(m)) ?? 0) + 1);
+    const [big] = [...counts].filter(([, n]) => n * 2 > source.length).map(([k]) => k);
+    if (big === undefined) break;
+    const members = source.filter((m) => keyOf(m) === big);
+    const level = big === '' ? 0 : big.split('/').length;
+    if (!members.some((m) => m.packagePath.length > level)) break;
+    for (const m of members) depth.set(m.path, Math.min(level + 1, m.packagePath.length));
+  }
+  return new Map(modules.map((m) => [m.path, keyOf(m)]));
+}
+
 export function buildView(report: Report): View {
   const nodes = new Map(report.graph.nodes.map((node) => [node.path, node]));
   const plot = (path: string, hops: number, basis: Basis | null, role: Role): PlotModule => {
@@ -115,6 +139,10 @@ export function buildView(report: Report): View {
     const role = nodes.get(record.path)?.role ?? 'source';
     byPath.set(record.path, plot(record.path, record.hops, record.basis, role));
   }
+
+  const sectorOf = sectorsOf([...byPath.values()]);
+  for (const [path, module] of byPath)
+    byPath.set(path, { ...module, sector: sectorOf.get(path) ?? module.sector });
 
   const ringMap = new Map<number, PlotModule[]>();
   const sectorMap = new Map<string, { modules: number; changed: number }>();
