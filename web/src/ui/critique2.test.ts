@@ -46,12 +46,16 @@ describe('finding 14: a ghost button at a column edge lines up with the text abo
   test.each([
     ['../explorer/ScorePanel.svelte', 'Explain the score'],
     ['../explorer/FindingsPanel.svelte', 'Show <PathLabel'],
-    ['../explorer/Explorer.svelte', 'Full key'],
   ])('%s hangs its "%s" button', (file, words) => {
     const source = read(file);
     const at = source.indexOf(words);
     expect(source.lastIndexOf('<Button', at)).toBeGreaterThan(-1);
     expect(source.slice(source.lastIndexOf('<Button', at), at)).toMatch(/\bhang\b/);
+  });
+  test('"Full key" ends the Key note as an inline link, as E08a', () => {
+    const source = read('../explorer/Explorer.svelte');
+    const note = source.slice(source.indexOf('<p class="key-note">'));
+    expect(note.slice(0, note.indexOf('</p>'))).toMatch(/class="key-link"[\s\S]*Full key/);
   });
 });
 

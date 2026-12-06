@@ -149,7 +149,14 @@
     }
   }
 
+  /* E08a: the Key's popover pads 14 by 16 and rules its title, as the Key block does. */
   .popover.wide {
     inline-size: min(var(--popover-wide-width), calc(100vw - 2 * var(--space-8)));
+    padding: var(--popover-pad-inline) var(--space-16);
+  }
+
+  .wide .title {
+    padding-block-start: var(--control-gap);
+    border-block-start: var(--border-ink) solid var(--border-strong-color);
   }
 </style>

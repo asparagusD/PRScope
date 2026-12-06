@@ -574,19 +574,22 @@
     <div class="key-trigger">
       <Popover label="Key" icon="key" title="Key" wide bind:open={keyOpen}>
         <Key titled={false} level={3} />
-        <p class="key-note">Rings are hops, compressed so deep rings fit. Counts are linear.</p>
-        <Button
-          variant="ghost"
-          hang
-          onclick={(event) => {
-            // Close the popover itself: it stays in the top layer over the Key page
-            // otherwise (G7, E08b); its toggle event sets keyOpen.
-            (event.currentTarget as HTMLElement).closest<HTMLElement>('[popover]')?.hidePopover?.();
-            mode = 'key';
-          }}
-        >
-          Full key
-        </Button>
+        <!-- E08a: "Full key" ends the note, an inline link to the Key page. -->
+        <p class="key-note">
+          Rings are hops, compressed so deep rings fit. Counts are linear.
+          <button
+            type="button"
+            class="key-link"
+            onclick={(event) => {
+              // Close the popover itself: it stays in the top layer over the Key page
+              // otherwise (G7, E08b); its toggle event sets keyOpen.
+              event.currentTarget.closest<HTMLElement>('[popover]')?.hidePopover?.();
+              mode = 'key';
+            }}
+          >
+            Full key
+          </button>
+        </p>
       </Popover>
     </div>
   </div>
@@ -709,11 +712,25 @@
   }
 
   .key-note {
-    max-inline-size: calc(var(--space-96) * 3.5);
     margin: var(--space-8) 0 0;
     font-size: var(--type-micro-size);
     line-height: var(--type-micro-line);
     color: var(--text-secondary);
+  }
+
+  .key-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .key-link:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
   }
 
   .body {
