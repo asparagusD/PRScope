@@ -193,3 +193,37 @@ describe('a sector label at the phone width (break-ui, C10.7)', () => {
     }
   });
 });
+
+describe('labels keep clear of counts and the frame (CRITIQUE-2 #2)', () => {
+  it.each(['prscope-pr11.json', 'prscope-3541022.json', 'chain.json', 'hostile-paths.json'])(
+    '%s: no module label touches a sector label or comes within 11 px of the sheet edge',
+    (name) => {
+      for (const size of [720, 600, 358]) {
+        const layout = layoutPlot(viewOf(name), { size, includeTests: true });
+        const anchors = anchorsFor(layout);
+        const advance = 6.5; // anchors.ts LETTER_ADVANCE
+        const sectorBoxes = anchors.sectorLabels.map((l) => {
+          const lines = [l.text, ...(l.changed > 0 ? [`${l.changed} changed`] : [])];
+          const width = Math.max(...lines.map((t) => [...t].length * advance));
+          const left =
+            l.anchor === 'start' ? l.x : l.anchor === 'end' ? l.x - width : l.x - width / 2;
+          return { left, right: left + width, top: l.y - 8, bottom: l.y - 8 + 16 * lines.length };
+        });
+        for (const m of layout.marks) {
+          if (!m.label || anchors.shed.has(m.path)) continue;
+          const b = m.label.box;
+          expect(b.left).toBeGreaterThanOrEqual(11);
+          expect(b.right).toBeLessThanOrEqual(size - 11);
+          for (const s of sectorBoxes) {
+            const apart =
+              b.right + 4 <= s.left ||
+              s.right <= b.left - 4 ||
+              b.bottom + 4 <= s.top ||
+              s.bottom <= b.top - 4;
+            expect(apart, `${m.path} against a sector label at ${size}`).toBe(true);
+          }
+        }
+      }
+    },
+  );
+});

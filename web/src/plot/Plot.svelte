@@ -496,7 +496,7 @@
                 cx={mark.x}
                 cy={mark.y}
               />
-              {#if mark.label && !yielded.has(mark.path)}
+              {#if mark.label && !yielded.has(mark.path) && !anchors.shed.has(mark.path)}
                 <text
                   class={['mark-label', { test: mark.kind === 'test', changed: mark.changed }]}
                   x={mark.label.x}

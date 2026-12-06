@@ -136,6 +136,9 @@ const LABEL_GAP = 8;
 const LABEL_HALF_HEIGHT = 8;
 const LABEL_ADVANCE = 7.2; // Plex Mono at 12 px, per code point
 const RING_LABEL_STRIP = 48;
+/** A module label keeps clear of the inner neatline: inset 7 plus 4 (anchors.ts FRAME_INNER
+ *  and FRAME_PAD), so no name touches the frame (CRITIQUE-2 #2). */
+const SHEET_CLEARANCE = 11;
 
 interface Item {
   readonly path: string;
@@ -370,8 +373,9 @@ function placeLabels(
       right: right ? x + width : x,
       bottom: y + LABEL_HALF_HEIGHT,
     };
-    const inside =
-      box.left >= 0 && box.top >= 0 && box.right <= layout.size && box.bottom <= layout.size;
+    const lo = SHEET_CLEARANCE;
+    const hi = layout.size - SHEET_CLEARANCE;
+    const inside = box.left >= lo && box.top >= lo && box.right <= hi && box.bottom <= hi;
     if (!inside || obstacles.some((o) => overlaps(o, box))) continue;
     obstacles.push(box);
     labels.set(m.path, { text, x, y, anchor: right ? 'start' : 'end', box });

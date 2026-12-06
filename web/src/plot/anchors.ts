@@ -46,6 +46,8 @@ export interface PlotAnchors {
   readonly ticks: readonly Line[];
   /** Sector labels that fit; a label that would collide is left to the list. */
   readonly sectorLabels: readonly SectorLabel[];
+  /** Module labels that give way to a sector label (a count outranks a name): hidden. */
+  readonly shed: ReadonlySet<string>;
   /** One radial bar per aggregate, its length linear in the count (E09). */
   readonly bars: readonly (Line & { readonly key: string; readonly mid: Point })[];
   /** Where an aggregate's focus and selection rings are drawn, by aggregate key. */
@@ -84,6 +86,14 @@ interface Box {
 
 const apart = (a: Box, b: Box): boolean =>
   a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+/** Labels keep this much air between them, so two never read as one string. */
+const LABEL_CLEARANCE = 4;
+const grown = (b: Box): Box => ({
+  left: b.left - LABEL_CLEARANCE,
+  top: b.top - LABEL_CLEARANCE,
+  right: b.right + LABEL_CLEARANCE,
+  bottom: b.bottom + LABEL_CLEARANCE,
+});
 const PLACE_INSET = 20;
 const SWATCH_W = 22;
 const SWATCH_H = 10;
@@ -161,8 +171,10 @@ export function anchorsFor(layout: Layout): PlotAnchors {
     right: m.x + MARK_HALF,
     bottom: m.y + MARK_HALF,
   }));
-  const markLabels: Box[] = layout.marks.flatMap((m) => (m.label ? [m.label.box] : []));
-  const placed: Box[] = [placeBox, ...ringBoxes, ...markBoxes, ...markLabels];
+  // Module labels are not obstacles here: a sector label (a count) is placed first and a
+  // module label (a name) that would touch it gives way, below (CRITIQUE-2 #2).
+  const placed: Box[] = [placeBox, ...ringBoxes, ...markBoxes];
+  const sectorBoxes: Box[] = [];
   const bySize = [...layout.sectors].sort(
     (a, b) => b.modules - a.modules || (a.key < b.key ? -1 : 1),
   );
@@ -196,6 +208,7 @@ export function anchorsFor(layout: Layout): PlotAnchors {
     const clear = placed.every((o) => apart(box, o));
     if (!inside || !clear) continue;
     placed.push(box);
+    sectorBoxes.push(box);
     labels.set(sector.key, {
       key: sector.key,
       text,
@@ -206,6 +219,12 @@ export function anchorsFor(layout: Layout): PlotAnchors {
     });
   }
   const sectorLabels = layout.sectors.flatMap((s) => labels.get(s.key) ?? []);
+  const shed = new Set(
+    layout.marks.flatMap((m) => {
+      const box = m.label?.box;
+      return box && sectorBoxes.some((b) => !apart(grown(box), b)) ? [m.path] : [];
+    }),
+  );
 
   const most = layout.aggregates.reduce((m, a) => (a.ring > 0 ? Math.max(m, a.count) : m), 0);
   const bars = layout.aggregates
@@ -243,7 +262,8 @@ export function anchorsFor(layout: Layout): PlotAnchors {
     right: at.x + CAPTION_HALF_WIDTH,
     bottom: at.y + LINE_HEIGHT * 1.5,
   };
-  const taken: Box[] = [...ringBoxes, ...markBoxes, ...markLabels];
+  const kept = layout.marks.flatMap((m) => (m.label && !shed.has(m.path) ? [m.label.box] : []));
+  const taken: Box[] = [...ringBoxes, ...markBoxes, ...kept];
   const caption = captionBox && taken.every((o) => apart(captionBox, o)) ? at : null;
   return {
     bands: layout.rings.map((band) => ({
@@ -255,6 +275,7 @@ export function anchorsFor(layout: Layout): PlotAnchors {
     ringLabels,
     ticks,
     sectorLabels,
+    shed,
     bars,
     aggregateFocus: layout.aggregates.map((a) => {
       const bar = bars.find((b) => b.key === barKey(a));
