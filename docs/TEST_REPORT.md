@@ -13,7 +13,7 @@ Status values: `pass`, `fail`, `not run`, `not verified`. Evidence is a command 
 | G4 | C6.G | **pass** | see "G4 evidence" below; CI run 47199073546 |
 | G5 | C7.G | **pass** | see "G5 evidence" below; CI runs with the C7 pull request |
 | G6 | C8.G | **pass** | see "G6 evidence" below; sandbox runs (private repository) |
-| G7 | C12.G | not run | |
+| G7 | C12.G | **fail** (first run) | see "G7 evidence" below; fixes follow, then a re-run |
 | G8 | C13.G | not run | |
 
 ## G0 evidence (2026-12-03)
@@ -344,6 +344,41 @@ Not verified at G6, from TEST_STRATEGY's G6 list (no fork; see "C8.6 sandbox evi
 The same-repository forged workflows above exercised the protected-path and invalid-artifact paths that the fork cases rely on.
 
 Verdict: **G6: PASS.** Spec MVP complete: all fourteen SPEC §14 criteria are met (table below).
+
+## G7 evidence (2026-12-06, first run)
+
+Brief: C12.G. Branch `chunk/C12-motion-craft`. Fix commits from this run: 28a5009 (size scan), 43ad45a (mark-grammar check), 4fe544b (explorer loading state).
+
+| Check | Result | Evidence |
+|---|---|---|
+| Fidelity: every screen beside its artboard, both themes, 1440 and 390 | **fail** | `python tools/dev.py shots`: OK, 270 shots, smoke on 19 samples over 114 pages. A fresh-context sub-agent then compared every explorer and site artboard in `design/screens/` with its closest shot, and I checked its main finding against the shots myself. It found 17 differences that no document records, and several artboards that no shot shows (both lists below). |
+| Tokens only | pass, after the fix | `web/tests/hardcoded-values.test.ts` had no size rule. It now refuses px, rem and em, except in tokens, media and container queries, and the 1px clip. The review film's stage keeps its design pixels (ADR-0050). It found three sizes on the demo page, which are now site tokens (28a5009). Result: 160 passed. |
+| States | pass, after the fix | `lab/StateSheet.svelte` shows all six states (default, hover, active, focus-visible, disabled, loading) for every interactive primitive in `src/ui`: Button ×4, SegmentedControl, SearchField, Checkbox, Switch, FilterChip, Tabs, TreeRow and TableRow. Rows mark disabled and loading n/a, as C03 says. The explorer has empty forms (no Python change, nothing affected, tests only) and error forms (missing, damaged, newer). It had no loading form: E10g was drawn but never built. It now paints as static markup while the page and its report are parsed (4fe544b, `web/tests/loading-state.test.ts` 3 passed, Playwright with JS off at 1440 Day and Night and at 390). |
+| Mark grammar | pass, after the fix | New `web/tests/mark-grammar.test.ts` (43ad45a), 157 passed. Patterns may appear only in `src/ui/marks/`, `Plot.svelte` and `review.css`. Magenta may appear only in the marks and seven named places, each a changed file's mark, name, wash or count, plus the lab's token sheet. The Key matches the marks exactly: "the Key" in `src/ui/marks/marks.test.ts`. |
+| Motion | pass | review-animations: **Approve** (C12.7). MOTION_PLAN gives every one of the 14 rows an interruption path and a reduced-motion path. The shots motion contract passes in both modes (`{"reduce":"pass","no-preference":"pass"}`); its longest frame after the start is 0 ms (sounding at 2,000 modules, course lines, score). Playwright interruption runs: PROGRESS C12.7. Frame budget, from BENCHMARKS "Animation frame times": median frame 13.3 ms and p95 13.5 ms in every scenario. After C12.7c no frame over 50 ms is caused by animation, and forced layout inside long frames is 0 ms. |
+| Honesty | pass | `web/tests/honest-words.test.ts` passes over `web/src` and `web/site/src`. The site's docs are `web/site/src/pages/docs/`; there is no `docs/site/`. `check-site` (site-facts.mjs) traces every number in the home page's prose, the captions, the counts by hop and the legs to `web/samples/prscope-3541022.json`, and each demo page to its sample and golden comment: OK, 18 pages. |
+| Offline | pass | chrome-devtools, built site under `astro preview`, home page scrolled end to end: 19 requests, all to its own origin, none outside (`performance` resource entries: 18, none off origin). Shots watch all 114 pages for requests outside the harness: 0. chrome-devtools, built explorer (`prscope render` of `large-synthetic-2000.json`, opened as a file): the file and four `data:` fonts, no other request, no `securitypolicyviolation` event, after a selection. Its one console issue is the search field's missing id (C13 a11y follow-up). `python tools/dev.py explorer-browser`: OK. |
+| Budgets | pass | check-explorer: file 375,116 B; shell 375,055 of 400,000 B; JS 211,105 of 222,000 B; CSS 69,515 of 72,500 B; fonts 91,484 of 100,000 B (ADR-0045). check-site: home JavaScript 59,332 of 60,000 B gzip; demo pages 78,105 of 80,000 B; other pages up to 1,573 of 20,000 B. The home first screen was last measured in C11.4 (BENCHMARKS: LCP 1,359 ms, slow 4G at 4x). |
+| CRITIQUE-2 | pass | All 11 high findings are fixed. Of the 23 medium, 16 are fixed and 7 stand with a reason (#27–#33). None is open. |
+
+Unrecorded differences from the handoff, in order of importance (all from the comparison against `design/shots/`; I confirmed the first one myself):
+1. On the home page, the 12 changed files draw as one magenta dot with "12 changed", on the same 3541022 data where S01 draws twelve marks around the numeral. Step 1's text speaks of files at the centre.
+2. Rings 2–4 show aggregate bars on the 150-module plot and the 390 plot, where E11 draws every node. They read as the sweep arms that CRITIQUE-2 #8 removed.
+3. At 390 (`lab-plot-night-390`) the changed dot has no caption, which #7 had fixed.
+4. On the 150-module course line, the label "mod1.py:1" lies on the change caption and its own leg crosses it.
+5. The Key block is missing from the explorer's right column at 1440 and from the demo page.
+6. The review film's frame is blank in every home shot.
+7. The phone layout has no header menu, no hop badges or chevrons on rows, and paths heavily truncated.
+8. Ring focus has no ring panel, and its label is underlined instead of boxed.
+9. With tests shown, there is no side panel, and the tests are one sector instead of one per subpackage.
+10. The caption has no "n not reached" count.
+11. The score is a centred dialog, not E06's sheet, and no document records the change.
+12. `frames/explorer-chain-selected` shows no selection.
+13. Polish: the Key and Filters buttons have no icons; the Key popover is one column, not two; the hero buttons read "Open the demo / Read the docs"; the loading block sits higher and narrower than E10g; the score table has new "Inputs:" rows.
+
+Coverage gaps (no shot to compare): the List view (`lab-list-*` is byte-identical to `lab-explorer-*`); the score dialog; the Key page; an opened sector; E10a–d as explorer pages; E10g in `design/shots/`; E11 at 1024 and in Night; full-explorer selection and ring focus at 1440 and 1024; the 1024 drawer. The system, craft and motion boards are covered by the C9.2 parity test only.
+
+Verdict: **G7: FAIL.** Every automated check passes; fidelity fails on the differences and coverage gaps above.
 
 ## SPEC §11 test cases
 

@@ -308,7 +308,7 @@ Live: the push of 4c172bb ran pages.yml (run 47550200898, build and deploy both 
 
 ## C12 motion and craft
 Time: planned 10 / actual —
-Gate: G7
+Gate: G7: **G7: FAIL** (2026-12-06, first run: fidelity to the handoff; docs/TEST_REPORT.md "G7 evidence"). Fixes and a re-run follow.
 - [x] C12.1 motion plan. `docs/design/MOTION_PLAN.md`: 14 rows that move, each with trigger, job, frequency, tool, tokens, interruption, reduced motion, how it is verified and the subchunk that builds it; a "will not animate" list. ADR-0048 (second opinion: agree with changes, most adopted):
   - **Sounding:** it comes back. Each ring's marks, rule, label and count fade in together, in hop order. 480 ms for every report, played once, skipped by any input. This supersedes ADR-0036's first paint.
   - **Keyboard:** only a pointer action animates. Pointer means a `pointerdown` before the `click`. This amends storyboards 2 and 4.
@@ -393,7 +393,10 @@ Gate: G7
   - **Stands (reasons in the doc):** docs phone navigation, a plot in "Reading the report", the score on the home page, the phone home order (the handoff's), raw codes in limitation lines (renderer copy, C13.5), the film's browser mock, dashed against dotted at 8 px (handoff values).
   - **Deviation, recorded:** a first full verify, run while three review agents drove two browsers, was a quarter through pytest after 17 minutes and was stopped (this subchunk changes no Python). Each fix ran `npm --prefix web run verify` (lint, svelte-check, astro check, vitest, build, check-site, check-explorer), static-only, graph-check, the detector on its files and scoped shots; the full verify (7 min 11 s alone, 9 steps OK) and the full shots ran at the end; the full shots caught one failure, fixed in C12.8ab. C12.8n's header is `fix(plot)` where the brief asked for `style(design)` (pushed; it stays). Two token changes re-filmed the review demo. a583068's message counts 26 medium findings; the doc has 23 (11 high, 23 medium, 14 low).
   - **Follow-ups:** C13 docs (phone navigation, "Reading the report" picture, copy buttons, breadcrumbs, permalinks, 404); C13 a11y (touch targets at 1024, aria-colcount when columns hide, theme-color); C13.5 comment copy ("Changed modules no test imports", limitation codes); a Claude Design pass before v0.1.0 (home score, film frame, 8 px dash and dot legibility, Night ring tints); demo set without conditional or heuristic links (add the conditional-imports fixture); unlabelled nodes with room (try the other side); centre stop tooltip anchoring; "pkgNN 20" counts on very large sheets; narrower ring labels at north on very divided sheets (pkg0's ring-1 node on the 2,000 sample stays under "1 hop 16").
-- [ ] C12.G gate G7
+- [ ] C12.G gate G7. **G7: FAIL** (first run, 2026-12-06): fidelity to the handoff. Three fix commits came from this run: 28a5009 (the token scan now covers sizes; the demo page's three sizes are tokens), 43ad45a (automated mark-grammar check), 4fe544b (the explorer's E10g loading state).
+  - **Pass:** tokens only, states, mark grammar, motion (Approve; reduced-motion and interruption paths on every row; median frame 13.3 ms), honesty, offline (chrome-devtools: the site loads only its own origin; the explorer only the file and data: fonts, no CSP report), budgets (explorer JS 211,105/222,000 B; home JS 59,332/60,000 B), CRITIQUE-2 (no open high or medium finding).
+  - **Fail:** 17 unrecorded differences from the handoff and 10 coverage gaps (TEST_REPORT "G7 evidence"). The worst: the home page draws the 12 changed files as one aggregate dot where S01 draws 12 marks; aggregate bars on the 150-module and 390 plots read as sweep arms; a captionless changed dot at 390; a leg label over the change caption on the 150 path; no Key block in the right column; the review film is blank in the home shots.
+  - **Next:** one fix commit per difference, or a recorded reason it stands; shots for every gap; then G7 is run again.
 
 ## C13 release
 Time: planned 8 / actual —
