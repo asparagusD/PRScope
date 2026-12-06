@@ -14963,6 +14963,11 @@
       "kind": "js"
     },
     {
+      "from": "web/src/ui/Dialog.svelte",
+      "to": "web/src/motion/intent.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/ui/EmptyState.svelte",
       "to": "web/src/ui/text.ts",
       "kind": "js"
@@ -14980,6 +14985,11 @@
     {
       "from": "web/src/ui/FilterChip.svelte",
       "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Popover.svelte",
+      "to": "web/src/motion/intent.ts",
       "kind": "js"
     },
     {

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
+  import { byPointer, watchIntent } from '$web/motion/intent';
 
   interface Props {
     open?: boolean;
@@ -19,8 +20,26 @@
 
   /** Native modal: focus moves in and returns, Escape closes, the page behind is inert. */
   const modal: Attachment<HTMLDialogElement> = (node) => {
-    if (open && !node.open) node.showModal?.();
-    if (!open && node.open) node.close();
+    if (open && !node.open) {
+      node.toggleAttribute('data-instant', !byPointer(document.body));
+      node.showModal?.();
+    }
+    if (!open && node.open) {
+      node.toggleAttribute('data-instant', !byPointer(document.body));
+      node.close();
+    }
+  };
+
+  /** Only a pointer animates (ADR-0048): opened or closed by a key, or closed by Escape (the
+   *  native cancel), the dialog changes at once (C12.7). */
+  const intent: Attachment<HTMLDialogElement> = (node) => {
+    const unwatch = watchIntent();
+    const cancel = () => node.setAttribute('data-instant', '');
+    node.addEventListener('cancel', cancel);
+    return () => {
+      unwatch();
+      node.removeEventListener('cancel', cancel);
+    };
   };
 
   function closed() {
@@ -36,6 +55,7 @@
   aria-labelledby="{id}-title"
   aria-describedby={description ? `${id}-description` : undefined}
   onclose={closed}
+  {@attach intent}
   {@attach modal}
 >
   <h2 class="title" id="{id}-title">{title}</h2>
@@ -92,6 +112,15 @@
     .dialog[open]::backdrop {
       opacity: 0;
     }
+  }
+
+  /* Opened or closed by a key: the end state at once (the reduced-motion fade still applies). */
+  /* data-instant is set by the script, so Svelte cannot see it in the markup. */
+  .dialog:global([data-instant]),
+  .dialog:global([data-instant][open]),
+  .dialog:global([data-instant])::backdrop,
+  .dialog:global([data-instant][open])::backdrop {
+    transition-duration: var(--duration-none);
   }
 
   .title {

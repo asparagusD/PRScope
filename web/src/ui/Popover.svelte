@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
+  import { byPointer, watchIntent } from '$web/motion/intent';
   import Button from './Button.svelte';
   import type { IconName } from './Icon.svelte';
   import { edgeGap, place } from './position';
@@ -46,8 +47,17 @@
       node.style.left = `${spot.left}px`;
       node.dataset['side'] = spot.side;
     };
+    // Only a pointer animates (ADR-0048): the trigger by Enter or Space, and Escape, open and
+    // close it at once; a pointer on the trigger or outside it lets it grow and fade (C12.7).
+    const onbeforetoggle = () => node.toggleAttribute('data-instant', !byPointer(document.body));
+    const unwatch = watchIntent();
+    node.addEventListener('beforetoggle', onbeforetoggle);
     node.addEventListener('toggle', ontoggle);
-    return () => node.removeEventListener('toggle', ontoggle);
+    return () => {
+      unwatch();
+      node.removeEventListener('beforetoggle', onbeforetoggle);
+      node.removeEventListener('toggle', ontoggle);
+    };
   };
 </script>
 
@@ -110,6 +120,12 @@
       opacity: 0;
       transform: scale(var(--press-scale));
     }
+  }
+
+  /* Opened or closed by a key: the end state at once (the reduced-motion fade still applies). */
+  .popover:global([data-instant]),
+  .popover:global([data-instant]):popover-open {
+    transition-duration: var(--duration-none);
   }
 
   /* data-side is set by the placement script, so Svelte cannot see it in the markup. */

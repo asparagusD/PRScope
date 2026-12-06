@@ -63,6 +63,41 @@ describe('Popover', () => {
   });
 });
 
+describe('Popover and Dialog motion (C12.7)', () => {
+  const toggle = (node: Element, newState: 'open' | 'closed') =>
+    node.dispatchEvent(Object.assign(new Event('beforetoggle'), { newState }));
+
+  test('a popover grows for a pointer, and opens and closes at once for a key or Escape', () => {
+    render(Popover, { label: 'Key', title: 'Key', children: html('<p>Marks</p>') });
+    const trigger = screen.getByRole('button', { name: 'Key' });
+    const surface = document.querySelector('[popover]') as HTMLElement;
+    trigger.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    toggle(surface, 'open');
+    expect(surface).not.toHaveAttribute('data-instant');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    toggle(surface, 'closed');
+    expect(surface).toHaveAttribute('data-instant');
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    toggle(surface, 'open');
+    expect(surface).toHaveAttribute('data-instant');
+  });
+
+  test('a dialog grows for a pointer, at once for a key, and Escape closes it at once', async () => {
+    const actions = html('<button>Close</button>');
+    const { container, rerender } = render(Dialog, { open: false, title: 'Score', actions });
+    const dialog = container.querySelector('dialog') as HTMLDialogElement;
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    await rerender({ open: true, title: 'Score', actions });
+    expect(dialog).not.toHaveAttribute('data-instant');
+    dialog.dispatchEvent(new Event('cancel'));
+    expect(dialog).toHaveAttribute('data-instant');
+    await rerender({ open: false, title: 'Score', actions });
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await rerender({ open: true, title: 'Score', actions });
+    expect(dialog).toHaveAttribute('data-instant');
+  });
+});
+
 describe('Dialog', () => {
   test('named and described; closed until opened; a close event reports back', async () => {
     const onclose = vi.fn();
