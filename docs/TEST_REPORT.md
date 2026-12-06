@@ -13,7 +13,7 @@ Status values: `pass`, `fail`, `not run`, `not verified`. Evidence is a command 
 | G4 | C6.G | **pass** | see "G4 evidence" below; CI run 47199073546 |
 | G5 | C7.G | **pass** | see "G5 evidence" below; CI runs with the C7 pull request |
 | G6 | C8.G | **pass** | see "G6 evidence" below; sandbox runs (private repository) |
-| G7 | C12.G | **fail** (first run, re-run, rounds 3 to 6) | see "G7 evidence", "G7 re-run" and rounds 3 to 6 below |
+| G7 | C12.G | **fail** (first run, re-run, rounds 3 to 7) | see "G7 evidence", "G7 re-run" and rounds 3 to 7 below |
 | G8 | C13.G | not run | |
 
 ## G0 evidence (2026-12-03)
@@ -545,6 +545,25 @@ Newly checked: the drawer below 1024 (no artboard; it covers the title bar and t
 Not checked: E02 and E03 Night at 1440 and 1024; E09 and E11 again; E10b; S02 and S03 at 390 Night; the system, craft and motion boards; the drawer's motion against MOTION_PLAN row 6.
 
 Verdict: **G7: FAIL** (round 6). Items 1-3 are fidelity failures (text off the screen, a dropped column, labels printed over each other); item 4 breaks the ring-naming rule at 1024.
+
+## G7 re-run, round 7 (2026-12-07)
+
+After round 6's fixes (e61662c). `python tools/dev.py shots`: OK, 270 shots, smoke on 19 samples over 114 pages, contract `{"reduce":"pass","no-preference":"pass"}`. A fresh-context sub-agent measured the live site and pages rendered from HEAD (3541022, fifty-findings, hostile-paths, pair, and newer-format and damaged copies) in Playwright.
+
+Round 6's claims, checked: none false (the 390 home's labels inside the frame, no sideways scroll, 40 px numerals; E02's four path names with no sector label under them, the labels back when the selection ends; the List's four columns at 1024; the state pages' bar centred; the earlier claims). Round 3's open item "model/report_schema.py has no name at 1024" is now settled: all four path names show at 1024.
+
+Unrecorded differences, worst first:
+1. E10b with an aggregated change (fifty-findings, 1440): the empty first ring is drawn ("1 hop 0") but "No other module imports the changed files." is not: anchors.ts places the sentence only when the layout has marks, and a change of many files is one counted dot. With the change drawn as marks (hostile-paths) the sentence shows. Ring 1 also ends near r 295 in a 716 px sheet where E10b's ends near r 210, and the findings strip pushes the plot to y 216.
+2. E01, E02, E03 at 1024: the counts caption wraps to two lines above the plot, so the frame starts at y 178 (E01/E02 1024: no caption, the frame at about y 117) and the plot's bottom, y 754, is past E02 1024's 700 px artboard.
+3. S03 demo at 390 (Day and Night): the List's tab row overflows its scroller (427 against 366 px), showing a sliver of a fifth tab; a second Findings/Tests tab row follows the plot. E10f/S03 390 show four tabs that fit.
+4. E10b sector labels: a sector with no dependents is labelled "top level 0 / 4 changed"; E10b draws no sector label.
+5. Minor: S02 at 390 puts "On this page" after the lede (S02: before the breadcrumb), its breadcrumb says "Understanding a report" (S02: "Reading a report"), the command block has a "shell / Copy" bar, the docs menu button a chevron (S02: three lines); E02 1024's toolbar says "All 4 bases shown" (E02: "4 bases on") and the inspector adds "Each leg is one import."
+
+Newly checked: E02 and E03 Night at 1440 and 1024 (only recorded differences); E10b on fifty-findings and hostile-paths; S02 and S03 at 390 Night (no sideways scroll); focus rings at 1440 (plot: a 2 px ink ring at r 11, as C01's focused node; List: rows outlined 2 px ink inset 2 px, headers 2 px offset 2 px).
+
+Not checked: E04, E09, E11 again; E10b in Night or at 390; the system, craft and motion boards; the drawer's motion.
+
+Verdict: **G7: FAIL** (round 7). Item 1 drops a sentence that says what the plot means; item 2 pushes the 1024 plot past the window.
 
 ## SPEC §11 test cases
 
