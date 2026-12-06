@@ -59,6 +59,9 @@ const CENTRE = [
   '.course-lines',
   '.course-labels',
   ".marks .mark:not([data-ring='0'])",
+  // S01's step 1 is the disc alone: no ring rules beyond it, no "Not analysed" place (G7).
+  ".rule:not([data-sound='0'])",
+  '.place',
 ];
 
 const opacity = (el: Element) => (el as HTMLElement).style.opacity;
@@ -107,7 +110,8 @@ describe('progress', () => {
 describe('the stage', () => {
   it('starts on exactly what the static step 1 shows', () => {
     const source = readFileSync('site/src/components/PlotFigure.astro', 'utf8');
-    for (const selector of CENTRE.slice(0, 5)) expect(source).toContain(selector);
+    for (const selector of [...CENTRE.slice(0, 5), ...CENTRE.slice(-2)])
+      expect(source).toContain(selector);
     const rings = figure(home.plots.rings);
     const course = figure(home.plots.course);
     buildNarrative(rings, course);

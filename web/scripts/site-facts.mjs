@@ -33,7 +33,16 @@ const COMMENT_TAGS = new Set(
   ),
 );
 /** Plot.svelte classes PlotFigure.astro's `show="centre"` relies on. */
-const CENTRE_CLASSES = ['band', 'tick', 'sectors', 'aggregates', 'ring-labels', 'marks'];
+const CENTRE_CLASSES = [
+  'band',
+  'tick',
+  'sectors',
+  'aggregates',
+  'ring-labels',
+  'marks',
+  'rule',
+  'place',
+];
 
 /** @param {string} dir @returns {string[]} */
 function files(dir) {
