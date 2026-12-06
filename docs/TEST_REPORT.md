@@ -13,7 +13,7 @@ Status values: `pass`, `fail`, `not run`, `not verified`. Evidence is a command 
 | G4 | C6.G | **pass** | see "G4 evidence" below; CI run 47199073546 |
 | G5 | C7.G | **pass** | see "G5 evidence" below; CI runs with the C7 pull request |
 | G6 | C8.G | **pass** | see "G6 evidence" below; sandbox runs (private repository) |
-| G7 | C12.G | **fail** (first run and re-run) | see "G7 evidence" and "G7 re-run" below |
+| G7 | C12.G | **fail** (first run, re-run and round 3) | see "G7 evidence", "G7 re-run" and "G7 re-run, round 3" below |
 | G8 | C13.G | not run | |
 
 ## G0 evidence (2026-12-03)
@@ -444,6 +444,29 @@ Still unrecorded differences, worst first. The first run never compared most of 
 Not checked: E10d newer version as a page (lab only), the not-found pages, Night at 390 in the explorer, Night for List and the score dialog.
 
 Verdict: **G7: FAIL.** Every automated check passes again, and the first run's differences are fixed or stand with reasons. The re-run's wider comparison found the twelve groups above, unrecorded.
+
+## G7 re-run, round 3 (2026-12-06)
+
+After round 2 (item 12 closed by 7433f7f, ecea84e, 7f1ef5a). `python tools/dev.py shots`: OK, 270 shots, smoke on 19 samples over 114 pages, contract `{"reduce":"pass","no-preference":"pass"}`. A fresh-context sub-agent compared every artboard with the shots, the built site and an explorer page rendered from HEAD's template (chrome-devtools, measured). I checked items 1 and 5 myself in the built site at 1440.
+
+Unrecorded differences, worst first:
+1. E02, S01 hero: a selection does not name the selected module itself. On the home hero the plot names `model/report.py` and `model/report_schema.py`, not the selected 3-hop module (confirmed). E02 names `reporting/graph.py` and the chain; at 1024 E02 also names `model/policy.py`. The selected mark sits on the "reporting 11" sector label at 1440. Round 2 item 4 dropped the selected module's own label.
+2. E01 Related tests: E01 draws three relation rows with counts, then "1 changed module has no importing test". The explorer lists every test with a chip and "Show all 54", so the left column runs to about 2,300 px on prscope-c8 where E01's ends near 715 px.
+3. E01 sector labels count changed modules too ("github 5 / 4 changed"), with the numeral at 400. E01 counts dependents only ("github 1 / 4 changed"), with the numeral at 600 in ink.
+4. E01 calm view names 21 modules, 4 of them changed names around the disc. E01 names 9 and none at the centre.
+5. S01 step 1 draws a `publish/test_run.py` label beside the disc (confirmed at 1440 Day). Round 2 item 10 claimed the disc alone.
+6. E10f phone: one aggregate bar ("prscope, 1 hop: 2 modules") on ring 1 where E10f draws all 29 marks (ADR-0053). The plot also names three modules where E10f names none.
+7. S01 hero layout: the title block (662 x 766) stands 166 px taller than the 600 px chart, because of the workflow excerpt and 44 px buttons. S01 has a block at most 600 px wide, centred on the chart, with 32 px buttons.
+8. E08a: the Key popover's right edge (1432) overhangs the Key button (1416) by 16 px. E08a aligns both at 1420.
+9. E01 "Explain the score" is a 500-weight button with no underline. E01 draws a 13 px underlined link.
+10. E08b Key page keeps the explorer's header and toolbar, uses a smaller title and a compact back button, and says "Heuristic (not an import)" where E08b says "Heuristic link".
+11. S02 docs column is 510 px where S02 is 720 px. The factor table wraps every name, which goes beyond CRITIQUE-2 (j), about running text.
+12. Smaller: the inspector and ring panel middle-elide full paths where E02/E03 show short names; the List tab reads "Changed files 16" against the caption's "12 changed" (E05: "Changed 12"); the selected row is grey, not E05's blue tint; install excerpts number lines from 10.
+13. Documented in PROGRESS (C11.3) or CRITIQUE-2 but not in the stands table: S03's samples replaced, the demo's comment section (its factor table is clipped at 390), stacked sample buttons at 390 instead of a select, the home's two added sections.
+
+Not checked: E09, E10a-e as pages, E11 at 1024, E04, E06 and List in Night, explorer at 390 Night, S02 at 390, S01 at 390 Night, not-found, the 1024 drawer, the system boards (C9.2 parity only).
+
+Verdict: **G7: FAIL** (round 3). Items 1, 5 and 6 undo round-2 claims (items 4, 10 and 8).
 
 ## SPEC §11 test cases
 
