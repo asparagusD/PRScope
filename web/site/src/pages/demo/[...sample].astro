@@ -188,9 +188,12 @@ const { Content } = await render(comment);
   }
 
   .explorer-host {
-    /* The explorer is drawn at its own measures; the sheet's rules frame it. */
+    /* The explorer is drawn at its own measures and runs out to the sheet's ruled margins,
+       16 px inside them, as S03 runs it to the window at its own gutter; the page's text
+       keeps the sheet's measure. */
     min-block-size: var(--demo-explorer-min);
-    padding-block: var(--space-16) var(--space-48);
+    margin-inline: calc(var(--site-sheet-pad) * -1);
+    padding: var(--space-16) var(--space-16) var(--space-48);
     border-block-start: var(--border-hairline) solid var(--rule);
   }
 
