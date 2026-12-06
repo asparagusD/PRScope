@@ -432,7 +432,7 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
     emptyNote:
       layout.rings.length === 1 &&
       layout.rings[0]?.count === 0 &&
-      (layout.marks[0] ?? layout.aggregates[0])
+      layout.marks.length + layout.aggregates.length
         ? { x: centre, y: centre + Math.round((layout.r0 + layout.rings[0].outer) / 2) }
         : null,
   };

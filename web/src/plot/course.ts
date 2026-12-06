@@ -4,8 +4,6 @@
 // without an edge in the report, or across a cut in a long path draws no line.
 import { around, overlaps, SHEET_CLEARANCE, textBox, type Box, type Leg } from './layout';
 
-export { textBox };
-
 export interface CourseLeg {
   readonly key: string;
   /** The leg's importer: the file at its far end from the change. */

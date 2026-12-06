@@ -378,6 +378,7 @@
     data-emphasis={emphasis ?? undefined}
     data-course-motion={courseMotion || undefined}
     data-ring-motion={ringMotion || undefined}
+    data-focus={focus && ''}
   >
     <title id="{id}-title">Plot of the change: rings are hops from the changed files</title>
     <desc id="{id}-desc">{summary}</desc>
@@ -420,7 +421,7 @@
     <g class="sectors" data-sound={lastRing}>
       {#each anchors.sectorLabels as label (label.key)}
         <text
-          class={['sector-label', { open: label.open, faded: focus && !label.open }]}
+          class={['sector-label', { open: label.open }]}
           x={label.x}
           y={label.y}
           text-anchor={label.anchor}
@@ -857,7 +858,7 @@
   /* While a selection or a pinned ring is named, the sector labels (counts) give way to its
      names, which may land on them (G7: "reporting 10" under reporting/graph.py); an opened
      sector keeps its name (E09). */
-  .sector-label.faded {
+  .plot[data-focus] .sector-label:not(.open) {
     opacity: 0;
   }
 
@@ -916,8 +917,11 @@
   }
 
   .place-label,
+  /* E10b: the sentence at body size, medium, in ink. */
   .empty-note {
-    fill: var(--text-secondary);
+    font-size: var(--type-body-size);
+    font-weight: var(--weight-medium);
+    fill: var(--text);
   }
 
   .swatch {

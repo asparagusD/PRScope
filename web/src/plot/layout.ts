@@ -309,10 +309,13 @@ function placeSegment(
   const full = span >= TURN;
   // Each row is measured at its own radius by the chord, not the arc. Marks on different rows
   // are at least d apart radially, so only same-row neighbours across a sector boundary meet,
-  // and each keeps half a step from the boundary. A short segment uses one of the band's rows,
-  // never a radius of its own, so this holds between sectors too.
-  const single = rows.length > 1 && !full ? [rows[Math.floor(rows.length / 2)] as number] : rows;
-  for (const use of full ? [rows] : [single, rows]) {
+  // and each keeps half a step from the boundary. A segment uses the band's own rows, never a
+  // radius of its own, so this holds between sectors too: the fewest that hold it, a run of
+  // neighbouring rows round the band's middle, so a sector reads as arcs, not as radial
+  // columns of one mark per row (E04's three rows; CRITIQUE-2 #8's sweep arms, G7).
+  for (const use of full
+    ? [rows]
+    : rows.map((_, k) => rows.slice((rows.length - k) >> 1).slice(0, k + 1))) {
     const spans = use.map((r) => (full ? { start, end } : limit(r)));
     const caps = use.map((r, j) => {
       const own = spans[j] as { start: number; end: number };
@@ -465,7 +468,7 @@ export function placeLabels(
         const half = Math.ceil([...text].length * LABEL_ADVANCE) / 2;
         const cx = Math.min(Math.max(m.x, lo + half), hi - half);
         // Calm, the change keeps its one spot: under it goes its caption (CRITIQUE-2 #7).
-        if (focus || (pass && m.ring > 0))
+        if (focus || pass * m.ring)
           spots.push(
             // The inner side, toward the centre: E01's reporting/graph.py.
             [m.x + (right ? -LABEL_GAP : LABEL_GAP), m.y, right ? 'end' : 'start'],

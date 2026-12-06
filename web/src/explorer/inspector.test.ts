@@ -6,8 +6,8 @@ import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { anchorsFor } from '$web/plot/anchors';
-import { courseOf, crosses, textBox } from '$web/plot/course';
-import { layoutPlot } from '$web/plot/layout';
+import { courseOf, crosses } from '$web/plot/course';
+import { layoutPlot, textBox } from '$web/plot/layout';
 import Plot from '$web/plot/Plot.svelte';
 import { parseReport } from './data/read';
 import type { Report } from './data/report.gen';
@@ -54,9 +54,9 @@ describe('labels follow their marks (E02, E03)', () => {
     const { container, rerender } = render(Plot, selfProps(course));
     const labels = container.querySelectorAll('text.sector-label');
     expect(labels.length).toBeGreaterThan(0);
-    expect(container.querySelectorAll('text.sector-label.faded')).toHaveLength(labels.length);
+    expect(container.querySelector('svg.plot')?.hasAttribute('data-focus')).toBe(true);
     await rerender(selfProps([]));
-    expect(container.querySelectorAll('text.sector-label.faded')).toHaveLength(0);
+    expect(container.querySelector('svg.plot')?.hasAttribute('data-focus')).toBe(false);
   });
 
   it('names only the pinned ring and the search matches (E03)', async () => {
