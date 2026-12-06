@@ -149,12 +149,45 @@ describe('a buried ring label (ADR-0057 F)', () => {
         }
       }
     }
-    // E09 at 720: rings 3 to 6 lie on bars; 1, 2, 7 and 8 are clear.
+    // E09 at 720: rings 3 to 6 lie on bars, and ring 2 on two single-module sectors' nodes
+    // (pkg98, pkg99; G7 round 9); 1, 7 and 8 are clear.
     const buried = anchorsFor(big())
       .ringLabels.filter((l) => l.buried)
       .map((l) => l.ring);
-    expect(buried).toEqual([3, 4, 5, 6]);
+    expect(buried).toEqual([2, 3, 4, 5, 6]);
   });
+
+  it.each([716, 720, 600, 358])(
+    'at %i no drawn node, a mark or a one-module group, lies under a whole label past ring 1',
+    (size) => {
+      for (const name of [
+        'large-synthetic-2000.json',
+        'large-synthetic-2600.json',
+        'large-synthetic-150.json',
+      ]) {
+        const result = parseReport(readFileSync(join(SAMPLES, name), 'utf8'));
+        if (!result.ok) throw new Error(name);
+        const layout = layoutPlot(buildView(result.report), { size, includeTests: true });
+        const anchors = anchorsFor(layout);
+        const bars = new Set(anchors.bars.map((b) => b.key));
+        const nodes = [
+          ...layout.marks,
+          ...anchors.aggregateFocus.filter((f) => !bars.has(f.key) && f.key !== '0:'),
+        ];
+        for (const label of anchors.ringLabels.filter((l) => l.ring > 1 && !l.buried)) {
+          const b = label.box;
+          for (const n of nodes) {
+            const under =
+              n.x + 6 > b.x && n.x - 6 < b.x + b.width && n.y + 6 > b.y && n.y - 6 < b.y + b.height;
+            expect(
+              under,
+              `${name} at ${size}: a node at ${n.x},${n.y} under ring ${label.ring}`,
+            ).toBe(false);
+          }
+        }
+      }
+    },
+  );
 
   it('shows its numeral, keeps its whole name for assistive technology, and its hit box is the numeral', () => {
     const layout = big();

@@ -346,26 +346,19 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
     });
 
   // A bar buries a label where its stroke, not its bounding box, meets the label's box.
+  // 128 samples: under 2.5 px apart on the longest bar (a 1024 sheet's whole span), within
+  // the stroke's 3 px.
   const crosses = (b: Box, l: Line) => {
-    const n = Math.ceil(Math.hypot(l.x2 - l.x1, l.y2 - l.y1));
-    for (let i = 0; i <= n; i += 1)
+    for (let i = 0; i <= 128; i += 1)
       if (
         overlaps(
-          around(l.x1 + ((l.x2 - l.x1) * i) / n, l.y1 + ((l.y2 - l.y1) * i) / n, BAR_HALF),
+          around(l.x1 + ((l.x2 - l.x1) * i) / 128, l.y1 + ((l.y2 - l.y1) * i) / 128, BAR_HALF),
           b,
         )
       )
         return true;
     return false;
   };
-  const ringStops = ringLabels.map((label, k) => {
-    const b = ringBoxes[k] as Box;
-    const buried =
-      label.ring > 1 &&
-      (markBoxes.some((m) => overlaps(m, b)) || bars.some((bar) => crosses(b, bar)));
-    return { ...label, buried };
-  });
-
   const changedMarks = layout.marks.filter((m) => m.ring === 0).length;
   // One changed file whose name is not drawn (a large report labels no marks) still says
   // "1 changed" under its mark: magenta is never alone (CRITIQUE-2 #7).
@@ -439,6 +432,16 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
     const bar = bars.find((b) => b.key === barKey(a));
     if (bar) return { key: barKey(a), ...bar.mid };
     return { key: barKey(a), ...(a.ring > 0 ? singleAt(a) : { x: a.x, y: a.y }) };
+  });
+  // A label is buried by a bar's stroke or a drawn node: a mark, or a one-module group drawn
+  // as its node (G7 round 9).
+  const ringStops = ringLabels.map((label, k) => {
+    const b = ringBoxes[k] as Box;
+    const buried =
+      label.ring > 1 &&
+      ([...layout.marks, ...aggregateFocus].some((p) => overlaps(around(p.x, p.y, MARK_HALF), b)) ||
+        bars.some((bar) => crosses(b, bar)));
+    return { ...label, buried };
   });
   return {
     bands: layout.rings.map((band) => ({

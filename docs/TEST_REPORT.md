@@ -511,7 +511,7 @@ After ADR-0057's B, D and F landed (70a8685). `python tools/dev.py shots`: OK, 2
 
 **False claims found:**
 1. ADR-0057 and PROGRESS said the 2,000 sample "draws E09's edges, 153, 186, ...". It draws the pure √ rule round the 0.105 disc: r0 75 and edges 152, 184, 209, 229, 248, 264, 279, 294 at 716. E09 (scaled to 716): 39.8 and 129.8, 167.1, 195.7, 219.8, 241.1, 260.2, 277.9, 294.4. Rings 1 to 7 end 22, 17, 13, 9, 7, 4 and 1 px further out. Corrected in ADR-0057; round 5's item 1 (geometry and disc) stays open.
-2. Round 8 item 2 ("no mark lies under a ring label") and ADR-0057 F: single-module aggregates are drawn as marks but tested as neither marks nor bars, so "2 hops 113" stays whole with pkg98's node at (323, 194) and pkg99's at (333, 192) under its box. Open (ADR-0057, "Found at G7 round 9").
+2. Round 8 item 2 ("no mark lies under a ring label") and ADR-0057 F: single-module aggregates are drawn as marks but tested as neither marks nor bars, so "2 hops 113" stays whole with pkg98's node at (323, 194) and pkg99's at (333, 192) under its box. Open (ADR-0057, "Found at G7 round 9"). **Fixed (after round 9):** every drawn node buries a label, marks and one-module groups alike; ring 2 now shows "2" and "2 hops 113" on hover (Playwright, 1440); a test checks no node lies under a whole label past ring 1 on the 150, 2,000 and 2,600 samples at 716, 720, 600 and 358.
 
 Unrecorded differences, worst first:
 1. The disc and ring bands (above): disc 40 vs 75 px.

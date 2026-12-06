@@ -65,7 +65,7 @@ Q1 agree with changes, all adopted above: per-ring comparison; measure and bound
 - Checked in Chromium (Playwright, 2,000 sample, 1440): rings 3-6 show numerals; hover on 4 shows "4 hops 761", Escape gives "4"; focus and a pin on 5 show "5 hops 518"; Escape unpins, a second Escape gives "5". svelte-autofixer: no issues.
 
 ## Found at G7 round 9 (2026-12-07)
-- F's burial test misses single-module aggregates: they are drawn as marks (anchors.ts `singleAt`) but are neither `layout.marks` nor bars, so "2 hops 113" stays whole on the 2,000 sample at 716 with pkg98's and pkg99's 2-hop nodes under its box (and pkg99's 3-hop node under ring 3's, which is buried by bars anyway). Open: test their drawn points too (bytes: demo pages have 2 B).
+- F's burial test misses single-module aggregates: they are drawn as marks (anchors.ts `singleAt`) but are neither `layout.marks` nor bars, so "2 hops 113" stays whole on the 2,000 sample at 716 with pkg98's and pkg99's 2-hop nodes under its box (and pkg99's 3-hop node under ring 3's, which is buried by bars anyway). **Fixed (2026-12-07):** burial tests every drawn node, marks and one-module groups alike, and samples each bar's stroke at 129 fixed points (under 2.5 px apart on a 1024 sheet's longest bar); E09 at 720 buries rings 2-6. Demo pages 81,000/81,000 B.
 
 ## Revisit when
 The measurements above are in; or the mark pitch (ADR-0053) or the mark cap changes.
