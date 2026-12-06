@@ -248,7 +248,8 @@ export function passes(row: ListRow, tab: ListTab, filters: Filters): boolean {
   if (query !== '' && !row.path.toLowerCase().includes(query)) return false;
   if (tab === 'changed' || tab === 'findings') return true;
   if (row.basis !== null && filters.hidden.has(row.basis)) return false;
-  return filters.tests || !row.test;
+  // The Tests table lists its test files whatever Show tests says (E05).
+  return tab === 'tests' || filters.tests || !row.test;
 }
 
 export function rowsFor(view: View, tab: ListTab, filters: Filters, sort: Sort): ListRow[] {

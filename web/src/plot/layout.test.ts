@@ -388,6 +388,24 @@ describe('layoutPlot, C10.7 states', () => {
     expect(parsed.marks[0]?.label?.text).toBe('core/changed.py');
   });
 
+  it('with tests off, draws no sector for test files that are only the change (E01)', () => {
+    const changedTest: PlotModuleInput = {
+      ...change,
+      path: 'tests/test_core.py',
+      role: 'test',
+      sector: 'tests',
+    };
+    const input: PlotInput = {
+      rings: [{ modules: [change, changedTest, ...many(3, 'aa', 1)] }],
+      tests: big.tests,
+    };
+    const off = layoutPlot(input, { size: SIZE });
+    expect(off.sectors.map((s) => s.key)).toEqual(['source:aa', 'source:core']);
+    expect(off.marks.filter((m) => m.changed).map((m) => m.path)).toContain('tests/test_core.py');
+    const on = layoutPlot(input, { size: SIZE, includeTests: true });
+    expect(on.sectors.map((s) => s.key)).toContain('test:tests');
+  });
+
   it('draws no ring at all when nothing changed in Python', () => {
     const none = layoutPlot({ rings: [], tests: big.tests }, { size: SIZE });
     expect(none.rings).toEqual([]);

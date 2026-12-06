@@ -11,6 +11,7 @@
     COLUMNS,
     DEFAULT_SORT,
     LIST_TABS,
+    passes,
     rowsFor,
     TAB_LABEL,
     tabCounts,
@@ -93,7 +94,10 @@
     const total = allRows(view)[tab].length;
     const rowsWord = `${total} ${total === 1 ? 'row' : 'rows'}`;
     const query = filters.query.trim();
-    const filtered = filters.hidden.size > 0 || !filters.tests;
+    // The filters share the blame only when some row matches the search and they hide it: Show
+    // tests off hides nothing in the Changed or Tests table (E05).
+    const open: Filters = { ...filters, hidden: new Set(), tests: true };
+    const filtered = allRows(view)[tab].some((row) => passes(row, tab, open));
     const quoted = `“${query}”`;
     const body =
       query !== '' && filtered

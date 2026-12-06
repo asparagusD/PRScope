@@ -69,10 +69,17 @@ describe('the fragment', () => {
         view: 'list',
         tab: 'tests',
         hidden: new Set<Basis>(['heuristic', 'confirmed']),
-        tests: false,
+        tests: true,
         query: 'a b/&#',
       }),
-    ).toBe('#view=list&tab=tests&hide=confirmed%2Cheuristic&tests=0&q=a+b%2F%26%23');
+    ).toBe('#view=list&tab=tests&hide=confirmed%2Cheuristic&tests=1&q=a+b%2F%26%23');
+  });
+
+  it('starts with tests off, the calm view E01 draws; "tests=1" turns them on', () => {
+    expect(DEFAULT_STATE.tests).toBe(false);
+    expect(parseFragment('#tests=1', view).tests).toBe(true);
+    expect(parseFragment('#tests=0', view).tests).toBe(false);
+    expect(parseFragment('#tests=yes', view).tests).toBe(false);
   });
 
   it('turns unknown, hostile or stale values into defaults', () => {

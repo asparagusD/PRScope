@@ -470,7 +470,20 @@ export function layoutPlot(input: PlotInput, options: LayoutOptions): Layout {
     count: counts[k] ?? 0,
   }));
 
-  const keys = [...new Set(items.map((i) => i.sector))].sort(byCodePoint);
+  // With tests off, a test sector holding only changed files is not drawn: those files sit at
+  // the centre with the rest of the change, and E01 names no test sector (G7).
+  const keys = [
+    ...new Set(
+      items
+        .filter(
+          (i) =>
+            o.includeTests ||
+            i.kind !== 'test' ||
+            items.some((j) => j.sector === i.sector && j.ring > 0),
+        )
+        .map((i) => i.sector),
+    ),
+  ].sort(byCodePoint);
   const spans = sectorSpans(
     keys.map((k) => items.filter((i) => i.sector === k && i.ring > 0).length),
   );

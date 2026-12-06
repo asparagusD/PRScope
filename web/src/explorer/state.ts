@@ -24,7 +24,8 @@ export const DEFAULT_STATE: ExplorerState = {
   tab: 'direct',
   sort: null,
   hidden: new Set(),
-  tests: true,
+  // Tests start hidden: E01's calm view is the first one (G7).
+  tests: false,
   query: '',
   selected: null,
 };
@@ -64,7 +65,7 @@ export function parseFragment(fragment: string, view: View): ExplorerState {
     tab: isTab(tab) ? tab : DEFAULT_STATE.tab,
     sort,
     hidden,
-    tests: get('tests') !== '0',
+    tests: get('tests') === '1',
     query: (get('q') ?? '').slice(0, MAX_QUERY),
     selected: selected !== null && knownId(view, selected) ? selected : null,
   };
@@ -86,7 +87,7 @@ export function toFragment(state: ExplorerState): string {
     params.set('sort', `${state.sort.key}-${state.sort.dir}`);
   const hidden = BASES.filter((basis) => state.hidden.has(basis));
   if (hidden.length > 0) params.set('hide', hidden.join(','));
-  if (!state.tests) params.set('tests', '0');
+  if (state.tests) params.set('tests', '1');
   if (state.query !== '') params.set('q', state.query);
   if (state.selected !== null) params.set('sel', state.selected);
   const text = params.toString();

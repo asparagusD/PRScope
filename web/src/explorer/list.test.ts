@@ -74,7 +74,8 @@ function expected(filters: Filters) {
     direct: affected((h) => h === 1),
     transitive: affected((h) => h > 1),
     tests: {
-      shown: testPaths.filter((p) => match(p) && keep(nearest(p).basis, true)).length,
+      // The Tests table lists every test file whatever Show tests says (E05: Tests 55, tests off).
+      shown: testPaths.filter((p) => match(p) && keep(nearest(p).basis, false)).length,
       total: testPaths.length,
     },
     findings: {
