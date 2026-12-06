@@ -246,10 +246,11 @@
     overflow: auto;
     overscroll-behavior: contain;
     border-block-start: var(--border-hairline) solid var(--rule);
+    container-type: inline-size;
   }
 
   /* Below this the columns would cut paths to their floor: the table scrolls inside its own
-     frame instead, so the page never scrolls sideways (the phone layout is C10.7). */
+     frame instead, so the page never scrolls sideways. */
   table {
     inline-size: 100%;
     min-inline-size: var(--list-min-width);
@@ -328,6 +329,26 @@
 
   .col.severity {
     inline-size: var(--table-basis-width);
+  }
+
+  /* A phone-wide list (handoff E10f: one line per module): the path, its hops and its basis
+     fit the screen; Via and Origin go, and the inspector gives the why on selection
+     (C12.8, CRITIQUE-2 #10). */
+  @container (max-width: 599px) {
+    table {
+      min-inline-size: 0;
+    }
+
+    .col.path {
+      inline-size: auto;
+    }
+
+    .col.via,
+    .cell.via,
+    .col.origin,
+    .cell.origin {
+      display: none;
+    }
   }
 
   .row {

@@ -81,3 +81,22 @@ describe('finding 6: the score dialog opens at its top, wide enough for its tabl
     );
   });
 });
+
+describe('finding 10: the phone list fits the screen, and a scrolling tab strip says so', () => {
+  const css = style('../explorer/ListTable.svelte');
+  test('below 600 px of list the table drops its 600 px floor and Via and Origin', () => {
+    expect(rule(css, '.scroller')).toContain('container-type: inline-size');
+    const query = css.slice(css.indexOf('@container (max-width: 599px)'));
+    expect(query).toMatch(/table \{\s*min-inline-size: 0;/);
+    expect(query).toMatch(
+      /\.col\.via,\s*\.cell\.via,\s*\.col\.origin,\s*\.cell\.origin \{\s*display: none;/,
+    );
+    // After the column widths, or the 34 % path column would win.
+    expect(css.indexOf('@container')).toBeGreaterThan(css.indexOf('.col.path {'));
+  });
+  test('the tab strip shades an edge with more tabs beyond it', () => {
+    const list = rule(style('Tabs.svelte'), '.list');
+    expect(list).toContain('no-repeat local');
+    expect(list).toContain('linear-gradient(to left, var(--mark-dimmed), transparent)');
+  });
+});
