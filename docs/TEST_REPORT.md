@@ -421,7 +421,7 @@ Checks re-run:
 - Budgets: explorer JS 217,047 of 222,000 B raw; demo pages 80,046 of 81,000 B; home 59,332 of 60,000 B.
 
 Still unrecorded differences, worst first. The first run never compared most of these screens; its own list is fixed or stands in the table above.
-1. E10c parse failure: the plot does not name the unparsed changed file in words, and its hatch is hard to read at 1x.
+1. E10c parse failure: the plot does not name the unparsed changed file in words, and its hatch is hard to read at 1x. **Fixed (round 2):** the mark's label reads "src/hub.py · not parsed" and the caption "1 changed, not parsed", as E10c; the words carry it where the 1x hatch does not.
 2. E01: source sectors are top-level packages, so E01's subpackage sectors (analysis, reporting, model, github, git) collapse into "prscope 40"; and a test under src/ forms a "src/prscope" test sector beside it.
 3. E01: "Show tests" starts on, so E01's calm view (49 marks, names drawn) is never the first view.
 4. E02, E03: a selection and a pinned ring dim the other marks but not their labels.

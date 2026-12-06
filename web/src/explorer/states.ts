@@ -90,8 +90,8 @@ export function contentState(view: View): ContentState {
 }
 
 /** "49 modules plotted · 12 changed · 29 at 1 hop · 5 at 2 hops" (E01's line over the plot). */
-export function plotCaption(layout: Layout, changed: number, unreached = 0): string {
-  return plotCaptionParts(layout, changed, unreached).join(' · ');
+export function plotCaption(layout: Layout, changed: number, unreached = 0, unparsed = 0): string {
+  return plotCaptionParts(layout, changed, unreached, unparsed).join(' · ');
 }
 
 /** Modules the change does not reach by any import: the report's module count less the
@@ -107,14 +107,27 @@ export function notReached(report: View['report']): number {
   return Math.max(0, report.stats.modules - reached.size);
 }
 
+/** The changed phrase; changed files that could not be parsed are named as such (E10c). */
+function changedPhrase(changed: number, unparsed: number): string {
+  const n = changed.toLocaleString('en-US');
+  if (unparsed <= 0) return `${n} changed`;
+  if (unparsed >= changed) return `${n} changed, not parsed`;
+  return `${n} changed, ${unparsed.toLocaleString('en-US')} not parsed`;
+}
+
 /** The caption's counts, each one phrase that is never broken across lines. */
-export function plotCaptionParts(layout: Layout, changed: number, unreached = 0): string[] {
+export function plotCaptionParts(
+  layout: Layout,
+  changed: number,
+  unreached = 0,
+  unparsed = 0,
+): string[] {
   const plotted =
     layout.marks.filter((m) => !m.changed).length +
     layout.aggregates.filter((a) => a.ring > 0).reduce((sum, a) => sum + a.count, 0);
   const parts = [
     `${plural(plotted + changed, 'module', 'modules')} plotted`,
-    `${changed.toLocaleString('en-US')} changed`,
+    changedPhrase(changed, unparsed),
     ...layout.rings.map(
       (r) => `${r.count.toLocaleString('en-US')} at ${r.label} ${r.label === '1' ? 'hop' : 'hops'}`,
     ),

@@ -380,6 +380,14 @@ describe('layoutPlot, C10.7 states', () => {
     expect(alone.marks).toHaveLength(1);
   });
 
+  it('names a changed file that could not be parsed in words beside its hatched mark (E10c)', () => {
+    const unparsed: PlotModuleInput = { ...change, status: 'not-analysed' };
+    const plot = layoutPlot({ rings: [{ modules: [unparsed] }], tests: big.tests }, { size: SIZE });
+    expect(plot.marks[0]?.label?.text).toBe('core/changed.py · not parsed');
+    const parsed = layoutPlot({ rings: [{ modules: [change] }], tests: big.tests }, { size: SIZE });
+    expect(parsed.marks[0]?.label?.text).toBe('core/changed.py');
+  });
+
   it('draws no ring at all when nothing changed in Python', () => {
     const none = layoutPlot({ rings: [], tests: big.tests }, { size: SIZE });
     expect(none.rings).toEqual([]);

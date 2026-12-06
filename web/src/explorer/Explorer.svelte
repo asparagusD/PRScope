@@ -278,7 +278,12 @@
   );
   const sideTab = $derived(side === 'impact' && !impactShown ? 'findings' : side);
   const caption = $derived(
-    plotCaptionParts(layout, view.counts.changedPython, notReached(view.report)),
+    plotCaptionParts(
+      layout,
+      view.counts.changedPython,
+      notReached(view.report),
+      states.unparsed.length,
+    ),
   );
   /** Between the caption's counts: the spaces are where a line may break. */
   const SEP = ' · ';

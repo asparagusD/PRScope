@@ -46,6 +46,17 @@ describe('content states', () => {
       'src/hub.py changed and could not be parsed (syntax-error). Its 3 dependents are still found from their own imports; what src/hub.py itself imports is not known.',
     );
     expect(view.byPath.get('src/hub.py')?.status).toBe('not-analysed');
+    // E10c's line over the plot says the change was not parsed, in words.
+    expect(plotCaption(layoutPlot(view, { size: 720 }), 1, 0, 1)).toBe(
+      '4 modules plotted · 1 changed, not parsed · 2 at 1 hop · 1 at 2 hops',
+    );
+  });
+
+  it('counts the unparsed part of a larger change in its caption phrase', () => {
+    const view = viewOf('syntax-error-hub');
+    const layout = layoutPlot(view, { size: 720 });
+    expect(plotCaption(layout, 12, 0, 1)).toContain(' · 12 changed, 1 not parsed · ');
+    expect(plotCaption(layout, 12, 0, 0)).toContain(' · 12 changed · ');
   });
 
   it('only tests changed: nothing scored, the tests at the centre', () => {

@@ -416,7 +416,11 @@ function placeLabels(
     const right = m.x >= layout.centre;
     const x = m.x + Math.round(LABEL_OFFSET * s) + (right ? LABEL_GAP : -LABEL_GAP);
     const y = m.y - Math.round(LABEL_OFFSET * c);
-    const text = shortName(m.path);
+    // A changed file that could not be parsed says so in words, not by its hatch alone (E10c).
+    const text =
+      m.changed && m.status === 'not-analysed'
+        ? `${shortName(m.path)} · not parsed`
+        : shortName(m.path);
     const width = Math.ceil([...text].length * LABEL_ADVANCE);
     const box = {
       left: right ? x : x - width,
