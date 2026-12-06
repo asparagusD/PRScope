@@ -145,4 +145,29 @@ describe('the review film', () => {
     expect(video()).toBeNull();
     expect(f.hasAttribute('data-playing')).toBe(false);
   });
+
+  it('has a pause button with the film, which stays paused back on screen (C12.7, WCAG 2.2.2)', () => {
+    const f = figure();
+    const stop = startReviewFilm(f, window);
+    expect(f.querySelector('button')).toBeNull();
+    seen(true);
+    const button = f.querySelector('button');
+    expect(button?.getAttribute('type')).toBe('button');
+    expect(button?.textContent).toBe('Pause the demo');
+    pause.mockClear();
+    button?.click();
+    expect(pause).toHaveBeenCalled();
+    expect(button?.textContent).toBe('Play the demo');
+    play.mockClear();
+    seen(false);
+    seen(true);
+    expect(play).not.toHaveBeenCalled();
+    button?.click();
+    expect(play).toHaveBeenCalled();
+    expect(button?.textContent).toBe('Pause the demo');
+    // The button goes with the film.
+    setMedia(REDUCED, true);
+    expect(f.querySelector('button')).toBeNull();
+    stop();
+  });
 });

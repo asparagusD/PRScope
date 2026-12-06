@@ -2,8 +2,8 @@
 // The review demo on the home page (C12.6a, ADR-0050): a film of what a reviewer meets, made from
 // a Stageshow scene (site/src/demos/review) by site/src/demos/film-review.mjs. The page ships
 // only the stills, one per theme and width, at their own size so nothing moves when one loads;
-// scripts/review-film.ts adds the looping video when motion is allowed and the figure is on
-// screen. Reduced motion, no JavaScript and a browser without VP9 WebM keep the still, which is
+// scripts/review-film.ts adds the looping video, with its pause button, when motion is allowed
+// and the figure is on screen. Reduced motion, no JavaScript and a browser without VP9 WebM keep the still, which is
 // the scene's poster: the whole story in one frame. Content is made up, and the caption says so.
 import { href } from '../lib/paths';
 
@@ -138,6 +138,44 @@ const stills = [
 
   .review-film[data-playing] .screen :global(.film) {
     opacity: 1;
+  }
+
+  /* Added by the script with the film (WCAG 2.2.2): the copy button's quiet text control, over
+     the film's lower corner so that adding it moves nothing on the page. */
+  .review-film :global(.film-control) {
+    position: absolute;
+    inset-block-end: var(--space-8);
+    inset-inline-end: var(--space-8);
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--control-height);
+    padding-inline: var(--space-8);
+    border: var(--border-hairline) solid var(--rule);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-hover) var(--easing-hover),
+      border-color var(--duration-hover) var(--easing-hover),
+      transform var(--duration-press-release) var(--easing-press);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .review-film :global(.film-control:hover) {
+      border-color: var(--control-hover-border);
+      background: var(--control-hover-fill);
+    }
+  }
+
+  .review-film :global(.film-control:active:not(:focus-visible)) {
+    background: var(--control-press-fill);
+    transform: scale(var(--press-scale));
+    transition-duration: var(--duration-press);
   }
 
   figcaption {
