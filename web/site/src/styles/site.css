@@ -33,6 +33,12 @@
   }
 }
 
+/* Running text never strands one word on its last line (C12.8, CRITIQUE-2 #15); headings
+   keep their own balance. */
+:is(main, .pre-release) :is(p, li, dd, figcaption, blockquote) {
+  text-wrap: pretty;
+}
+
 body {
   display: flex;
   flex-direction: column;

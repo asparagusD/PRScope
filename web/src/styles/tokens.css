@@ -111,7 +111,10 @@
   --type-h1-line: 34px;
   --type-read-size: 17px;
   --type-read-line: 28px;
-  --type-read-measure: 72ch;
+  /* About 75 characters of running text (DESIGN.md): the condensed face averages 0.404 em a
+     character at the reading size, so 72ch (the width of a zero) set 90 to 97 (C12.8,
+     CRITIQUE-2 #15). Absolute, so a grid track on a 14 px container gets the same width. */
+  --type-read-measure: calc(var(--type-read-size) * 30);
   --type-score-size: 32px;
   --type-score-line: 36px;
   --type-display-s-size: 40px;

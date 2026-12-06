@@ -113,3 +113,16 @@ describe('finding 11: the demo comment preview is styled as prose', () => {
     expect(rule(prose, '.prose :is(sub, sup)')).toContain('var(--type-micro-size)');
   });
 });
+
+describe('finding 15: running text sets about 75 characters, with no stranded last word', () => {
+  test('the measure is 30 times the reading size, not a count of zeros', () => {
+    const tokens = read('../styles/tokens.css');
+    expect(tokens).toContain('--type-read-measure: calc(var(--type-read-size) * 30);');
+    expect(tokens).not.toMatch(/--type-read-measure: \d+ch/);
+  });
+  test('site prose wraps pretty', () => {
+    expect(read('../../site/src/styles/site.css')).toMatch(
+      /:is\(main, \.pre-release\) :is\(p, li, dd, figcaption, blockquote\) \{\s*text-wrap: pretty;/,
+    );
+  });
+});
