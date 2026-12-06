@@ -13,7 +13,7 @@ Status values: `pass`, `fail`, `not run`, `not verified`. Evidence is a command 
 | G4 | C6.G | **pass** | see "G4 evidence" below; CI run 47199073546 |
 | G5 | C7.G | **pass** | see "G5 evidence" below; CI runs with the C7 pull request |
 | G6 | C8.G | **pass** | see "G6 evidence" below; sandbox runs (private repository) |
-| G7 | C12.G | **fail** (first run, re-run, rounds 3 and 4) | see "G7 evidence", "G7 re-run" and rounds 3 and 4 below |
+| G7 | C12.G | **fail** (first run, re-run, rounds 3 to 5) | see "G7 evidence", "G7 re-run" and rounds 3 to 5 below |
 | G8 | C13.G | not run | |
 
 ## G0 evidence (2026-12-03)
@@ -497,6 +497,27 @@ Unrecorded differences, worst first:
 Not checked: E02/E03 Night, E04, E09, E10a-e as pages, E11, the score dialog and List in Night, S02 and S03 at 390, not-found, the 1024 drawer, the system boards.
 
 Verdict: **G7: FAIL** (round 4). Items 1 and 2 show on every explorer screen, item 1 on every home plot too.
+
+## G7 re-run, round 5 (2026-12-07)
+
+After round 4's fixes (f7f735d). `python tools/dev.py shots`: OK, 270 shots, smoke on 19 samples over 114 pages, contract `{"reduce":"pass","no-preference":"pass"}`. A fresh-context sub-agent compared the artboards with the shots, the live site and one-file pages rendered from HEAD for several samples (Playwright, measured), including screens no earlier round reached.
+
+Round 4's claims, checked: all hold (sector labels "github 1" with the count semibold in ink; the title bar spans the page with the title at x 56; round 3's claims still hold; a pinned ring 2 now names all five of its modules, which settles round 2's open item 4).
+
+**False claim found:** round 2 item 9 and the E11 row of the stands table say E09 follows the handoff's √ ring rule. Measured on large-synthetic-2000 at 1440 it does not: E09's ring edges are 130.5, 168, 196.8, 221, 242.4, 261.7, 279.5 and 296 px round a 40 px disc; the explorer's are 89, 113, 153, 208, 247, 266, 280 and 294 round a 75 px disc. ADR-0055's capacity floor widens the outer rings and squeezes rings 1 and 2.
+
+Unrecorded differences, worst first:
+1. E09 (large-synthetic-2000, 1440): the ring geometry above, and a 75 px disc where E09 draws 40 px (seen at round 2 item 8, never decided).
+2. E04 tests shown (3541022, 1440): no module or test is named (no ring can be named whole with tests on); the changed test's two conditional edges are not drawn; the basis chips read Conditional 0 and Heuristic 0 where E04 shows 2 and 1; the ring labels count tests ("1 hop 62"); the caption is the ordinary counts line, not E04's "plotted with tests · conditional dashed, the name match dotted".
+3. E10d and E10e (1440): the block sits high (centre near y 360-417 of 1000 against E10's 478 of 900) and is 408 px wide against about 512; E10d's action is the secondary "Copy the report format" where E10d has the primary "Copy the PRScope version", without "What the formats mean" or "by PRScope x"; E10e's banner is inset with a "Warning:" lead-in where E10e draws a full-bleed band.
+4. E02 (Day and Night): hop badges sit at each leg's middle; E02 sets each beside the leg's outer node, offset (+12, -12).
+5. E10c (1440): no "1 changed" numeral at the centre, only the named mark (E10c draws the numeral, the ringed mark and "hub.py, drawn at the centre"); the Not analysed chip reads 0 while the plot's corner reads 1; the sector reads "top level 3" where E10c reads "src 3"; the findings strip pushes the plot below a 1000 px window (CRITIQUE-2 #37 only).
+6. E06 Night: a 16 px title where E06 has 20 px; a Close text button where E06 has a close icon; a longer intro.
+7. Minor: E11 1024's "1 changed" breaks over two lines and a caption sits above the plot; E09 with a sector open puts "15 more in the list" beside Close sector and Modules by hop in the left column; S02 at 390 adds "Full at" and "Points" columns so names wrap; the not-found paragraph wraps at the docs measure, and the page logged one console error (not inspected).
+
+Not checked: the 1024 drawer, the explorer at 390 Night, E10b (no sample), S01's narrative at 390 Night, the system, craft and motion boards.
+
+Verdict: **G7: FAIL** (round 5). Items 1-3 are fidelity failures; item 2's chip counts and the not-found console error need a look beyond fidelity.
 
 ## SPEC §11 test cases
 
