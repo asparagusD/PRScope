@@ -1,16 +1,22 @@
 ---
 // RISK_MODEL §1's statement, verbatim, as every report prints it (web/src/explorer/score.ts,
-// checked against the Python renderer's words by score.test.ts).
+// checked against the Python renderer's words by score.test.ts). S02's note: the ⓘ and a
+// bold lead-in; S02's lead-in names a word honest-words.test.ts forbids, so it reads
+// "Not a forecast." (G7, TEST_REPORT).
 import { SCORE_STATEMENT } from '$web/explorer/score';
+import { calloutIcon } from '../../lib/docs';
 ---
 
 <aside class="callout statement" data-kind="note">
-  <p>
-    <strong>Note:</strong> every report prints this statement with its score.
-  </p>
-  <blockquote>
-    <p>{SCORE_STATEMENT}</p>
-  </blockquote>
+  <Fragment set:html={calloutIcon('note')} />
+  <div>
+    <p>
+      <strong>Not a forecast.</strong> Every report prints this statement with its score:
+    </p>
+    <blockquote>
+      <p>{SCORE_STATEMENT}</p>
+    </blockquote>
+  </div>
 </aside>
 
 <style>

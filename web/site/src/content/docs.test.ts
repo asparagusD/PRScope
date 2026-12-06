@@ -14,6 +14,7 @@ import { describe, expect, test } from 'vitest';
 import cli from '../generated/cli.json';
 import config from '../generated/config.json';
 import {
+  calloutIcon,
   callouts,
   FIGURES,
   navigation,
@@ -140,8 +141,9 @@ describe('the docs treatment', () => {
 
   test('a quote that starts with Note: becomes a callout; others stay quotes', () => {
     expect(callouts('<blockquote>\n<p><strong>Note:</strong> x.</p>\n</blockquote>')).toBe(
-      '<aside class="callout" data-kind="note"><p><strong>Note:</strong> x.</p>\n</aside>',
+      `<aside class="callout" data-kind="note">${calloutIcon('note')}<div><p><strong>Note:</strong> x.</p>\n</div></aside>`,
     );
+    expect(calloutIcon('note')).toContain('<circle');
     expect(callouts('<blockquote><p>Plain.</p></blockquote>')).toContain('<blockquote>');
   });
 

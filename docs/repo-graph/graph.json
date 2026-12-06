@@ -13054,6 +13054,11 @@
     },
     {
       "from": "web/site/src/components/docs/StatementFigure.astro",
+      "to": "web/site/src/lib/docs.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/StatementFigure.astro",
       "to": "web/src/explorer/score.ts",
       "kind": "js"
     },

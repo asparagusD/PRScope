@@ -165,18 +165,35 @@
 }
 
 /* ---- Callouts ---- */
+/* S02: a 1.5 px ink frame, the 18 px icon hanging in its own column, 12 px before the words. */
 .prose .callout {
+  display: flex;
+  gap: var(--space-12);
   padding: var(--space-12) var(--space-16);
-  border: var(--border-ink) solid var(--border-strong-color);
+  border: var(--border-strong) solid var(--border-strong-color);
   background: var(--surface);
 }
 
-.prose .callout[data-kind='warning'] {
-  border-width: var(--border-strong);
+.prose .callout-icon {
+  flex: none;
+  margin-block-start: var(--space-4);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke);
+  stroke-linecap: square;
+  stroke-linejoin: miter;
 }
 
-.prose .callout > :first-child {
+.prose .callout > div {
+  min-inline-size: 0;
+}
+
+.prose .callout > div > :first-child {
   margin-block-start: 0;
+}
+
+.prose .callout > div > :last-child {
+  margin-block-end: 0;
 }
 
 .prose blockquote {
