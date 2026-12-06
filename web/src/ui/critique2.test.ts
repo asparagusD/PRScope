@@ -180,3 +180,11 @@ describe("finding 3: a leg never crosses the change caption's count", () => {
     expect(rule(style('../plot/Plot.svelte'), '.disc,\n  .knockout')).toContain('var(--surface)');
   });
 });
+
+describe('finding 48: at 1440 the plot and the score stay in view', () => {
+  test('the wide layout keeps its middle and right columns sticky', () => {
+    const css = style('../explorer/Explorer.svelte');
+    expect(rule(css, '.wide .main,\n  .wide .side')).toContain('position: sticky');
+    expect(css).toMatch(/\n {2}\.wide \.side \{[^}]*overflow-y: auto;/);
+  });
+});

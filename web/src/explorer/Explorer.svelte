@@ -704,6 +704,24 @@
       calc(var(--space-96) * 3.5);
   }
 
+  /* The plot and the score stay in view while the long left column (findings, tests, limits)
+     scrolls, as the 1024 side column does (C12.8, CRITIQUE-2 #48). The right column scrolls on
+     its own when a selection makes it taller than the window. */
+  .wide .main,
+  .wide .side {
+    position: sticky;
+    inset-block-start: var(--space-16);
+  }
+
+  .wide .side {
+    max-block-size: calc(100vh - var(--space-32));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* Room on the start side, given back by the margin, for hanging buttons and focus rings. */
+    margin-inline-start: calc(var(--space-12) * -1);
+    padding-inline: var(--space-12) var(--space-4);
+  }
+
   .main,
   .left,
   .side {
