@@ -187,3 +187,9 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 - Hypotheses: (1) a cold ESLint start under load (44 jsdom files in parallel workers, right after `eslint .` and `astro check`) passed 5 s once: consistent with every rerun at about 3 s and with the timeout landing on the first probe only; not proven, since it did not recur; (2) C11.1a's site files made the probe slower: refuted, the probe lints a string, not the tree, and reruns with those files present take the same 3.16 s; (3) a hang in the Astro parser: refuted, it would recur.
 - Cause: not established (no recurrence). No change: the test is not weakened and its timeout is not raised on one occurrence.
 - Recognize it next time: a timeout on the first probe of tests/lint-rules.test.ts only. If it recurs, measure the ESLint construction alone and decide then whether the instance belongs in a `beforeAll` with its own timeout.
+
+## 2026-12-06 · C12.7 · lint-rules probe timeout recurs
+- Reproduce: `npm --prefix web run verify` failed twice in three runs on the same test as C11.1a (`fetch in src/ui/probe.ts`, `TestTimeoutError` at 5,000 ms); the file alone passes (26 tests).
+- Cause: the first `lintText` constructs the config and loads the TypeScript and Svelte parsers; under the full parallel test run that took over 5 s and was charged to the first probe.
+- Fix: a `beforeAll` lints a one-line warm-up file with a 60 s timeout, so no probe pays the load (the C11.1a entry's planned remedy).
+- Recognize it next time: a timeout on the first probe only, passing alone. If a probe after the warm-up times out, the cost is per lint, not the load.
