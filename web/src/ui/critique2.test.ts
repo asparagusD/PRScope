@@ -200,3 +200,18 @@ describe("finding 24: a segment's focus ring never lies on its group's frame", (
     );
   });
 });
+
+describe('finding 21: only the embedded faces are drawn', () => {
+  test('no faux bold or slant, and mono emphasis stops at the embedded 500', () => {
+    const base = read('../styles/base.css');
+    expect(base).toContain('font-synthesis: none;');
+    expect(base).toMatch(
+      /:is\(h1, h2, h3, h4, h5, h6, b, strong, th\) :is\(code, kbd, samp\) \{\s*font-weight: var\(--weight-medium\);/,
+    );
+  });
+  test("the Key's slanted sample is set in mono, the face that has an italic", () => {
+    const test = rule(style('marks/Key.svelte'), '.test');
+    expect(test).toContain('var(--font-data)');
+    expect(test).toContain('font-style: italic');
+  });
+});

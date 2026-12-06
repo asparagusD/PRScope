@@ -17,6 +17,10 @@ html {
   accent-color: var(--mark);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Only the six embedded faces are drawn: no faux bold or faux slant. Slant is Plex Mono
+     italic for tests and nothing else (design-language), so the sans has no italic, and mono
+     stops at 500 (C12.8, CRITIQUE-2 #21). */
+  font-synthesis: none;
 }
 
 body {
@@ -38,6 +42,11 @@ b,
 strong,
 th {
   font-weight: var(--weight-semibold);
+}
+
+/* Mono stops at 500: code inside a heading, a bold run or a table header takes the medium. */
+:is(h1, h2, h3, h4, h5, h6, b, strong, th) :is(code, kbd, samp) {
+  font-weight: var(--weight-medium);
 }
 
 /* Scrollbars (C01 "Scrollbar / rest and hover"): thin, an ink4 thumb at rest and ink3 under

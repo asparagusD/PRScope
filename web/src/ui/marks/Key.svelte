@@ -108,7 +108,9 @@
     line-height: var(--type-micro-line);
   }
 
+  /* The slant is Plex Mono italic, as every test path; the sans has no italic (CRITIQUE-2 #21). */
   .test {
+    font-family: var(--font-data);
     font-style: italic;
   }
 </style>
