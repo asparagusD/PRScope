@@ -1,6 +1,6 @@
 # ADR-0057 Ring bands and ring labels on large reports (E09)
 
-Status: accepted, not landed (built and tested; held in ADR-0057-build.patch until the bytes fit, see "Built") · Date: 2026-12-07 · Chunk: C12.G · Would amend ADR-0055
+Status: accepted, landed after the shrink pass (2026-12-07; see "As landed") · Date: 2026-12-07 · Chunk: C12.G · Would amend ADR-0055
 
 ## Context
 G7 rounds 5 and 8 left E09 open: on the 2,000-module report the explorer's rings differ from the artboard and the ring labels lie on aggregate bars. Checked against `build/cd12/canvas/project/E09-Large-2000-modules.dc.html`: E09's ring edges are the handoff's pure √ rule (HANDOFF_SUMMARY, "Node and ring geometry") with r0 = 40 at 720 (130.5, 168, 196.8, 221, 242.4, 261.7, 279.5, 296); E09 draws one ring label, "8 hops"; its bars run to the 14° gap's edge at every radius. E01 labels all three rings, with marks kept clear. Shipped: ADR-0055's capacity floor squeezes rings 1-2 (edges 90, 114, 154, 209, ...) though only 60 marks are drawn either way (the 300-mark cap and small sectors aggregate the rest); 13 bars lie under ring labels at 720. Sliding bars within their sectors fixed 3 of 13 (the sectors next to north are a few degrees wide; a label needs about ±27°). ADR-0055's guarantee: no measured report draws fewer marks.
@@ -57,6 +57,12 @@ Q1 agree with changes, all adopted above: per-ring comparison; measure and bound
 - B, D (rule above) and F as revised: ring 1 never buried; a label past ring 1 with a mark or a bar's stroke under its box (the stroke sampled along its length, 1.5 px half-width) shows its numeral; hover (fine pointers only), focus, emphasis and a pin show it whole on the text halo every label has; Escape (on the plot, or anywhere while the pointer is on the label) puts the numeral back until the pointer or focus leaves; the label's hit box is the numeral's unless pinned; no new `pointer-events`.
 - Checked in Chromium (Playwright, 2,000 sample at 1440 px, sheet 716): rings 3-6 show 3, 4, 5, 6; rings 1, 2, 7, 8 whole; hover on ring 4 shows "4 hops 761", Escape gives "4" back. Web tests 2,246 pass with it (SSR snapshots updated for the markup); svelte-check clean; svelte-autofixer not yet run (due when it lands).
 - **Bytes** (gzip demo pages from 80,990 B, cap 81,000; explorer CSS from 72,959 B, budget 73,000): B and D 81,293 B, CSS unchanged; F +328 B and +385 B CSS; all three 81,621 B, CSS 73,344 B, explorer JS 220,131/222,000 B. It does not fit: the shrink pass first, then ADR-0056's route.
+
+## As landed (2026-12-07, after the shrink pass)
+- Shrink pass: the explorer build drops custom properties nothing in the page reads (CSS 72,959 to 70,496 B); the site's islands get ADR-0045's short hashes and no version marker (demo pages 80,990 to 80,508 B). The held patch was then trimmed and landed in two commits (B and D, then F); ADR-0057-build.patch is gone.
+- F as landed is state-driven, not CSS: one text per label shows the numeral or the whole label (`whole` = not buried, or not dismissed and hovered, focused, emphasised or pinned). Hover reveals with the tooltip's delay (the plot's one hover state). Escape on the plot or anywhere while hovered puts the numeral back until the pointer or focus leaves. No CSS added.
+- Bytes after: demo pages 80,998/81,000 B gzip; explorer CSS 70,496/73,000 B; explorer JS about 219.5/222 KB.
+- Checked in Chromium (Playwright, 2,000 sample, 1440): rings 3-6 show numerals; hover on 4 shows "4 hops 761", Escape gives "4"; focus and a pin on 5 show "5 hops 518"; Escape unpins, a second Escape gives "5". svelte-autofixer: no issues.
 
 ## Revisit when
 The measurements above are in; or the mark pitch (ADR-0053) or the mark cap changes.

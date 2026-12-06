@@ -45,12 +45,16 @@ export interface PlotAnchors {
   readonly bands: readonly { readonly ring: number; readonly r: number; readonly width: number }[];
   /** Double neatline: 1.5 px outer at inset 0.75, 0.75 px inner at inset 7 (handoff §1). */
   readonly frame: { readonly outer: Rect; readonly inner: Rect };
-  /** Ring labels, each with the box its focus ring is drawn around. */
+  /** Ring labels, each with the box its focus ring is drawn around. A label past ring 1 with a
+   *  mark or a bar's stroke under it is `buried`: it shows its hop numeral alone in `short`,
+   *  and the whole label when revealed (ADR-0057 F). */
   readonly ringLabels: readonly {
     readonly ring: number;
     readonly x: number;
     readonly y: number;
     readonly box: Rect;
+    readonly buried: boolean;
+    readonly short: Rect;
   }[];
   /** Short ticks outside the outer ring at the boundaries of labelled sectors. */
   readonly ticks: readonly Line[];
@@ -91,6 +95,8 @@ const LINE_HEIGHT = 16;
 const HIT_RADIUS = 12;
 const FRAME_PAD = 4;
 const BAR_PAD = 4;
+/** Half the aggregate bar's 3 px stroke (tokens.css --aggregate-bar-width). */
+const BAR_HALF = 1.5;
 const CAPTION_BELOW = 18;
 const CAPTION_HALF_WIDTH = 28; // "changed" or a four-digit count at 12 px
 /** The 34 px centre count (text is middle-aligned): its middle above the centre, the box above
@@ -167,7 +173,9 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
     const y = centre - Math.floor((band.inner + band.outer) / 2);
     const half = Math.ceil(((RING_TEXT_CHARS + String(band.count).length) * RING_ADVANCE) / 2);
     const box = { x: centre - half, y: y - LINE_HEIGHT / 2, width: 2 * half, height: LINE_HEIGHT };
-    return { ring: band.ring, x: centre, y, box };
+    const numeral = Math.ceil((band.label.length * RING_ADVANCE) / 2) + 2;
+    const short = { ...box, x: centre - numeral, width: 2 * numeral };
+    return { ring: band.ring, x: centre, y, box, short };
   });
 
   const swatch = {
@@ -337,6 +345,27 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
       };
     });
 
+  // A bar buries a label where its stroke, not its bounding box, meets the label's box.
+  const crosses = (b: Box, l: Line) => {
+    const n = Math.ceil(Math.hypot(l.x2 - l.x1, l.y2 - l.y1));
+    for (let i = 0; i <= n; i += 1)
+      if (
+        overlaps(
+          around(l.x1 + ((l.x2 - l.x1) * i) / n, l.y1 + ((l.y2 - l.y1) * i) / n, BAR_HALF),
+          b,
+        )
+      )
+        return true;
+    return false;
+  };
+  const ringStops = ringLabels.map((label, k) => {
+    const b = ringBoxes[k] as Box;
+    const buried =
+      label.ring > 1 &&
+      (markBoxes.some((m) => overlaps(m, b)) || bars.some((bar) => crosses(b, bar)));
+    return { ...label, buried };
+  });
+
   const changedMarks = layout.marks.filter((m) => m.ring === 0).length;
   // One changed file whose name is not drawn (a large report labels no marks) still says
   // "1 changed" under its mark: magenta is never alone (CRITIQUE-2 #7).
@@ -418,7 +447,7 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
       width: band.outer - band.inner,
     })),
     frame,
-    ringLabels,
+    ringLabels: ringStops,
     ticks,
     sectorLabels,
     shed,

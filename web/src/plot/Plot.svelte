@@ -126,6 +126,8 @@
   let active = $state<string | null>(null);
   let focusShown = $state(false);
   let pinnedRing = $state<number | null>(null);
+  /** A buried ring label Escape put back (WCAG 1.4.13), until the pointer or focus leaves. */
+  let dismissed = $state<string | null>(null);
   /** A pointer pinned the ring: its band comes forward by a cross-fade; a key pins it at once. */
   let ringMotion = $state(false);
   const tabStop = $derived(
@@ -297,7 +299,7 @@
   function unhover() {
     clearTimeout(timer);
     if (hovered !== null) lastShown = performance.now();
-    hovered = null;
+    hovered = dismissed = null;
   }
 
   function activate(stop: string, how: 'pointer' | 'key') {
@@ -334,7 +336,10 @@
       return;
     }
     if (event.key === 'Escape') {
-      if (selected === null && pinnedRing === null) return;
+      if (selected === null && pinnedRing === null) {
+        dismissed = tabStop;
+        return;
+      }
       event.preventDefault();
       event.stopPropagation();
       selected = null;
@@ -364,6 +369,8 @@
     activate(stop, byPointer(event.currentTarget) ? 'pointer' : 'key');
   }
 </script>
+
+<svelte:window onkeydown={(e) => e.key === 'Escape' && hovered && (dismissed = hovered)} />
 
 <div class="plot-frame">
   <svg
@@ -666,6 +673,11 @@
         {@const stop = ringId(band.ring)}
         {@const at = labelAt.get(band.ring)}
         {#if at}
+          <!-- A buried label (ADR-0057 F) shows its numeral; hover, focus, emphasis and a pin show
+               it whole, on its halo, until Escape puts it back. -->
+          {@const whole =
+            !at.buried || (dismissed !== stop && (hovered === stop || emphasis === band.ring))}
+          {@const box = whole ? at.box : at.short}
           <g
             data-sound={band.ring}
             class={['stop', 'ring-stop', { on: emphasis === band.ring }]}
@@ -678,28 +690,16 @@
             onfocus={(event) => onfocus(stop, event)}
             onclick={(event) => onclick(stop, event)}
             {onkeydown}
-            onblur={() => (focusShown = false)}
+            onblur={() => ((focusShown = false), (dismissed = null))}
             onpointerenter={() => hover(stop)}
             onpointerleave={unhover}
           >
-            <rect
-              class="label-box"
-              x={at.box.x}
-              y={at.box.y}
-              width={at.box.width}
-              height={at.box.height}
-            />
+            <rect class="label-box" x={box.x} y={box.y} width={box.width} height={box.height} />
             <text class="ring-label" x={at.x} y={at.y} text-anchor="middle" aria-hidden="true">
-              {ringText(band)}
+              {whole ? ringText(band) : band.label}
             </text>
             {#if stop === tabStop && focusShown}
-              <rect
-                class="focus-box"
-                x={at.box.x}
-                y={at.box.y}
-                width={at.box.width}
-                height={at.box.height}
-              />
+              <rect class="focus-box" x={box.x} y={box.y} width={box.width} height={box.height} />
             {/if}
           </g>
         {/if}
