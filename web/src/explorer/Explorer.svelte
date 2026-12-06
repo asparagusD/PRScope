@@ -256,6 +256,16 @@
   const states = $derived(contentState(view));
   const guide = $derived(largeGuide(view, layout));
   const sector = $derived(openSector(view, layout, selected));
+  /** Below 1024 the score sits above the list, so the Impact tab is offered only when it holds
+   *  something: an open sector, a note or the large-report guide (C12.8, CRITIQUE-2 #9). */
+  const impactShown = $derived(
+    !narrow.current ||
+      sector !== null ||
+      Boolean(guide) ||
+      Boolean(states.testsOnly) ||
+      Boolean(states.nothingAffected),
+  );
+  const sideTab = $derived(side === 'impact' && !impactShown ? 'findings' : side);
   const caption = $derived(plotCaption(layout, view.counts.changedPython));
   const inspection = $derived(selected ? inspect(view, selected) : null);
   const course = $derived(selected ? courseFor(view, layout, selected) : []);
@@ -574,11 +584,11 @@
           <Tabs
             label="Side panels"
             tabs={[
-              { id: 'impact', label: 'Impact' },
+              ...(impactShown ? [{ id: 'impact', label: 'Impact' }] : []),
               { id: 'findings', label: 'Findings', count: view.report.findings.length },
               { id: 'tests', label: 'Tests', count: view.counts.relatedTests },
             ]}
-            value={side}
+            value={sideTab}
             onchange={(id) =>
               (side = id === 'findings' ? 'findings' : id === 'tests' ? 'tests' : 'impact')}
           >

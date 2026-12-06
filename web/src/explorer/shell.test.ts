@@ -334,6 +334,21 @@ describe('widths and print (C10.7b)', () => {
     expect(within(main).getByRole('grid')).toBeInTheDocument();
   });
 
+  it('below 1024 the side tabs offer Impact only when it holds something (CRITIQUE-2 #9)', () => {
+    setMedia(NARROW, true);
+    render(Explorer, { view: buildView(read('prscope-c8.json')), fragment: false });
+    const tabs = within(screen.getByRole('tablist', { name: 'Side panels' }));
+    expect(tabs.queryByRole('tab', { name: /^Impact/ })).toBeNull();
+    expect(tabs.getByRole('tab', { name: /^Findings/ })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('below 1024 a large report keeps the Impact tab for its guide', () => {
+    setMedia(NARROW, true);
+    render(Explorer, { view: buildView(read('large-synthetic-2000.json')), fragment: false });
+    const tabs = within(screen.getByRole('tablist', { name: 'Side panels' }));
+    expect(tabs.getByRole('tab', { name: /^Impact/ })).toHaveAttribute('aria-selected', 'true');
+  });
+
   it('prints a one-page summary in the report words, with the limits', () => {
     const view = buildView(read('prscope-c8.json'));
     const { container } = render(Explorer, { view, fragment: false });
