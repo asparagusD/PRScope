@@ -127,6 +127,57 @@ describe('sequencer', () => {
     expect(total).toBe(220);
   });
 
+  test('one stroke in parts: legs timed by length, one curve over the whole path (C12.7 review)', () => {
+    const legs = [0, 1, 2].map(() => document.createElement('div'));
+    const rows = [0, 1, 2].map(() => document.createElement('div'));
+    const { placed, total } = place([
+      {
+        targets: legs,
+        from: { draw: 0 },
+        to: { draw: 1 },
+        duration: 'course-leg',
+        easing: 'in-out',
+        stagger: 'course-leg',
+        cap: 'course-cap',
+        stroke: [10, 30, 10],
+      },
+      {
+        targets: rows,
+        from: { opacity: 0 },
+        to: { opacity: 1 },
+        duration: 'course-leg',
+        easing: 'out',
+        stagger: 'course-leg',
+        cap: 'course-cap',
+        with: true,
+        alongStroke: true,
+      },
+    ]);
+    // The same length as three chained legs: 3 x 90 ms.
+    expect(total).toBe(270);
+    const [a, b, c] = placed.slice(0, 3);
+    if (!a || !b || !c) throw new Error('three legs');
+    expect(a.start).toBe(0);
+    expect(b.start).toBeCloseTo(a.start + a.duration, 9);
+    expect(c.start).toBeCloseTo(b.start + b.duration, 9);
+    expect(c.start + c.duration).toBeCloseTo(270, 9);
+    // One in-out over the whole path: where a leg ends, the path is that leg's share of the length.
+    const whole = easing('in-out').fn;
+    expect(whole(b.start / 270)).toBeCloseTo(10 / 50, 3);
+    expect(whole(c.start / 270)).toBeCloseTo(40 / 50, 3);
+    // No stall at a joint: the pen's speed just before and just after a joint is the same.
+    const speed = (p: typeof a, t: number, share: number) =>
+      ((p.easing.fn(t + 1e-4) - p.easing.fn(t)) / 1e-4) * (share / p.duration);
+    expect(speed(a, 1 - 1e-4, 10)).toBeCloseTo(speed(b, 0, 30), 2);
+    for (const p of [a, b, c]) {
+      expect(p.easing.fn(0)).toBeCloseTo(0, 9);
+      expect(p.easing.fn(1)).toBeCloseTo(1, 9);
+      expect(p.easing.css).toMatch(/^linear\(/);
+    }
+    // Each row starts with its leg.
+    expect(placed.slice(3).map((p) => p.start)).toEqual([a.start, b.start, c.start]);
+  });
+
   test('spreads groups over a span: a group starts together, the span is fixed', () => {
     const group = () => [document.createElement('div'), document.createElement('div')];
     const spread = (n: number) =>

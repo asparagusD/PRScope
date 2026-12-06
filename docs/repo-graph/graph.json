@@ -1118,6 +1118,11 @@
       "purpose": "ADR: the home narrative is a GSAP core timeline scrubbed by scroll position and pinned by CSS sticky, without ScrollTrigger (budget, no pin spacer); supersedes ADR-0048's home-narrative line"
     },
     {
+      "id": "docs/adr/ADR-0052-course-line-one-stroke.md",
+      "layer": "docs",
+      "purpose": "ADR: the course line draws as one in-out stroke over the whole path, each leg timed by its length, in the explorer and on the home page (C12.7 review)"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"

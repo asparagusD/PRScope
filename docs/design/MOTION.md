@@ -17,7 +17,7 @@ Motion shows **order, cause and connection**: which module the change reaches fi
 | `exit` | 140 | ease-out | any surface leaving |
 | `toast` / `toast-exit` / `toast-hold` | 240 / 180 / 4000 | ease-out | toast in and out at the same edge; hold paused on hover, focus or a hidden page |
 | `sounding-ring`, `sounding-spread` | 120, 360 (480 in all, whatever the number of rings) | ease-out | the sounding, ADR-0048 |
-| `course-dim`, `course-leg`, `course-detail` (`course-cap` 500) | 160, 90 a leg, 120 | `--ease-in-out` | storyboard 2 |
+| `course-dim`, `course-leg`, `course-detail` (`course-cap` 500) | 160, 90 a leg, 120 | `--ease-in-out` as one stroke over the whole path, each leg timed by its length (ADR-0052); badges and rows ease-out | storyboard 2 |
 | `score-segment`, `score-stagger` | 120, 50 apart | ease-out | storyboard 3 |
 | `ring-focus` / `ring-release`, `filter`, `count-swap` | 180 / 120, 140, 80 | ease-out | storyboard 4 |
 | `sector-open` / `sector-close` | 280 / 200 | in-out | storyboard 5 |

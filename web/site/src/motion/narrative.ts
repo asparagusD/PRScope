@@ -9,7 +9,7 @@
 // and each state holds near its step (HOLD), so a centred step shows exactly its static plot. The
 // stage starts and ends where plots 1 and 3 are drawn, so the pin's start and end move nothing.
 import { gsap } from 'gsap';
-import { place, type Step } from '$web/motion/sequencer';
+import { place, strokeLength, type Step } from '$web/motion/sequencer';
 import { timelineOf } from './gsap-engine';
 import { SCRUB_MEDIA } from './scrub-media';
 
@@ -115,8 +115,9 @@ export function buildNarrative(rings: ParentNode, course: ParentNode): Narrative
   const a = layers(rings);
   const b = layers(course);
   // The course: the selection's dimming cross-fades (step 3's marks over step 2's), then each
-  // leg draws with its badge and label, the selection ring with the first. Curves as MOTION.md:
-  // the rings enter on ease-out, the course moves on in-out like the explorer's (C12.7).
+  // leg draws with its badge and label, the selection ring with the first. Curves as MOTION.md
+  // and the explorer: the rings enter on ease-out, the path is one in-out stroke (ADR-0052), and
+  // each badge and label fades in on ease-out with its leg.
   const dim: Step = {
     targets: [b.differ],
     from: { opacity: 0 },
@@ -133,15 +134,18 @@ export function buildNarrative(rings: ParentNode, course: ParentNode): Narrative
       duration: 'course-leg',
       easing: 'in-out',
       stagger: 'course-leg',
+      // One stroke, legs timed by length, as the explorer draws it (ADR-0052).
+      stroke: legs.map((leg) => (leg.reveals[0] ? strokeLength(leg.reveals[0]) : 0)),
     },
     {
       targets: legs.map((leg, i) => (i === 0 ? [...leg.details, ...selection] : leg.details)),
       from: { opacity: 0 },
       to: { opacity: 1 },
       duration: 'course-leg',
-      easing: 'in-out',
+      easing: 'out',
       stagger: 'course-leg',
       with: true,
+      alongStroke: true,
     },
   ];
   const coursePlaced = place(courseSteps);

@@ -5,7 +5,7 @@
 // row arrive with it; the selection ring with the first leg. Only opacity, the mask's
 // stroke-dashoffset and the rows' 4 px rise move, so a dashed leg is dashed from its first pixel
 // and nothing on the plot leaves the place its data gives it.
-import type { Frame, Step } from '$web/motion/sequencer';
+import { strokeLength, type Frame, type Step } from '$web/motion/sequencer';
 
 export interface CourseParts {
   /** The legs' mask lines, from the change outward. */
@@ -94,6 +94,8 @@ export function courseSteps(parts: CourseParts, from: ReadonlyMap<string, Frame>
       easing: 'in-out',
       stagger: 'course-leg',
       cap: 'course-cap',
+      // One stroke from the change outward, each leg timed by its length (ADR-0052).
+      stroke: parts.reveals.map(strokeLength),
     },
     {
       targets: parts.details.map((group) => group.filter((el) => !isRow(el))),
@@ -105,6 +107,7 @@ export function courseSteps(parts: CourseParts, from: ReadonlyMap<string, Frame>
       stagger: 'course-leg',
       cap: 'course-cap',
       with: true,
+      alongStroke: true,
     },
     {
       // The inspector's rows enter as list rows do: a short rise with the fade (C12.7 review).
@@ -117,6 +120,7 @@ export function courseSteps(parts: CourseParts, from: ReadonlyMap<string, Frame>
       stagger: 'course-leg',
       cap: 'course-cap',
       with: true,
+      alongStroke: true,
     },
   ];
   if (parts.ring) {

@@ -160,7 +160,7 @@ describe('the stage', () => {
     );
   });
 
-  it('enters the rings on ease-out and moves the course on in-out, as MOTION.md (C12.7)', () => {
+  it('enters the rings on ease-out and draws the course as one in-out stroke (C12.7, ADR-0052)', () => {
     const rings = figure(home.plots.rings);
     const course = figure(home.plots.course);
     const { timeline } = buildNarrative(rings, course);
@@ -176,9 +176,34 @@ describe('the stage', () => {
     const reveal = legsOf(course)[0]?.reveals[0];
     if (!ring || !reveal) throw new Error('no ring or leg');
     for (const v of at(ring)) expect(v).toBeCloseTo(easing('out').fn(0.25), 6);
-    for (const v of at(reveal)) expect(v).toBeCloseTo(easing('in-out').fn(0.25), 6);
+    // The legs are one in-out stroke (ADR-0052): over the whole path, in time, the drawn share
+    // follows easing('in-out'). The first leg's own curve is its stretch of that stroke.
+    const legTweens = legsOf(course).map(
+      (leg) =>
+        timeline
+          .getChildren(true, true, false)
+          .find((t) =>
+            (t as gsap.core.Tween).targets().includes(leg.reveals[0] as Element),
+          ) as gsap.core.Tween,
+    );
+    const lengths = legsOf(course).map(
+      (leg) => (leg.reveals[0] as SVGGeometryElement).getTotalLength?.() ?? 1,
+    );
+    const first = legTweens[0];
+    const second = legTweens[1];
+    if (first && second) {
+      const span =
+        legTweens.reduce((end, t) => Math.max(end, t.startTime() + t.duration()), 0) -
+        first.startTime();
+      const share = (lengths[0] ?? 0) / lengths.reduce((a, b) => a + (b ?? 0), 0);
+      expect(easing('in-out').fn((second.startTime() - first.startTime()) / span)).toBeCloseTo(
+        share,
+        2,
+      );
+    }
     expect(at(ring).length).toBeGreaterThan(0);
     expect(at(reveal).length).toBeGreaterThan(0);
+    expect(at(reveal).every((v) => v >= 0 && v <= 1)).toBe(true);
     timeline.kill();
   });
 

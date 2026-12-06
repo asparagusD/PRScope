@@ -36,6 +36,13 @@ export interface Step {
   /** The longest the step may run: past it, its stagger and durations shrink together
    *  (the course line: 90 ms a leg, never more than 500 ms). */
   cap?: DurationName;
+  /** The targets are one stroke in parts of these relative lengths, one per entry (the course
+   *  line's legs). The step lasts as its stagger would, and its easing runs over the whole
+   *  stroke: each part draws its own stretch of the one curve, so the pen keeps one speed at a
+   *  joint instead of stopping at every leg (C12.7 review). */
+  stroke?: readonly number[];
+  /** Each entry starts with the matching part of the last `stroke` step (a leg's badge, row). */
+  alongStroke?: boolean;
   /** A target's own start frame, where it differs from `from` (a line already part drawn). */
   fromOf?: (target: Element) => Frame | undefined;
   /** Starts with the previous step instead of after it. */
@@ -95,6 +102,7 @@ export function place(steps: readonly Step[], root?: Element): { placed: Placed[
   const placed: Placed[] = [];
   let previous = 0;
   let cursor = 0;
+  let strokeStarts: number[] | null = null;
   for (const step of steps) {
     const start = step.with ? previous : cursor;
     let length = duration(step.duration, root);
@@ -113,8 +121,17 @@ export function place(steps: readonly Step[], root?: Element): { placed: Placed[
       length *= limit / natural;
     }
     const ease = easing(step.easing, root);
+    const parts = step.stroke
+      ? strokeParts(step.stroke, count, Math.max(0, count - 1) * gap + length, ease)
+      : null;
+    if (parts) strokeStarts = parts.map((part) => start + part.at);
     step.targets.forEach((entry, i) => {
-      const at = start + i * gap;
+      const part = parts?.[i];
+      const at = part
+        ? start + part.at
+        : step.alongStroke && strokeStarts?.[i] !== undefined
+          ? strokeStarts[i]
+          : start + i * gap;
       const members: readonly Element[] = entry instanceof Element ? [entry] : entry;
       for (const target of members) {
         placed.push({
@@ -122,8 +139,8 @@ export function place(steps: readonly Step[], root?: Element): { placed: Placed[
           from: step.fromOf?.(target) ?? step.from,
           to: step.to,
           start: at,
-          duration: length,
-          easing: ease,
+          duration: part ? part.duration : length,
+          easing: part ? part.easing : ease,
         });
       }
     });
@@ -131,6 +148,58 @@ export function place(steps: readonly Step[], root?: Element): { placed: Placed[
     cursor = Math.max(cursor, start + Math.max(0, step.targets.length - 1) * gap + length);
   }
   return { placed, total: cursor };
+}
+
+/** Samples in each part's `linear()` easing: enough that the CSS curve and `fn` agree to well
+ *  under a pixel on a leg. */
+const STROKE_SAMPLES = 16;
+
+/** One stroke of `total` ms split into parts by length: where each part starts, how long it
+ *  draws, and its stretch of the whole curve, rescaled to run 0 to 1 over the part. */
+function strokeParts(
+  lengths: readonly number[],
+  count: number,
+  total: number,
+  whole: Easing,
+): { at: number; duration: number; easing: Easing }[] {
+  const weights = Array.from({ length: count }, (_, i) => Math.max(0, lengths[i] ?? 0));
+  const sum = weights.reduce((a, b) => a + b, 0);
+  const shares = sum > 0 ? weights.map((w) => w / sum) : weights.map(() => 1 / count);
+  // The time at which the whole curve reaches a given share of the path (the curve rises).
+  const timeAt = (progress: number) => {
+    if (progress <= 0) return 0;
+    if (progress >= 1) return 1;
+    let lo = 0;
+    let hi = 1;
+    for (let k = 0; k < 40; k++) {
+      const mid = (lo + hi) / 2;
+      if (whole.fn(mid) < progress) lo = mid;
+      else hi = mid;
+    }
+    return (lo + hi) / 2;
+  };
+  let reached = 0;
+  return shares.map((share) => {
+    const p0 = reached;
+    const p1 = Math.min(1, reached + share);
+    reached = p1;
+    const t0 = timeAt(p0);
+    const t1 = timeAt(p1);
+    const fn =
+      p1 > p0 && t1 > t0 ? (t: number) => (whole.fn(t0 + t * (t1 - t0)) - p0) / (p1 - p0) : () => 1;
+    const stops = Array.from({ length: STROKE_SAMPLES + 1 }, (_, k) => {
+      const t = k / STROKE_SAMPLES;
+      return `${fn(t).toFixed(4)} ${(t * 100).toFixed(2)}%`;
+    });
+    return {
+      at: t0 * total,
+      duration: (t1 - t0) * total,
+      easing: {
+        css: `linear(${stops.join(', ')})`,
+        fn: (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : fn(t)),
+      },
+    };
+  });
 }
 
 /** The steps, or a function giving them on the first play, when the elements exist. */
