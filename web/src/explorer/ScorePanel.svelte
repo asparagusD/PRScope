@@ -62,7 +62,10 @@
     model
       ? model.segments.map((s) => ({
           key: s.id,
-          label: String(s.index),
+          // Beside the factor table (the full panel) a segment carries its factor's number, as
+          // E06; in the side column nothing in view decodes a number, so it carries its points,
+          // which add up to the score (C12.8, CRITIQUE-2 #4).
+          label: full ? String(s.index) : String(s.points),
           name: s.title,
           points: s.points,
           start: s.start,
