@@ -93,6 +93,11 @@
     margin-block-end: calc(var(--space-48) * -1);
   }
 
+  /* E10d, E10e: the bar's mark and title centred in its 56 px. */
+  .page-state > :global(.title-block) {
+    align-items: center;
+  }
+
   .page-state > :global(.banner) {
     margin-inline: calc(var(--page-pad) * -1);
   }

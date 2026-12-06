@@ -31,6 +31,8 @@ export interface SectorLabel {
   readonly changed: number;
   /** The sector opened from the plot or the list (E09 "pkg7 (open)"). */
   readonly open: boolean;
+  /** Where it is drawn, both lines: a focus's names keep off it (G7). */
+  readonly box: Box;
   readonly x: number;
   readonly y: number;
   readonly anchor: 'start' | 'middle' | 'end';
@@ -269,6 +271,7 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
         x: p.x + dx,
         y: p.y + dy,
         anchor,
+        box,
       });
       break;
     }

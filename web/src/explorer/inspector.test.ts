@@ -49,6 +49,16 @@ describe('labels follow their marks (E02, E03)', () => {
     expect(container.querySelectorAll('text.mark-label.faded')).toHaveLength(0);
   });
 
+  it('fades the sector labels while a path is named, and brings them back (G7)', async () => {
+    const course = courseFor(self, selfLayout, `m:${far.path}`);
+    const { container, rerender } = render(Plot, selfProps(course));
+    const labels = container.querySelectorAll('text.sector-label');
+    expect(labels.length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('text.sector-label.faded')).toHaveLength(labels.length);
+    await rerender(selfProps([]));
+    expect(container.querySelectorAll('text.sector-label.faded')).toHaveLength(0);
+  });
+
   it('names only the pinned ring and the search matches (E03)', async () => {
     const user = userEvent.setup();
     const { container, rerender } = render(Plot, selfProps([]));

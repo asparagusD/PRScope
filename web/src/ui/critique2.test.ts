@@ -103,11 +103,11 @@ describe('finding 6: the score dialog opens at its top, wide enough for its tabl
 
 describe('finding 10: the phone list fits the screen, and a scrolling tab strip says so', () => {
   const css = style('../explorer/ListTable.svelte');
-  test('below 600 px of list the table drops its 600 px floor and Via and Origin', () => {
+  test('below 600 px of list the table drops its 600 px floor; below 480 px, Via and Origin', () => {
     expect(rule(css, '.scroller')).toContain('container-type: inline-size');
     const query = css.slice(css.indexOf('@container (max-width: 599px)'));
     expect(query).toMatch(/table \{\s*min-inline-size: 0;/);
-    expect(query).toMatch(
+    expect(css.slice(css.indexOf('@container (max-width: 479px)'))).toMatch(
       /\.col\.via,\s*\.cell\.via,\s*\.col\.origin,\s*\.cell\.origin \{\s*display: none;/,
     );
     // After the column widths, or the 34 % path column would win.

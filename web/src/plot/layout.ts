@@ -160,7 +160,7 @@ const LABEL_ADVANCE = 7.2; // Plex Mono at 12 px, per code point
 const RING_LABEL_STRIP = 48;
 /** A module label keeps clear of the inner neatline: inset 7 plus 4 (anchors.ts FRAME_INNER
  *  and FRAME_PAD), so no name touches the frame (CRITIQUE-2 #2). */
-const SHEET_CLEARANCE = 11;
+export const SHEET_CLEARANCE = 11;
 
 interface Item {
   readonly path: string;
@@ -441,10 +441,9 @@ export function placeLabels(
         );
   const lo = SHEET_CLEARANCE;
   const hi = layout.size - SHEET_CLEARANCE;
-  const far = order[0]?.ring;
-  // Every name outward first, then at its other spots: on its inner side, centred under its
-  // mark or over it, or outward a line lower or higher (E01, E02 set names so). A focus tries every spot for its
-  // far end first (E02's reporting/graph.py, under its mark).
+  // Calm, every name outward first, then at its other spots: its inner side, centred under its
+  // mark or over it (E01, E02 set names so). A focus tries every spot at once, deepest first
+  // (E02's reporting/graph.py, under its mark).
   const place = (named: readonly Mark[]) => {
     const taken = [...obstacles];
     const labels = new Map<string, Label>();
@@ -466,14 +465,12 @@ export function placeLabels(
         const half = Math.ceil([...text].length * LABEL_ADVANCE) / 2;
         const cx = Math.min(Math.max(m.x, lo + half), hi - half);
         // Calm, the change keeps its one spot: under it goes its caption (CRITIQUE-2 #7).
-        if ((pass && (focus || m.ring > 0)) || (focus && m.ring === far))
+        if (focus || (pass && m.ring > 0))
           spots.push(
             // The inner side, toward the centre: E01's reporting/graph.py.
             [m.x + (right ? -LABEL_GAP : LABEL_GAP), m.y, right ? 'end' : 'start'],
             [cx, m.y + FOCUS_DROP, 'middle'],
             [cx, m.y - FOCUS_DROP, 'middle'],
-            [ox, oy + FOCUS_DROP, side],
-            [ox, oy - FOCUS_DROP, side],
           );
         for (const [x, y, anchor] of spots) {
           const box = textBox(x, y, text, anchor);

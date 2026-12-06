@@ -152,7 +152,7 @@
     ...layout.marks.flatMap((m) => (m.changed && m.label ? [m.label.box] : [])),
   ]);
   /** The course line; its labels keep off the change's caption and off every leg (G7). */
-  const legs = $derived(courseOf(course.length ? course : retract, captionBox));
+  const legs = $derived(courseOf(course.length ? course : retract, captionBox, layout.size));
   const onPath = $derived(onCourse(course));
   /** A selection's path or the emphasised ring: named afresh, so every module of it that has
    *  room is named, not only those the calm view named (E02, E03). */
@@ -170,7 +170,8 @@
           layout.aggregates,
           layout,
           focus,
-          // The path's names may cross its legs, on their halo, as E02's do; never its words.
+          // The path's names may cross its legs, on their halo, as E02's do; never the course's
+          // words or the caption.
           (box) => [...captionBox, ...courseBoxes(legs)].some((o) => overlaps(o, box)),
         )
       : layout.marks,
@@ -419,7 +420,7 @@
     <g class="sectors" data-sound={lastRing}>
       {#each anchors.sectorLabels as label (label.key)}
         <text
-          class={['sector-label', { open: label.open }]}
+          class={['sector-label', { open: label.open, faded: focus && !label.open }]}
           x={label.x}
           y={label.y}
           text-anchor={label.anchor}
@@ -851,6 +852,13 @@
 
   .sector-label {
     fill: var(--text-secondary);
+  }
+
+  /* While a selection or a pinned ring is named, the sector labels (counts) give way to its
+     names, which may land on them (G7: "reporting 10" under reporting/graph.py); an opened
+     sector keeps its name (E09). */
+  .sector-label.faded {
+    opacity: 0;
   }
 
   .sector-count {

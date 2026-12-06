@@ -23,6 +23,18 @@ const box = (left: number, top: number, width: number) => ({
 });
 
 describe('courseOf', () => {
+  it('keeps a label inside the sheet: one that would leave it takes the other side (G7)', () => {
+    // A badge near the right edge of a 358 sheet: the right side would end past x 347.
+    const near = [leg('pkg/changes.py', [250, 100], [320, 100])];
+    expect(courseOf(near)[0]?.label?.anchor).toBe('start');
+    expect(courseOf(near, [], 358)[0]?.label).toEqual({
+      x: 316,
+      y: 88,
+      text: 'changes.py:16',
+      anchor: 'end',
+    });
+  });
+
   // Vertical legs, so a label beside the badge is clear of its own leg. The badge sits at the
   // importer's end, up and to the right by 12 (E02): (162, 138) for a leg ending at (150, 150).
   it('puts a leg label beside its badge, on the right when nothing is there', () => {
@@ -34,12 +46,12 @@ describe('courseOf', () => {
   it('moves a label that would overprint another to the left of its badge', () => {
     // Two badges 6 px apart vertically: the second label would land on the first.
     const legs = courseOf([
-      leg('pkg/changes.py', [150, 50], [150, 150]),
-      leg('pkg/report_schema.py', [150, 56], [150, 156], 23),
+      leg('pkg/changes.py', [250, 50], [250, 150]),
+      leg('pkg/report_schema.py', [250, 56], [250, 156], 23),
     ]);
     expect(legs[0]?.label?.anchor).toBe('start');
     expect(legs[1]?.label?.anchor).toBe('end');
-    expect(legs[1]?.label?.x).toBe(162 - 16);
+    expect(legs[1]?.label?.x).toBe(262 - 16);
   });
 
   it('then tries above and below on the right, and drops a label with no room, never overprints', () => {
@@ -57,8 +69,8 @@ describe('courseOf', () => {
 
   it('never lays a label on its own leg (G7)', () => {
     // A leg rising to the right runs under the right-hand label's place: the label goes left.
-    const [only] = courseOf([leg('pkg/changes.py', [300, 80], [100, 100])]);
-    expect(only?.label).toEqual({ x: 96, y: 88, text: 'changes.py:16', anchor: 'end' });
+    const [only] = courseOf([leg('pkg/changes.py', [400, 80], [200, 100])]);
+    expect(only?.label).toEqual({ x: 196, y: 88, text: 'changes.py:16', anchor: 'end' });
   });
 
   it("keeps a label off the change's caption (G7)", () => {

@@ -345,9 +345,8 @@
     inline-size: var(--table-basis-width);
   }
 
-  /* A phone-wide list (handoff E10f: one line per module): the path, its hops and its basis
-     fit the screen; Via and Origin go, and the inspector gives the why on selection
-     (C12.8, CRITIQUE-2 #10). */
+  /* Under 600 px of list the table drops its 600 px floor, so it fits without scrolling
+     sideways (the 1024 column is about 576 px, G7). */
   @container (max-width: 599px) {
     table {
       min-inline-size: 0;
@@ -356,7 +355,12 @@
     .col.path {
       inline-size: auto;
     }
+  }
 
+  /* A phone-wide list (handoff E10f: one line per module): the path, its hops and its basis
+     fit the screen; Via and Origin go, and the inspector gives the why on selection
+     (C12.8, CRITIQUE-2 #10). Under 480 px, so the 1024 column keeps E05's four columns (G7). */
+  @container (max-width: 479px) {
     .col.via,
     .cell.via,
     .col.origin,

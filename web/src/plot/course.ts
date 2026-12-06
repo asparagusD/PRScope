@@ -2,7 +2,7 @@
 // imported file to its importer, with a hop badge beside its importer and "file:line" beside it.
 // Pure, like the layout; Plot.svelte only draws these numbers. A leg without both ends placed,
 // without an edge in the report, or across a cut in a long path draws no line.
-import { around, overlaps, textBox, type Box, type Leg } from './layout';
+import { around, overlaps, SHEET_CLEARANCE, textBox, type Box, type Leg } from './layout';
 
 export { textBox };
 
@@ -33,7 +33,13 @@ const STEP = 4; // how finely a leg is walked when testing it against a label
 
 const baseName = (path: string) => path.slice(path.lastIndexOf('/') + 1);
 
-export function courseOf(legs: readonly Leg[], avoid: readonly Box[] = []): CourseLeg[] {
+/** `size`: the sheet's; no label leaves its inner neatline (G7: "changes.py:16" ran off the
+ *  phone's screen). */
+export function courseOf(
+  legs: readonly Leg[],
+  avoid: readonly Box[] = [],
+  size = 1e9,
+): CourseLeg[] {
   // The legs' own labels and badges must not overprint each other either: a label that
   // would overprint one goes to the other side of its badge, and is dropped if both sides are
   // taken (its file:line is in the inspector and the list). CRITIQUE-2 #1. Nor may a label lie
@@ -83,6 +89,9 @@ export function courseOf(legs: readonly Leg[], avoid: readonly Box[] = []): Cour
     ];
     for (const side of sides) {
       const box = textBox(side.x, side.y, text, side.anchor);
+      const hi = size - SHEET_CLEARANCE;
+      const off = box.left < SHEET_CLEARANCE || box.top < SHEET_CLEARANCE || box.right > hi;
+      if (off || box.bottom > hi) continue;
       if (taken.some((t) => overlaps(t, box))) continue;
       if (drawn.some((other) => crosses(other, box))) continue;
       taken.push(box);

@@ -555,7 +555,9 @@ const legsByHop = [...legs].sort((a, b) => (a.hop ?? 0) - (b.hop ?? 0));
       padding: var(--space-24) var(--space-16);
     }
 
-    h1 {
+    /* S01 390 sets the step numerals smaller (44 px); display-s, 40 px, is the scale's step. */
+    h1,
+    .numeral {
       font-size: var(--type-display-s-size);
       line-height: var(--type-display-s-line);
     }
