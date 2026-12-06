@@ -7,7 +7,7 @@
   import PathLabel from '$web/ui/marks/PathLabel.svelte';
   import { visible } from '$web/ui/text';
   import type { View } from './data/view';
-  import { FINDING_SEVERITY, findingSentence } from './words';
+  import { FINDING_SEVERITY, findingSentence, NO_FINDINGS } from './words';
 
   interface Props {
     view: View;
@@ -46,8 +46,7 @@
   </svelte:element>
   {#if findings.length === 0}
     <p class="empty">
-      None. Findings flag unusual things, such as an import that no longer resolves; this change has
-      none.
+      None. {NO_FINDINGS}
     </p>
   {:else}
     <ol>

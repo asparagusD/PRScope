@@ -20,6 +20,10 @@ export const BASIS_PHRASE: Readonly<Record<Basis, string>> = {
 export const RELATED_MEANS =
   'Related means connected by imports or naming. It does not mean these tests exercise the changed code.';
 
+/** What a finding is, when a change has none (the Findings panel and the List's tab). */
+export const NO_FINDINGS =
+  'Findings flag unusual things, such as an import that no longer resolves; this change has none.';
+
 export const FINDING_SEVERITY: Readonly<Record<Finding['severity'], string>> = {
   notice: 'Notice',
   info: 'Info',

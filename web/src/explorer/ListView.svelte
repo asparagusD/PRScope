@@ -19,6 +19,7 @@
     type ListTab,
     type Sort,
   } from './list';
+  import { NO_FINDINGS } from './words';
 
   interface Props {
     view: View;
@@ -94,7 +95,7 @@
     },
     findings: {
       title: 'No findings',
-      body: 'Findings flag unusual things, such as an import that no longer resolves; this change has none.',
+      body: NO_FINDINGS,
     },
   };
 

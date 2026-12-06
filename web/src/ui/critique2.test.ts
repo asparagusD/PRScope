@@ -165,7 +165,7 @@ describe('findings 18 and 19: plain explorer words, one word for one count', () 
   test('the related tests are named as the handoff names them, in plain sentences', () => {
     const tests = read('../explorer/TestsPanel.svelte');
     expect(tests).toContain('aria-label="Related tests"');
-    expect(tests).toContain('Changed modules that no test imports');
+    expect(tests).toContain('no importing test:');
     expect(tests).toContain('Every changed module has a test that imports it.');
     expect(tests).not.toContain('is without a test file');
   });

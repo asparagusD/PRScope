@@ -49,38 +49,32 @@ describe.each(NAMES)('test impact for %s', (name) => {
   const view = buildView(read(name));
   const { report } = view;
 
-  it('has three groups whose entries are the report records, or only their empty line', () => {
+  it("draws E01's relation rows with their test-file counts, the untested modules and the means line", () => {
     const { container } = render(TestsPanel, { view });
-    const group = (id: string) => container.querySelector(`[data-group="${id}"]`) as HTMLElement;
-    const byImport = report.tests.filter((t) => t.relation !== 'name-match').length;
-    const heuristic =
-      report.tests.filter((t) => t.relation === 'name-match').length +
-      report.ambiguous_name_matches.length +
-      report.conftest_scopes.length;
-    const cases: [string, number, string][] = [
-      ['import', byImport, 'No test file imports a changed or affected module.'],
-      ['heuristic', heuristic, 'No test is related by its file name or directory alone.'],
-      [
-        'untested',
-        report.no_importing_test.length,
-        // Said of changed modules only when one changed (G7: E10a).
+    for (const relation of ['imports-changed', 'imports-affected', 'name-match']) {
+      const row = container.querySelector(`[data-relation="${relation}"]`) as HTMLElement;
+      const files = new Set(report.tests.filter((t) => t.relation === relation).map((t) => t.path));
+      expect(row.querySelector('.n')?.textContent, relation).toBe(String(files.size));
+    }
+    expect(container.querySelectorAll('[data-relation="other"]')).toHaveLength(
+      report.ambiguous_name_matches.length + report.conftest_scopes.length,
+    );
+    const untested = container.querySelector('.untested')?.textContent ?? '';
+    const n = report.no_importing_test.length;
+    if (n === 0)
+      expect(untested.trim()).toBe(
         view.counts.changedPython > 0
           ? 'Every changed module has a test that imports it.'
           : 'No Python module changed.',
-      ],
-    ];
-    for (const [id, count, empty] of cases) {
-      const g = group(id);
-      expect(within(g).getByRole('heading')).toHaveTextContent(String(count));
-      if (count === 0) {
-        expect(g.querySelector('ul')).toBeNull();
-        expect(g.querySelector('.empty')?.textContent).toBe(empty);
-      } else {
-        expect(g.querySelector('.empty')).toBeNull();
-        expect(g.querySelectorAll('li').length).toBe(
-          Math.min(count, id === 'heuristic' ? count : 8),
-        );
-      }
+      );
+    else {
+      expect(untested).toContain(
+        n === 1
+          ? '1 changed module has no importing test:'
+          : `${n} changed modules have no importing test:`,
+      );
+      expect(container.querySelectorAll('.untested .path-label')).toHaveLength(Math.min(n, 8));
+      if (n > 8) expect(untested).toContain(`and ${n - 8} more`);
     }
     expect(container.textContent).toContain('Related means connected by imports or naming.');
   });
@@ -96,19 +90,6 @@ describe.each(NAMES)('test impact for %s', (name) => {
     });
     if (report.findings.length === 0)
       expect(container.querySelector('.empty')?.textContent).toMatch(/^None\./);
-  });
-});
-
-describe('every entry of a long group can be read', () => {
-  it('shows the first eight, then all on request', async () => {
-    const user = userEvent.setup();
-    const view = buildView(read('prscope-c8.json'));
-    const { container } = render(TestsPanel, { view });
-    const group = container.querySelector('[data-group="import"]') as HTMLElement;
-    const total = view.report.tests.filter((t) => t.relation !== 'name-match').length;
-    expect(group.querySelectorAll('li')).toHaveLength(8);
-    await user.click(within(group).getByRole('button', { name: `Show all ${total}` }));
-    expect(group.querySelectorAll('li')).toHaveLength(total);
   });
 });
 

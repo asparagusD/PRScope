@@ -677,7 +677,7 @@
   "web/src/explorer/PrintSummary.svelte": "The printed page: a one-page summary in the report's words (score and what it is not, counts, factors, findings, limitations); never shown on screen",
   "web/src/explorer/ScorePanel.svelte": "Potential change impact (E01, E06): number, level cells and word, the scale, what the score is not; in full the six-factor table, floors, configuration and method note",
   "web/src/explorer/SectorPanel.svelte": "An opened sector (E09): the first modules of a grouped sector with their hops, the rest in the list, and Close sector",
-  "web/src/explorer/TestsPanel.svelte": "Test impact in three groups (by import, by heuristic, changed modules no test imports), each entry with relation and basis, designed empty lines",
+  "web/src/explorer/TestsPanel.svelte": "Related tests as E01 draws them: one row per relation with its line and test-file count, other heuristic links in words, the changed modules no test imports",
   "web/src/explorer/list.test.ts": "Tests: list counts after each filter equal a recomputation from the report; chip counts; sort orders; plot input never drops the change",
   "web/src/explorer/list.ts": "The List view's data: rows per tab from report records, via and origin, filters by basis, tests and search, counts, deterministic sorting, the plot's filtered input",
   "web/src/explorer/listview.test.ts": "Tests: List view in jsdom: selection kept across Plot and List, sorting, filters, search keys, roving focus, fragment round trip, windowing, a hostile path",

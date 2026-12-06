@@ -1,16 +1,13 @@
 <script lang="ts">
-  // Related tests (handoff E01 left column, E07): three groups, as the comment has them. By
-  // import: test files that import a changed or affected module. By heuristic: file names
-  // that match, ambiguous matches and changed conftest.py files, never traversed. And the
-  // changed modules no test file imports. Each entry carries its relation and its basis;
-  // an empty group shows only its designed line. "Related" never means "exercised".
-  import Button from '$web/ui/Button.svelte';
-  import BasisChip from '$web/ui/marks/BasisChip.svelte';
-  import NodeMark from '$web/ui/marks/NodeMark.svelte';
+  // Related tests, as E01's left column draws them: one row per relation with its line and its
+  // count (import relations solid, a file-name match dotted), any other heuristic link in its
+  // own words, then the changed modules no test file imports. Each test, with its subject and
+  // basis, is listed in the List's Tests tab (E05, E07). "Related" never means "exercised".
+  import LineStyle from '$web/ui/marks/LineStyle.svelte';
   import PathLabel from '$web/ui/marks/PathLabel.svelte';
-  import { visible } from '$web/ui/text';
+  import { plural, shortPath, visible } from '$web/ui/text';
   import type { View } from './data/view';
-  import { heuristicLines, RELATED_MEANS, relationSentence } from './words';
+  import { heuristicLines, RELATED_MEANS } from './words';
 
   interface Props {
     view: View;
@@ -20,23 +17,21 @@
 
   let { view, level = 2 }: Props = $props();
 
-  /** Entries shown before "Show all": enough to read the pattern, never a cut of the data. */
+  /** Untested modules named before "and n more": the List's Changed tab names the rest. */
   const FIRST = 8;
+  const RELATIONS = [
+    ['imports-changed', 'Imports a changed module', 'confirmed'],
+    ['imports-affected', 'Imports an affected module', 'confirmed'],
+    ['name-match', 'File name matches, no import', 'heuristic'],
+  ] as const;
   const report = $derived(view.report);
-  const byImport = $derived(report.tests.filter((t) => t.relation !== 'name-match'));
-  const byName = $derived(report.tests.filter((t) => t.relation === 'name-match'));
+  /** Test files per relation: a file that imports both a changed and an affected module is
+   *  counted on both rows, as E01 counts them. */
+  const count = (relation: string) =>
+    new Set(report.tests.filter((t) => t.relation === relation).map((t) => t.path)).size;
   const others = $derived(heuristicLines(report));
   const untested = $derived(report.no_importing_test);
-  const heuristicCount = $derived(byName.length + others.length);
-  let open = $state<Record<string, boolean>>({});
   const heading = $derived(`h${level}`);
-  const sub = $derived(`h${level + 1}`);
-
-  /** The relation without the test's own path: "imports src/a.py". */
-  const relation = (t: (typeof report.tests)[number]) =>
-    relationSentence(t)
-      .slice(t.path.length)
-      .replace(/^:?\s*/, '');
 </script>
 
 <section class="tests" aria-label="Related tests">
@@ -44,102 +39,36 @@
     Related tests <span class="count">{view.counts.relatedTests} tests</span>
   </svelte:element>
 
-  <div class="group" data-group="import">
-    <svelte:element this={sub} class="group-title">
-      By import <span class="count">{byImport.length}</span>
-    </svelte:element>
-    {#if byImport.length === 0}
-      <p class="empty">No test file imports a changed or affected module.</p>
-    {:else}
-      <ul>
-        {#each open['import'] ? byImport : byImport.slice(0, FIRST) as t, i (i)}
-          <li class="entry">
-            <span class="who">
-              <NodeMark kind="test" basis={t.basis} size={8} box={12} />
-              <PathLabel path={t.path} test fit />
-              <span class="word">test</span>
-            </span>
-            <span class="how">
-              <span class="relation">{visible(relation(t))}</span>
-              <BasisChip basis={t.basis} compact />
-            </span>
-          </li>
-        {/each}
-      </ul>
-      {#if byImport.length > FIRST}
-        <Button variant="ghost" onclick={() => (open['import'] = !open['import'])}>
-          {open['import'] ? 'Show fewer' : `Show all ${byImport.length}`}
-        </Button>
-      {/if}
-    {/if}
-  </div>
+  <ul>
+    {#each RELATIONS as [relation, words, basis] (relation)}
+      <li data-relation={relation}>
+        <LineStyle {basis} />
+        <span class="words">{words}</span>
+        <span class="n">{count(relation)}</span>
+      </li>
+    {/each}
+    {#each others as line, i (i)}
+      <li data-relation="other">
+        <LineStyle basis="heuristic" />
+        <span class="words">{visible(line.text)}</span>
+      </li>
+    {/each}
+  </ul>
 
-  <div class="group" data-group="heuristic">
-    <svelte:element this={sub} class="group-title">
-      By heuristic <span class="count">{heuristicCount}</span>
-    </svelte:element>
-    {#if heuristicCount === 0}
-      <p class="empty">No test is related by its file name or directory alone.</p>
-    {:else}
-      <ul>
-        {#each byName as t, i (i)}
-          <li class="entry">
-            <span class="who">
-              <NodeMark kind="test" basis={t.basis} size={8} box={12} />
-              <PathLabel path={t.path} test fit />
-              <span class="word">a test by its file name only</span>
-            </span>
-            <span class="how">
-              <span class="relation">{visible(relation(t))}</span>
-              <BasisChip basis={t.basis} compact />
-            </span>
-          </li>
-        {/each}
-        {#each others as line, i (i)}
-          <li class="entry">
-            <span class="how">
-              <span class="relation">{visible(line.text)}</span>
-              <BasisChip basis="heuristic" compact />
-            </span>
-            <span class="word">by {line.on}</span>
-          </li>
-        {/each}
-      </ul>
-    {/if}
-  </div>
-
-  <div class="group" data-group="untested">
-    <svelte:element this={sub} class="group-title">
-      Changed modules that no test imports <span class="count">{untested.length}</span>
-    </svelte:element>
+  <p class="untested">
     {#if untested.length === 0}
       <!-- Said only when there is a changed module to say it of (G7: E10a printed it with no
            Python changed). -->
-      <p class="empty">
-        {view.counts.changedPython > 0
-          ? 'Every changed module has a test that imports it.'
-          : 'No Python module changed.'}
-      </p>
+      {view.counts.changedPython > 0
+        ? 'Every changed module has a test that imports it.'
+        : 'No Python module changed.'}
     {:else}
-      <ul>
-        {#each open['untested'] ? untested : untested.slice(0, FIRST) as entry (entry.path)}
-          <li class="entry">
-            <PathLabel path={entry.path} fit />
-            {#if entry.name_matches.length > 0}
-              <span class="relation">
-                {visible(`file name matches ${entry.name_matches.join(', ')}`)}
-              </span>
-            {/if}
-          </li>
-        {/each}
-      </ul>
-      {#if untested.length > FIRST}
-        <Button variant="ghost" onclick={() => (open['untested'] = !open['untested'])}>
-          {open['untested'] ? 'Show fewer' : `Show all ${untested.length}`}
-        </Button>
-      {/if}
+      {plural(untested.length, 'changed module has', 'changed modules have')} no importing test:
+      {#each untested.slice(0, FIRST) as entry, i (entry.path)}{#if i > 0},
+        {/if}<PathLabel path={shortPath(entry.path)} />{/each}{#if untested.length > FIRST}, and {untested.length -
+          FIRST} more{/if}
     {/if}
-  </div>
+  </p>
 
   <p class="means">{RELATED_MEANS}</p>
 </section>
@@ -147,14 +76,13 @@
 <style>
   .tests {
     display: grid;
-    gap: var(--space-12);
+    gap: var(--space-8);
     min-inline-size: 0;
-    padding-block-start: var(--space-12);
-    border-block-start: var(--border-hairline) solid var(--rule);
+    padding-block-start: var(--control-gap);
+    border-block-start: var(--border-ink) solid var(--border-strong-color);
   }
 
-  .title,
-  .group-title {
+  .title {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -166,22 +94,12 @@
     font-weight: var(--weight-semibold);
   }
 
-  .group-title {
-    font-size: var(--type-small-size);
-    font-weight: var(--weight-medium);
-  }
-
-  .count {
+  .count,
+  .n {
     font-family: var(--font-data);
     font-size: var(--type-micro-size);
     font-weight: var(--weight-regular);
     color: var(--text-secondary);
-  }
-
-  .group {
-    display: grid;
-    gap: var(--space-4);
-    min-inline-size: 0;
   }
 
   ul {
@@ -191,47 +109,27 @@
     list-style: none;
   }
 
-  .entry {
-    display: grid;
-    gap: var(--space-2);
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
     min-inline-size: 0;
     padding-block: var(--space-4);
     border-block-end: var(--border-hairline) solid var(--rule);
+    font-size: var(--type-small-size);
   }
 
-  .who,
-  .how {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-4);
+  .words {
     min-inline-size: 0;
-  }
-
-  .how {
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .who :global(.path-label) {
-    flex: 0 1 auto;
-    min-inline-size: 0;
-  }
-
-  .word {
-    flex: none;
-    font-size: var(--type-micro-size);
-    color: var(--text-secondary);
-  }
-
-  .relation {
-    min-inline-size: 0;
-    font-size: var(--type-micro-size);
-    line-height: var(--type-micro-line);
-    color: var(--text-body);
     overflow-wrap: anywhere;
   }
 
-  .empty,
+  .n {
+    margin-inline-start: auto;
+    color: var(--text);
+  }
+
+  .untested,
   .means {
     margin: 0;
     font-size: var(--type-small-size);

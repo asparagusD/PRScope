@@ -5788,7 +5788,10 @@
     {
       "id": "web/src/explorer/TestsPanel.svelte",
       "layer": "web",
-      "purpose": "Test impact in three groups (by import, by heuristic, changed modules no test imports), each entry with relation and basis, designed empty lines"
+      "purpose": "Related tests as E01 draws them: one row per relation with its line and test-file count, other heuristic links in words, the changed modules no test imports",
+      "modules": [
+        ", "
+      ]
     },
     {
       "id": "web/src/explorer/__snapshots__/layout.test.ts.snap",
@@ -6077,10 +6080,8 @@
       "modules": [
         ")).toBeInTheDocument();\n    expect(\n      within(page).getByRole(",
         ")).toBeInTheDocument();\n    full.click();\n    await tick();\n    const page = screen.getByRole(",
-        ", byImport, ",
         "@testing-library/svelte",
         "@testing-library/user-event",
-        "]",
         "node:fs",
         "node:path",
         "node:url",
@@ -14034,6 +14035,11 @@
     },
     {
       "from": "web/src/explorer/ListView.svelte",
+      "to": "web/src/explorer/words.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListView.svelte",
       "to": "web/src/ui/Button.svelte",
       "kind": "js"
     },
@@ -14199,17 +14205,7 @@
     },
     {
       "from": "web/src/explorer/TestsPanel.svelte",
-      "to": "web/src/ui/Button.svelte",
-      "kind": "js"
-    },
-    {
-      "from": "web/src/explorer/TestsPanel.svelte",
-      "to": "web/src/ui/marks/BasisChip.svelte",
-      "kind": "js"
-    },
-    {
-      "from": "web/src/explorer/TestsPanel.svelte",
-      "to": "web/src/ui/marks/NodeMark.svelte",
+      "to": "web/src/ui/marks/LineStyle.svelte",
       "kind": "js"
     },
     {
