@@ -254,3 +254,21 @@ describe('finding 26: the film never parts the install steps from their files', 
     expect(page.indexOf('<ReviewFilm />', install)).toBe(-1);
   });
 });
+
+describe('finding 20: site copy says no more than it can', () => {
+  test('the film says "potential change impact", never "verdict"', () => {
+    const film = read('../../site/src/components/ReviewFilm.astro');
+    expect(film).toContain('its potential change impact');
+    expect(film).not.toMatch(/verdict/);
+  });
+  test('the notice, the security heading and the docs drop the overclaims and the jargon', () => {
+    expect(read('../../site/src/lib/release.ts')).toContain('the install steps work from v0.1.0.');
+    expect(read('../../site/src/content/docs/security.md')).toContain(
+      '## Hostile names are escaped',
+    );
+    expect(read('../../site/src/content/docs/cli.md')).not.toMatch(/blast radius/i);
+    expect(read('../../site/src/components/docs/PipelineDiagram.astro')).not.toMatch(
+      /Blast radius/,
+    );
+  });
+});

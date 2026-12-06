@@ -16,7 +16,7 @@ describe('the release switch', () => {
   test('is on until v0.1.0, with the notice the brief gives', () => {
     expect(PRE_RELEASE).toBe(true);
     expect(PRE_RELEASE_NOTICE).toBe(
-      'PRScope is not released yet; the install steps below will work from v0.1.0.',
+      'PRScope is not released yet; the install steps work from v0.1.0.',
     );
   });
 

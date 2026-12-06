@@ -8,7 +8,7 @@
 export const PRE_RELEASE = true;
 
 export const PRE_RELEASE_NOTICE =
-  'PRScope is not released yet; the install steps below will work from v0.1.0.';
+  'PRScope is not released yet; the install steps work from v0.1.0.';
 
 /** What an install snippet shows instead of a commit SHA before the release. */
 export const PIN_PLACEHOLDER = '<v0.1.0-commit-sha>';

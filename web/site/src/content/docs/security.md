@@ -26,7 +26,7 @@ PRScope never uses `pull_request_target`, which runs with a write token next to 
 
 Use PRScope's actions by full commit SHA, never by a tag or a branch. Every third-party action PRScope uses is pinned the same way.
 
-## Hostile names are safe
+## Hostile names are escaped
 
 Paths are read NUL-separated, symbolic links and submodules are skipped, and every string from a pull request is escaped for where it goes: Markdown, HTML, JSON inside HTML, and logs. A file name cannot inject markup, mention anyone or forge PRScope's comment marker. Sizes and depths are capped before anything is parsed.
 

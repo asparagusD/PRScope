@@ -52,7 +52,7 @@ const FILM_NAMES = ['day', 'night'].flatMap((theme) =>
 );
 const FILM_BUDGETS = { '.webm': 450_000, '.jpg': 150_000, total: 2_000_000 };
 /** lib/release.ts PRE_RELEASE_NOTICE; the notice and the placeholder go together. */
-const PRE_RELEASE = 'PRScope is not released yet; the install steps below will work from v0.1.0.';
+const PRE_RELEASE = 'PRScope is not released yet; the install steps work from v0.1.0.';
 const REAL_PIN = /asparagusD\/PRScope\/actions\/[a-z-]+@[0-9a-f]{40}/;
 /** React's runtime marks its elements with these symbols; any React build carries one. */
 const REACT = /Symbol\.for\(\s*["'`]react\.|react-dom|renderer-url="[^"]*react/;
