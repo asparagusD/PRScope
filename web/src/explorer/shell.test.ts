@@ -63,7 +63,10 @@ describe.each(NAMES)('test impact for %s', (name) => {
       [
         'untested',
         report.no_importing_test.length,
-        'Every changed module has a test that imports it.',
+        // Said of changed modules only when one changed (G7: E10a).
+        view.counts.changedPython > 0
+          ? 'Every changed module has a test that imports it.'
+          : 'No Python module changed.',
       ],
     ];
     for (const [id, count, empty] of cases) {

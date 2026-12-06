@@ -113,7 +113,13 @@
       Changed modules that no test imports <span class="count">{untested.length}</span>
     </svelte:element>
     {#if untested.length === 0}
-      <p class="empty">Every changed module has a test that imports it.</p>
+      <!-- Said only when there is a changed module to say it of (G7: E10a printed it with no
+           Python changed). -->
+      <p class="empty">
+        {view.counts.changedPython > 0
+          ? 'Every changed module has a test that imports it.'
+          : 'No Python module changed.'}
+      </p>
     {:else}
       <ul>
         {#each open['untested'] ? untested : untested.slice(0, FIRST) as entry (entry.path)}

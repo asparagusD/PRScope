@@ -543,8 +543,10 @@
         <Button
           variant="ghost"
           hang
-          onclick={() => {
-            keyOpen = false;
+          onclick={(event) => {
+            // Close the popover itself: it stays in the top layer over the Key page
+            // otherwise (G7, E08b); its toggle event sets keyOpen.
+            (event.currentTarget as HTMLElement).closest<HTMLElement>('[popover]')?.hidePopover?.();
             mode = 'key';
           }}
         >

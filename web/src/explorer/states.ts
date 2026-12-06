@@ -214,10 +214,13 @@ export function ringPanel(view: View, layout: Layout, ring: number | null): Ring
   const title = `Ring ${band.label}: ${hops}${deeper ? ' or more' : ''} ${
     band.ring === 1 && !deeper ? 'hop' : 'hops'
   } from the change`;
+  // E03's words for rings 1 and 2; further out, the count of imports.
   const sentence = `Each ${
     band.ring === 1 && !deeper
       ? 'imports a changed file'
-      : `is ${hops}${deeper ? ' or more' : ''} imports from a changed file`
+      : band.ring === 2 && !deeper
+        ? 'imports a module that imports a changed file'
+        : `is ${hops}${deeper ? ' or more' : ''} imports from a changed file`
   }. Esc returns to the whole plot.`;
   return { ring: band.ring, title, sentence, modules };
 }

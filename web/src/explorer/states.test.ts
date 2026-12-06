@@ -125,7 +125,7 @@ describe('a pinned ring (E03)', () => {
   it('names ring 2 and lists its modules with their path to the change, from the report', () => {
     const panel = ringPanel(view, layout, 2);
     expect(panel?.title).toBe('Ring 2: two hops from the change');
-    expect(panel?.sentence).toMatch(/^Each is two imports from a changed file\./);
+    expect(panel?.sentence).toMatch(/^Each imports a module that imports a changed file\./);
     const two = view.report.affected.filter((a) => a.hops === 2).map((a) => a.path);
     expect(panel?.modules.map((m) => m.path)).toEqual([...two].sort());
     for (const m of panel?.modules ?? []) {
