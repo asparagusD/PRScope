@@ -16,6 +16,11 @@ import { sample } from './sample';
 export const PLOT_SIZES = { wide: 600, narrow: 358 } as const;
 export type PlotSize = keyof typeof PLOT_SIZES;
 
+/** The site's plots are inert figures (PlotFigure.astro), so the change's marks need no 24 px
+ *  hit target between them: they keep about the handoff's pitch at the centre (S01), and the
+ *  wide plot draws each changed file. The narrow disc (r0 38 px) still holds a counted mark. */
+export const CENTRE_SPACING = 18;
+
 /** One drawing of the plot, ready for Plot.svelte. */
 export interface Drawing {
   readonly layout: Layout;
@@ -46,7 +51,7 @@ const chosen = selectedModule();
 const selectedId = `m:${chosen.path}`;
 
 function draw(input: PlotInput, size: number, select: boolean): Drawing {
-  const layout = layoutPlot(input, { size });
+  const layout = layoutPlot(input, { size, centreSpacing: CENTRE_SPACING });
   const course = select ? courseFor(view, layout, selectedId) : [];
   const summary = summaryOf({
     changed: view.counts.changedPython,

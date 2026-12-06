@@ -1,6 +1,6 @@
 // The plot in the browser (jsdom): marks keep their identity across a filter, and the drawing
 // anchors stay inside the sheet on real samples.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { render } from '@testing-library/svelte';
@@ -254,6 +254,32 @@ describe('the change is labelled at every size of report (CRITIQUE-2 #7)', () =>
     expect(anchors.caption).not.toBeNull();
     const changedSectors = layout.sectors.filter((s) => s.changed > 0).map((s) => s.key);
     for (const key of changedSectors) expect(anchors.sectorLabels.map((l) => l.key)).toContain(key);
+  });
+});
+
+describe('an aggregated change always keeps its caption (G7)', () => {
+  const samples = readdirSync(SAMPLES)
+    .filter((n) => n.endsWith('.json'))
+    .sort();
+  it.each([720, 600, 358, 342, 300])('every sample at %i', (size) => {
+    for (const name of samples) {
+      for (const includeTests of [false, true]) {
+        const layout = layoutPlot(viewOf(name), { size, includeTests });
+        if (!layout.aggregates.some((a) => a.ring === 0)) continue;
+        const caption = anchorsFor(layout).caption;
+        expect(caption, `${name} at ${size}, tests ${includeTests}`).not.toBeNull();
+        if (!caption) continue;
+        const box = caption.box;
+        for (const m of layout.marks) {
+          const clear =
+            m.x + 4.5 <= box.x ||
+            box.x + box.width <= m.x - 4.5 ||
+            m.y + 4.5 <= box.y ||
+            box.y + box.height <= m.y - 4.5;
+          expect(clear, `${name} at ${size}: ${m.path} under the caption`).toBe(true);
+        }
+      }
+    }
   });
 });
 

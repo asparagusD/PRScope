@@ -5405,6 +5405,14 @@
       "purpose": "The demo's samples read through the explorer's contract: switcher meta, the embedded data block (escaped JSON) and the numbers a look line may state"
     },
     {
+      "id": "web/site/src/data/home.test.ts",
+      "layer": "web",
+      "purpose": "Tests: the home plot draws each of the sample's 12 changed files at the centre at 600 (inert figure, centreSpacing 18) while the explorer keeps its hit-target spacing",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
       "id": "web/site/src/data/home.ts",
       "layer": "web",
       "purpose": "The home page's figures from the sample report (data/sample.ts): counts, changed files, the selected module's legs, the limitations, and each plot state laid out at its two sizes"
@@ -13094,6 +13102,26 @@
     {
       "from": "web/site/src/data/demo.ts",
       "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/home.test.ts",
+      "to": "web/site/src/data/home.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/home.test.ts",
+      "to": "web/site/src/data/sample.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/home.test.ts",
+      "to": "web/src/plot/anchors.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/home.test.ts",
+      "to": "web/src/plot/layout.ts",
       "kind": "js"
     },
     {

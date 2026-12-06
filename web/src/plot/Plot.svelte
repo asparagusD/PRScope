@@ -536,8 +536,8 @@
           height={anchors.caption.box.height}
         />
         <text class="caption" x={anchors.caption.x} y={anchors.caption.y} text-anchor="middle">
-          <tspan class="caption-count">{changedCount}</tspan>
-          <tspan x={anchors.caption.x} dy="1.33em">changed</tspan>
+          <tspan class={['caption-count', { large: anchors.caption.large }]}>{changedCount}</tspan>
+          <tspan x={anchors.caption.x} dy={anchors.caption.large ? '2em' : '1.33em'}>changed</tspan>
         </text>
       </g>
     {/if}
@@ -773,6 +773,10 @@
     font-family: var(--font-soundings);
     font-weight: var(--weight-soundings);
     font-variant-numeric: var(--numeric-soundings);
+  }
+
+  .caption-count.large {
+    font-size: var(--type-centre-count-size);
   }
 
   [data-emphasis] .ring-stop:not(.on) .ring-label,

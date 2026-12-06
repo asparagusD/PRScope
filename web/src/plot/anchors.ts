@@ -59,7 +59,13 @@ export interface PlotAnchors {
   };
   /** The "n changed" caption at the centre, when the change is more than one mark; `box` is
    *  where a leg passing under it is knocked out (CRITIQUE-2 #3). */
-  readonly caption: { readonly x: number; readonly y: number; readonly box: Rect } | null;
+  readonly caption: {
+    readonly x: number;
+    readonly y: number;
+    /** The 34 px count among several changed marks; 12 px under one mark or an aggregate. */
+    readonly large: boolean;
+    readonly box: Rect;
+  } | null;
 }
 
 const FRAME_OUTER = 0.75;
@@ -73,6 +79,14 @@ const FRAME_PAD = 4;
 const BAR_PAD = 4;
 const CAPTION_BELOW = 18;
 const CAPTION_HALF_WIDTH = 28; // "changed" or a four-digit count at 12 px
+/** The 34 px centre count (text is middle-aligned): its middle above the centre, the box above
+ *  and below that middle ("changed" sits 24 px under it), half a digit's width (Plex Sans
+ *  Condensed 600 tabular figures) and the least half-width ("changed" at 12 px). */
+const LARGE_MIDDLE = -6;
+const LARGE_ABOVE = 14;
+const LARGE_BELOW = 32;
+const LARGE_DIGIT_HALF = 10;
+const LARGE_HALF_MIN = 21;
 const MARK_HALF = 6;
 const PLACE_TEXT_WIDTH = 96; // "Not analysed 2000"
 const RING_TEXT_CHARS = 8; // "8+ hops " before the count
@@ -320,24 +334,56 @@ export function anchorsFor(layout: Layout): PlotAnchors {
   // Several changed marks leave the centre to the caption; an aggregated change keeps its
   // filled mark at the centre and the caption sits below it. A caption that would touch a
   // mark or a label is dropped: the count is also in the plot's summary and the title block.
-  const at =
-    changedAggregate || unnamedChange
-      ? { x: centre, y: centre + CAPTION_BELOW }
-      : changedMarks > 1
-        ? { x: centre, y: centre }
-        : null;
-  const captionBox = at && {
-    left: at.x - CAPTION_HALF_WIDTH,
-    top: at.y - LINE_HEIGHT / 2,
-    right: at.x + CAPTION_HALF_WIDTH,
-    bottom: at.y + LINE_HEIGHT * 1.5,
-  };
+  // The caption of an aggregated or unnamed change is its only words, so it is never dropped
+  // (magenta is never alone, CRITIQUE-2 #7): it goes below the mark, else above it, clear of
+  // every other mark and ring label, and a module name in its way gives way to it (G7).
+  const required = changedAggregate || unnamedChange;
+  // Among several changed marks the count is the largest figure on the plot (34 px, CRITIQUE-0
+  // 1; E01, S01), just above the centre with "changed" under it. Under one mark or an
+  // aggregate it stays at 12 px, two lines from its top.
+  const large = !required && changedMarks > 1;
+  const halfLarge = Math.max(LARGE_HALF_MIN, String(changedMarks).length * LARGE_DIGIT_HALF);
+  const boxAt = (p: { x: number; y: number }): Box =>
+    large
+      ? {
+          left: p.x - halfLarge,
+          top: p.y - LARGE_ABOVE,
+          right: p.x + halfLarge,
+          bottom: p.y + LARGE_BELOW,
+        }
+      : {
+          left: p.x - CAPTION_HALF_WIDTH,
+          top: p.y - LINE_HEIGHT / 2,
+          right: p.x + CAPTION_HALF_WIDTH,
+          bottom: p.y + LINE_HEIGHT * 1.5,
+        };
+  const others = markBoxes.filter((_, i) => layout.marks[i]?.ring !== 0);
+  const changeY = layout.aggregates.find((a) => a.ring === 0)?.y ?? centre;
+  const candidates = required
+    ? [
+        { x: centre, y: changeY + CAPTION_BELOW },
+        { x: centre, y: centre + CAPTION_BELOW },
+        { x: centre, y: centre - CAPTION_BELOW - LINE_HEIGHT * 2 },
+      ]
+    : changedMarks > 1
+      ? [{ x: centre, y: centre + LARGE_MIDDLE }]
+      : [];
+  const at = required
+    ? (candidates.find((p) => [...ringBoxes, ...others].every((o) => apart(boxAt(p), o))) ??
+      candidates[0])
+    : candidates[0];
+  const captionBox = at && boxAt(at);
+  if (required && captionBox) {
+    for (const m of layout.marks)
+      if (m.ring !== 0 && m.label && !apart(captionBox, m.label.box)) shed.add(m.path);
+  }
   const kept = layout.marks.flatMap((m) => (m.label && !shed.has(m.path) ? [m.label.box] : []));
-  const taken: Box[] = [...ringBoxes, ...markBoxes, ...kept];
+  const taken: Box[] = required ? [] : [...ringBoxes, ...markBoxes, ...kept];
   const caption =
     at && captionBox && taken.every((o) => apart(captionBox, o))
       ? {
           ...at,
+          large,
           box: {
             x: captionBox.left,
             y: captionBox.top,

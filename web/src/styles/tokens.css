@@ -116,6 +116,8 @@
      CRITIQUE-2 #15). Absolute, so a grid track on a 14 px container gets the same width. */
   --type-read-measure: calc(var(--type-read-size) * 30);
   --type-score-size: 32px;
+  /* The change's count at the plot's centre: the largest figure on the plot (CRITIQUE-0 1, E01). */
+  --type-centre-count-size: 34px;
   --type-score-line: 36px;
   --type-display-s-size: 40px;
   --type-display-s-line: 42px;

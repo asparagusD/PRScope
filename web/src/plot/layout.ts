@@ -46,6 +46,9 @@ export interface LayoutOptions {
   readonly maxRings?: number;
   /** Individual marks above this become aggregates, largest segments first (ADR-0014: 300). */
   readonly maxMarks?: number;
+  /** Least distance between two changed marks at the centre; minSpacing when not given. Only a
+   *  plot nobody can point at (the site's inert figures) sets it lower, to the handoff's pitch. */
+  readonly centreSpacing?: number;
   /** Past this many marks the plot names nothing; names come from the list (handoff E11). */
   readonly labelLimit?: number;
   readonly includeTests?: boolean;
@@ -131,6 +134,8 @@ export interface Layout {
 export const DEFAULTS = { minSpacing: 24, maxRings: 8, maxMarks: 300, labelLimit: 50 } as const;
 const MARK_BOX = 6;
 const AGGREGATE_BOX = 8;
+/** How far an aggregated change sits above the centre: half its caption's two 16 px lines. */
+export const CHANGE_LIFT = 16;
 const LABEL_OFFSET = 10;
 const LABEL_GAP = 8;
 const LABEL_HALF_HEIGHT = 8;
@@ -300,9 +305,11 @@ function aggregateOf(
   const byBasis = emptyBases();
   for (const item of items) if (item.basis) byBasis[item.basis] += 1;
   const present = BASES.filter((b) => byBasis[b] > 0);
+  // An aggregated change sits a little above the centre, so its "n changed" caption fits under
+  // it inside the disc, clear of the first ring's marks (G7; anchors.ts places the caption).
   const { x, y } =
     ring === 0
-      ? { x: centre, y: centre }
+      ? { x: centre, y: centre - CHANGE_LIFT }
       : point(
           centre,
           Math.floor((geometry.inner + geometry.outer) / 2),
@@ -441,15 +448,16 @@ export function layoutPlot(input: PlotInput, options: LayoutOptions): Layout {
   const segments: Segment[] = [];
   const changed = items.filter((i) => i.ring === 0);
   if (changed.length) {
-    const pad = Math.ceil(d / 2);
+    const dc = (o.centreSpacing ?? o.minSpacing) + 2;
+    const pad = Math.ceil(dc / 2);
     // Several changed files leave the centre to their "n changed" caption: rows start one
     // spacing further out (E01). Too many for the disc become one counted aggregate.
     const rows =
       changed.length === 1
         ? [0]
         : Array.from(
-            { length: Math.max(0, Math.floor((r0 - pad) / d) - 1) },
-            (_, j) => (j + 2) * d,
+            { length: Math.max(0, Math.floor((r0 - pad) / dc) - 1) },
+            (_, j) => (j + 2) * dc,
           );
     const geometry = { inner: 0, outer: r0, start: 0, end: TURN };
     segments.push({
@@ -457,7 +465,7 @@ export function layoutPlot(input: PlotInput, options: LayoutOptions): Layout {
       sector: '',
       items: changed,
       geometry,
-      points: placeSegment(changed.length, rows, 0, TURN, d, centre),
+      points: placeSegment(changed.length, rows, 0, TURN, dc, centre),
     });
   }
   for (const band of rings) {
