@@ -6,7 +6,7 @@
 //   under its Pages base (HC6). Links to GitHub are anchors, never loaded;
 // - every local resource the page names exists;
 // - the JavaScript budget: the gzip size of every script the page loads, islands and their
-//   imports included (home 60 KB, demo pages 80 KB, other pages 20 KB; see BUDGETS), each
+//   imports included (home 60 KB, demo pages 81 KB, other pages 20 KB; see BUDGETS), each
 //   page over its budget listed chunk by chunk, and the demo page's chunks always printed;
 // - no absolute URL that would be requested at load: in the page (src, srcset, poster, data,
 //   <link href>, url()), its CSS (url(), @import) and its scripts (import, fetch and the
@@ -34,7 +34,7 @@ const BASE = '/PRScope/';
 const SITE_URL = `https://asparagusd.github.io${BASE}`;
 /** gzip bytes of JavaScript per page: the C11 brief's "home page under 60 KB, documentation
  *  pages under 20 KB", measured as the bytes a browser transfers (GitHub Pages serves gzip). */
-const BUDGETS = { home: 60_000, demo: 80_000, other: 20_000 };
+const BUDGETS = { home: 60_000, demo: 81_000, other: 20_000 };
 /** The demo's pages hold the whole explorer (C11.3): its island and the Svelte runtime. The same
  *  code as one offline file is held to its own budget (build-explorer.mjs, ADR-0045); this cap is
  *  what a demo page weighs when the explorer reaches that budget (ADR-0049), so it keeps the

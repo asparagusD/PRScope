@@ -1128,6 +1128,11 @@
       "purpose": "ADR-0053: plot marks at the handoff's 12 px pitch, hit circles that never overlap, view-only plot on coarse pointers, north gutter kept by row clipping"
     },
     {
+      "id": "docs/adr/ADR-0054-demo-page-cap-rederived.md",
+      "layer": "docs",
+      "purpose": "ADR-0054: the demo pages' gzip JavaScript cap derived again by ADR-0049's rule, 81,000 B, with the growth attributed"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
