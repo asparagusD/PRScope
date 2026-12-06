@@ -87,20 +87,18 @@
       <LevelMark level={model.level} />
     </p>
     {#if !full}<p class="note">{IS_NOT}</p>{/if}
-    {#if !scored}
-      <p class="note">{NO_SOURCE_CHANGE}</p>
-    {:else}
-      <ScoreScale
-        {segments}
-        lift={model.lift}
-        score={model.score}
-        {bands}
-        label={scaleLabel}
-        assemble={assemble && !full}
-        {go}
-        {onassembled}
-      />
-    {/if}
+    <!-- Unscored, the note says why the scale is empty (E10a draws the scale empty). -->
+    {#if !scored}<p class="note">{NO_SOURCE_CHANGE}</p>{/if}
+    <ScoreScale
+      {segments}
+      lift={model.lift}
+      score={model.score}
+      {bands}
+      label={scaleLabel}
+      assemble={assemble && !full && scored}
+      {go}
+      {onassembled}
+    />
 
     {#if full}
       <p class="statement">{SCORE_STATEMENT}</p>

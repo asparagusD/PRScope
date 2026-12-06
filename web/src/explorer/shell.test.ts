@@ -307,6 +307,32 @@ describe('content states in the shell (E09, E10a-c)', () => {
   });
 });
 
+describe('the state pages (E10a, E10c)', () => {
+  it('E10a: a caption line, the empty score scale under its note, and no hint about rings', () => {
+    setMedia(WIDE, true);
+    const { container } = render(Explorer, {
+      view: buildView(read('no-python-change.json')),
+      fragment: false,
+    });
+    expect(container.querySelector('.no-python')?.previousElementSibling?.textContent).toBe(
+      '0 modules plotted · 1 other file changed',
+    );
+    expect(screen.getByText(/no impact was scored/)).toBeInTheDocument();
+    expect(container.querySelector('.scale[role="img"]')).not.toBeNull();
+    expect(screen.queryByText(/Select a ring number/)).toBeNull();
+  });
+
+  it('E10c: the parse-failure banner sits above the toolbar', () => {
+    const { container } = render(Explorer, {
+      view: buildView(read('syntax-error-hub.json')),
+      fragment: false,
+    });
+    const banner = container.querySelector('.banner') as HTMLElement;
+    const toolbar = container.querySelector('.toolbar') as HTMLElement;
+    expect(banner.compareDocumentPosition(toolbar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
 describe('widths and print (C10.7b)', () => {
   const NARROW = '(max-width: 1023px)';
   afterEach(() => setMedia(NARROW, false));

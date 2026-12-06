@@ -34,7 +34,7 @@
   import Banner from '$web/ui/Banner.svelte';
   import EmptyState from '$web/ui/EmptyState.svelte';
   import PathLabel from '$web/ui/marks/PathLabel.svelte';
-  import { visible } from '$web/ui/text';
+  import { plural, visible } from '$web/ui/text';
   import LargeGuide from './LargeGuide.svelte';
   import PrintSummary from './PrintSummary.svelte';
   import SectorPanel from './SectorPanel.svelte';
@@ -442,7 +442,7 @@
       onassembled={() => (assembled = true)}
     />{/if}
   {#if guide && !wide.current}<LargeGuide {guide} />{/if}
-  {#if wide.current && !sector && !inspection && !ring}{@render inspector()}{/if}
+  {#if wide.current && !sector && !inspection && !ring && !states.noPython}{@render inspector()}{/if}
   <!-- E01 1440: with nothing selected, the right column ends with the Key. -->
   {#if wide.current && !sector && !inspection && !ring}<Key level={2} />{/if}
 {/snippet}
@@ -457,6 +457,9 @@
 {/snippet}
 
 {#snippet noPythonView()}
+  <p class="caption">
+    0 modules plotted · {plural(states.otherFiles.length, 'other file', 'other files')} changed
+  </p>
   <div class="no-python">
     <EmptyState
       title="No Python source changed"
@@ -528,6 +531,14 @@
 <div class={['explorer', shape]} {@attach syncFragment} {@attach motionRoot}>
   <TitleBlock {title} {meta} level={titleLevel} actions={themeToggle ? themeSwitch : undefined} />
 
+  {#each states.unparsed as u (u.path)}
+    <Banner tone="warning">
+      {visible(u.sentence)}
+      {#snippet action()}
+        <Button variant="secondary" onclick={showFindings}>Show the finding</Button>
+      {/snippet}
+    </Banner>
+  {/each}
   <div class="toolbar" role="group" aria-label="View and filters">
     {#if !narrow.current}
       <SegmentedControl
@@ -580,14 +591,6 @@
     </div>
   </div>
 
-  {#each states.unparsed as u (u.path)}
-    <Banner tone="warning">
-      {visible(u.sentence)}
-      {#snippet action()}
-        <Button variant="secondary" onclick={showFindings}>Show the finding</Button>
-      {/snippet}
-    </Banner>
-  {/each}
   {#if states.truncated}
     <Banner tone="info">{states.truncated}</Banner>
   {/if}
@@ -842,10 +845,12 @@
     color: var(--text-secondary);
   }
 
+  /* A square frame, as the plot's sheet (E10a). */
   .no-python {
     display: grid;
     place-items: center;
-    min-block-size: calc(var(--space-96) * 5);
+    aspect-ratio: 1;
+    max-block-size: calc(var(--space-96) * 7.5);
     padding: var(--space-24);
     border: var(--border-hairline) solid var(--rule);
   }

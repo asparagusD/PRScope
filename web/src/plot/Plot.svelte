@@ -601,6 +601,12 @@
       </g>
     {/if}
 
+    {#if anchors.emptyNote}
+      <text class="empty-note" x={anchors.emptyNote.x} y={anchors.emptyNote.y} text-anchor="middle">
+        No other module imports the changed files.
+      </text>
+    {/if}
+
     <g class="course-labels" aria-hidden="true">
       {#each legs as leg (leg.key)}
         <g data-leg-detail={leg.to}>
@@ -862,7 +868,8 @@
     transition: opacity var(--duration-course-dim) var(--easing-hover);
   }
 
-  .place-label {
+  .place-label,
+  .empty-note {
     fill: var(--text-secondary);
   }
 

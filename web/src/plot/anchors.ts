@@ -32,6 +32,8 @@ export interface SectorLabel {
   readonly anchor: 'start' | 'middle' | 'end';
 }
 export interface PlotAnchors {
+  /** Inside an empty first ring, under the change: where E10b says nobody imports it. */
+  readonly emptyNote: Point | null;
   /** Each ring's band as an annulus: a circle stroked across the band, at its middle radius.
    *  Bands do not overlap, so one can come forward while the others recede (C12.4c). */
   readonly bands: readonly { readonly ring: number; readonly r: number; readonly width: number }[];
@@ -425,6 +427,11 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
     hits: hitRadii(layout, aggregateFocus),
     notAnalysed: { swatch, text: placeText },
     caption,
+    // E10b: one ring, drawn empty, around a change: the middle of the ring, under the centre.
+    emptyNote:
+      layout.rings.length === 1 && layout.rings[0]?.count === 0 && layout.marks.length > 0
+        ? { x: centre, y: centre + Math.round((layout.r0 + layout.rings[0].outer) / 2) }
+        : null,
   };
 }
 

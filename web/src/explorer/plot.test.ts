@@ -464,3 +464,24 @@ describe('an opened sector is named on the plot (E09)', () => {
     expect(open?.textContent?.trim()).toBe('pkg7 20 (open)');
   });
 });
+
+describe('the empty first ring says so (E10b)', () => {
+  it('places "No other module imports the changed files." inside ring 1, under the change', () => {
+    const layout = layoutPlot(viewOf('hostile-paths.json'), { size: 720 });
+    const note = anchorsFor(layout).emptyNote;
+    const ring = layout.rings[0];
+    expect(ring?.count).toBe(0);
+    expect(note?.x).toBe(layout.centre);
+    expect(
+      note && ring && note.y > layout.centre + layout.r0 && note.y < layout.centre + ring.outer,
+    ).toBe(true);
+    const { container } = render(Plot, props(layout));
+    expect(container.querySelector('.empty-note')?.textContent?.trim()).toBe(
+      'No other module imports the changed files.',
+    );
+  });
+
+  it('is absent when the first ring holds a module', () => {
+    expect(anchorsFor(layoutPlot(viewOf('fan-in.json'), { size: 720 })).emptyNote).toBeNull();
+  });
+});
