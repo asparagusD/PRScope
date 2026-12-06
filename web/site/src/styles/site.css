@@ -19,6 +19,12 @@
   --plot-narrow: calc(var(--space-96) * 3 + var(--space-64) + var(--space-4) + var(--space-2));
   /* Where the phone menu opens: under the header bar. */
   --site-menu-top: calc(var(--hit-target-touch) + var(--space-24) + var(--space-8));
+  /* The demo page: the comment's frame and its Markdown source, as wide as a wide comment
+     reads on GitHub; the source scrolls past this height; the explorer's host holds this
+     much before its report is drawn. */
+  --demo-comment-frame: 72rem;
+  --demo-comment-source: 32rem;
+  --demo-explorer-min: 480px;
 }
 
 @media (max-width: 1023px) {

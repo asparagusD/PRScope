@@ -189,7 +189,7 @@ const { Content } = await render(comment);
 
   .explorer-host {
     /* The explorer is drawn at its own measures; the sheet's rules frame it. */
-    min-block-size: 480px;
+    min-block-size: var(--demo-explorer-min);
     padding-block: var(--space-16) var(--space-48);
     border-block-start: var(--border-hairline) solid var(--rule);
   }
@@ -227,7 +227,7 @@ const { Content } = await render(comment);
   }
 
   .comment-frame {
-    max-inline-size: 72rem;
+    max-inline-size: var(--demo-comment-frame);
     padding: var(--space-24);
     border: var(--border-hairline) solid var(--border-strong-color);
     border-radius: var(--radius-control);
@@ -271,7 +271,7 @@ const { Content } = await render(comment);
   }
 
   .comment-source {
-    max-inline-size: 72rem;
+    max-inline-size: var(--demo-comment-frame);
   }
 
   .comment-source summary {
@@ -280,7 +280,7 @@ const { Content } = await render(comment);
   }
 
   .comment-source pre {
-    max-block-size: 32rem;
+    max-block-size: var(--demo-comment-source);
     margin: var(--space-8) 0 0;
     padding: var(--space-16);
     overflow: auto;
