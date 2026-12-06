@@ -13,7 +13,7 @@ Status values: `pass`, `fail`, `not run`, `not verified`. Evidence is a command 
 | G4 | C6.G | **pass** | see "G4 evidence" below; CI run 47199073546 |
 | G5 | C7.G | **pass** | see "G5 evidence" below; CI runs with the C7 pull request |
 | G6 | C8.G | **pass** | see "G6 evidence" below; sandbox runs (private repository) |
-| G7 | C12.G | **fail** (first run, re-run, rounds 3 to 5) | see "G7 evidence", "G7 re-run" and rounds 3 to 5 below |
+| G7 | C12.G | **fail** (first run, re-run, rounds 3 to 6) | see "G7 evidence", "G7 re-run" and rounds 3 to 6 below |
 | G8 | C13.G | not run | |
 
 ## G0 evidence (2026-12-03)
@@ -522,6 +522,29 @@ Unrecorded differences, worst first:
 Not checked: the 1024 drawer, the explorer at 390 Night, E10b (no sample), S01's narrative at 390 Night, the system, craft and motion boards.
 
 Verdict: **G7: FAIL** (round 5). Items 1-3 are fidelity failures; item 2's chip counts and the not-found console error need a look beyond fidelity. **Checked (round 5), neither is a bug:** the basis chips count dependents by their basis, the filter's own unit: with tests on, 3541022 has no test related by name alone (its name-matched file also imports the change, so its basis is confirmed) and no conditional dependent (the conditional edges leave a changed test, which is the change, not a dependent). E10c's chip reads 0 because its one unparsed file is the change; the plot's corner counts every file not analysed, 1. The not-found page's console line is the 404 response for the page itself. Both chip differences stand (table above).
+
+## G7 re-run, round 6 (2026-12-07)
+
+After round 5's fixes (a71e3fb, 8779c98; ADR-0056). `python tools/dev.py shots`: OK, 270 shots, smoke on 19 samples over 114 pages, contract `{"reduce":"pass","no-preference":"pass"}`. A fresh-context sub-agent measured the live site and pages rendered from HEAD (3541022, plus newer-format and damaged copies for E10d/E10e) in Playwright, including screens no round had checked.
+
+Round 5's claims, checked: none false (E02's badges at each importer plus (12, -12); E10d's 520 px block centred at y 478 with a primary action; E10e's banner across the page; no scroll at 1440 or 390; E06's 20/26 px title and icon Close; sector counts; the title bar; the Key popover's edge). One qualification: a pinned ring 2 names all five of its modules at 1440 only (item 4).
+
+Unrecorded differences, worst first:
+1. S01 hero and step 3 at 390 (Day and Night): the course label "changes.py:16" starts at x -6, past the plot frame and off the screen ("nges.py:16"); the selected reporting/changes.py is not named; the leg to the centre crosses "model/policy.py". S01 390 names model/report.py and report.py:21, all inside the frame.
+2. List at 1024: "Why it is here" is hidden, so Direct and Transitive show Module, Hops and Basis only; at 1280 it is back. E05 and round 2 item 7a define four columns; only the drop below 600 px is recorded.
+3. E02 at 1440 (selection reporting/graph.py): the selected name is printed over the "reporting 10 / 1 changed" sector label, so the sector's name disappears and "1 changed" reads as graph.py's. E02 keeps the name clear of the sector label.
+4. E03 at 1024: pinned ring 2 names 4 of its 5 modules (tools/report_schema.py has no name).
+5. Explorer at 390 Night, S01 hero and step 2 at 390: the recorded ring-1 bar crosses the "29" of "1 hop 29".
+6. E10e at 1440: "Copy the error" is primary; E10e draws it outlined. Round 5 made both state actions primary; only E10d's is.
+7. S01 at 390: step numerals 64 px (S01 390: 44 px) and step headings 28 px (24 px): the 1440 sizes at every width.
+8. Page states (E10a-g) at 1440: the title bar's icon and title sit at its top, not centred in its 56 px.
+Smaller: E02's inspector line "Confirmed / Source module / 3 hops" wraps to two rows; the selected path is in the secondary ink where E02 uses ink.
+
+Newly checked: the drawer below 1024 (no artboard; it covers the title bar and the theme switch, with no scrim; not counted); the explorer at 390 Night; S01's narrative at 390 Night; E03 at 1024; the List at 1024.
+
+Not checked: E02 and E03 Night at 1440 and 1024; E09 and E11 again; E10b; S02 and S03 at 390 Night; the system, craft and motion boards; the drawer's motion against MOTION_PLAN row 6.
+
+Verdict: **G7: FAIL** (round 6). Items 1-3 are fidelity failures (text off the screen, a dropped column, labels printed over each other); item 4 breaks the ring-naming rule at 1024.
 
 ## SPEC §11 test cases
 
