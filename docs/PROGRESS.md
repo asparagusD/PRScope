@@ -360,7 +360,12 @@ Gate: G7
   - **C12.6b README media:** `docs/media/explorer-day.png` and `explorer-night.png`, made by `web/scripts/readme-media.mjs` from the lab explorer on PRScope's own report with one course line drawn, shown in the README through a `<picture>` that follows the reader's scheme. `check-site` and `check-explorer` refuse them in either bundle.
     - **No animation:** the README animation was cut at C7 close (safe-to-cut item 1), and Stageshow's filming tools make stills and contact sheets, not animated images.
 - [x] C12.7 motion review, in eleven commits (8e92496, 3d9b122, b796cca, a0801f3, 9f6ea5d, 52584ea, 930c097, 2a65a89, 395efc8, cfea908 and this one).
-  - **Review:** `review-animations` is user-invocable only (`disable-model-invocation`, SKILL_NOTES); the Skill tool refuses it, so it was **not run** in C12.7, and no approval verdict exists. improve-animations and animation-performance ran as read-only subagents. Fixed:
+  - **review-animations verdict: Approve** (run by the user as `/review-animations` on all C12 motion after bbc04c9). No feel-breaking regression, no motion on a key or a high-frequency action, no `scale(0)` or ease-in, durations and curves within its standards, interruption and reduced motion handled. Its three non-blocking findings, fixed after the verdict:
+    - Accessibility: the spinner stopped under reduced motion; it now turns at 2.5x its duration (58f1d76).
+    - Origin and cohesion: the inspector's rows entered by a fade alone; they rise 4 px with it, the plot's badges still only fade (f6872d6; shots check 3798ef1).
+    - Timing: chained in-out legs stalled at every hop; the course line is now one in-out stroke over the path with legs timed by length, explorer and home page (ADR-0052, 80d2f7b). Pen speed on a 4-leg course: before, 2 % of the mean at hops and 6.4x peaks; after, one smooth curve.
+    - Also: the narrative's shots check counted frames Chrome held for its own screenshots; it now measures the wheel scroll only (dbc5c52).
+  - **Before the verdict:** `review-animations` is user-invocable only (`disable-model-invocation`, SKILL_NOTES), so the Skill tool refused it; improve-animations and animation-performance ran as read-only subagents. Fixed:
     - C12.7a: the course and ring cross-fade flags stayed on after their motion, so search, filters, Escape and arrow focus later cross-faded up to ~300 strokes; they now end with the motion, and the bars dim with the marks on a ring pin.
     - C12.7b: a killed sequence left its inline dash on leg masks (4 after ten selections); each sequence now removes its own.
     - C12.7c: the home narrative's build was one 96 ms frame at 4x in the first scroll frame; it now runs in two idle periods, and both engines read every stroke length before any dash write.
@@ -376,7 +381,6 @@ Gate: G7
   - **Interruption (Playwright, real mouse and keys, built chain page):** the sounding under a click, Escape, wheel, filter, theme and view switch shows its end state at once and leaves no animation, inline style or flag. A course line interrupted by a second selection, Escape, Clear, a filter, a theme change or a view switch moves at most 2.5 % of a leg per frame on a takeover and leaves no animation, dash or flag. Ring focus retargets from the shown frame on a second click (one 0.43 step: the ease-out release curve, as uninterrupted) and snaps back on Escape (by design). The Key popover and score dialog closed mid-open by Escape or a second click end closed with nothing running; a second theme click mid-crossfade ends on Day with no transition left; the drawer at 1024 closed by Escape or replaced mid-slide leaves nothing; the score assembly skips to its end on a click, Tab or theme change.
   - **Honesty:** MOTION_PLAN "What each animated order and number comes from" names the report field for the sounding's order and counts, the course line's legs, styles and badges, the score segments' order and lengths, ring focus, the home narrative and the film.
   - **Follow-ups:**
-    - Run `/review-animations` (user-invocable) on the C12 motion and record its verdict before C12.G.
     - The narrative's second idle callback is one 53 ms task at 4x (68 ms long frame while idle, before input); splitting rings and course into two timelines would bring it under 50 ms.
     - Toast: hovering and hiding the tab both pause the hold and count elapsed time twice; showing the tab restarts it under the pointer (improve-animations P3). Not motion; not fixed.
     - Not changed, by MOTION.md: the explorer's legs stay in-out (a short stall at each hop); the sounding's SVG opacity is not composited, but measured 13.3 ms frames at 2,000 modules at 4x; leg masks cover the whole plot (no cost seen).
@@ -472,6 +476,8 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **58f1d76 message:** "MCP svelte: n/a (CSS-only change)"; CLAUDE.md asks for svelte-autofixer on every .svelte file before committing. It ran on Spinner.svelte right after the commit: no issues, no suggestions.
+- **f6872d6 verification:** committed without `python tools/dev.py shots`, whose course check then refused the rows' new transform; fixed in 3798ef1.
 - **384c975 message:** its Alternatives line says "no storage (ADR-0044 era rule)"; the explorer keeps no storage by C10.5's decision (fragment state, "No storage"), not ADR-0044.
 - **C12.3 over the ~200-line rule:** about 640 hand-written lines (course-motion tests 240, frame harness 170, explorer orchestration 120, course motion module 90, plot 60, sequencer and intent 60, inspector 15), plus the rebuilt explorer and the graph. The C12.3 brief fixed it as one commit.
 - **C12.2 over the ~200-line rule:** about 520 hand-written lines (frame harness in shots 190, sounding tests 230, Plot 70 net plus re-indentation, sequencer 25, sounding module 30, docs 25), plus the rebuilt explorer, the snapshots and the graph. The C12.2 brief fixed it as one commit.
