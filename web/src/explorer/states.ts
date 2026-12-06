@@ -88,12 +88,25 @@ export function contentState(view: View): ContentState {
 }
 
 /** "49 modules plotted · 12 changed · 29 at 1 hop · 5 at 2 hops" (E01's line over the plot). */
-export function plotCaption(layout: Layout, changed: number): string {
-  return plotCaptionParts(layout, changed).join(' · ');
+export function plotCaption(layout: Layout, changed: number, unreached = 0): string {
+  return plotCaptionParts(layout, changed, unreached).join(' · ');
+}
+
+/** Modules the change does not reach by any import: the report's module count less the
+ *  changed Python files, the affected modules and the tests that import the change or an
+ *  affected module (E01's "not reached"). A test matched by file name only is not reached:
+ *  a name is not an import. Never below 0. */
+export function notReached(report: View['report']): number {
+  const reached = new Set<string>([
+    ...report.changed.filter((c) => c.is_python).map((c) => c.path),
+    ...report.affected.map((a) => a.path),
+    ...report.tests.filter((t) => t.relation !== 'name-match').map((t) => t.path),
+  ]);
+  return Math.max(0, report.stats.modules - reached.size);
 }
 
 /** The caption's counts, each one phrase that is never broken across lines. */
-export function plotCaptionParts(layout: Layout, changed: number): string[] {
+export function plotCaptionParts(layout: Layout, changed: number, unreached = 0): string[] {
   const plotted =
     layout.marks.filter((m) => !m.changed).length +
     layout.aggregates.filter((a) => a.ring > 0).reduce((sum, a) => sum + a.count, 0);
@@ -104,6 +117,7 @@ export function plotCaptionParts(layout: Layout, changed: number): string[] {
       (r) => `${r.count.toLocaleString('en-US')} at ${r.label} ${r.label === '1' ? 'hop' : 'hops'}`,
     ),
   ];
+  if (unreached > 0) parts.push(`${unreached.toLocaleString('en-US')} not reached`);
   if (layout.unplotted.length > 0)
     parts.push(`${layout.unplotted.length.toLocaleString('en-US')} listed, not plotted`);
   return parts;

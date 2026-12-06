@@ -38,7 +38,7 @@
   import LargeGuide from './LargeGuide.svelte';
   import PrintSummary from './PrintSummary.svelte';
   import SectorPanel from './SectorPanel.svelte';
-  import { contentState, largeGuide, openSector, plotCaptionParts } from './states';
+  import { contentState, largeGuide, notReached, openSector, plotCaptionParts } from './states';
   import { limitationLines } from './words';
   import type { View } from './data/view';
   import { courseFor, inspect } from './inspect';
@@ -266,7 +266,9 @@
       Boolean(states.nothingAffected),
   );
   const sideTab = $derived(side === 'impact' && !impactShown ? 'findings' : side);
-  const caption = $derived(plotCaptionParts(layout, view.counts.changedPython));
+  const caption = $derived(
+    plotCaptionParts(layout, view.counts.changedPython, notReached(view.report)),
+  );
   /** Between the caption's counts: the spaces are where a line may break. */
   const SEP = ' · ';
   const inspection = $derived(selected ? inspect(view, selected) : null);
@@ -415,6 +417,8 @@
       hint={selected !== null && selected === hintFor}
       onclose={(event) => choose(null, event && byPointer(event.currentTarget) ? 'pointer' : 'key')}
     />{/if}
+  <!-- E01 1440: with nothing selected, the right column ends with the Key. -->
+  {#if wide.current && !sector && !inspection}<Key level={2} />{/if}
 {/snippet}
 
 {#snippet noPythonView()}

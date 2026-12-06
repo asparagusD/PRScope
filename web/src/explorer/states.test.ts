@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { layoutPlot } from '$web/plot/layout';
 import { parseReport } from './data/read';
 import { buildView } from './data/view';
-import { contentState, largeGuide, openSector, plotCaption } from './states';
+import { contentState, largeGuide, notReached, openSector, plotCaption } from './states';
 
 const SAMPLES = resolve(dirname(fileURLToPath(import.meta.url)), '../../samples');
 const viewOf = (name: string) => {
@@ -97,6 +97,18 @@ describe('a plot drawn in groups', () => {
     const hops = sector?.modules.map((m) => m.hops) ?? [];
     expect(hops).toEqual([...hops].sort((a, b) => a - b));
     expect(openSector(view, layout, 'm:pkg7/mod7.py')).toBeNull();
+  });
+
+  it('counts the modules the change does not reach by any import (E01)', () => {
+    const self = viewOf('prscope-3541022');
+    const n = notReached(self.report);
+    // 160 modules: 12 changed, 37 affected and the tests that import either are reached.
+    const importing = new Set(
+      self.report.tests.filter((t) => t.relation !== 'name-match').map((t) => t.path),
+    );
+    expect(n).toBe(160 - 12 - 37 - importing.size);
+    expect(n).toBeGreaterThan(0);
+    expect(plotCaption(layoutPlot(self, { size: 720 }), 12, n)).toMatch(/ · \d+ not reached$/);
   });
 
   it('captions the plot with what it holds', () => {
