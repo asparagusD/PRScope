@@ -1,0 +1,442 @@
+diff --git a/web/src/explorer/Explorer.svelte b/web/src/explorer/Explorer.svelte
+index 94ba550..78b67ca 100644
+--- a/web/src/explorer/Explorer.svelte
++++ b/web/src/explorer/Explorer.svelte
+@@ -260,7 +260,10 @@
+     selected,
+   });
+   const size = $derived(width > 0 ? Math.min(width, LARGEST) : LARGEST);
+-  const layout = $derived(layoutPlot(plotInputFor(view, filters), { size, includeTests: tests }));
++  // The input depends on the report and the filters that change the plotted set, never on size
++  // or search, so the band rule chosen for it is reused across a resize (ADR-0057 D).
++  const plotInput = $derived(plotInputFor(view, { hidden, tests, query: '' }));
++  const layout = $derived(layoutPlot(plotInput, { size, includeTests: tests }));
+   const states = $derived(contentState(view));
+   const guide = $derived(largeGuide(view, layout));
+   const sector = $derived(openSector(view, layout, selected));
+diff --git a/web/src/explorer/__snapshots__/plot.ssr.test.ts.snap b/web/src/explorer/__snapshots__/plot.ssr.test.ts.snap
+index e8e908c..ca5aa2a 100644
+--- a/web/src/explorer/__snapshots__/plot.ssr.test.ts.snap
++++ b/web/src/explorer/__snapshots__/plot.ssr.test.ts.snap
+@@ -1,5 +1,5 @@
+ // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+ 
+-exports[`the plot on the server > chain.json renders as pinned 1`] = `"<!--[--><!--$s1--><div class="plot-frame svelte-1fbgkbm"><svg class="plot svelte-1fbgkbm" viewBox="0 0 720 720" role="group" aria-labelledby="s1-title" aria-describedby="s1-desc" data-size="720"><title id="s1-title">Plot of the change: rings are hops from the changed files</title><desc id="s1-desc">The change, 1 changed file, is at the centre. 4 potentially affected modules sit on 2 rings by hops: 3 at 1 hop, 1 at 2 hops.</desc><defs><pattern id="s1-place" class="place svelte-kjws0n" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" class="svelte-kjws0n"></line></pattern><!----></defs><g class="bands" aria-hidden="true"><!--[--><circle data-sound="1" class="band ring-1 svelte-1fbgkbm" cx="360" cy="360" r="153.5" stroke-width="155"></circle><circle data-sound="2" class="band ring-2 svelte-1fbgkbm" cx="360" cy="360" r="263.5" stroke-width="65"></circle><!--]--><circle data-sound="0" class="disc svelte-1fbgkbm" cx="360" cy="360" r="76"></circle><!--[--><circle data-sound="1" class="rule svelte-1fbgkbm" cx="360" cy="360" r="231"></circle><circle data-sound="2" class="rule svelte-1fbgkbm" cx="360" cy="360" r="296"></circle><!--]--><!--[0--><circle data-sound="0" class="rule svelte-1fbgkbm" cx="360" cy="360" r="76"></circle><!--]--><g data-sound="2"><!--[--><line class="tick svelte-1fbgkbm" x1="397" y1="62" x2="397" y2="56"></line><line class="tick svelte-1fbgkbm" x1="323" y1="62" x2="323" y2="56"></line><!--]--></g></g><g class="sectors" data-sound="2"><!--[--><text class="sector-label svelte-1fbgkbm" x="360" y="674" text-anchor="middle"><tspan>top level <tspan class="sector-count svelte-1fbgkbm">4</tspan></tspan> <!--[0--><tspan class="changed-count svelte-1fbgkbm" x="360" dy="1.33em">1 changed</tspan><!--]--></text><!--]--></g><g class="aggregates"><!--[--><!--]--></g><g class="course-lines" aria-hidden="true"><!--[--><!--]--></g><g class="marks"><!--[--><g data-sound="0"><!--[--><g class="mark stop svelte-1fbgkbm" role="button" tabindex="0" aria-label="src/auth.py, source module, changed in this pull request" aria-pressed="false" data-path="src/auth.py" data-ring="0" data-stop="m:src/auth.py"><circle class="hit svelte-1fbgkbm" cx="360" cy="360" r="12"></circle><!--$s2--><g class="node source changed svelte-194s1rh" data-kind="source" data-changed="true"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><circle class="core svelte-194s1rh" cx="360" cy="360" r="4.5" stroke-width="1.5" stroke-linecap="butt"></circle><!--]--></g><!----><!--[0--><text class="mark-label changed svelte-1fbgkbm" x="368" y="350" text-anchor="start" aria-hidden="true">src/auth.py</text><!--]--></g><!--]--></g><g data-sound="1"><!--[--><g class="mark stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="src/admin.py, source module, 1 hop, confirmed" aria-pressed="false" data-path="src/admin.py" data-ring="1" data-stop="m:src/admin.py"><circle class="hit svelte-1fbgkbm" cx="504" cy="308" r="12"></circle><!--$s3--><g class="node source confirmed svelte-194s1rh" data-kind="source" data-basis="confirmed" data-changed="false"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><circle class="core svelte-194s1rh" cx="504" cy="308" r="4" stroke-width="1.5" stroke-linecap="butt"></circle><!--]--></g><!----><!--[0--><text class="mark-label svelte-1fbgkbm" x="521" y="305" text-anchor="start" aria-hidden="true">src/admin.py</text><!--]--></g><g class="mark stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="src/payments.py, source module, 1 hop, confirmed" aria-pressed="false" data-path="src/payments.py" data-ring="1" data-stop="m:src/payments.py"><circle class="hit svelte-1fbgkbm" cx="360" cy="513" r="12"></circle><!--$s4--><g class="node source confirmed svelte-194s1rh" data-kind="source" data-basis="confirmed" data-changed="false"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><circle class="core svelte-194s1rh" cx="360" cy="513" r="4" stroke-width="1.5" stroke-linecap="butt"></circle><!--]--></g><!----><!--[0--><text class="mark-label svelte-1fbgkbm" x="368" y="523" text-anchor="start" aria-hidden="true">src/payments.py</text><!--]--></g><g class="mark stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="src/users.py, source module, 1 hop, confirmed" aria-pressed="false" data-path="src/users.py" data-ring="1" data-stop="m:src/users.py"><circle class="hit svelte-1fbgkbm" cx="216" cy="308" r="12"></circle><!--$s5--><g class="node source confirmed svelte-194s1rh" data-kind="source" data-basis="confirmed" data-changed="false"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><circle class="core svelte-194s1rh" cx="216" cy="308" r="4" stroke-width="1.5" stroke-linecap="butt"></circle><!--]--></g><!----><!--[0--><text class="mark-label svelte-1fbgkbm" x="199" y="305" text-anchor="end" aria-hidden="true">src/users.py</text><!--]--></g><!--]--></g><g data-sound="2"><!--[--><g class="mark stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="src/main.py, source module, 2 hops, confirmed" aria-pressed="false" data-path="src/main.py" data-ring="2" data-stop="m:src/main.py"><circle class="hit svelte-1fbgkbm" cx="360" cy="632" r="12"></circle><!--$s6--><g class="node source confirmed svelte-194s1rh" data-kind="source" data-basis="confirmed" data-changed="false"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><circle class="core svelte-194s1rh" cx="360" cy="632" r="4" stroke-width="1.5" stroke-linecap="butt"></circle><!--]--></g><!----><!--[0--><text class="mark-label svelte-1fbgkbm" x="368" y="642" text-anchor="start" aria-hidden="true">src/main.py</text><!--]--></g><!--]--></g><!--]--></g><g class="raised svelte-1fbgkbm" aria-hidden="true"><!--[--><!--]--></g><!--[-1--><!--]--><!--[-1--><!--]--><g class="course-labels" aria-hidden="true"><!--[--><!--]--></g><g class="ring-labels"><!--[--><!--[0--><g data-sound="1" class="stop ring-stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="Ring 1 hop: 3 modules" aria-pressed="false" data-stop="r:1"><rect class="label-box svelte-1fbgkbm" x="328" y="199" width="64" height="16"></rect><text class="ring-label svelte-1fbgkbm" x="360" y="207" text-anchor="middle" aria-hidden="true">1 hop 3</text><!--[-1--><!--]--></g><!--]--><!--[0--><g data-sound="2" class="stop ring-stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="Ring 2 hops: 1 module" aria-pressed="false" data-stop="r:2"><rect class="label-box svelte-1fbgkbm" x="328" y="89" width="64" height="16"></rect><text class="ring-label svelte-1fbgkbm" x="360" y="97" text-anchor="middle" aria-hidden="true">2 hops 1</text><!--[-1--><!--]--></g><!--]--><!--]--></g><g class="place"><rect aria-hidden="true" class="swatch svelte-1fbgkbm" x="678" y="690" width="22" height="10" fill="url(#s1-place)"></rect><text class="place-label svelte-1fbgkbm" x="672" y="695" text-anchor="end">Not analysed 0</text></g><g class="neatline svelte-1fbgkbm" aria-hidden="true"><rect class="outer svelte-1fbgkbm" x="0.75" y="0.75" width="718.5" height="718.5"></rect><rect class="inner svelte-1fbgkbm" x="7" y="7" width="706" height="706"></rect></g></svg> <!--$s7--><div id="s7" class="tooltip svelte-10om9l9" role="tooltip" popover="manual" data-side="top" data-motion="fade" data-instant="true"><!--[--><!--]--></div><!----></div><!--]-->"`;
++exports[`the plot on the server > chain.json renders as pinned 1`] = `"<!--[--><!--$s1--><div class="plot-frame svelte-1fbgkbm"><svg class="plot svelte-1fbgkbm" viewBox="0 0 720 720" role="group" aria-labelledby="s1-title" aria-describedby="s1-desc" data-size="720"><title id="s1-title">Plot of the change: rings are hops from the changed files</title><desc id="s1-desc">The change, 1 changed file, is at the centre. 4 potentially affected modules sit on 2 rings by hops: 3 at 1 hop, 1 at 2 hops.</desc><defs><pattern id="s1-place" class="place svelte-kjws0n" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" class="svelte-kjws0n"></line></pattern><!----></defs><g class="bands" aria-hidden="true"><!--[--><circle data-sound="1" class="band ring-1 svelte-1fbgkbm" cx="360" cy="360" r="153.5" stroke-width="155"></circle><circle data-sound="2" class="band ring-2 svelte-1fbgkbm" cx="360" cy="360" r="263.5" stroke-width="65"></circle><!--]--><circle data-sound="0" class="disc svelte-1fbgkbm" cx="360" cy="360" r="76"></circle><!--[--><circle data-sound="1" class="rule svelte-1fbgkbm" cx="360" cy="360" r="231"></circle><circle data-sound="2" class="rule svelte-1fbgkbm" cx="360" cy="360" r="296"></circle><!--]--><!--[0--><circle data-sound="0" class="rule svelte-1fbgkbm" cx="360" cy="360" r="76"></circle><!--]--><g data-sound="2"><!--[--><line class="tick svelte-1fbgkbm" x1="397" y1="62" x2="397" y2="56"></line><line class="tick svelte-1fbgkbm" x1="323" y1="62" x2="323" y2="56"></line><!--]--></g></g><g class="sectors" data-sound="2"><!--[--><text class="sector-label svelte-1fbgkbm" x="360" y="674" text-anchor="middle"><tspan>top level <tspan class="sector-count svelte-1fbgkbm">4</tspan></tspan> <!--[0--><tspan class="changed-count svelte-1fbgkbm" x="360" dy="1.33em">1 changed</tspan><!--]--></text><!--]--></g><g class="aggregates"><!--[--><!--]--></g><g class="course-lines" aria-hidden="true"><!--[--><!--]--></g><g class="marks"><!--[--><g data-sound="0"><!--[--><g class="mark stop svelte-1fbgkbm" role="button" tabindex="0" aria-label="src/auth.py, source module, changed in this pull request" aria-pressed="false" data-path="src/auth.py" data-ring="0" data-stop="m:src/auth.py"><circle class="hit svelte-1fbgkbm" cx="360" cy="360" r="12"></circle><!--$s2--><g class="node source changed svelte-194s1rh" data-kind="source" data-changed="true"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><circle class="core svelte-194s1rh" cx="360" cy="360" r="4.5" stroke-width="1.5" stroke-linecap="butt"></circle><!--]--></g><!----><!--[0--><text class="mark-label changed svelte-1fbgkbm" x="368" y="350" text-anchor="start" aria-hidden="true">src/auth.py</text><!--]--></g><!--]--></g><g data-sound="1"><!--[--><g class="mark stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="src/admin.py, source module, 1 hop, confirmed" aria-pressed="false" data-path="src/admin.py" data-ring="1" data-stop="m:src/admin.py"><circle class="hit svelte-1fbgkbm" cx="504" cy="308" r="12"></circle><!--$s3--><g class="node source confirmed svelte-194s1rh" data-kind="source" data-basis="confirmed" data-changed="false"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><circle class="core svelte-194s1rh" cx="504" cy="308" r="4" stroke-width="1.5" stroke-linecap="butt"></circle><!--]--></g><!----><!--[0--><text class="mark-label svelte-1fbgkbm" x="521" y="305" text-anchor="start" aria-hidden="true">src/admin.py</text><!--]--></g><g class="mark stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="src/payments.py, source module, 1 hop, confirmed" aria-pressed="false" data-path="src/payments.py" data-ring="1" data-stop="m:src/payments.py"><circle class="hit svelte-1fbgkbm" cx="360" cy="513" r="12"></circle><!--$s4--><g class="node source confirmed svelte-194s1rh" data-kind="source" data-basis="confirmed" data-changed="false"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><circle class="core svelte-194s1rh" cx="360" cy="513" r="4" stroke-width="1.5" stroke-linecap="butt"></circle><!--]--></g><!----><!--[0--><text class="mark-label svelte-1fbgkbm" x="368" y="523" text-anchor="start" aria-hidden="true">src/payments.py</text><!--]--></g><g class="mark stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="src/users.py, source module, 1 hop, confirmed" aria-pressed="false" data-path="src/users.py" data-ring="1" data-stop="m:src/users.py"><circle class="hit svelte-1fbgkbm" cx="216" cy="308" r="12"></circle><!--$s5--><g class="node source confirmed svelte-194s1rh" data-kind="source" data-basis="confirmed" data-changed="false"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><circle class="core svelte-194s1rh" cx="216" cy="308" r="4" stroke-width="1.5" stroke-linecap="butt"></circle><!--]--></g><!----><!--[0--><text class="mark-label svelte-1fbgkbm" x="199" y="305" text-anchor="end" aria-hidden="true">src/users.py</text><!--]--></g><!--]--></g><g data-sound="2"><!--[--><g class="mark stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="src/main.py, source module, 2 hops, confirmed" aria-pressed="false" data-path="src/main.py" data-ring="2" data-stop="m:src/main.py"><circle class="hit svelte-1fbgkbm" cx="360" cy="632" r="12"></circle><!--$s6--><g class="node source confirmed svelte-194s1rh" data-kind="source" data-basis="confirmed" data-changed="false"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><circle class="core svelte-194s1rh" cx="360" cy="632" r="4" stroke-width="1.5" stroke-linecap="butt"></circle><!--]--></g><!----><!--[0--><text class="mark-label svelte-1fbgkbm" x="368" y="642" text-anchor="start" aria-hidden="true">src/main.py</text><!--]--></g><!--]--></g><!--]--></g><g class="raised svelte-1fbgkbm" aria-hidden="true"><!--[--><!--]--></g><!--[-1--><!--]--><!--[-1--><!--]--><g class="course-labels" aria-hidden="true"><!--[--><!--]--></g><g class="ring-labels"><!--[--><!--[0--><g data-sound="1" class="stop ring-stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="Ring 1 hop: 3 modules" aria-pressed="false" data-stop="r:1"><rect class="label-box svelte-1fbgkbm" x="328" y="199" width="64" height="16"></rect><!--[-1--><!--]--><text class="ring-label full svelte-1fbgkbm" x="360" y="207" text-anchor="middle" aria-hidden="true">1 hop 3</text><!--[-1--><!--]--></g><!--]--><!--[0--><g data-sound="2" class="stop ring-stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="Ring 2 hops: 1 module" aria-pressed="false" data-stop="r:2"><rect class="label-box svelte-1fbgkbm" x="328" y="89" width="64" height="16"></rect><!--[-1--><!--]--><text class="ring-label full svelte-1fbgkbm" x="360" y="97" text-anchor="middle" aria-hidden="true">2 hops 1</text><!--[-1--><!--]--></g><!--]--><!--]--></g><g class="place"><rect aria-hidden="true" class="swatch svelte-1fbgkbm" x="678" y="690" width="22" height="10" fill="url(#s1-place)"></rect><text class="place-label svelte-1fbgkbm" x="672" y="695" text-anchor="end">Not analysed 0</text></g><g class="neatline svelte-1fbgkbm" aria-hidden="true"><rect class="outer svelte-1fbgkbm" x="0.75" y="0.75" width="718.5" height="718.5"></rect><rect class="inner svelte-1fbgkbm" x="7" y="7" width="706" height="706"></rect></g></svg> <!--$s7--><div id="s7" class="tooltip svelte-10om9l9" role="tooltip" popover="manual" data-side="top" data-motion="fade" data-instant="true"><!--[--><!--]--></div><!----></div><!--]-->"`;
+ 
+-exports[`the plot on the server > fan-in.json renders as pinned 1`] = `"<!--[--><!--$s1--><div class="plot-frame svelte-1fbgkbm"><svg class="plot svelte-1fbgkbm" viewBox="0 0 720 720" role="group" aria-labelledby="s1-title" aria-describedby="s1-desc" data-size="720"><title id="s1-title">Plot of the change: rings are hops from the changed files</title><desc id="s1-desc">The change, 1 changed file, is at the centre. 7 files sit on 2 rings by hops: 4 at 1 hop, 3 at 2 hops: 4 potentially affected modules and 3 related tests.</desc><defs><pattern id="s1-place" class="place svelte-kjws0n" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" class="svelte-kjws0n"></line></pattern><!----></defs><g class="bands" aria-hidden="true"><!--[--><circle data-sound="1" class="band ring-1 svelte-1fbgkbm" cx="360" cy="360" r="153.5" stroke-width="155"></circle><circle data-sound="2" class="band ring-2 svelte-1fbgkbm" cx="360" cy="360" r="263.5" stroke-width="65"></circle><!--]--><circle data-sound="0" class="disc svelte-1fbgkbm" cx="360" cy="360" r="76"></circle><!--[--><circle data-sound="1" class="rule svelte-1fbgkbm" cx="360" cy="360" r="231"></circle><circle data-sound="2" class="rule svelte-1fbgkbm" cx="360" cy="360" r="296"></circle><!--]--><!--[0--><circle data-sound="0" class="rule svelte-1fbgkbm" cx="360" cy="360" r="76"></circle><!--]--><g data-sound="2"><!--[--><line class="tick svelte-1fbgkbm" x1="397" y1="62" x2="397" y2="56"></line><line class="tick svelte-1fbgkbm" x1="236" y1="633" x2="234" y2="639"></line><line class="tick svelte-1fbgkbm" x1="323" y1="62" x2="323" y2="56"></line><!--]--></g></g><g class="sectors" data-sound="2"><!--[--><text class="sector-label svelte-1fbgkbm" x="637" y="445" text-anchor="start"><tspan>top level <tspan class="sector-count svelte-1fbgkbm">4</tspan></tspan> <!--[0--><tspan class="changed-count svelte-1fbgkbm" x="637" dy="1.33em">1 changed</tspan><!--]--></text><text class="sector-label svelte-1fbgkbm" x="57" y="313" text-anchor="end"><tspan>tests <tspan class="sector-count svelte-1fbgkbm">3</tspan></tspan> <!--[-1--><!--]--></text><!--]--></g><g class="aggregates"><!--[--><!--]--></g><g class="course-lines" aria-hidden="true"><!--[--><!--]--></g><g class="marks"><!--[--><g data-sound="0"><!--[--><g class="mark stop svelte-1fbgkbm" role="button" tabindex="0" aria-label="src/auth.py, source module, changed in this pull request" aria-pressed="false" data-path="src/auth.py" data-ring="0" data-stop="m:src/auth.py"><circle class="hit svelte-1fbgkbm" cx="360" cy="360" r="12"></circle><!--$s2--><g class="node source changed svelte-194s1rh" data-kind="source" data-changed="true"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><circle class="core svelte-194s1rh" cx="360" cy="360" r="4.5" stroke-width="1.5" stroke-linecap="butt"></circle><!--]--></g><!----><!--[0--><text class="mark-label changed svelte-1fbgkbm" x="368" y="350" text-anchor="start" aria-hidden="true">src/auth.py</text><!--]--></g><!--]--></g><g data-sound="1"><!--[--><g class="mark stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="src/admin.py, source module, 1 hop, confirmed" aria-pressed="false" data-path="src/admin.py" data-ring="1" data-stop="m:src/admin.py"><circle class="hit svelte-1fbgkbm" cx="471" cy="255" r="12"></circle><!--$s3--><g class="node source confirmed svelte-194s1rh" data-kind="source" data-basis="confirmed" data-changed="false"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><circle class="core svelte-194s1rh" cx="471" cy="255" r="4" stroke-width="1.5" stroke-linecap="butt"></circle><!--]--></g><!----><!--[0--><text class="mark-label svelte-1fbgkbm" x="486" y="248" text-anchor="start" aria-hidden="true">src/admin.py</text><!--]--></g><g class="mark stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="src/payments.py, source module, 1 hop, confirmed" aria-pressed="false" data-path="src/payments.py" data-ring="1" data-stop="m:src/payments.py"><circle class="hit svelte-1fbgkbm" cx="504" cy="412" r="12"></circle><!--$s4--><g class="node source confirmed svelte-194s1rh" data-kind="source" data-basis="confirmed" data-changed="false"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><circle class="core svelte-194s1rh" cx="504" cy="412" r="4" stroke-width="1.5" stroke-linecap="butt"></circle><!--]--></g><!----><!--[0--><text class="mark-label svelte-1fbgkbm" x="521" y="415" text-anchor="start" aria-hidden="true">src/payments.py</text><!--]--></g><g class="mark stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="src/users.py, source module, 1 hop, confirmed" aria-pressed="false" data-path="src/users.py" data-ring="1" data-stop="m:src/users.py"><circle class="hit svelte-1fbgkbm" cx="379" cy="512" r="12"></circle><!--$s5--><g class="node source confirmed svelte-194s1rh" data-kind="source" data-basis="confirmed" data-changed="false"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><circle class="core svelte-194s1rh" cx="379" cy="512" r="4" stroke-width="1.5" stroke-linecap="butt"></circle><!--]--></g><!----><!--[0--><text class="mark-label svelte-1fbgkbm" x="388" y="522" text-anchor="start" aria-hidden="true">src/users.py</text><!--]--></g><g class="mark stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="tests/test_auth.py, test module, 1 hop, confirmed" aria-pressed="false" data-path="tests/test_auth.py" data-ring="1" data-stop="m:tests/test_auth.py"><circle class="hit svelte-1fbgkbm" cx="207" cy="348" r="12"></circle><!--$s6--><g class="node test confirmed svelte-194s1rh" data-kind="test" data-basis="confirmed" data-changed="false"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><rect class="core svelte-194s1rh" x="203" y="344" width="8" height="8" stroke-width="1.5" stroke-linecap="butt"></rect><!--]--></g><!----><!--[0--><text class="mark-label test svelte-1fbgkbm" x="189" y="347" text-anchor="end" aria-hidden="true">tests/test_auth.py</text><!--]--></g><!--]--></g><g data-sound="2"><!--[--><g class="mark stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="src/main.py, source module, 2 hops, confirmed" aria-pressed="false" data-path="src/main.py" data-ring="2" data-stop="m:src/main.py"><circle class="hit svelte-1fbgkbm" cx="621" cy="437" r="12"></circle><!--$s7--><g class="node source confirmed svelte-194s1rh" data-kind="source" data-basis="confirmed" data-changed="false"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><circle class="core svelte-194s1rh" cx="621" cy="437" r="4" stroke-width="1.5" stroke-linecap="butt"></circle><!--]--></g><!----><!--[0--><text class="mark-label svelte-1fbgkbm" x="613" y="437" text-anchor="end" aria-hidden="true">src/main.py</text><!--]--></g><g class="mark stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="tests/test_payments.py, test module, 2 hops, confirmed" aria-pressed="false" data-path="tests/test_payments.py" data-ring="2" data-stop="m:tests/test_payments.py"><circle class="hit svelte-1fbgkbm" cx="122" cy="491" r="12"></circle><!--$s8--><g class="node test confirmed svelte-194s1rh" data-kind="test" data-basis="confirmed" data-changed="false"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><rect class="core svelte-194s1rh" x="118" y="487" width="8" height="8" stroke-width="1.5" stroke-linecap="butt"></rect><!--]--></g><!----><!--[0--><text class="mark-label test svelte-1fbgkbm" x="130" y="491" text-anchor="start" aria-hidden="true">tests/test_payments.py</text><!--]--></g><g class="mark stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="tests/test_users.py, test module, 2 hops, confirmed" aria-pressed="false" data-path="tests/test_users.py" data-ring="2" data-stop="m:tests/test_users.py"><circle class="hit svelte-1fbgkbm" cx="167" cy="169" r="12"></circle><!--$s9--><g class="node test confirmed svelte-194s1rh" data-kind="test" data-basis="confirmed" data-changed="false"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><rect class="core svelte-194s1rh" x="163" y="165" width="8" height="8" stroke-width="1.5" stroke-linecap="butt"></rect><!--]--></g><!----><!--[0--><text class="mark-label test svelte-1fbgkbm" x="152" y="162" text-anchor="end" aria-hidden="true">tests/test_users.py</text><!--]--></g><!--]--></g><!--]--></g><g class="raised svelte-1fbgkbm" aria-hidden="true"><!--[--><!--]--></g><!--[-1--><!--]--><!--[-1--><!--]--><g class="course-labels" aria-hidden="true"><!--[--><!--]--></g><g class="ring-labels"><!--[--><!--[0--><g data-sound="1" class="stop ring-stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="Ring 1 hop: 4 modules" aria-pressed="false" data-stop="r:1"><rect class="label-box svelte-1fbgkbm" x="328" y="199" width="64" height="16"></rect><text class="ring-label svelte-1fbgkbm" x="360" y="207" text-anchor="middle" aria-hidden="true">1 hop 4</text><!--[-1--><!--]--></g><!--]--><!--[0--><g data-sound="2" class="stop ring-stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="Ring 2 hops: 3 modules" aria-pressed="false" data-stop="r:2"><rect class="label-box svelte-1fbgkbm" x="328" y="89" width="64" height="16"></rect><text class="ring-label svelte-1fbgkbm" x="360" y="97" text-anchor="middle" aria-hidden="true">2 hops 3</text><!--[-1--><!--]--></g><!--]--><!--]--></g><g class="place"><rect aria-hidden="true" class="swatch svelte-1fbgkbm" x="678" y="690" width="22" height="10" fill="url(#s1-place)"></rect><text class="place-label svelte-1fbgkbm" x="672" y="695" text-anchor="end">Not analysed 0</text></g><g class="neatline svelte-1fbgkbm" aria-hidden="true"><rect class="outer svelte-1fbgkbm" x="0.75" y="0.75" width="718.5" height="718.5"></rect><rect class="inner svelte-1fbgkbm" x="7" y="7" width="706" height="706"></rect></g></svg> <!--$s10--><div id="s10" class="tooltip svelte-10om9l9" role="tooltip" popover="manual" data-side="top" data-motion="fade" data-instant="true"><!--[--><!--]--></div><!----></div><!--]-->"`;
++exports[`the plot on the server > fan-in.json renders as pinned 1`] = `"<!--[--><!--$s1--><div class="plot-frame svelte-1fbgkbm"><svg class="plot svelte-1fbgkbm" viewBox="0 0 720 720" role="group" aria-labelledby="s1-title" aria-describedby="s1-desc" data-size="720"><title id="s1-title">Plot of the change: rings are hops from the changed files</title><desc id="s1-desc">The change, 1 changed file, is at the centre. 7 files sit on 2 rings by hops: 4 at 1 hop, 3 at 2 hops: 4 potentially affected modules and 3 related tests.</desc><defs><pattern id="s1-place" class="place svelte-kjws0n" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" class="svelte-kjws0n"></line></pattern><!----></defs><g class="bands" aria-hidden="true"><!--[--><circle data-sound="1" class="band ring-1 svelte-1fbgkbm" cx="360" cy="360" r="153.5" stroke-width="155"></circle><circle data-sound="2" class="band ring-2 svelte-1fbgkbm" cx="360" cy="360" r="263.5" stroke-width="65"></circle><!--]--><circle data-sound="0" class="disc svelte-1fbgkbm" cx="360" cy="360" r="76"></circle><!--[--><circle data-sound="1" class="rule svelte-1fbgkbm" cx="360" cy="360" r="231"></circle><circle data-sound="2" class="rule svelte-1fbgkbm" cx="360" cy="360" r="296"></circle><!--]--><!--[0--><circle data-sound="0" class="rule svelte-1fbgkbm" cx="360" cy="360" r="76"></circle><!--]--><g data-sound="2"><!--[--><line class="tick svelte-1fbgkbm" x1="397" y1="62" x2="397" y2="56"></line><line class="tick svelte-1fbgkbm" x1="236" y1="633" x2="234" y2="639"></line><line class="tick svelte-1fbgkbm" x1="323" y1="62" x2="323" y2="56"></line><!--]--></g></g><g class="sectors" data-sound="2"><!--[--><text class="sector-label svelte-1fbgkbm" x="637" y="445" text-anchor="start"><tspan>top level <tspan class="sector-count svelte-1fbgkbm">4</tspan></tspan> <!--[0--><tspan class="changed-count svelte-1fbgkbm" x="637" dy="1.33em">1 changed</tspan><!--]--></text><text class="sector-label svelte-1fbgkbm" x="57" y="313" text-anchor="end"><tspan>tests <tspan class="sector-count svelte-1fbgkbm">3</tspan></tspan> <!--[-1--><!--]--></text><!--]--></g><g class="aggregates"><!--[--><!--]--></g><g class="course-lines" aria-hidden="true"><!--[--><!--]--></g><g class="marks"><!--[--><g data-sound="0"><!--[--><g class="mark stop svelte-1fbgkbm" role="button" tabindex="0" aria-label="src/auth.py, source module, changed in this pull request" aria-pressed="false" data-path="src/auth.py" data-ring="0" data-stop="m:src/auth.py"><circle class="hit svelte-1fbgkbm" cx="360" cy="360" r="12"></circle><!--$s2--><g class="node source changed svelte-194s1rh" data-kind="source" data-changed="true"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><circle class="core svelte-194s1rh" cx="360" cy="360" r="4.5" stroke-width="1.5" stroke-linecap="butt"></circle><!--]--></g><!----><!--[0--><text class="mark-label changed svelte-1fbgkbm" x="368" y="350" text-anchor="start" aria-hidden="true">src/auth.py</text><!--]--></g><!--]--></g><g data-sound="1"><!--[--><g class="mark stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="src/admin.py, source module, 1 hop, confirmed" aria-pressed="false" data-path="src/admin.py" data-ring="1" data-stop="m:src/admin.py"><circle class="hit svelte-1fbgkbm" cx="471" cy="255" r="12"></circle><!--$s3--><g class="node source confirmed svelte-194s1rh" data-kind="source" data-basis="confirmed" data-changed="false"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><circle class="core svelte-194s1rh" cx="471" cy="255" r="4" stroke-width="1.5" stroke-linecap="butt"></circle><!--]--></g><!----><!--[0--><text class="mark-label svelte-1fbgkbm" x="486" y="248" text-anchor="start" aria-hidden="true">src/admin.py</text><!--]--></g><g class="mark stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="src/payments.py, source module, 1 hop, confirmed" aria-pressed="false" data-path="src/payments.py" data-ring="1" data-stop="m:src/payments.py"><circle class="hit svelte-1fbgkbm" cx="504" cy="412" r="12"></circle><!--$s4--><g class="node source confirmed svelte-194s1rh" data-kind="source" data-basis="confirmed" data-changed="false"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><circle class="core svelte-194s1rh" cx="504" cy="412" r="4" stroke-width="1.5" stroke-linecap="butt"></circle><!--]--></g><!----><!--[0--><text class="mark-label svelte-1fbgkbm" x="521" y="415" text-anchor="start" aria-hidden="true">src/payments.py</text><!--]--></g><g class="mark stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="src/users.py, source module, 1 hop, confirmed" aria-pressed="false" data-path="src/users.py" data-ring="1" data-stop="m:src/users.py"><circle class="hit svelte-1fbgkbm" cx="379" cy="512" r="12"></circle><!--$s5--><g class="node source confirmed svelte-194s1rh" data-kind="source" data-basis="confirmed" data-changed="false"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><circle class="core svelte-194s1rh" cx="379" cy="512" r="4" stroke-width="1.5" stroke-linecap="butt"></circle><!--]--></g><!----><!--[0--><text class="mark-label svelte-1fbgkbm" x="388" y="522" text-anchor="start" aria-hidden="true">src/users.py</text><!--]--></g><g class="mark stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="tests/test_auth.py, test module, 1 hop, confirmed" aria-pressed="false" data-path="tests/test_auth.py" data-ring="1" data-stop="m:tests/test_auth.py"><circle class="hit svelte-1fbgkbm" cx="207" cy="348" r="12"></circle><!--$s6--><g class="node test confirmed svelte-194s1rh" data-kind="test" data-basis="confirmed" data-changed="false"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><rect class="core svelte-194s1rh" x="203" y="344" width="8" height="8" stroke-width="1.5" stroke-linecap="butt"></rect><!--]--></g><!----><!--[0--><text class="mark-label test svelte-1fbgkbm" x="189" y="347" text-anchor="end" aria-hidden="true">tests/test_auth.py</text><!--]--></g><!--]--></g><g data-sound="2"><!--[--><g class="mark stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="src/main.py, source module, 2 hops, confirmed" aria-pressed="false" data-path="src/main.py" data-ring="2" data-stop="m:src/main.py"><circle class="hit svelte-1fbgkbm" cx="621" cy="437" r="12"></circle><!--$s7--><g class="node source confirmed svelte-194s1rh" data-kind="source" data-basis="confirmed" data-changed="false"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><circle class="core svelte-194s1rh" cx="621" cy="437" r="4" stroke-width="1.5" stroke-linecap="butt"></circle><!--]--></g><!----><!--[0--><text class="mark-label svelte-1fbgkbm" x="613" y="437" text-anchor="end" aria-hidden="true">src/main.py</text><!--]--></g><g class="mark stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="tests/test_payments.py, test module, 2 hops, confirmed" aria-pressed="false" data-path="tests/test_payments.py" data-ring="2" data-stop="m:tests/test_payments.py"><circle class="hit svelte-1fbgkbm" cx="122" cy="491" r="12"></circle><!--$s8--><g class="node test confirmed svelte-194s1rh" data-kind="test" data-basis="confirmed" data-changed="false"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><rect class="core svelte-194s1rh" x="118" y="487" width="8" height="8" stroke-width="1.5" stroke-linecap="butt"></rect><!--]--></g><!----><!--[0--><text class="mark-label test svelte-1fbgkbm" x="130" y="491" text-anchor="start" aria-hidden="true">tests/test_payments.py</text><!--]--></g><g class="mark stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="tests/test_users.py, test module, 2 hops, confirmed" aria-pressed="false" data-path="tests/test_users.py" data-ring="2" data-stop="m:tests/test_users.py"><circle class="hit svelte-1fbgkbm" cx="167" cy="169" r="12"></circle><!--$s9--><g class="node test confirmed svelte-194s1rh" data-kind="test" data-basis="confirmed" data-changed="false"><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><rect class="core svelte-194s1rh" x="163" y="165" width="8" height="8" stroke-width="1.5" stroke-linecap="butt"></rect><!--]--></g><!----><!--[0--><text class="mark-label test svelte-1fbgkbm" x="152" y="162" text-anchor="end" aria-hidden="true">tests/test_users.py</text><!--]--></g><!--]--></g><!--]--></g><g class="raised svelte-1fbgkbm" aria-hidden="true"><!--[--><!--]--></g><!--[-1--><!--]--><!--[-1--><!--]--><g class="course-labels" aria-hidden="true"><!--[--><!--]--></g><g class="ring-labels"><!--[--><!--[0--><g data-sound="1" class="stop ring-stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="Ring 1 hop: 4 modules" aria-pressed="false" data-stop="r:1"><rect class="label-box svelte-1fbgkbm" x="328" y="199" width="64" height="16"></rect><!--[-1--><!--]--><text class="ring-label full svelte-1fbgkbm" x="360" y="207" text-anchor="middle" aria-hidden="true">1 hop 4</text><!--[-1--><!--]--></g><!--]--><!--[0--><g data-sound="2" class="stop ring-stop svelte-1fbgkbm" role="button" tabindex="-1" aria-label="Ring 2 hops: 3 modules" aria-pressed="false" data-stop="r:2"><rect class="label-box svelte-1fbgkbm" x="328" y="89" width="64" height="16"></rect><!--[-1--><!--]--><text class="ring-label full svelte-1fbgkbm" x="360" y="97" text-anchor="middle" aria-hidden="true">2 hops 3</text><!--[-1--><!--]--></g><!--]--><!--]--></g><g class="place"><rect aria-hidden="true" class="swatch svelte-1fbgkbm" x="678" y="690" width="22" height="10" fill="url(#s1-place)"></rect><text class="place-label svelte-1fbgkbm" x="672" y="695" text-anchor="end">Not analysed 0</text></g><g class="neatline svelte-1fbgkbm" aria-hidden="true"><rect class="outer svelte-1fbgkbm" x="0.75" y="0.75" width="718.5" height="718.5"></rect><rect class="inner svelte-1fbgkbm" x="7" y="7" width="706" height="706"></rect></g></svg> <!--$s10--><div id="s10" class="tooltip svelte-10om9l9" role="tooltip" popover="manual" data-side="top" data-motion="fade" data-instant="true"><!--[--><!--]--></div><!----></div><!--]-->"`;
+diff --git a/web/src/explorer/layout.test.ts b/web/src/explorer/layout.test.ts
+index 35bc6e0..fe7798c 100644
+--- a/web/src/explorer/layout.test.ts
++++ b/web/src/explorer/layout.test.ts
+@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
+ import { dirname, join, resolve } from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { describe, expect, it } from 'vitest';
+-import { layoutPlot, type Layout, type PlotInput } from '$web/plot/layout';
++import { layoutPlot, layoutWith, type Layout, type PlotInput } from '$web/plot/layout';
+ import { aggregateName } from '$web/plot/names';
+ import { parseReport } from './data/read';
+ import { buildView } from './data/view';
+@@ -111,3 +111,59 @@ describe('test sectors (E04)', () => {
+     expect(tests.every((name) => name.split('/').length <= 2)).toBe(true);
+   });
+ });
++
++describe('ring bands on large reports (ADR-0057 D)', () => {
++  const ring1 = (l: Layout) => l.marks.filter((m) => m.ring === 1).length;
++  const edges = (l: Layout) => l.rings.map((b) => b.outer);
++  /** 250 direct dependents in three sectors, then 10, 10 and 120 further out. */
++  function ring1Heavy(): PlotInput {
++    const at = (hops: number, n: number, sectors: number) =>
++      Array.from({ length: n }, (_, i) => ({
++        path: `p${i % sectors}/h${hops}_${i}.py`,
++        hops,
++        changed: false,
++        basis: 'confirmed' as const,
++        status: 'parsed' as const,
++        role: 'source' as const,
++        sector: `source:p${i % sectors}`,
++      }));
++    const change = { ...at(0, 1, 1)[0]!, path: 'c.py', changed: true, basis: null };
++    const modules = [change, ...at(1, 250, 3), ...at(2, 10, 1), ...at(3, 10, 1), ...at(4, 120, 1)];
++    return { rings: [{ modules }], tests: { importsChanged: [], importsAffected: [], nameMatch: [] } };
++  }
++
++  it("draws E09's pure √ bands on the 2,000-module report at 720", () => {
++    const layout = layoutPlot(viewOf('large-synthetic-2000.json'), { size: 720 });
++    expect(edges(layout)).toEqual([153, 186, 210, 231, 249, 266, 281, 296]);
++  });
++
++  it('keeps the floor where nothing aggregates (E01 to the pixel)', () => {
++    const view = viewOf('prscope-3541022.json');
++    for (const size of [358, 600, 720])
++      expect(edges(layoutPlot(view, { size }))).toEqual(edges(layoutWith(view, { size }, true)));
++  });
++
++  it('never draws fewer direct dependents than either rule at that width', () => {
++    const cases: [PlotInput, number[]][] = [
++      [viewOf('large-synthetic-150.json'), [358, 508, 600]],
++      [viewOf('large-synthetic-2000.json'), [358, 600, 720]],
++      [ring1Heavy(), [430, 600, 646, 720]],
++    ];
++    for (const [input, sizes] of cases)
++      for (const size of sizes) {
++        const most = Math.max(
++          ring1(layoutWith(input, { size }, true)),
++          ring1(layoutWith(input, { size }, false)),
++        );
++        expect(ring1(layoutPlot(input, { size })), `at ${size}`).toBe(most);
++      }
++  });
++
++  it('gives the same layout warm as cold, whatever widths came before', () => {
++    const warm = viewOf('large-synthetic-2000.json');
++    for (const size of [600, 358, 720, 412, 600])
++      expect(layoutPlot(warm, { size })).toEqual(
++        layoutPlot(viewOf('large-synthetic-2000.json'), { size }),
++      );
++  });
++});
+diff --git a/web/src/plot/Plot.svelte b/web/src/plot/Plot.svelte
+index 2b881d2..c9cc11c 100644
+--- a/web/src/plot/Plot.svelte
++++ b/web/src/plot/Plot.svelte
+@@ -126,6 +126,9 @@
+   let active = $state<string | null>(null);
+   let focusShown = $state(false);
+   let pinnedRing = $state<number | null>(null);
++  /** The ring stop under the pointer, and a buried label Escape put back (WCAG 1.4.13). */
++  let over = $state<string | null>(null);
++  let dismissed = $state<string | null>(null);
+   /** A pointer pinned the ring: its band comes forward by a cross-fade; a key pins it at once. */
+   let ringMotion = $state(false);
+   const tabStop = $derived(
+@@ -334,7 +337,10 @@
+       return;
+     }
+     if (event.key === 'Escape') {
+-      if (selected === null && pinnedRing === null) return;
++      if (selected === null && pinnedRing === null) {
++        dismissed = tabStop;
++        return;
++      }
+       event.preventDefault();
+       event.stopPropagation();
+       selected = null;
+@@ -365,6 +371,8 @@
+   }
+ </script>
+ 
++<svelte:window onkeydown={(e) => e.key === 'Escape' && over && (dismissed = over)} />
++
+ <div class="plot-frame">
+   <svg
+     {@attach sounding}
+@@ -666,9 +674,14 @@
+         {@const stop = ringId(band.ring)}
+         {@const at = labelAt.get(band.ring)}
+         {#if at}
++          {@const box = at.buried && pinnedRing !== band.ring ? at.short : at.box}
+           <g
+             data-sound={band.ring}
+-            class={['stop', 'ring-stop', { on: emphasis === band.ring }]}
++            class={[
++              'stop',
++              'ring-stop',
++              { on: emphasis === band.ring, buried: at.buried, dismissed: dismissed === stop },
++            ]}
+             role="button"
+             tabindex={stop === tabStop ? 0 : -1}
+             aria-label={ringName(band)}
+@@ -678,27 +691,33 @@
+             onfocus={(event) => onfocus(stop, event)}
+             onclick={(event) => onclick(stop, event)}
+             {onkeydown}
+-            onblur={() => (focusShown = false)}
+-            onpointerenter={() => hover(stop)}
+-            onpointerleave={unhover}
++            onblur={() => ((focusShown = false), (dismissed = null))}
++            onpointerenter={() => (hover(stop), (over = stop))}
++            onpointerleave={() => (unhover(), (over = dismissed = null))}
+           >
+-            <rect
+-              class="label-box"
+-              x={at.box.x}
+-              y={at.box.y}
+-              width={at.box.width}
+-              height={at.box.height}
+-            />
+-            <text class="ring-label" x={at.x} y={at.y} text-anchor="middle" aria-hidden="true">
++            <rect class="label-box" x={box.x} y={box.y} width={box.width} height={box.height} />
++            {#if at.buried}
++              <text
++                class="ring-label numeral"
++                x={at.x}
++                y={at.y}
++                text-anchor="middle"
++                aria-hidden="true"
++              >
++                {band.label}
++              </text>
++            {/if}
++            <text class="ring-label full" x={at.x} y={at.y} text-anchor="middle" aria-hidden="true">
+               {ringText(band)}
+             </text>
+             {#if stop === tabStop && focusShown}
++              {@const fbox = dismissed === stop ? at.short : at.box}
+               <rect
+                 class="focus-box"
+-                x={at.box.x}
+-                y={at.box.y}
+-                width={at.box.width}
+-                height={at.box.height}
++                x={fbox.x}
++                y={fbox.y}
++                width={fbox.width}
++                height={fbox.height}
+               />
+             {/if}
+           </g>
+@@ -902,6 +921,17 @@
+     fill: var(--text-secondary);
+   }
+ 
++  /* A buried label (ADR-0057 F) shows its hop numeral; focus, emphasis and a pin (and hover,
++     below) show it whole on its halo, until Escape puts it back. */
++  .buried .full,
++  .buried:is(:focus, .on):not(.dismissed) .numeral {
++    display: none;
++  }
++
++  .buried:is(:focus, .on):not(.dismissed) .full {
++    display: inline;
++  }
++
+   /* A faded mark gives up its name: a selection names its path (E02), a pinned ring its own
+      modules (E03), a search its matches. The mark stays, dimmed and selectable. */
+   .mark-label.faded {
+@@ -1043,6 +1073,14 @@
+       text-decoration: underline;
+     }
+ 
++    .buried:hover:not(.dismissed) .numeral {
++      display: none;
++    }
++
++    .buried:hover:not(.dismissed) .full {
++      display: inline;
++    }
++
+     .aggregate:hover .bar {
+       stroke: var(--text);
+     }
+diff --git a/web/src/plot/anchors.ts b/web/src/plot/anchors.ts
+index 7e241aa..45523af 100644
+--- a/web/src/plot/anchors.ts
++++ b/web/src/plot/anchors.ts
+@@ -45,12 +45,16 @@ export interface PlotAnchors {
+   readonly bands: readonly { readonly ring: number; readonly r: number; readonly width: number }[];
+   /** Double neatline: 1.5 px outer at inset 0.75, 0.75 px inner at inset 7 (handoff §1). */
+   readonly frame: { readonly outer: Rect; readonly inner: Rect };
+-  /** Ring labels, each with the box its focus ring is drawn around. */
++  /** Ring labels, each with the box its focus ring is drawn around. A label past ring 1 with a
++   *  mark or a bar's stroke under it is `buried`: it shows its hop numeral alone in `short`,
++   *  and the whole label when revealed (ADR-0057 F). */
+   readonly ringLabels: readonly {
+     readonly ring: number;
+     readonly x: number;
+     readonly y: number;
+     readonly box: Rect;
++    readonly buried: boolean;
++    readonly short: Rect;
+   }[];
+   /** Short ticks outside the outer ring at the boundaries of labelled sectors. */
+   readonly ticks: readonly Line[];
+@@ -91,6 +95,8 @@ const LINE_HEIGHT = 16;
+ const HIT_RADIUS = 12;
+ const FRAME_PAD = 4;
+ const BAR_PAD = 4;
++/** Half the aggregate bar's 3 px stroke (tokens.css --aggregate-bar-width). */
++const BAR_HALF = 1.5;
+ const CAPTION_BELOW = 18;
+ const CAPTION_HALF_WIDTH = 28; // "changed" or a four-digit count at 12 px
+ /** The 34 px centre count (text is middle-aligned): its middle above the centre, the box above
+@@ -167,7 +173,9 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
+     const y = centre - Math.floor((band.inner + band.outer) / 2);
+     const half = Math.ceil(((RING_TEXT_CHARS + String(band.count).length) * RING_ADVANCE) / 2);
+     const box = { x: centre - half, y: y - LINE_HEIGHT / 2, width: 2 * half, height: LINE_HEIGHT };
+-    return { ring: band.ring, x: centre, y, box };
++    const numeral = Math.ceil((band.label.length * RING_ADVANCE) / 2) + 2;
++    const short = { ...box, x: centre - numeral, width: 2 * numeral };
++    return { ring: band.ring, x: centre, y, box, short };
+   });
+ 
+   const swatch = {
+@@ -337,6 +345,30 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
+       };
+     });
+ 
++  // A bar buries a label where its stroke, not its bounding box, meets the label's box.
++  const crosses = (b: Box, l: Line) => {
++    const n = Math.max(1, Math.ceil(Math.hypot(l.x2 - l.x1, l.y2 - l.y1)));
++    for (let i = 0; i <= n; i += 1) {
++      const x = l.x1 + ((l.x2 - l.x1) * i) / n;
++      const y = l.y1 + ((l.y2 - l.y1) * i) / n;
++      if (
++        x > b.left - BAR_HALF &&
++        x < b.right + BAR_HALF &&
++        y > b.top - BAR_HALF &&
++        y < b.bottom + BAR_HALF
++      )
++        return true;
++    }
++    return false;
++  };
++  const ringStops = ringLabels.map((label, k) => {
++    const b = ringBoxes[k] as Box;
++    const buried =
++      label.ring > 1 &&
++      (markBoxes.some((m) => overlaps(m, b)) || bars.some((bar) => crosses(b, bar)));
++    return { ...label, buried };
++  });
++
+   const changedMarks = layout.marks.filter((m) => m.ring === 0).length;
+   // One changed file whose name is not drawn (a large report labels no marks) still says
+   // "1 changed" under its mark: magenta is never alone (CRITIQUE-2 #7).
+@@ -418,7 +450,7 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
+       width: band.outer - band.inner,
+     })),
+     frame,
+-    ringLabels,
++    ringLabels: ringStops,
+     ticks,
+     sectorLabels,
+     shed,
+diff --git a/web/src/plot/layout.ts b/web/src/plot/layout.ts
+index e1ae8a6..3c36430 100644
+--- a/web/src/plot/layout.ts
++++ b/web/src/plot/layout.ts
+@@ -507,7 +507,66 @@ export function placeLabels(
+   }));
+ }
+ 
++/** The sheet ADR-0057 decides ring bands at: the explorer's reference width (E09's artboard). */
++export const BAND_REFERENCE = 720;
++const bandChoice = new WeakMap<PlotInput, Map<string, boolean>>();
++
++/** Marks per ring, ring 1 first: more direct dependents drawn wins, then ring 2, and so on. */
++function marksPerRing(layout: Layout): number[] {
++  const per = layout.rings.map(() => 0);
++  for (const m of layout.marks) if (m.ring > 0) per[m.ring - 1] = (per[m.ring - 1] ?? 0) + 1;
++  return per;
++}
++function floorWins(floor: Layout, pure: Layout): boolean {
++  const a = marksPerRing(floor);
++  const b = marksPerRing(pure);
++  const k = a.findIndex((n, i) => n !== b[i]);
++  return k >= 0 && (a[k] as number) > (b[k] as number);
++}
++
++/** The layout (ADR-0014). Ring bands follow the pure √ rule unless the capacity floor draws
++ *  more marks ring by ring from ring 1 (ADR-0055, ADR-0057 D), decided once per report and
++ *  options at BAND_REFERENCE and kept at every width, so a resize moves the rule only where
++ *  ring 1 would otherwise lose marks. */
+ export function layoutPlot(input: PlotInput, options: LayoutOptions): Layout {
++  const o = { ...DEFAULTS, includeTests: false, ...options };
++  const key = [
++    o.minSpacing,
++    o.centreSpacing,
++    o.maxRings,
++    o.maxMarks,
++    o.labelLimit,
++    o.includeTests,
++  ].join();
++  const known = bandChoice.get(input) ?? new Map<string, boolean>();
++  bandChoice.set(input, known);
++  let floor = known.get(key);
++  let atReference: Layout | null = null;
++  if (floor === undefined) {
++    // Nothing aggregates under the floor: it stands (ADR-0055, E01 to the pixel). Otherwise
++    // pure √ unless the floor draws more marks, ring by ring; a full tie goes to pure √.
++    const reference = { ...options, size: BAND_REFERENCE };
++    atReference = layoutWith(input, reference, true);
++    floor = !atReference.aggregates.some((a) => a.ring > 0);
++    if (!floor) {
++      const pure = layoutWith(input, reference, false);
++      floor = floorWins(atReference, pure);
++      if (!floor) atReference = pure;
++    }
++    known.set(key, floor);
++  }
++  const chosen =
++    atReference && Math.round(options.size) === BAND_REFERENCE
++      ? atReference
++      : layoutWith(input, options, floor);
++  // Direct dependents are never demoted (HC3): where the chosen rule aggregates ring 1 at this
++  // width and the other draws more of it, the other stands here.
++  if (!chosen.aggregates.some((a) => a.ring === 1)) return chosen;
++  const other = layoutWith(input, options, !floor);
++  return (marksPerRing(other)[0] ?? 0) > (marksPerRing(chosen)[0] ?? 0) ? other : chosen;
++}
++
++export function layoutWith(input: PlotInput, options: LayoutOptions, floor: boolean): Layout {
+   const o = { ...DEFAULTS, includeTests: false, ...options };
+   const size = Math.round(o.size);
+   const centre = Math.floor(size / 2);
+@@ -526,7 +585,7 @@ export function layoutPlot(input: PlotInput, options: LayoutOptions): Layout {
+     { length: deepest },
+     (_, k) => items.filter((i) => i.ring === k + 1).length,
+   );
+-  const bands = ringBands(counts, r0, rH, d);
++  const bands = ringBands(counts, r0, rH, d, floor);
+   const farther = items.some((i) => i.hops > o.maxRings && !i.changed);
+   const rings: RingBand[] = bands.map((band, k) => ({
+     ring: k + 1,
+diff --git a/web/src/plot/sheet.ts b/web/src/plot/sheet.ts
+index a1360bf..1303946 100644
+--- a/web/src/plot/sheet.ts
++++ b/web/src/plot/sheet.ts
+@@ -51,22 +51,26 @@ export function apportion(total: number, weights: readonly number[]): number[] {
+ 
+ /** The least width, in whole rows of `d`, that holds `n` marks from `inner` outward with a
+  *  third to spare (sectors share a ring unevenly): each row holds about 0.96 of its
+- *  circumference, since the north gap is 14° of 360. */
++ *  circumference, since the north gap is 14° of 360. A band that cannot hold its modules
++ *  across the whole span aggregates anyway, so it asks only the spacing (ADR-0057 B). */
+ function widthFor(n: number, inner: number, d: number, most: number): number {
+   let width = 0;
+-  for (let held = 0; width < most && held * 3 < n * 4; width += d)
++  let held = 0;
++  for (; width < most && held * 3 < n * 4; width += d)
+     held += Math.floor(((2 * (inner + width) + d) * 302) / (100 * d));
+-  return Math.max(d, Math.min(width, most));
++  return held * 3 < n * 4 ? d : Math.max(d, Math.min(width, most));
+ }
+ 
+-/** Ring bands by the handoff's √ rule, rk = r0 + (rH − r0)·√(k/H) (ADR-0055). A band whose
+- *  modules would not fit at the spacing `d` is widened to hold them, and every other band
+- *  shares what is left in proportion to its √ width; no band is under `d`. Integer radii. */
++/** Ring bands by the handoff's √ rule, rk = r0 + (rH − r0)·√(k/H) (ADR-0055). With `floor`,
++ *  a band whose modules would not fit at the spacing `d` is widened to hold them, and every
++ *  other band shares what is left in proportion to its √ width; no band is under `d`. Without
++ *  it, the pure √ rule (E09, ADR-0057). Integer radii. */
+ export function ringBands(
+   counts: readonly number[],
+   r0: number,
+   rH: number,
+   d: number,
++  floor = true,
+ ): { inner: number; outer: number }[] {
+   const h = counts.length;
+   if (h === 0) return [];
+@@ -83,7 +87,7 @@ export function ringBands(
+   const base = Math.min(d, Math.floor(span / h));
+   let inner = r0;
+   const wanted = counts.map((n, k) => {
+-    const need = widthFor(n, inner, d, span);
++    const need = floor ? widthFor(n, inner, d, span) : base;
+     inner += ideal[k] as number;
+     return need;
+   });
