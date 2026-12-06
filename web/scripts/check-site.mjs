@@ -232,6 +232,11 @@ for (const js of files(SITE).filter((f) => f.endsWith('.js'))) {
 }
 problems.push(...siteFacts(SITE));
 problems.push(...filmChecks());
+// The README's media (docs/media, C12.6b) are for the repository page only.
+for (const f of files(SITE)) {
+  if (/explorer-(?:day|night)\.png$/.test(f))
+    problems.push(`${relative(SITE, f)}: README media in the site`);
+}
 
 /** The review film's media in the build (ADR-0050). @returns {string[]} */
 function filmChecks() {

@@ -88,6 +88,9 @@ export function checkExplorer(html) {
   if (/Symbol\.for\(\s*["'`]react\.|react-dom/.test(html))
     problems.push('React is in the explorer');
   if (/\bss-stage\b|__stageshow/.test(html)) problems.push('demo code is in the explorer');
+  // C12.6b: the README's media are for the repository page only.
+  if (/docs\/media|explorer-(?:day|night)\.png/.test(html))
+    problems.push('README media are in the explorer');
 
   const styles = inline(html, 'style');
   const fontData = [...styles.matchAll(FONT_DATA)].map((m) => m[1] ?? '');

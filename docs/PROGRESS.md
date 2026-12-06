@@ -349,7 +349,16 @@ Gate: G7
   - **Verified:** `narrative.test.ts` (8) on the real sample. `dev.py shots` narrative checks at 1440 and 1024: 0 px differ at 0, 50 and 100 % against steps 1–3 and after scrolling back, wheel fast and slow and anchor jumps at the progress their position gives, layout shift 0, no long frame while scrolling, and every fallback including crossing 1280 px and the height threshold mid-scroll. chrome-devtools trace at 4x CPU: worst scroll frame 14 ms; one 66 ms frame at load is the idle-time build (none at 1x).
   - **Size:** home 57,708 of 60,000 B gzip. `check-site.mjs` now follows dynamic imports written with backticks, so the lazy chunk (29 KB) counts; it was invisible before.
   - **Not as asked:** no ScrollTrigger. It would take home to about 76 KB, and `pin` adds a spacer that shifts layout (ADR-0051, second opinion agree with changes). One commit as the brief says, over the ~200-line guide.
-- [ ] C12.6 Stageshow demos
+- [x] C12.6 Stageshow demos, in two commits (5c4523e and this one).
+  - **C12.6a review demo (ADR-0050):**
+    - **Scene:** a Stageshow scene (`web/site/src/demos/review`, React, dev only), copied from the `hero-demo` gold. A made-up pull request takes a commit, PRScope's comment arrives in the renderer's words, and the reviewer opens `explorer.html` from it, selects a module and watches its course line draw.
+    - **Shipping:** `film-review.mjs` films it with Stageshow's virtual clock into VP9 WebM through Playwright's own ffmpeg, plus the poster as a JPEG still: Day and Night, wide (720 × 420) and compact (358 × 356). The home page's install section ships the stills. A 0.8 KB script adds the film only with motion allowed, where VP9 plays and while the figure is on screen and the tab visible. Home JS is 58,519 of 60,000 B.
+    - **Checks:** `check-site` refuses React and demo code on every page (the tour exemption is gone), holds the media to their budgets and fails a film older than its sources (manifest hash). `check-explorer` refuses React and demo code.
+    - **Vendored:** the Stageshow kit subset and its filming scripts, MIT, as repo-graph folder groups. Dev deps: React 19.3.1 and its types 19.3.0.
+    - **Not as asked:** "the cursor opens Directly affected". The real comment lists it under a heading, so the demo shows the list as rendered and opens the explorer from the comment's explorer line (honest-impact). The compact design shows the pull request no taller than it is wide (Stageshow's `framing:` gate), so its comment keeps the verdict and the explorer line only.
+    - **Not checked:** Safari and Firefox VP9 playback (the still stays where `canPlayType` says no), touch devices.
+  - **C12.6b README media:** `docs/media/explorer-day.png` and `explorer-night.png`, made by `web/scripts/readme-media.mjs` from the lab explorer on PRScope's own report with one course line drawn, shown in the README through a `<picture>` that follows the reader's scheme. `check-site` and `check-explorer` refuse them in either bundle.
+    - **No animation:** the README animation was cut at C7 close (safe-to-cut item 1), and Stageshow's filming tools make stills and contact sheets, not animated images.
 - [ ] C12.7 motion review
 - [ ] C12.8 critique 2 + polish
 - [ ] C12.G gate G7

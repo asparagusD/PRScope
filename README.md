@@ -6,6 +6,13 @@ PRScope will be an open-source GitHub Action and Python CLI that statically anal
 
 **Website:** <https://asparagusd.github.io/PRScope/> (documentation and a live demo; it shows the same pre-release notice until v0.1.0).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/explorer-night.png">
+  <img alt="The PRScope explorer on PRScope's own change 50edf97..3541022: modules on rings by hops from the 12 changed files, and the three-import path of src/prscope/reporting/changes.py drawn back to the change, each leg confirmed." src="docs/media/explorer-day.png">
+</picture>
+
+*The explorer on one of PRScope's own changes (the [demo](https://asparagusd.github.io/PRScope/demo/) has it live). Made with `node web/scripts/readme-media.mjs`.*
+
 The product specification is in [docs/SPEC.md](docs/SPEC.md).
 
 **What exists so far:**
