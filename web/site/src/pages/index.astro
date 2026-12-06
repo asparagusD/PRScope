@@ -192,13 +192,19 @@ const legsByHop = [...legs].sort((a, b) => (a.hop ?? 0) - (b.hop ?? 0));
     </p>
   </section>
 
+  <!-- The review film is its own section, after what the report cannot see and before the
+       install steps, so it never parts those steps from their files (CRITIQUE-2 #26). -->
+  <section class="film" aria-labelledby="film-title">
+    <h2 id="film-title">What a reviewer sees</h2>
+    <ReviewFilm />
+  </section>
+
   <section class="install" id="install" aria-labelledby="install-title">
     <h2 id="install-title">Install</h2>
     <p class="install-lede">
       Copy one of the two sets into <code>.github/workflows/</code>. Both pin PRScope by full commit
       SHA and ask for no secret.
     </p>
-    <ReviewFilm />
 
     <h3>Simple: one workflow</h3>
     <p>
@@ -374,6 +380,7 @@ const legsByHop = [...legs].sort((a, b) => (a.hop ?? 0) - (b.hop ?? 0));
 
   .step,
   .limits,
+  .film,
   .install {
     margin-inline: calc(var(--site-sheet-pad) * -1);
     padding: var(--space-64) var(--site-sheet-pad);
@@ -555,6 +562,7 @@ const legsByHop = [...legs].sort((a, b) => (a.hop ?? 0) - (b.hop ?? 0));
 
     .step,
     .limits,
+    .film,
     .install {
       padding-block: var(--space-48);
     }

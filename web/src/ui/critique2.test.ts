@@ -243,3 +243,14 @@ describe('finding 22: the hero snippet shows its whole pin line', () => {
     expect(block).toContain('text-indent: -8ch');
   });
 });
+
+describe('finding 26: the film never parts the install steps from their files', () => {
+  test('the film is its own section, before Install, and Install holds no film', () => {
+    const page = read('../../site/src/pages/index.astro');
+    const film = page.indexOf('<section class="film"');
+    const install = page.indexOf('<section class="install"');
+    expect(film).toBeGreaterThan(page.indexOf('<section class="limits"'));
+    expect(film).toBeLessThan(install);
+    expect(page.indexOf('<ReviewFilm />', install)).toBe(-1);
+  });
+});
