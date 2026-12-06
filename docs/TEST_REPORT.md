@@ -13,7 +13,7 @@ Status values: `pass`, `fail`, `not run`, `not verified`. Evidence is a command 
 | G4 | C6.G | **pass** | see "G4 evidence" below; CI run 47199073546 |
 | G5 | C7.G | **pass** | see "G5 evidence" below; CI runs with the C7 pull request |
 | G6 | C8.G | **pass** | see "G6 evidence" below; sandbox runs (private repository) |
-| G7 | C12.G | **fail** (first run) | see "G7 evidence" below; fixes follow, then a re-run |
+| G7 | C12.G | **fail** (first run and re-run) | see "G7 evidence" and "G7 re-run" below |
 | G8 | C13.G | not run | |
 
 ## G0 evidence (2026-12-03)
@@ -379,6 +379,64 @@ Unrecorded differences from the handoff, in order of importance (all from the co
 Coverage gaps (no shot to compare): the List view (`lab-list-*` is byte-identical to `lab-explorer-*`); the score dialog; the Key page; an opened sector; E10a–d as explorer pages; E10g in `design/shots/`; E11 at 1024 and in Night; full-explorer selection and ring focus at 1440 and 1024; the 1024 drawer. The system, craft and motion boards are covered by the C9.2 parity test only.
 
 Verdict: **G7: FAIL.** Every automated check passes; fidelity fails on the differences and coverage gaps above.
+
+### Differences from the handoff that stand (recorded at G7, 2026-12-06)
+
+Each is a deliberate change, with its reason. Every other difference from the first run was fixed (commits in "G7 re-run" below).
+
+| Artboard | Difference | Why it stands |
+|---|---|---|
+| E10g loading | The title bar sits inside the page padding, and a noscript line says the explorer needs JavaScript | Drawn like the page states (PageState, E10d/e); without JavaScript the page would otherwise say "Reading the report" forever (4fe544b) |
+| E01 caption | "57 not reached" on 3541022 where E01 prints 111 | `stats.modules` counts test files, and the 54 related tests import the change; 111 would call them unreached (honest-impact; fcbe2b2) |
+| E06 score | A centred native modal dialog, 576 px, not a 600 px non-modal sheet docked right | The native modal traps and returns focus, closes on Escape and makes the page behind inert (C10.6). E06's `aria-modal="false"` sheet would let focus wander behind it. Same content and about the same width (CRITIQUE-2 #6) |
+| E06 score | Each factor row adds the integer inputs it came from ("Inputs: …") | RISK_MODEL's explainability: every point traces to counts (C7.3 raw values, honest-impact 3) |
+| E04 tests shown | No "Tests on the plot" or "Heuristic link" panel in the right column | At 1440 the left column already lists the related tests by relation, with counts and the heuristic link's sentence (E07, findings-tests). The demo pages have 11 B of their 80,000 B budget left (ADR-0049) |
+| E04 tests shown | A name-matched test is not drawn as a dotted link on the plot | A file-name match is not an edge; it is listed with its sentence (C10.2b) |
+| Phone (E10f) | No header menu: the title, Day and Night, and the toolbar show in two rows | At 390 they fit without one (checked at 390). A menu would put search and filters behind a tap |
+| Phone (E10f) | The list is the Module, Hops and Basis table, not two-line rows with chevrons | CRITIQUE-2 #10: below 600 px the table drops Via and Origin and keeps one row per module; a row opens the inspector drawer |
+| Phone (E10f) | On a touch screen the plot only shows; "Tap a mark" is not offered | ADR-0053 and the handoff's own Gaps rule: 44 px touch areas would overlap at the plot's pitch, so the list is the control |
+| S01 home | The hero's buttons are "Open the demo" and "Read the docs", not "Add it to a repository" | PRScope is not released. The README's pre-release notice stands until v0.1.0 (CLAUDE.md), so the hero does not invite an install that does not work yet |
+| S01 home, narrow (358) | The 12 changed files are one counted mark with "12 changed" | The 38 px disc cannot hold twelve marks at the 18 px centre pitch with the count between them (58343ac) |
+| Home film (shots) | The film's frame is blank in full-page shots | Its still loads lazily and a full-page capture never scrolls to it; scrolled into view it shows whole (chrome-devtools, 1440 Night) |
+
+## G7 re-run (2026-12-06)
+
+Fix commits after the first run, in order:
+- 58343ac: the home centre draws each changed file around a 34 px count (S01, E01), and an aggregated change keeps its caption at every size;
+- 5c218aa: ADR-0053, a 12 px pitch, so every module the sheet can hold is drawn; hit circles never overlap; the plot is view-only on touch; the north gutter is kept;
+- ffce9b2: course labels keep off the caption and every leg;
+- fcbe2b2: the Key block in the right column and "n not reached";
+- 5a6071a: fitted paths grow back (the phone list);
+- bc8a223 and 7d5118a: icons and the 380 px two-column Key popover (fcbe2b2's message claimed the two columns too early; bc8a223 corrects it);
+- 077ffa6: the pinned-ring panel and boxed label (E03);
+- efe33ce: test sectors by two directories (E04);
+- b7020e7: the loading state centred at E10g's measure;
+- 7771dd9 and 502f2a7: a changed file's name stays during a selection (7771dd9 went in over the demo budget; 502f2a7 brought it back);
+- 219cb37: ADR-0054, the demo cap re-derived by ADR-0049's rule, 81,000 B;
+- a13ffe4: the Key popover closes for the Key page; no false test line on E10a.
+
+Checks re-run:
+- `python tools/dev.py shots`: OK, 270 shots, smoke on 19 samples over 114 pages, contract `{"reduce":"pass","no-preference":"pass"}` (before the last three commits).
+- Then a fresh-context sub-agent compared every artboard. It used the shots, and checked the screens with no shot live in chrome-devtools on built explorer pages: E05 List, E06 score, E08b Key page, E09 sector, E10a–c, E11 at 1024 in both themes, the 390 phone, and the 1024 drawer. I confirmed its two worst findings myself (the popover over the Key page, the false sentence) and fixed them (a13ffe4).
+- Budgets: explorer JS 217,047 of 222,000 B raw; demo pages 80,046 of 81,000 B; home 59,332 of 60,000 B.
+
+Still unrecorded differences, worst first. The first run never compared most of these screens; its own list is fixed or stands in the table above.
+1. E10c parse failure: the plot does not name the unparsed changed file in words, and its hatch is hard to read at 1x.
+2. E01: source sectors are top-level packages, so E01's subpackage sectors (analysis, reporting, model, github, git) collapse into "prscope 40"; and a test under src/ forms a "src/prscope" test sector beside it.
+3. E01: "Show tests" starts on, so E01's calm view (49 marks, names drawn) is never the first view.
+4. E02, E03: a selection and a pinned ring dim the other marks but not their labels.
+5. E09: an opened sector does not dim the rest of the plot (PROGRESS C10.7 says it does).
+6. E02: at 1440 the inspector sits below the score, and there is no "Show in list"; at 1024 the drawer covers the header.
+7. E05 List: no package groups; Via and "Related by" are cut where E05 wraps the whole chain.
+8. Phone (E10f): the 12 changed files are one counted dot, since the 38 px disc holds no ring of twelve at the 18 px centre pitch where E10f draws them closer; the table scrolls inside a clipped box with no "Show all".
+9. E11: ring band widths (a wide ring 1, rings 3–5 squeezed, north labels close).
+10. Home: the hero shows a different selection with crowded labels; step 1 draws empty rings; at 390 Night the first leg crosses the "changed" caption.
+11. E10a/b/c: no caption line, a short frame, no empty score scale, an inspector hint about rings that are not there (E10a); no in-ring sentence (E10b); the banner below the toolbar (E10c).
+12. Polish: the score dialog's Close at the bottom, smaller numeral, doubled title, ordinals where the side column prints points; Key popover details; the docs note box's ⓘ and lead-in; the demo explorer inset.
+
+Not checked: E10d newer version as a page (lab only), the not-found pages, Night at 390 in the explorer, Night for List and the score dialog.
+
+Verdict: **G7: FAIL.** Every automated check passes again, and the first run's differences are fixed or stand with reasons. The re-run's wider comparison found the twelve groups above, unrecorded.
 
 ## SPEC §11 test cases
 

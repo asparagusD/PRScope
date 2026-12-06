@@ -308,7 +308,7 @@ Live: the push of 4c172bb ran pages.yml (run 47550200898, build and deploy both 
 
 ## C12 motion and craft
 Time: planned 10 / actual —
-Gate: G7: **G7: FAIL** (2026-12-06, first run: fidelity to the handoff; docs/TEST_REPORT.md "G7 evidence"). Fixes and a re-run follow.
+Gate: G7: **G7: FAIL** (2026-12-06, first run and re-run: fidelity to the handoff; docs/TEST_REPORT.md "G7 evidence" and "G7 re-run"). The next fixes are listed there.
 - [x] C12.1 motion plan. `docs/design/MOTION_PLAN.md`: 14 rows that move, each with trigger, job, frequency, tool, tokens, interruption, reduced motion, how it is verified and the subchunk that builds it; a "will not animate" list. ADR-0048 (second opinion: agree with changes, most adopted):
   - **Sounding:** it comes back. Each ring's marks, rule, label and count fade in together, in hop order. 480 ms for every report, played once, skipped by any input. This supersedes ADR-0036's first paint.
   - **Keyboard:** only a pointer action animates. Pointer means a `pointerdown` before the `click`. This amends storyboards 2 and 4.
@@ -397,6 +397,10 @@ Gate: G7: **G7: FAIL** (2026-12-06, first run: fidelity to the handoff; docs/TES
   - **Pass:** tokens only, states, mark grammar, motion (Approve; reduced-motion and interruption paths on every row; median frame 13.3 ms), honesty, offline (chrome-devtools: the site loads only its own origin; the explorer only the file and data: fonts, no CSP report), budgets (explorer JS 211,105/222,000 B; home JS 59,332/60,000 B), CRITIQUE-2 (no open high or medium finding).
   - **Fail:** 17 unrecorded differences from the handoff and 10 coverage gaps (TEST_REPORT "G7 evidence"). The worst: the home page draws the 12 changed files as one aggregate dot where S01 draws 12 marks; aggregate bars on the 150-module and 390 plots read as sweep arms; a captionless changed dot at 390; a leg label over the change caption on the 150 path; no Key block in the right column; the review film is blank in the home shots.
   - **Next:** one fix commit per difference, or a recorded reason it stands; shots for every gap; then G7 is run again.
+  - **Re-run, G7: FAIL** (2026-12-06). Fixed since the first run, in 14 commits (58343ac to a13ffe4): the home centre and its 34 px count; ADR-0053 (a 12 px pitch, hit circles that never overlap, a touch plot that only shows, the north gutter); course labels off the caption; the Key block and "not reached"; phone paths; icons and the two-column Key popover; the pinned-ring panel (E03); test sectors (E04); the loading layout; changed names during a selection; ADR-0054 (demo pages' cap 81,000 B by ADR-0049's rule); the Key popover over the Key page; a false test line on E10a. Twelve differences stand with recorded reasons (TEST_REPORT table).
+  - **Still failing:** the re-run checked live the screens the first run had no shot for. Twelve groups of unrecorded differences remain, led by the parse-failure plot naming nothing, the top-level source sectors, "Show tests" on by default, labels not dimmed by a selection, and the opened sector not dimming the rest (TEST_REPORT "G7 re-run").
+  - **Corrections:** fcbe2b2's message claims the two-column Key popover, fixed only in bc8a223; 7771dd9 was committed while check-site failed (fixed in 502f2a7); my commands now stop on a failed check.
+  - **Follow-ups:** narrow sectors stack one mark per row as short radial lines; `dev.py shots` has no List, score dialog, Key page, opened sector, E10a–d or drawer shot (checked live at the re-run instead); the selected frame is taken while the harness holds animations, so its leg does not show; the C12.5–C12.8 demo growth is not attributed by chunk (ADR-0054).
 
 ## C13 release
 Time: planned 8 / actual —
