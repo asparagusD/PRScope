@@ -32,5 +32,16 @@ Q1 agree with changes, all adopted above: per-ring comparison; measure and bound
 3. Whether any fixture flips between floor and pure across 300-1024 px or one filter toggle.
 4. Bytes for B, D and F each, before and after merging F's CSS.
 
+## Measurements (2026-12-07, uncommitted build, reverted)
+1. **Layout time** (Node, 40 runs): 2,000 sample single layout median 17.8 ms (p95 19.0) at 720, 15.5 (17.1) at 600, 16.2 (17.8) at 358; with D's second layout 35.4 (36.2), 16.3 (33.3), 32.6 (35.4); 2,600 sample 12.1 to 23.9 ms at 720; 3541022 at most 0.6 ms (it never lays out twice). In the browser at 4x CPU slowdown, 1440 px, a basis-filter toggle that shows every module again takes 290 ms from click to painted frame at HEAD (median of 6, max 317) and 343 ms with B, D and F (max 364): D adds about 50 ms to a toggle that is already slow on this report. A resize re-derives the layout the same way (not timed separately).
+2. **Marks per ring, floor against pure √**, every sample with and without tests, the synthetic deep-heavy and hub cases and a constructed ring1-250 (250 modules at 1 hop in 3 sectors, 10, 10, 120 beyond), widths 300 to 1024 in 2 px steps: wherever pure √ and the floor differ, "more marks in total" and "no ring draws fewer" agree except on ring1-250 at 600 to 662 px (31 widths) and the 2,000 sample at 930 to 932. At 600 on ring1-250 pure √ draws all 250 direct dependents where the floor draws 83, but loses 120 at 4 hops: "no ring draws fewer" would keep the floor and hide 167 direct dependents. **Revised D:** compare lexicographically from ring 1 outward (more ring-1 marks wins, then ring 2, ...; a full tie goes to pure √). It picks pure √ on ring1-250 at 600 and the floor on deep-heavy at 558 and 720 (rings 1-3 tie; the floor draws 100 at 4 hops), and on the 2,000 sample at 720 the two draw identical marks per ring, so pure √ (E09) wins the tie.
+3. **Flips:** the choice changes with width on large reports: the 2,000 sample is pure √ to 742 px and floor from 744; deep-heavy and hub alternate over narrow ranges (deep-heavy is floor at 410-958 with pure √ widths between). A resize across such a width moves every ring radius at once. Basis filters change the plotted set and with it the choice; not enumerated per filter.
+4. **Bytes** (demo pages gzip from HEAD's 80,990 B; explorer CSS from 72,959 B): B about 7 B; D about 53 B; F as first built 112 B and 67 B of CSS. All three: 81,161 B and 73,026 B.
+
+## Reading the measurements
+- D's time cost is bounded (it doubles only when the report aggregates, and the browser toggle is 18% slower) but real; memoising the bands per (counts, size, d) would remove the second layout on a resize that does not change the counts.
+- The flips argue for hysteresis or for deciding by the report rather than the width: for example, pure √ whenever the floor and pure √ draw the same marks per ring at the explorer's reference width (720), applied at every width.
+- With 10 B of demo room, B, D and F cannot land without the shrink pass or an explorer-budget ADR that recomputes the JS budget and the demo cap together (ADR-0056's stop rule).
+
 ## Revisit when
 The measurements above are in; or the mark pitch (ADR-0053) or the mark cap changes.
