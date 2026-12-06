@@ -13,7 +13,7 @@ Status values: `pass`, `fail`, `not run`, `not verified`. Evidence is a command 
 | G4 | C6.G | **pass** | see "G4 evidence" below; CI run 47199073546 |
 | G5 | C7.G | **pass** | see "G5 evidence" below; CI runs with the C7 pull request |
 | G6 | C8.G | **pass** | see "G6 evidence" below; sandbox runs (private repository) |
-| G7 | C12.G | **fail** (first run, re-run, rounds 3 to 8) | see "G7 evidence", "G7 re-run" and rounds 3 to 8 below |
+| G7 | C12.G | **fail** (first run, re-run, rounds 3 to 9) | see "G7 evidence", "G7 re-run" and rounds 3 to 9 below |
 | G8 | C13.G | not run | |
 
 ## G0 evidence (2026-12-03)
@@ -398,7 +398,7 @@ Each is a deliberate change, with its reason. Every other difference from the fi
 | S01 home | The hero's buttons are "Open the demo" and "Read the docs", not "Add it to a repository" | PRScope is not released. The README's pre-release notice stands until v0.1.0 (CLAUDE.md), so the hero does not invite an install that does not work yet |
 | E01 (3541022), tests shown | `src/prscope/analysis/test_impact.py` forms a "src/prscope" test sector | The 3541022 report, made before `test_patterns = ["tests/**"]` (25cc3e9), calls it a test by the default `test_*.py`; the explorer never reclassifies a report's role (HC3), and its directory is the sector's true name |
 | E05 List | Rows are not grouped under collapsible package headers ("prscope/reporting/ 4") | Every row shows its package path, and sorting by Module orders rows by package. Groups are tree rows inside a grid: their own aria-rowindex, keyboard skips, toggle state and a second order under the user's sort. Re-checked after ADR-0056: the demo pages have 17 B of their 81,000 B cap left, far less than that needs, and ADR-0056's stop rule keeps the cap |
-| E11 stress, 1024 | Ring bands follow the √ rule (on the 150 sample at 560: ring 1 is 73 px, rings 2–5 are 30, 28, 20 and 18) where E11 draws five equal 36.8 px bands from a 44 px disc; ring 1 is wider than both E11's and the old code's | Every other artboard (E01–E04 at 720 and 560, E09, E10c, E10f) follows HANDOFF_SUMMARY's √ rule exactly; E11 alone is linear, and a rule fitted to it breaks E09 (ADR-0055). All 150 modules are still drawn at 560 |
+| E11 stress, 1024 | Ring bands follow the √ rule (on the 150 sample at 560: ring 1 is 73 px, rings 2–5 are 30, 28, 20 and 18) where E11 draws five equal 36.8 px bands from a 44 px disc; ring 1 is wider than both E11's and the old code's | Every other artboard (E01–E04 at 720 and 560, E09, E10c, E10f) follows HANDOFF_SUMMARY's √ rule; E09's own disc is 40 px where the rule's r0 is 0.105 of the sheet, so its rings are the rule's from a smaller disc (round 9); E11 alone is linear, and a rule fitted to it breaks E09 (ADR-0055). All 150 modules are still drawn at 560 |
 | S01 home | The hero and step 3 select reporting/changes.py where S01 selects reporting/graph.py | home.ts picks by a written rule, the first of the deepest modules by path, so the page follows its sample with nothing typed by hand. The three 3-hop modules share the same chain, one importer each and no test; their course lines differ only in the first leg's line (16 against 21) |
 | S02 docs note | The statement's lead-in reads "Not a forecast." where S02 prints "Not a probability." | honest-words.test.ts forbids the word in any site string (honest-impact 6), negated or not; the statement under it, verbatim from RISK_MODEL §1, says what the number is not |
 | S03 demo | A Note banner above the samples and a "What to look for" line under them, where S03 has one right-aligned sentence in the sample band; the explorer sits inside the sheet's ruled margins, not flush to the window | The banner says how the samples were made (fixture repositories, tool versions normalised), which S03's sentence does not; the ruled margins are the site's neatline on every page (site.css) |
@@ -504,6 +504,31 @@ Unrecorded differences, worst first:
 Not checked: E02/E03 Night, E04, E09, E10a-e as pages, E11, the score dialog and List in Night, S02 and S03 at 390, not-found, the 1024 drawer, the system boards.
 
 Verdict: **G7: FAIL** (round 4). Items 1 and 2 show on every explorer screen, item 1 on every home plot too.
+
+## G7 re-run, round 9: E09 only (2026-12-07)
+
+After ADR-0057's B, D and F landed (70a8685). `python tools/dev.py shots`: OK, 270 shots, smoke on 19 samples over 114 pages, contract `{"reduce":"pass","no-preference":"pass"}`. A fresh-context sub-agent compared E09 (1440 x 900) with large-synthetic-2000 rendered from HEAD in Playwright, Day and Night (Night as tokens: there is no E09 Night board). Screenshots in build/g7-e09/ (not committed). I re-measured the two false claims in a scratch test before recording them.
+
+**False claims found:**
+1. ADR-0057 and PROGRESS said the 2,000 sample "draws E09's edges, 153, 186, ...". It draws the pure √ rule round the 0.105 disc: r0 75 and edges 152, 184, 209, 229, 248, 264, 279, 294 at 716. E09 (scaled to 716): 39.8 and 129.8, 167.1, 195.7, 219.8, 241.1, 260.2, 277.9, 294.4. Rings 1 to 7 end 22, 17, 13, 9, 7, 4 and 1 px further out. Corrected in ADR-0057; round 5's item 1 (geometry and disc) stays open.
+2. Round 8 item 2 ("no mark lies under a ring label") and ADR-0057 F: single-module aggregates are drawn as marks but tested as neither marks nor bars, so "2 hops 113" stays whole with pkg98's node at (323, 194) and pkg99's at (333, 192) under its box. Open (ADR-0057, "Found at G7 round 9").
+
+Unrecorded differences, worst first:
+1. The disc and ring bands (above): disc 40 vs 75 px.
+2. E09 with a sector open (pkg7; round 2 item 5's open part): E09 widens the open sector to 64° between two ink rules and draws its 20 modules as marks, leaves the rest of the plot undimmed and labels it "pkg7 (open)" at the right margin. The explorer keeps its 3.5° (three marks, bars of 12 and 4, one mark), dims 361 bars and 117 marks, and labels it "pkg7 20 (open)" at the south-west.
+3. The open sector's panel and caption: E09 lists 8 rows, "and 12 more in the list", Close sector on its own row, Modules by hop in the right column, and one caption line ("2,000 modules plotted as 100 sectors · 1 changed · sector pkg7 opened · bars are linear counts"). The explorer lists 5 rows with headers, "15 more in the list" beside Close sector, Modules by hop on the left, and two caption lines without "sector … opened"; the plot starts at y 178 (E09 142) and ends at y 894 of 900.
+4. Ring labels: E09 shows 1 to 7 as numerals and "8 hops"; the explorer shows "1 hop 16", "2 hops 113", 3, 4, 5, 6, "7 hops 24", "8 hops 6" (ADR-0057 F: ring 1 never a numeral; 2 rests on false claim 2).
+5. "8 hops 6" and pkg0's magenta "1 changed" share a line 16 px apart (reads "8 hops 6 1 changed"); "1 changed" dips into ring 8's band. E09 sets "pkg0" at the top margin, 52 px above "8 hops", with no count or "1 changed". Improved since round 8, not settled.
+6. Which modules are marks: E09 aggregates every ring outside the open sector (478 bars, 14 on ring 1); the explorer draws 121 marks (62 single-module aggregates) and 363 bars, ring 1 as 15 marks and 1 bar (ADR-0053, ADR-0055; not in the stands table).
+7. Sector order and names: E09 orders pkg0, pkg1 ... pkg99 numerically and names pkg0, pkg10 ... pkg90 without counts; the explorer orders by code point (pkg0, pkg1, pkg10 ...) and names pkg0, 18, 27 ... 90 with counts (HANDOFF's "name n").
+8. Bars: E09 2 px stroke from 2 px past the band's edge, longest 20.6 px; the explorer 3 px from 4 px, longest 14 px.
+9. Minor: 22 sector ticks the board does not draw; the board's 1° neatline ticks are retired (CD1.4, ADR-0036: the board is stale there); toolbar and empty right column differ from E09's open-sector state (not E09-specific).
+
+Checked and holding: F's behaviour (hover reveal after the tooltip delay, Escape, focus, pin, a second Escape) as ADR-0057 "As landed"; Day and Night tokens; the E10c stands row. A buried label's hit box is about 15 x 22 px, under the 24 px target.
+
+Not checked: opening a sector from the List or a sector label; large reports at 1024 and 390; reduced motion.
+
+Verdict: **G7: FAIL** (round 9, E09). Two false claims (corrected above), the disc and the open-sector view are fidelity failures; items 4 to 8 need a fix or a stands row each.
 
 ## G7 re-run, round 5 (2026-12-07)
 

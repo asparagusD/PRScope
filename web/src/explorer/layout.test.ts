@@ -140,7 +140,7 @@ describe('ring bands on large reports (ADR-0057 D)', () => {
     };
   }
 
-  it("draws E09's pure √ bands on the 2,000-module report at 720", () => {
+  it("draws the pure √ bands on the 2,000-module report at 720 (E09's rule; its disc is 40 px)", () => {
     const layout = layoutPlot(viewOf('large-synthetic-2000.json'), { size: 720 });
     expect(edges(layout)).toEqual([153, 186, 210, 231, 249, 266, 281, 296]);
   });
