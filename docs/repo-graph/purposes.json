@@ -789,5 +789,6 @@
   "web/src/explorer/RingPanel.svelte": "E03 pinned-ring panel: the ring's modules, each with the report's own import path back to the change (tests from their test record), set slanted for tests",
   "web/src/explorer/ringpanel.test.ts": "Tests: RingPanel wording (imports / via ... to ...) on the 3541022 sample, and the plot reporting its pinned ring on Enter and Escape",
   "docs/adr/ADR-0054-demo-page-cap-rederived.md": "ADR-0054: the demo pages' gzip JavaScript cap derived again by ADR-0049's rule, 81,000 B, with the growth attributed",
+  "docs/adr/ADR-0056-explorer-css-budget-measured-for-g7.md": "ADR-0056: the explorer CSS budget set to 73,000 B, the build with G7's named fixes rounded up to 500; the demo cap unchanged; a stop rule on re-deriving it",
   "docs/adr/ADR-0055-ring-bands-sqrt-rule-with-capacity-floor.md": "ADR-0055: ring bands by the handoff's √ rule, widened only where a ring's modules would not fit at the pitch; supersedes ADR-0014's population-scaled rings"
 }

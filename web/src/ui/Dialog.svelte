@@ -185,8 +185,11 @@
     grid-column: 1 / -1;
   }
 
+  /* E06: the reading dialog's title at the h2 size, beside its close button. */
   .reading .title {
     grid-column: 1;
+    font-size: var(--type-h2-size);
+    line-height: var(--type-h2-line);
   }
 
   .reading .actions {

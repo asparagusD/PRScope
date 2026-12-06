@@ -69,6 +69,7 @@
         {#if message.copy}
           {@const what = message.copy}
           <Button
+            variant="primary"
             icon="copy"
             confirmLabel="Copied"
             confirmed={copied}
@@ -83,17 +84,27 @@
 </div>
 
 <style>
+  /* E10d, E10e: the banner runs the page's width under the title bar, and the message is
+     centred in the height below the bar, at most 520 px wide. */
   .page-state {
-    display: grid;
-    gap: var(--space-16);
-    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100vh;
+    margin-block-end: calc(var(--space-48) * -1);
+  }
+
+  .page-state > :global(.banner) {
+    margin-inline: calc(var(--page-pad) * -1);
   }
 
   .message {
     display: grid;
+    flex: 1;
     place-items: center;
-    min-block-size: calc(var(--space-96) * 6);
-    padding: var(--space-24) var(--space-16);
+  }
+
+  .message :global(.empty) {
+    max-inline-size: calc(var(--space-64) * 8 + var(--space-8));
   }
 
   .detail {

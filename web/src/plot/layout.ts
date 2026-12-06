@@ -722,6 +722,13 @@ export interface Leg {
   readonly end: { readonly x: number; readonly y: number } | null;
 }
 
+/** Where a why-path shorter than its hops was cut (ADR-0028 keeps its two ends), or -1, and
+ *  each kept step's true index along the full path. Shared with the List's legs (inspect.ts). */
+export function chainCut(why: readonly string[], hops: number): [number, (i: number) => number] {
+  const cut = why.length < hops + 1 ? Math.floor(why.length / 2) : -1;
+  return [cut, (i) => (cut >= 0 && i >= cut ? i + hops + 1 - why.length : i)];
+}
+
 /** The legs of a course line for `why` (the module first, a changed file last; ADR-0028 keeps
  * the first and last 16 of a longer path), drawn from the change outward. A leg's basis and
  * line come from `edgeOf(importer, imported)`, never guessed; an unplaced end is null. */
@@ -737,8 +744,7 @@ export function courseLine(
   const where = new Map<string, { x: number; y: number }>();
   for (const a of layout.aggregates) for (const m of a.members) where.set(m, { x: a.x, y: a.y });
   for (const m of layout.marks) where.set(m.path, { x: m.x, y: m.y });
-  const cut = why.length < hops + 1 ? Math.floor(why.length / 2) : -1;
-  const trueIndex = (i: number) => (cut >= 0 && i >= cut ? i + hops + 1 - why.length : i);
+  const [cut, trueIndex] = chainCut(why, hops);
   const legs: Leg[] = [];
   for (let i = why.length - 2; i >= 0; i -= 1) {
     const importer = why[i] as string;

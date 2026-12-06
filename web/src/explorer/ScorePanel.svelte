@@ -188,7 +188,8 @@
   <Dialog bind:open={explaining} title="Potential change impact" reading>
     {#if explaining}<ScorePanel {model} full level={3} />{/if}
     {#snippet actions()}
-      <Button variant="secondary" onclick={() => (explaining = false)}>Close</Button>
+      <!-- E06: an icon button, named Close. -->
+      <Button variant="icon" icon="close" label="Close" onclick={() => (explaining = false)} />
     {/snippet}
   </Dialog>
 {/if}
