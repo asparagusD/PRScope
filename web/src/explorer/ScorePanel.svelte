@@ -182,7 +182,7 @@
 </section>
 
 {#if model && !full}
-  <Dialog bind:open={explaining} title="Potential change impact, explained" reading>
+  <Dialog bind:open={explaining} title="Potential change impact" reading>
     {#if explaining}<ScorePanel {model} full level={3} />{/if}
     {#snippet actions()}
       <Button variant="secondary" onclick={() => (explaining = false)}>Close</Button>
@@ -212,6 +212,11 @@
     font-weight: var(--weight-semibold);
   }
 
+  /* In the dialog its title is the dialog's (E06), so the panel's own is not repeated. */
+  .full .title {
+    display: none;
+  }
+
   .figure {
     display: flex;
     align-items: baseline;
@@ -226,6 +231,12 @@
     line-height: var(--type-score-line);
     font-weight: var(--weight-soundings);
     font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  /* E06's numeral: the display size, beside a 20 px title. */
+  .full .number {
+    font-size: var(--type-display-size);
+    line-height: var(--type-display-line);
   }
 
   .out-of,

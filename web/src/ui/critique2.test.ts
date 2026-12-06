@@ -75,10 +75,18 @@ describe('finding 6: the score dialog opens at its top, wide enough for its tabl
     expect(source).toContain("reading ? node.querySelector<HTMLElement>('.title') : null");
     expect(source).toMatch(/heading\.tabIndex = -1;\s*heading\.focus\(\);\s*node\.scrollTop = 0;/);
   });
-  test('the score explained is a reading dialog', () => {
+  test('the score explained is a reading dialog, titled as E06', () => {
     expect(read('../explorer/ScorePanel.svelte')).toMatch(
-      /<Dialog[^>]*title="Potential change impact, explained"[^>]*reading>/,
+      /<Dialog[^>]*title="Potential change impact"[^>]*reading>/,
     );
+  });
+  test('E06 (G7): one title, the 64 px numeral, and Close at the top beside the title', () => {
+    const panel = style('../explorer/ScorePanel.svelte');
+    expect(rule(panel, '.full .title')).toContain('display: none');
+    expect(rule(panel, '.full .number')).toContain('var(--type-display-size)');
+    const dialog = style('Dialog.svelte');
+    expect(rule(dialog, '.reading[open]')).toContain('grid-template-columns: minmax(0, 1fr) auto');
+    expect(rule(dialog, '.reading .actions')).toMatch(/grid-row: 1;\s*grid-column: 2;/);
   });
 });
 

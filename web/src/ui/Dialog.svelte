@@ -171,4 +171,27 @@
     gap: var(--space-8);
     margin-block-start: var(--space-12);
   }
+
+  /* A reading dialog (E06) closes from the top: its buttons sit in the title's row, at the end,
+     and everything else spans the width below. */
+  .reading[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: var(--space-16);
+  }
+
+  .reading > :global(*) {
+    grid-column: 1 / -1;
+  }
+
+  .reading .title {
+    grid-column: 1;
+  }
+
+  .reading .actions {
+    grid-row: 1;
+    grid-column: 2;
+    margin-block-start: 0;
+  }
 </style>
