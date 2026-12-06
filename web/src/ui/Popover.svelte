@@ -14,6 +14,8 @@
     /** The surface's heading, e.g. "Filter by basis". */
     title: string;
     open?: boolean;
+    /** The Key's popover: wide enough for its two columns (E08a, 380 px). */
+    wide?: boolean;
     children: Snippet;
   }
 
@@ -23,6 +25,7 @@
     icon,
     title,
     open = $bindable(false),
+    wide = false,
     children,
   }: Props = $props();
 
@@ -73,7 +76,7 @@
 </Button>
 <div
   {id}
-  class="popover"
+  class={['popover', { wide }]}
   popover="auto"
   role="dialog"
   data-motion="fade"
@@ -144,5 +147,9 @@
     .popover {
       border-color: CanvasText;
     }
+  }
+
+  .popover.wide {
+    inline-size: min(var(--popover-wide-width), calc(100vw - 2 * var(--space-8)));
   }
 </style>

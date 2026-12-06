@@ -507,7 +507,7 @@
     {#if wide.current}
       {@render chipSet()}
     {:else}
-      <Popover label="Filters" title="Show by basis">
+      <Popover label="Filters" icon="filter" title="Show by basis">
         {@render chipSet()}
       </Popover>
       <span class="bases-on">
@@ -524,7 +524,7 @@
       </span>
     </Checkbox>
     <div class="key-trigger">
-      <Popover label="Key" title="Key" bind:open={keyOpen}>
+      <Popover label="Key" icon="key" title="Key" wide bind:open={keyOpen}>
         <Key titled={false} level={3} />
         <p class="key-note">Rings are hops, compressed so deep rings fit. Counts are linear.</p>
         <Button

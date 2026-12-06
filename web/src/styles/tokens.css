@@ -354,6 +354,8 @@
   --tooltip-pad-block: 5px;
   --tooltip-arrow: 8px;
   --popover-width: 300px;
+  /* The Key's popover, two columns of marks (E08a). */
+  --popover-wide-width: 380px;
   --popover-pad-inline: 14px;
   --dialog-width: 340px;
   --toast-gap: 10px;
