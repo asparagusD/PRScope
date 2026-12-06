@@ -424,7 +424,12 @@
           y={label.y}
           text-anchor={label.anchor}
         >
-          <tspan>{visible(label.text)}</tspan>
+          <!-- E01: the name in the secondary ink, its count in ink and semibold. -->
+          <tspan>
+            {visible(label.name)} <tspan class="sector-count">{label.count}</tspan>{label.open
+              ? ' (open)'
+              : ''}
+          </tspan>
           {#if label.changed > 0}
             <tspan class="changed-count" x={label.x} dy="1.33em">{label.changed} changed</tspan>
           {/if}
@@ -846,6 +851,11 @@
 
   .sector-label {
     fill: var(--text-secondary);
+  }
+
+  .sector-count {
+    fill: var(--text);
+    font-weight: var(--weight-semibold);
   }
 
   /* The opened sector is named in ink, as E09's "pkg7 (open)". */

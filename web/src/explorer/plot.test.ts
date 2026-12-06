@@ -485,3 +485,15 @@ describe('the empty first ring says so (E10b)', () => {
     expect(anchorsFor(layoutPlot(viewOf('fan-in.json'), { size: 720 })).emptyNote).toBeNull();
   });
 });
+
+describe("sector labels count each sector's dependents, as E01", () => {
+  it('3541022: the counts leave out the changed files and sum to the dependents', () => {
+    const layout = layoutPlot(viewOf('prscope-3541022.json'), { size: 720 });
+    const labels = anchorsFor(layout).sectorLabels;
+    for (const label of labels) {
+      const sector = layout.sectors.find((s) => s.key === label.key);
+      expect(label.count, label.key).toBe((sector?.modules ?? 0) - (sector?.changed ?? 0));
+    }
+    expect(labels.find((l) => l.name === 'github')?.count).toBe(1);
+  });
+});

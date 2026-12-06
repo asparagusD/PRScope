@@ -23,7 +23,11 @@ export interface Rect {
 }
 export interface SectorLabel {
   readonly key: string;
+  /** The whole label, "github 1", for its width; drawn as `name` and `count` (E01). */
   readonly text: string;
+  readonly name: string;
+  /** The sector's dependents: its modules less its changed files, as E01 counts them. */
+  readonly count: number;
   readonly changed: number;
   /** The sector opened from the plot or the list (E09 "pkg7 (open)"). */
   readonly open: boolean;
@@ -127,8 +131,12 @@ const point = (centre: number, r: number, units: number) => {
 };
 
 /** The words a sector label shows: the name (or "top level") and its module count. */
-export function sectorText(sector: Pick<Sector, 'label' | 'modules'>): string {
-  return `${sector.label === '' ? 'top level' : sector.label} ${sector.modules}`;
+const sectorName = (sector: Pick<Sector, 'label'>) =>
+  sector.label === '' ? 'top level' : sector.label;
+/** "github 1": the sector's name and its dependents, its changed files left to their own line
+ *  ("4 changed"), so E01's counts sum to the dependents (37 on 3541022). */
+export function sectorText(sector: Pick<Sector, 'label' | 'modules' | 'changed'>): string {
+  return `${sectorName(sector)} ${sector.modules - sector.changed}`;
 }
 
 function barKey(a: Pick<Aggregate, 'ring' | 'sector'>): string {
@@ -254,6 +262,8 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
       labels.set(sector.key, {
         key: sector.key,
         text,
+        name: sectorName(sector),
+        count: sector.modules - sector.changed,
         changed: sector.changed,
         open: isOpen,
         x: p.x + dx,
