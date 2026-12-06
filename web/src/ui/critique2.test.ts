@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
+import { contrast, resolve, theme } from '../../tests/support/tokens';
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
 const style = (file: string) => /<style>([\s\S]*)<\/style>/.exec(read(`./${file}`))?.[1] ?? '';
@@ -17,4 +18,19 @@ describe('finding 12: a ghost button has no edge', () => {
   test("Night's raised highlight never floats over a ghost button's label", () => {
     expect(rule(style('Button.svelte'), '.ghost')).toContain('box-shadow: none');
   });
+});
+
+describe('finding 13: disabled text is ink4, apart from secondary text', () => {
+  test.each(['day', 'night'] as const)(
+    'it is not the secondary ink, and still 3:1 (%s)',
+    (name) => {
+      const props = theme(name);
+      const disabled = resolve(props, '--control-disabled-text');
+      expect(disabled).toBe(resolve(props, '--p-ink4'));
+      expect(disabled).not.toBe(resolve(props, '--text-secondary'));
+      // WCAG exempts disabled text; it stays readable on the ground and the disabled fill.
+      for (const ground of ['--surface', '--control-disabled-fill'])
+        expect(contrast(disabled, resolve(props, ground))).toBeGreaterThanOrEqual(3);
+    },
+  );
 });

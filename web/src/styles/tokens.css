@@ -287,7 +287,8 @@
   --control-chip-fill: var(--p-raised);
   --control-disabled-fill: var(--p-state-1);
   --control-disabled-border: var(--p-rule);
-  --control-disabled-text: var(--p-ink3);
+  /* The handoff's token table: ink4, text only when disabled (C12.8, CRITIQUE-2 #13). */
+  --control-disabled-text: var(--p-ink4);
   --control-hint-border: var(--p-ink4);
   --row-hover-fill: var(--p-state-1);
   --row-press-fill: var(--p-state-2);
