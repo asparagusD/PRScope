@@ -67,3 +67,17 @@ describe('finding 5: inspector paths middle-truncate, never hard-clip', () => {
     expect(rule(css, '.line')).toContain('flex: none');
   });
 });
+
+describe('finding 6: the score dialog opens at its top, wide enough for its table', () => {
+  test('a reading dialog is wider and focuses its title, not the last button', () => {
+    const source = read('./Dialog.svelte');
+    expect(rule(style('Dialog.svelte'), '.reading')).toContain('calc(var(--space-96) * 6)');
+    expect(source).toContain("reading ? node.querySelector<HTMLElement>('.title') : null");
+    expect(source).toMatch(/heading\.tabIndex = -1;\s*heading\.focus\(\);\s*node\.scrollTop = 0;/);
+  });
+  test('the score explained is a reading dialog', () => {
+    expect(read('../explorer/ScorePanel.svelte')).toMatch(
+      /<Dialog[^>]*title="Potential change impact, explained"[^>]*reading>/,
+    );
+  });
+});

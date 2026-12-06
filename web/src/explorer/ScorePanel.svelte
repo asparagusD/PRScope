@@ -181,7 +181,7 @@
 </section>
 
 {#if model && !full}
-  <Dialog bind:open={explaining} title="Potential change impact, explained">
+  <Dialog bind:open={explaining} title="Potential change impact, explained" reading>
     {#if explaining}<ScorePanel {model} full level={3} />{/if}
     {#snippet actions()}
       <Button variant="secondary" onclick={() => (explaining = false)}>Close</Button>
@@ -290,6 +290,15 @@
     white-space: nowrap;
   }
 
+  /* On a phone the headers may take two lines ("Raw / value"), so the four number columns fit
+     the dialog without a sideways scroll (C12.8, CRITIQUE-2 #6). */
+  @media (max-width: 599px) {
+    .factors thead th,
+    .factors thead .value {
+      white-space: normal;
+    }
+  }
+
   .factors .value {
     text-align: end;
     font-family: var(--font-data);
@@ -318,10 +327,13 @@
     color: var(--text);
   }
 
+  /* A path or an input list may break anywhere, so it never sets the table's width: the four
+     number columns stay in the dialog on a phone (C12.8, CRITIQUE-2 #6). */
   .reason,
   .inputs {
     display: block;
     color: var(--text-body);
+    overflow-wrap: anywhere;
   }
 
   .inputs {

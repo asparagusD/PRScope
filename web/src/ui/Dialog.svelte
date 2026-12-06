@@ -12,9 +12,20 @@
     /** The buttons, last one the main action (C01 "Dialog"). */
     actions: Snippet;
     onclose?: () => void;
+    /** A dialog to read, such as the score explained: wide enough for a four-column table, and
+     *  focus starts at its title so it opens at the top, not at the buttons (CRITIQUE-2 #6). */
+    reading?: boolean;
   }
 
-  let { open = $bindable(false), title, description, children, actions, onclose }: Props = $props();
+  let {
+    open = $bindable(false),
+    title,
+    description,
+    children,
+    actions,
+    onclose,
+    reading = false,
+  }: Props = $props();
 
   const id = $props.id();
 
@@ -23,6 +34,13 @@
     if (open && !node.open) {
       node.toggleAttribute('data-instant', !byPointer(document.body));
       node.showModal?.();
+      const heading = reading ? node.querySelector<HTMLElement>('.title') : null;
+      if (heading) {
+        // Focusable by script only, never a tab stop.
+        heading.tabIndex = -1;
+        heading.focus();
+        node.scrollTop = 0;
+      }
     }
     if (!open && node.open) {
       node.toggleAttribute('data-instant', !byPointer(document.body));
@@ -50,7 +68,7 @@
 </script>
 
 <dialog
-  class="dialog"
+  class={['dialog', { reading }]}
   data-motion="fade"
   aria-labelledby="{id}-title"
   aria-describedby={description ? `${id}-description` : undefined}
@@ -81,6 +99,10 @@
       transform var(--duration-exit) var(--ease-out),
       overlay var(--duration-exit) allow-discrete,
       display var(--duration-exit) allow-discrete;
+  }
+
+  .reading {
+    inline-size: min(calc(var(--space-96) * 6), calc(100vw - 2 * var(--space-16)));
   }
 
   .dialog[open] {
@@ -121,6 +143,11 @@
   .dialog:global([data-instant])::backdrop,
   .dialog:global([data-instant][open])::backdrop {
     transition-duration: var(--duration-none);
+  }
+
+  /* Focused only to start the reading there: it is not a control, so it draws no ring. */
+  .title:focus {
+    outline: none;
   }
 
   .title {
