@@ -100,3 +100,16 @@ describe('finding 10: the phone list fits the screen, and a scrolling tab strip 
     expect(list).toContain('linear-gradient(to left, var(--mark-dimmed), transparent)');
   });
 });
+
+describe('finding 11: the demo comment preview is styled as prose', () => {
+  const page = read('../../site/src/pages/demo/[...sample].astro');
+  const prose = read('../../site/src/styles/prose.css');
+  test('the demo page loads the prose sheet its comment frame names', () => {
+    expect(page).toContain('class="comment-frame prose"');
+    expect(page).toContain("import '../../styles/prose.css';");
+  });
+  test('h4 is never smaller than the text, and sub and sup keep the 12 px floor', () => {
+    expect(rule(prose, '.prose h4')).toContain('var(--type-read-size)');
+    expect(rule(prose, '.prose :is(sub, sup)')).toContain('var(--type-micro-size)');
+  });
+});

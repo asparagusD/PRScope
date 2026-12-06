@@ -13359,6 +13359,11 @@
     },
     {
       "from": "web/site/src/pages/demo/[...sample].astro",
+      "to": "web/site/src/styles/prose.css",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/demo/[...sample].astro",
       "to": "web/src/ui/Banner.svelte",
       "kind": "js"
     },

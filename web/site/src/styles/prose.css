@@ -31,6 +31,20 @@
   scroll-margin-block-start: var(--space-24);
 }
 
+/* The comment preview on the demo page reaches h4 ("####" in the renderer's Markdown): the
+   reading size in semibold, as GitHub sets it, never smaller than the text under it. */
+.prose h4 {
+  margin: var(--space-24) 0 var(--space-8);
+  font-size: var(--type-read-size);
+  line-height: var(--type-read-line);
+  font-weight: var(--weight-semibold);
+}
+
+/* 12 px is the smallest text (design-language); a browser's sub and sup go under it. */
+.prose :is(sub, sup) {
+  font-size: var(--type-micro-size);
+}
+
 .prose :is(ul, ol) {
   padding-inline-start: var(--space-24);
 }

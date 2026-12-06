@@ -11,6 +11,9 @@ import DemoExplorer from '../../components/demo/DemoExplorer.svelte';
 import { DEMO, type DemoSample } from '../../data/demo';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { href } from '../../lib/paths';
+// The comment preview is `.prose`, as the docs: without the sheet its headings fall back to the
+// browser's sizes (C12.8, CRITIQUE-2 #11).
+import '../../styles/prose.css';
 
 export function getStaticPaths() {
   return DEMO.map((sample, i) => ({
@@ -221,6 +224,11 @@ const { Content } = await render(comment);
     border-radius: var(--radius-control);
     background: var(--surface-raised);
     overflow-wrap: anywhere;
+  }
+
+  /* Running text keeps the reading measure inside the wide frame. */
+  .comment-frame :global(:is(p, blockquote, ul, ol)) {
+    max-inline-size: var(--type-read-measure);
   }
 
   /* The comment's tables are wider than a phone: they scroll inside their frame, never the
