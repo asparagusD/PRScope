@@ -240,3 +240,14 @@ describe('the change caption has a box for its knockout (CRITIQUE-2 #3)', () => 
     expect(caption.box.height).toBe(32);
   });
 });
+
+describe('the change is labelled at every size of report (CRITIQUE-2 #7)', () => {
+  it.each([720, 600, 358])('a 2,000-module report labels its one change at %i', (size) => {
+    const layout = layoutPlot(viewOf('large-synthetic-2000.json'), { size, includeTests: true });
+    const anchors = anchorsFor(layout);
+    expect(layout.marks.filter((m) => m.ring === 0)).toHaveLength(1);
+    expect(anchors.caption).not.toBeNull();
+    const changedSectors = layout.sectors.filter((s) => s.changed > 0).map((s) => s.key);
+    for (const key of changedSectors) expect(anchors.sectorLabels.map((l) => l.key)).toContain(key);
+  });
+});

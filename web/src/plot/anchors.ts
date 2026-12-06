@@ -100,6 +100,9 @@ const SWATCH_W = 22;
 const SWATCH_H = 10;
 const SWATCH_GAP = 6;
 const SIDE = 0.25; // |sin| below this reads as top or bottom: centre the label
+/** How far a changed sector's label may slide from its middle, in turn units (5760 a turn),
+ *  nearest first, from half a degree out to 15 degrees, so it stays beside its sector. */
+const CHANGED_SLIDE = [8, 16, 32, 48, 64, 96, 128, 160, 192, 240];
 
 const point = (centre: number, r: number, units: number) => {
   const [s, c] = sinCosTurn(units);
@@ -176,14 +179,17 @@ export function anchorsFor(layout: Layout): PlotAnchors {
   // module label (a name) that would touch it gives way, below (CRITIQUE-2 #2).
   const placed: Box[] = [placeBox, ...ringBoxes, ...markBoxes];
   const sectorBoxes: Box[] = [];
+  // A sector holding part of the change is placed first: its magenta "n changed" is the
+  // change's own label and is never the one shed (CRITIQUE-2 #7).
   const bySize = [...layout.sectors].sort(
-    (a, b) => b.modules - a.modules || (a.key < b.key ? -1 : 1),
+    (a, b) =>
+      Number(b.changed > 0) - Number(a.changed > 0) ||
+      b.modules - a.modules ||
+      (a.key < b.key ? -1 : 1),
   );
   const labels = new Map<string, SectorLabel>();
   for (const sector of bySize) {
     const text = sectorText(sector);
-    const p = point(centre, rH + SECTOR_LABEL_GAP, (sector.start + sector.end) / 2);
-    const anchor = p.s > SIDE ? 'start' : p.s < -SIDE ? 'end' : 'middle';
     // Both lines count: "a< 1" may sit over a wider "1 changed" (break-ui at 390, C10.7).
     const longest = Math.max(
       [...text].length,
@@ -191,33 +197,45 @@ export function anchorsFor(layout: Layout): PlotAnchors {
     );
     const width = Math.ceil(longest * LETTER_ADVANCE);
     const height = sector.changed > 0 ? 2 * LINE_HEIGHT : LINE_HEIGHT;
-    const left0 =
-      anchor === 'start' ? p.x : anchor === 'end' ? p.x - width : p.x - Math.ceil(width / 2);
-    const top0 = p.y - LINE_HEIGHT / 2;
-    // A label too wide for the margin is pulled back inside the inner neatline, not dropped.
-    const lo = FRAME_INNER + FRAME_PAD;
-    const hi = size - FRAME_INNER - FRAME_PAD;
-    const dx = left0 < lo ? lo - left0 : left0 + width > hi ? hi - (left0 + width) : 0;
-    const dy = top0 < lo ? lo - top0 : top0 + height > hi ? hi - (top0 + height) : 0;
-    const box = {
-      left: left0 + dx,
-      top: top0 + dy,
-      right: left0 + dx + width,
-      bottom: top0 + dy + height,
-    };
-    const inside = box.left >= lo && box.top >= lo && box.right <= hi && box.bottom <= hi;
-    const clear = placed.every((o) => apart(box, o));
-    if (!inside || !clear) continue;
-    placed.push(box);
-    sectorBoxes.push(box);
-    labels.set(sector.key, {
-      key: sector.key,
-      text,
-      changed: sector.changed,
-      x: p.x + dx,
-      y: p.y + dy,
-      anchor,
-    });
+    const mid = (sector.start + sector.end) / 2;
+    // A sector holding part of the change may slide its label along the margin to find room:
+    // its "n changed" is the change's label (CRITIQUE-2 #7). Any other sector tries its middle.
+    const bearings =
+      sector.changed > 0
+        ? [0, ...CHANGED_SLIDE.flatMap((k) => [k, -k])].map((k) => mid + k)
+        : [mid];
+    for (const units of bearings) {
+      const p = point(centre, rH + SECTOR_LABEL_GAP, units);
+      const anchor = p.s > SIDE ? 'start' : p.s < -SIDE ? 'end' : 'middle';
+      const left0 =
+        anchor === 'start' ? p.x : anchor === 'end' ? p.x - width : p.x - Math.ceil(width / 2);
+      const top0 = p.y - LINE_HEIGHT / 2;
+      // A label too wide for the margin is pulled back inside the inner neatline, not dropped.
+      const lo = FRAME_INNER + FRAME_PAD;
+      const hi = size - FRAME_INNER - FRAME_PAD;
+      const dx = left0 < lo ? lo - left0 : left0 + width > hi ? hi - (left0 + width) : 0;
+      const dy = top0 < lo ? lo - top0 : top0 + height > hi ? hi - (top0 + height) : 0;
+      const box = {
+        left: left0 + dx,
+        top: top0 + dy,
+        right: left0 + dx + width,
+        bottom: top0 + dy + height,
+      };
+      const inside = box.left >= lo && box.top >= lo && box.right <= hi && box.bottom <= hi;
+      const clear = placed.every((o) => apart(box, o));
+      if (!inside || !clear) continue;
+      placed.push(box);
+      sectorBoxes.push(box);
+      labels.set(sector.key, {
+        key: sector.key,
+        text,
+        changed: sector.changed,
+        x: p.x + dx,
+        y: p.y + dy,
+        anchor,
+      });
+      break;
+    }
   }
   const sectorLabels = layout.sectors.flatMap((s) => labels.get(s.key) ?? []);
   const shed = new Set(
@@ -248,15 +266,21 @@ export function anchorsFor(layout: Layout): PlotAnchors {
     });
 
   const changedMarks = layout.marks.filter((m) => m.ring === 0).length;
+  // One changed file whose name is not drawn (a large report labels no marks) still says
+  // "1 changed" under its mark: magenta is never alone (CRITIQUE-2 #7).
+  const unnamedChange =
+    changedMarks === 1 &&
+    layout.marks.some((m) => m.ring === 0 && (m.label === null || shed.has(m.path)));
   const changedAggregate = layout.aggregates.some((a) => a.ring === 0);
   // Several changed marks leave the centre to the caption; an aggregated change keeps its
   // filled mark at the centre and the caption sits below it. A caption that would touch a
   // mark or a label is dropped: the count is also in the plot's summary and the title block.
-  const at = changedAggregate
-    ? { x: centre, y: centre + CAPTION_BELOW }
-    : changedMarks > 1
-      ? { x: centre, y: centre }
-      : null;
+  const at =
+    changedAggregate || unnamedChange
+      ? { x: centre, y: centre + CAPTION_BELOW }
+      : changedMarks > 1
+        ? { x: centre, y: centre }
+        : null;
   const captionBox = at && {
     left: at.x - CAPTION_HALF_WIDTH,
     top: at.y - LINE_HEIGHT / 2,
