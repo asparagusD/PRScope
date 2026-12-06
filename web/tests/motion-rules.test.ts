@@ -152,6 +152,12 @@ describe('motion rules hold in every stylesheet', () => {
   test.each(sources)('$rel presses only for a pointer, never for a key', ({ style }) => {
     expect(keyboardPress(style)).toEqual([]);
   });
+
+  test('under reduced motion a press changes colour only: the press scale is 1 (C12.7)', () => {
+    const base = sources.find((s) => s.rel === 'src/styles/base.css')?.style ?? '';
+    const reduced = base.slice(base.indexOf('@media (prefers-reduced-motion: reduce)'));
+    expect(reduced).toMatch(/:root\s*\{\s*--press-scale:\s*1;\s*\}/);
+  });
 });
 
 describe('the scans catch what they should', () => {

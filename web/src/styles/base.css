@@ -92,6 +92,11 @@ textarea {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* A press is colour only (MOTION_PLAN row 7): the scale would jump with no transition. */
+  :root {
+    --press-scale: 1;
+  }
+
   *,
   *::before,
   *::after {
