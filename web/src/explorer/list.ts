@@ -66,8 +66,8 @@ function dependentColumns(): readonly Column[] {
     { key: 'path', label: 'Module' },
     { key: 'hops', label: 'Hops', numeric: true },
     { key: 'basis', label: 'Basis' },
-    { key: 'via', label: 'Via' },
-    { key: 'origin', label: 'Origin' },
+    // E05: the chain ends at the changed file, so it needs no Origin column beside it.
+    { key: 'via', label: 'Why it is here' },
   ];
 }
 
@@ -119,6 +119,12 @@ export const FINDING_TITLE: Readonly<Record<Report['findings'][number]['code'], 
 
 /** "line 16 → model/report.py:21 → model/report_schema.py:23": the row's own import line,
  *  then each step before the changed file with its import line; "…" marks a cut path. */
+/** The last two parts of a path ("model/report.py"), as the plot labels a mark. */
+const short = (path: string) => path.split('/').slice(-2).join('/');
+
+/** E05's "Why it is here": "line 21 → model/report.py:21 → model/policy.py", from the module's
+ *  own import line to the changed file it reaches, in short names (the Module column and the
+ *  inspector give the whole paths). */
 function viaOf(report: Report, why: readonly string[], hops: number): string {
   const legs = legsFor(report, why, hops);
   if (legs.length === 0) return '';
@@ -126,8 +132,10 @@ function viaOf(report: Report, why: readonly string[], hops: number): string {
   const parts = [own === null || own === undefined ? 'line ?' : `line ${own}`];
   for (const leg of legs.slice(1)) {
     if (leg.elided) parts.push(`… ${leg.elided} more`);
-    else parts.push(leg.line === null ? leg.importer : `${leg.importer}:${leg.line}`);
+    else parts.push(short(leg.importer) + (leg.line === null ? '' : `:${leg.line}`));
   }
+  const origin = why.at(-1);
+  if (origin !== undefined) parts.push(short(origin));
   return parts.join(ARROW);
 }
 

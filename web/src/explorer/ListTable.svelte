@@ -406,6 +406,16 @@
     color: var(--text-secondary);
   }
 
+  /* The chain and the test relation wrap whole, as E05's "Why it is here" (G7). */
+  .cell.via {
+    white-space: normal;
+  }
+
+  .cell.via .text {
+    padding-block: var(--space-4);
+    overflow-wrap: anywhere;
+  }
+
   .text.plain {
     font-family: var(--font-lettering);
     font-size: var(--type-small-size);

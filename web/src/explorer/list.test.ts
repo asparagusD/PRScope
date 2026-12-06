@@ -11,6 +11,7 @@ import { buildView } from './data/view';
 import {
   allRows,
   basisCounts,
+  COLUMNS,
   DEFAULT_SORT,
   LIST_TABS,
   NO_FILTERS,
@@ -148,8 +149,22 @@ describe('the tables', () => {
   it('say how each dependent is reached, from its own import line to the change', () => {
     const real = buildView(read('large-synthetic-150.json'));
     const deep = allRows(real).transitive.find((r) => r.hops === 4);
-    expect(deep?.via).toMatch(/^line \d+ → .+:\d+ → .+:\d+ → .+:\d+$/);
-    expect(deep?.origin).toBe(real.report.changed[0]?.path);
+    // E05's "Why it is here": short names (as the plot labels them), ending at the change.
+    const short = (p: string) => p.split('/').slice(-2).join('/');
+    const origin = real.report.changed[0]?.path ?? '';
+    expect(deep?.via).toMatch(/^line \d+( → [^/ ]+\/[^/ ]+:\d+){3} → [^/ ]+\/[^/ ]+$/);
+    expect(deep?.via.endsWith(` → ${short(origin)}`)).toBe(true);
+    expect(deep?.origin).toBe(origin);
+  });
+
+  it("give dependents E05's four columns, the chain last", () => {
+    for (const tab of ['direct', 'transitive'] as const)
+      expect(COLUMNS[tab].map((c) => c.label)).toEqual([
+        'Module',
+        'Hops',
+        'Basis',
+        'Why it is here',
+      ]);
   });
 
   it('count the tests chip as test files shown of all test files', () => {
