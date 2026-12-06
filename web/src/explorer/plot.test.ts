@@ -438,3 +438,29 @@ describe('source sector labels (E01)', () => {
     expect(layout.sectors.map((s) => s.label)).toEqual(['a/x', 'y', 'b/x']);
   });
 });
+
+describe('an opened sector is named on the plot (E09)', () => {
+  const layout = layoutPlot(viewOf('large-synthetic-2000.json'), { size: 720 });
+  const key = 'source:pkg7';
+
+  it('is not among the sampled labels when closed', () => {
+    expect(anchorsFor(layout).sectorLabels.some((l) => l.key === key)).toBe(false);
+  });
+
+  it('gets its label, marked open, and the ticks that bound it', () => {
+    const anchors = anchorsFor(layout, key);
+    const label = anchors.sectorLabels.find((l) => l.key === key);
+    expect(label?.text).toBe('pkg7 20 (open)');
+    expect(label?.open).toBe(true);
+    expect(anchors.sectorLabels.filter((l) => l.open)).toHaveLength(1);
+    const sector = layout.sectors.find((s) => s.key === key);
+    expect(anchors.ticks.length).toBeGreaterThan(anchorsFor(layout).ticks.length);
+    expect(sector).toBeDefined();
+  });
+
+  it('draws the label in the plot when the sector is opened', () => {
+    const { container } = render(Plot, { ...props(layout), openSector: key });
+    const open = container.querySelector('.sector-label.open');
+    expect(open?.textContent?.trim()).toBe('pkg7 20 (open)');
+  });
+});

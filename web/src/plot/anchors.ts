@@ -25,6 +25,8 @@ export interface SectorLabel {
   readonly key: string;
   readonly text: string;
   readonly changed: number;
+  /** The sector opened from the plot or the list (E09 "pkg7 (open)"). */
+  readonly open: boolean;
   readonly x: number;
   readonly y: number;
   readonly anchor: 'start' | 'middle' | 'end';
@@ -145,7 +147,8 @@ function barKey(a: Pick<Aggregate, 'ring' | 'sector'>): string {
   return `${a.ring}:${a.sector}`;
 }
 
-export function anchorsFor(layout: Layout): PlotAnchors {
+/** `open`: the opened sector's key; it is always named, first, and its bounds ticked (E09). */
+export function anchorsFor(layout: Layout, open: string | null = null): PlotAnchors {
   const { size, centre } = layout;
   const rH = layout.rings.at(-1)?.outer ?? layout.r0;
   const frame = {
@@ -203,6 +206,7 @@ export function anchorsFor(layout: Layout): PlotAnchors {
   // change's own label and is never the one shed (CRITIQUE-2 #7).
   const bySize = [...layout.sectors].sort(
     (a, b) =>
+      Number(b.key === open) - Number(a.key === open) ||
       Number(b.changed > 0) - Number(a.changed > 0) ||
       b.modules - a.modules ||
       (a.key < b.key ? -1 : 1),
@@ -215,11 +219,14 @@ export function anchorsFor(layout: Layout): PlotAnchors {
       ? Math.ceil(layout.sectors.length / SECTOR_LABEL_SAMPLE)
       : 1;
   const eligible = new Set(
-    layout.sectors.flatMap((s, i) => (i % step === 0 || s.changed > 0 ? [s.key] : [])),
+    layout.sectors.flatMap((s, i) =>
+      i % step === 0 || s.changed > 0 || s.key === open ? [s.key] : [],
+    ),
   );
   for (const sector of bySize) {
     if (!eligible.has(sector.key)) continue;
-    const text = sectorText(sector);
+    const isOpen = sector.key === open;
+    const text = isOpen ? `${sectorText(sector)} (open)` : sectorText(sector);
     // Both lines count: "a< 1" may sit over a wider "1 changed" (break-ui at 390, C10.7).
     const longest = Math.max(
       [...text].length,
@@ -231,7 +238,7 @@ export function anchorsFor(layout: Layout): PlotAnchors {
     // A sector holding part of the change may slide its label along the margin to find room:
     // its "n changed" is the change's label (CRITIQUE-2 #7). Any other sector tries its middle.
     const bearings =
-      sector.changed > 0
+      sector.changed > 0 || isOpen
         ? [0, ...CHANGED_SLIDE.flatMap((k) => [k, -k])].map((k) => mid + k)
         : [mid];
     for (const units of bearings) {
@@ -260,6 +267,7 @@ export function anchorsFor(layout: Layout): PlotAnchors {
         key: sector.key,
         text,
         changed: sector.changed,
+        open: isOpen,
         x: p.x + dx,
         y: p.y + dy,
         anchor,

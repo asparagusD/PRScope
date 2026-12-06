@@ -82,7 +82,7 @@
   }: Props = $props();
 
   const id = $props.id();
-  const anchors = $derived(anchorsFor(layout));
+  const anchors = $derived(anchorsFor(layout, openSector));
   const labelAt = $derived(new Map(anchors.ringLabels.map((l) => [l.ring, l])));
   const barAt = $derived(new Map(anchors.bars.map((b) => [b.key, b])));
   const focusAt = $derived(new Map(anchors.aggregateFocus.map((f) => [f.key, f])));
@@ -389,7 +389,12 @@
 
     <g class="sectors" data-sound={lastRing}>
       {#each anchors.sectorLabels as label (label.key)}
-        <text class="sector-label" x={label.x} y={label.y} text-anchor={label.anchor}>
+        <text
+          class={['sector-label', { open: label.open }]}
+          x={label.x}
+          y={label.y}
+          text-anchor={label.anchor}
+        >
           <tspan>{visible(label.text)}</tspan>
           {#if label.changed > 0}
             <tspan class="changed-count" x={label.x} dy="1.33em">{label.changed} changed</tspan>
@@ -806,6 +811,12 @@
 
   .sector-label {
     fill: var(--text-secondary);
+  }
+
+  /* The opened sector is named in ink, as E09's "pkg7 (open)". */
+  .sector-label.open {
+    fill: var(--text);
+    font-weight: var(--weight-semibold);
   }
 
   .changed-count,
