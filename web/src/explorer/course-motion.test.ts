@@ -121,6 +121,25 @@ describe('drawing a course line on a pointer selection', () => {
     expect(Recorded.live()).toHaveLength(0); // finished draws are cancelled: no fill left behind
   });
 
+  it('course motion ends with the draw and the retract, so later changes are instant (C12.7)', async () => {
+    const { user, mark, container } = await explorer('chain.json');
+    const svg = () => container.querySelector('svg.plot');
+    await user.click(mark('src/main.py'));
+    await tick();
+    expect(svg()?.hasAttribute('data-course-motion')).toBe(true);
+    Recorded.all.forEach((a) => a.finish());
+    await tick();
+    await tick();
+    expect(svg()?.hasAttribute('data-course-motion')).toBe(false);
+    await user.click(mark('src/main.py'));
+    await tick();
+    expect(svg()?.hasAttribute('data-course-motion')).toBe(true);
+    Recorded.all.forEach((a) => a.finish());
+    await tick();
+    await tick();
+    expect(svg()?.hasAttribute('data-course-motion')).toBe(false);
+  });
+
   it('a second selection mid-draw takes over and leaves no stale leg or animation', async () => {
     const { user, mark, reveals } = await explorer('chain.json');
     await user.click(mark('src/main.py'));

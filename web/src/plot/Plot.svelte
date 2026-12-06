@@ -17,11 +17,12 @@
   // the explorer's sequence draws by stroke-dashoffset (data-leg-reveal), so a dashed leg is
   // dashed from its first pixel. `retract` holds legs that play back after a deselect; they dim
   // nothing. With `courseMotion` the marks' dimming cross-fades; without it, it is instant.
-  import { untrack } from 'svelte';
+  import { onDestroy, untrack } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import { SvelteMap } from 'svelte/reactivity';
   import { byPointer, watchIntent } from '$web/motion/intent';
   import { createSequencer } from '$web/motion/sequencer';
+  import { duration } from '$web/motion/tokens';
   import { lineStroke } from '$web/ui/marks/geometry';
   import HatchPattern from '$web/ui/marks/HatchPattern.svelte';
   import NodeGlyph from '$web/ui/marks/NodeGlyph.svelte';
@@ -246,13 +247,23 @@
   function activate(stop: string, how: 'pointer' | 'key') {
     if (stop.startsWith('r:')) {
       const ring = Number(stop.slice(2));
-      ringMotion = how === 'pointer';
+      setRingMotion(how === 'pointer');
       pinnedRing = pinnedRing === ring ? null : ring;
       return;
     }
     selected = stop;
     onselect?.(stop, how);
   }
+
+  // A pointer's cross-fade lasts one ring-focus; after it the flag is off, so a search or a key
+  // that changes the marks later changes them at once (C12.7). Each new pin restarts the wait.
+  let ringTimer: ReturnType<typeof setTimeout> | undefined;
+  function setRingMotion(on: boolean) {
+    clearTimeout(ringTimer);
+    ringMotion = on;
+    if (on) ringTimer = setTimeout(() => (ringMotion = false), duration('ring-focus'));
+  }
+  onDestroy(() => clearTimeout(ringTimer));
 
   function onkeydown(event: KeyboardEvent) {
     if (!tabStop) return;
@@ -267,6 +278,7 @@
       event.stopPropagation();
       selected = null;
       pinnedRing = null;
+      setRingMotion(false); // Escape never animates
       onselect?.(null, 'key');
       return;
     }
@@ -281,7 +293,7 @@
     active = stop;
     focusShown =
       event.currentTarget instanceof Element && event.currentTarget.matches(':focus-visible');
-    if (focusShown) ringMotion = false; // keyboard focus emphasises a ring at once
+    if (focusShown) setRingMotion(false); // keyboard focus emphasises a ring at once
   }
 
   function onclick(stop: string, event: MouseEvent) {
@@ -674,7 +686,8 @@
     transition-duration: var(--duration-ring-focus);
   }
 
-  .plot[data-ring-motion] :global(.core) {
+  .plot[data-ring-motion] :global(.core),
+  .plot[data-ring-motion] .bar {
     transition: stroke var(--duration-ring-focus) var(--easing-hover);
   }
 

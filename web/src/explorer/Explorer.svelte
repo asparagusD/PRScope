@@ -139,11 +139,14 @@
     selected = id;
   }
 
+  /** Ends the running sequence. The dimming's cross-fade ends with it: a search, filter or key
+   *  that changes the marks afterwards changes them at once (C12.7). */
   function stopCourse() {
     sequence?.destroy();
     sequence = null;
     sequenceKind = null;
     drawingFor = null;
+    courseMotion = false;
   }
 
   async function draw(id: string) {

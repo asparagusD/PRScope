@@ -5984,6 +5984,7 @@
         "node:fs",
         "node:path",
         "node:url",
+        "svelte",
         "vitest"
       ]
     },
@@ -14729,6 +14730,11 @@
     {
       "from": "web/src/plot/Plot.svelte",
       "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/motion/tokens.ts",
       "kind": "js"
     },
     {

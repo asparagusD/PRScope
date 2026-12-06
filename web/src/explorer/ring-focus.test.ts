@@ -5,7 +5,8 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { render } from '@testing-library/svelte';
+import { fireEvent, render } from '@testing-library/svelte';
+import { tick } from 'svelte';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { anchorsFor } from '$web/plot/anchors';
@@ -62,7 +63,11 @@ describe('focusing a ring', () => {
     const before = labels();
     const ring = container.querySelector('[data-stop="r:1"]');
     if (!ring) throw new Error('no ring 1 label');
-    await user.click(ring);
+    // A pointer's click, dispatched by hand: user-event waits a task after it, by which time
+    // jsdom's 0 ms ring-focus has already ended the motion.
+    fireEvent.pointerDown(ring);
+    fireEvent.click(ring);
+    await tick();
     expect(svg?.getAttribute('data-emphasis')).toBe('1');
     expect(svg?.hasAttribute('data-ring-motion')).toBe(true);
     expect(labels()).toEqual(before);
@@ -82,6 +87,32 @@ describe('focusing a ring', () => {
     expect(svg?.hasAttribute('data-ring-motion')).toBe(false);
   });
 
+  it('ring motion ends with its cross-fade, so later changes are instant (C12.7)', async () => {
+    const user = userEvent.setup();
+    const { container } = plot();
+    const svg = container.querySelector('svg.plot');
+    const ring = container.querySelector('[data-stop="r:1"]');
+    if (!ring) throw new Error('no ring 1 label');
+    await user.click(ring);
+    // jsdom has no tokens, so ring-focus reads as 0 ms: the flag clears on the next task.
+    await new Promise((r) => setTimeout(r, 20));
+    expect(svg?.getAttribute('data-emphasis')).toBe('1');
+    expect(svg?.hasAttribute('data-ring-motion')).toBe(false);
+  });
+
+  it('Escape after a pointer pin releases the ring at once (C12.7)', async () => {
+    const user = userEvent.setup();
+    const { container } = plot();
+    const svg = container.querySelector('svg.plot');
+    const ring = container.querySelector('[data-stop="r:1"]');
+    if (!(ring instanceof SVGElement)) throw new Error('no ring 1 label');
+    await user.click(ring);
+    ring.focus();
+    await user.keyboard('{Escape}');
+    expect(svg?.hasAttribute('data-emphasis')).toBe(false);
+    expect(svg?.hasAttribute('data-ring-motion')).toBe(false);
+  });
+
   it('the bands recede by opacity, and only with ring motion do they cross-fade', () => {
     const style = readFileSync(PLOT, 'utf8');
     expect(style).toMatch(/\[data-emphasis\] \.band:not\(\.on\) \{\s*opacity: 0;/);
@@ -89,5 +120,9 @@ describe('focusing a ring', () => {
       /\.plot\[data-ring-motion\] \.band \{\s*transition: opacity var\(--duration-ring-release\)/,
     );
     expect(style).toMatch(/transition-duration: var\(--duration-ring-focus\)/);
+    // The aggregate bars dim with the marks.
+    expect(style).toMatch(
+      /\.plot\[data-ring-motion\] :global\(\.core\),\s*\.plot\[data-ring-motion\] \.bar \{/,
+    );
   });
 });
