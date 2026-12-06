@@ -6212,6 +6212,14 @@
       "purpose": "Drawing anchors for the plot as data: double neatline, ring labels in the north gap, sector ticks and labels (dropped on collision), aggregate bars as linear counts, the not-analysed place, the centre caption; each ring band as an annulus (middle radius and width) so one band can come forward while the others recede (C12.4c)"
     },
     {
+      "id": "web/src/plot/course.test.ts",
+      "layer": "web",
+      "purpose": "Unit tests for the course line's words: leg labels never overprint each other or a badge, and module labels give way to a drawn course (CRITIQUE-2 #1)",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
       "id": "web/src/plot/course.ts",
       "layer": "web",
       "purpose": "Where the course line is drawn: legs with a hop badge at the middle and file:line beside it, and the set of files on the path"
@@ -14880,6 +14888,16 @@
     {
       "from": "web/src/plot/anchors.ts",
       "to": "web/src/plot/trig.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/course.test.ts",
+      "to": "web/src/plot/course.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/course.test.ts",
+      "to": "web/src/plot/layout.ts",
       "kind": "js"
     },
     {

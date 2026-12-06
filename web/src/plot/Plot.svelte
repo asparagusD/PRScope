@@ -29,7 +29,7 @@
   import { cssPx } from '$web/ui/position';
   import { visible } from '$web/ui/text';
   import { anchorsFor, barKey } from './anchors';
-  import { courseOf, onCourse } from './course';
+  import { courseOf, onCourse, yielding } from './course';
   import { aggregateId, markId, move, ringId, stopsOf } from './keyboard';
   import type { Aggregate, Layout, Leg, Mark, RingBand } from './layout';
   import { aggregateName, markName, ringName, summaryOf } from './names';
@@ -128,6 +128,8 @@
   const emphasis = $derived(pinnedRing ?? focusedRing);
   const legs = $derived(courseOf(course.length ? course : retract));
   const onPath = $derived(onCourse(course));
+  /** Module labels a drawn course line would overprint: hidden while it is drawn. */
+  const yielded = $derived(yielding(layout.marks, legs));
   const needle = $derived(query.trim().toLowerCase());
   const missed = (path: string) => needle !== '' && !path.toLowerCase().includes(needle);
   /** Off the selected path, off the emphasised ring or outside the search: drawn at 3:1,
@@ -494,7 +496,7 @@
                 cx={mark.x}
                 cy={mark.y}
               />
-              {#if mark.label}
+              {#if mark.label && !yielded.has(mark.path)}
                 <text
                   class={['mark-label', { test: mark.kind === 'test', changed: mark.changed }]}
                   x={mark.label.x}
@@ -515,7 +517,9 @@
       {#each legs as leg (leg.key)}
         <g data-leg-detail={leg.to}>
           {#if leg.label}
-            <text class="leg-label" x={leg.label.x} y={leg.label.y}>{visible(leg.label.text)}</text>
+            <text class="leg-label" x={leg.label.x} y={leg.label.y} text-anchor={leg.label.anchor}>
+              {visible(leg.label.text)}
+            </text>
           {/if}
           {#if leg.hop !== null}
             <circle class="hop-badge" cx={leg.badge.x} cy={leg.badge.y} />
