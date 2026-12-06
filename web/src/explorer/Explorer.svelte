@@ -746,6 +746,12 @@
       grid-template-columns: minmax(0, 1fr) calc(var(--space-96) * 4);
     }
 
+    /* E01 1024 draws no counts line over the plot: it goes under it, so the plot starts under
+       the toolbar and fits the window (G7). */
+    .medium .main > .caption {
+      order: 1;
+    }
+
     .medium .side {
       position: sticky;
       inset-block-start: var(--space-16);

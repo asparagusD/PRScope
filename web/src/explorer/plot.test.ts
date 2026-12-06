@@ -481,6 +481,13 @@ describe('the empty first ring says so (E10b)', () => {
     );
   });
 
+  it('says so too when the change is one counted dot (fifty-findings, G7)', () => {
+    const layout = layoutPlot(viewOf('fifty-findings.json'), { size: 720 });
+    expect(layout.marks).toHaveLength(0);
+    expect(layout.aggregates.some((a) => a.ring === 0)).toBe(true);
+    expect(anchorsFor(layout).emptyNote).not.toBeNull();
+  });
+
   it('is absent when the first ring holds a module', () => {
     expect(anchorsFor(layoutPlot(viewOf('fan-in.json'), { size: 720 })).emptyNote).toBeNull();
   });

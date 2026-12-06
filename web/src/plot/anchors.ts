@@ -427,9 +427,12 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
     hits: hitRadii(layout, aggregateFocus),
     notAnalysed: { swatch, text: placeText },
     caption,
-    // E10b: one ring, drawn empty, around a change: the middle of the ring, under the centre.
+    // E10b: one ring, drawn empty, around a change (its marks, or one counted dot, G7): the
+    // middle of the ring, under the centre. E10a, with nothing changed, has neither.
     emptyNote:
-      layout.rings.length === 1 && layout.rings[0]?.count === 0 && layout.marks.length > 0
+      layout.rings.length === 1 &&
+      layout.rings[0]?.count === 0 &&
+      (layout.marks[0] ?? layout.aggregates[0])
         ? { x: centre, y: centre + Math.round((layout.r0 + layout.rings[0].outer) / 2) }
         : null,
   };
