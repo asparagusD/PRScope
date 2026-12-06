@@ -63,7 +63,7 @@ describe.each(NAMES)('test impact for %s', (name) => {
       [
         'untested',
         report.no_importing_test.length,
-        'No changed module is without a test file that imports it.',
+        'Every changed module has a test that imports it.',
       ],
     ];
     for (const [id, count, empty] of cases) {
@@ -118,10 +118,12 @@ describe('the shell at 1440', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       `Change ${r.pull_request.merge_base?.slice(0, 7)} … ${r.pull_request.head.slice(0, 7)}`,
     );
-    expect(screen.getByText(`${r.stats.modules} modules`)).toBeInTheDocument();
+    expect(
+      screen.getByText(`${r.stats.modules.toLocaleString('en-US')} modules`),
+    ).toBeInTheDocument();
     const left = screen.getByRole('complementary', { name: 'Findings, tests and limits' });
     expect(within(left).getByRole('region', { name: 'Findings' })).toBeInTheDocument();
-    expect(within(left).getByRole('region', { name: 'Test impact' })).toBeInTheDocument();
+    expect(within(left).getByRole('region', { name: 'Related tests' })).toBeInTheDocument();
     const limits = within(left)
       .getAllByRole('listitem')
       .map((li) => li.textContent?.trim());
@@ -153,7 +155,7 @@ describe('the shell at 1024', () => {
     const view = buildView(read('prscope-c8.json'));
     render(Explorer, { view, fragment: false });
     expect(screen.getByRole('button', { name: 'Filters' })).toBeInTheDocument();
-    expect(screen.getByText('4 bases on')).toBeInTheDocument();
+    expect(screen.getByText('All 4 bases shown')).toBeInTheDocument();
     const tabs = screen.getByRole('tablist', { name: 'Side panels' });
     expect(
       within(tabs)

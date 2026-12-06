@@ -38,7 +38,7 @@
   import LargeGuide from './LargeGuide.svelte';
   import PrintSummary from './PrintSummary.svelte';
   import SectorPanel from './SectorPanel.svelte';
-  import { contentState, largeGuide, openSector, plotCaption } from './states';
+  import { contentState, largeGuide, openSector, plotCaptionParts } from './states';
   import { limitationLines } from './words';
   import type { View } from './data/view';
   import { courseFor, inspect } from './inspect';
@@ -266,7 +266,9 @@
       Boolean(states.nothingAffected),
   );
   const sideTab = $derived(side === 'impact' && !impactShown ? 'findings' : side);
-  const caption = $derived(plotCaption(layout, view.counts.changedPython));
+  const caption = $derived(plotCaptionParts(layout, view.counts.changedPython));
+  /** Between the caption's counts: the spaces are where a line may break. */
+  const SEP = ' · ';
   const inspection = $derived(selected ? inspect(view, selected) : null);
   const course = $derived(selected ? courseFor(view, layout, selected) : []);
   const chips = $derived(basisCounts(view, filters));
@@ -284,7 +286,7 @@
     ...(report.pull_request.repository ? [report.pull_request.repository] : []),
     `merge-base ${short(report.pull_request.merge_base)}`,
     `head ${short(report.pull_request.head)}`,
-    `${report.stats.modules} modules`,
+    `${report.stats.modules.toLocaleString('en-US')} modules`,
     `PRScope ${report.tool.version}`,
     `Python ${report.tool.python}`,
   ]);
@@ -433,7 +435,10 @@
 {/snippet}
 
 {#snippet plotView()}
-  <p class="caption">{caption}</p>
+  <!-- Each count stays on one line: "24 at 7 hops" never breaks (C12.8, CRITIQUE-2 #19). -->
+  <p class="caption">
+    {#each caption as part, i (i)}{#if i > 0}{SEP}{/if}<span class="part">{part}</span>{/each}
+  </p>
   <Plot
     openSector={sector?.key ?? null}
     {layout}
@@ -501,7 +506,11 @@
       <Popover label="Filters" title="Show by basis">
         {@render chipSet()}
       </Popover>
-      <span class="bases-on">{basesOn} {basesOn === 1 ? 'basis' : 'bases'} on</span>
+      <span class="bases-on">
+        {basesOn === BASES.length
+          ? `All ${BASES.length} bases shown`
+          : `${basesOn} of ${BASES.length} bases shown`}
+      </span>
     {/if}
     <Checkbox checked={tests} onchange={setTests}>
       Show tests <span class="count">
@@ -757,6 +766,10 @@
     font-size: var(--type-micro-size);
     line-height: var(--type-micro-line);
     color: var(--text-secondary);
+  }
+
+  .caption .part {
+    white-space: nowrap;
   }
 
   /* A sentence, so the lettering face; mono is for data such as the counts line above

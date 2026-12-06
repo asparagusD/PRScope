@@ -712,7 +712,7 @@ async function regionsAndKeys(page, label) {
       toolbar: '[role="group"][aria-label="View and filters"]',
       score: 'section[aria-label="Potential change impact"]',
       findings: '#explorer-findings',
-      'test impact': 'section[aria-label="Test impact"]',
+      'related tests': 'section[aria-label="Related tests"]',
       limits: '.cautions, [aria-labelledby] .cautions, section.cautions',
       'plot, list or no-Python message': '.main svg[role], .main [role="grid"], .main .no-python',
     };

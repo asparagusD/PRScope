@@ -12,7 +12,7 @@ export const LIST_TABS = ['changed', 'direct', 'transitive', 'tests', 'findings'
 export type ListTab = (typeof LIST_TABS)[number];
 
 export const TAB_LABEL: Readonly<Record<ListTab, string>> = {
-  changed: 'Changed',
+  changed: 'Changed files',
   direct: 'Direct',
   transitive: 'Transitive',
   tests: 'Tests',

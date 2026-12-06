@@ -89,6 +89,11 @@ export function contentState(view: View): ContentState {
 
 /** "49 modules plotted · 12 changed · 29 at 1 hop · 5 at 2 hops" (E01's line over the plot). */
 export function plotCaption(layout: Layout, changed: number): string {
+  return plotCaptionParts(layout, changed).join(' · ');
+}
+
+/** The caption's counts, each one phrase that is never broken across lines. */
+export function plotCaptionParts(layout: Layout, changed: number): string[] {
   const plotted =
     layout.marks.filter((m) => !m.changed).length +
     layout.aggregates.filter((a) => a.ring > 0).reduce((sum, a) => sum + a.count, 0);
@@ -101,7 +106,7 @@ export function plotCaption(layout: Layout, changed: number): string {
   ];
   if (layout.unplotted.length > 0)
     parts.push(`${layout.unplotted.length.toLocaleString('en-US')} listed, not plotted`);
-  return parts.join(' · ');
+  return parts;
 }
 
 export interface LargeGuide {

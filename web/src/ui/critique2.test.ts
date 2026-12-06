@@ -145,3 +145,28 @@ describe('finding 17: sentences are lettered, data is mono', () => {
     },
   );
 });
+
+describe('findings 18 and 19: plain explorer words, one word for one count', () => {
+  test("the Changed tab says it counts files, not the plot's changed Python files", () => {
+    expect(read('../explorer/list.ts')).toContain("changed: 'Changed files',");
+  });
+  test('the related tests are named as the handoff names them, in plain sentences', () => {
+    const tests = read('../explorer/TestsPanel.svelte');
+    expect(tests).toContain('aria-label="Related tests"');
+    expect(tests).toContain('Changed modules that no test imports');
+    expect(tests).toContain('Every changed module has a test that imports it.');
+    expect(tests).not.toContain('is without a test file');
+  });
+  test('the bases line says what is shown, and every count in the caption stays whole', () => {
+    const explorer = read('../explorer/Explorer.svelte');
+    expect(explorer).toContain('`All ${BASES.length} bases shown`');
+    expect(explorer).toContain("report.stats.modules.toLocaleString('en-US')");
+    expect(rule(style('../explorer/Explorer.svelte'), '.caption .part')).toContain(
+      'white-space: nowrap',
+    );
+    // The breaks sit in the separator's spaces; Svelte trims them inside an element, so the
+    // separator is a string, or a phone page scrolls sideways (shots smoke at 390).
+    expect(explorer).toContain("const SEP = ' · ';");
+    expect(explorer).toContain('{#if i > 0}{SEP}{/if}<span class="part">');
+  });
+});

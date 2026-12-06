@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Test impact (handoff E01 left column, E07): three groups, as the comment has them. By
+  // Related tests (handoff E01 left column, E07): three groups, as the comment has them. By
   // import: test files that import a changed or affected module. By heuristic: file names
   // that match, ambiguous matches and changed conftest.py files, never traversed. And the
   // changed modules no test file imports. Each entry carries its relation and its basis;
@@ -39,9 +39,9 @@
       .replace(/^:?\s*/, '');
 </script>
 
-<section class="tests" aria-label="Test impact">
+<section class="tests" aria-label="Related tests">
   <svelte:element this={heading} class="title">
-    Test impact <span class="count">{view.counts.relatedTests} related tests</span>
+    Related tests <span class="count">{view.counts.relatedTests} tests</span>
   </svelte:element>
 
   <div class="group" data-group="import">
@@ -110,10 +110,10 @@
 
   <div class="group" data-group="untested">
     <svelte:element this={sub} class="group-title">
-      Changed modules no test imports <span class="count">{untested.length}</span>
+      Changed modules that no test imports <span class="count">{untested.length}</span>
     </svelte:element>
     {#if untested.length === 0}
-      <p class="empty">No changed module is without a test file that imports it.</p>
+      <p class="empty">Every changed module has a test that imports it.</p>
     {:else}
       <ul>
         {#each open['untested'] ? untested : untested.slice(0, FIRST) as entry (entry.path)}
