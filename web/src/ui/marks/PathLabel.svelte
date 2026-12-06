@@ -30,6 +30,28 @@
   // Each directory name is isolated, so right-to-left names never reorder the path.
   const segments = $derived(parts.dir === '' ? [] : parts.dir.slice(0, -1).split('/'));
 
+  /** The width the label may take: its own, or in a flex row the row's free space added to
+   *  it, since a label sized to its text would otherwise only ever shrink. */
+  function available(node: HTMLElement): number {
+    const own = node.getBoundingClientRect().width;
+    const row = node.parentElement;
+    if (!row) return own;
+    const style = getComputedStyle(row);
+    if (!style.display.includes('flex') || style.flexDirection.startsWith('column')) return own;
+    const gap = parseFloat(style.columnGap) || 0;
+    const others = [...row.children].filter(
+      (child) => child !== node && getComputedStyle(child).display !== 'none',
+    );
+    const used = others.reduce((sum, child) => sum + child.getBoundingClientRect().width, 0);
+    const inner =
+      row.getBoundingClientRect().width -
+      (parseFloat(style.paddingInlineStart) || 0) -
+      (parseFloat(style.paddingInlineEnd) || 0) -
+      (parseFloat(style.borderInlineStartWidth) || 0) -
+      (parseFloat(style.borderInlineEndWidth) || 0);
+    return Math.max(own, inner - used - gap * others.length);
+  }
+
   /** Mono type: every character has one advance, so the width gives the character budget. */
   const fitToWidth: Attachment<HTMLElement> = (node) => {
     if (typeof ResizeObserver === 'undefined') return;
@@ -41,12 +63,15 @@
       const advance = context.measureText('0000000000').width / 10;
       if (advance <= 0) return;
       // clientWidth rounds down to whole pixels, which would cut a path that just fits.
-      const chars = Math.floor((node.getBoundingClientRect().width + 1) / advance);
+      const chars = Math.floor((available(node) + 1) / advance);
       const total = graphemes(shown).length;
       measured = chars >= total ? undefined : Math.max(MIN_PATH_CHARS, chars);
     };
     const observer = new ResizeObserver(measure);
     observer.observe(node);
+    // In a row sized to its content the label's own box shrinks with its text, so the row is
+    // watched too: a wider row lets a cut path grow back (G7, the phone list).
+    if (node.parentElement) observer.observe(node.parentElement);
     document.fonts?.addEventListener('loadingdone', measure);
     return () => {
       observer.disconnect();
