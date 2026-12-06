@@ -172,7 +172,7 @@
       {/if}
     {:else if scored}
       <div class="more">
-        <Button variant="ghost" onclick={() => (explaining = true)}>Explain the score</Button>
+        <Button variant="ghost" hang onclick={() => (explaining = true)}>Explain the score</Button>
         <span class="count">{model.rows.length} factors</span>
       </div>
       {#if model.floors.length > 0}<p class="note">{model.floors.join(' ')}</p>{/if}

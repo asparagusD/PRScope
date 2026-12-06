@@ -506,6 +506,7 @@
         <p class="key-note">Rings are hops, compressed so deep rings fit. Counts are linear.</p>
         <Button
           variant="ghost"
+          hang
           onclick={() => {
             keyOpen = false;
             mode = 'key';
@@ -670,7 +671,10 @@
       max-block-size: calc(100vh - var(--space-32));
       overflow-y: auto;
       overscroll-behavior: contain;
-      padding-inline-end: var(--space-4);
+      /* Room on the start side, given back by the margin: a scroller clips what hangs past its
+         edge, so a hanging ghost button and a focus ring there stay whole (C12.8). */
+      margin-inline-start: calc(var(--space-12) * -1);
+      padding-inline: var(--space-12) var(--space-4);
     }
   }
 

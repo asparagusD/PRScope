@@ -34,3 +34,23 @@ describe('finding 13: disabled text is ink4, apart from secondary text', () => {
     },
   );
 });
+
+describe('finding 14: a ghost button at a column edge lines up with the text above', () => {
+  test('hang pulls the padding and the hairline border outside the column', () => {
+    const css = style('Button.svelte');
+    expect(rule(css, '.button')).toContain('padding: 0 var(--space-12)');
+    expect(rule(css, '.hang')).toContain(
+      'margin-inline-start: calc((var(--space-12) + var(--border-hairline)) * -1)',
+    );
+  });
+  test.each([
+    ['../explorer/ScorePanel.svelte', 'Explain the score'],
+    ['../explorer/FindingsPanel.svelte', 'Show <PathLabel'],
+    ['../explorer/Explorer.svelte', 'Full key'],
+  ])('%s hangs its "%s" button', (file, words) => {
+    const source = read(file);
+    const at = source.indexOf(words);
+    expect(source.lastIndexOf('<Button', at)).toBeGreaterThan(-1);
+    expect(source.slice(source.lastIndexOf('<Button', at), at)).toMatch(/\bhang\b/);
+  });
+});

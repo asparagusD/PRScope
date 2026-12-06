@@ -17,6 +17,9 @@
      *  a check while `confirmed`, by a crossfade (storyboard 7). */
     confirmLabel?: string;
     confirmed?: boolean;
+    /** A ghost button at a column's start edge: its padding hangs outside the column, so its
+     *  words line up with the text above (C12.8, CRITIQUE-2 #14). */
+    hang?: boolean;
     children?: Snippet;
   }
 
@@ -30,6 +33,7 @@
     onclick,
     confirmLabel,
     confirmed = false,
+    hang = false,
     children,
     ...rest
   }: Props = $props();
@@ -53,7 +57,7 @@
 <button
   {...rest}
   {type}
-  class={['button', variant]}
+  class={['button', variant, { hang: hang && variant === 'ghost' }]}
   {disabled}
   aria-label={name}
   aria-busy={loading || undefined}
@@ -161,6 +165,11 @@
     border-color: transparent;
     background: transparent;
     box-shadow: none;
+  }
+
+  /* The padding and the transparent hairline border, so the words sit on the column's edge. */
+  .hang {
+    margin-inline-start: calc((var(--space-12) + var(--border-hairline)) * -1);
   }
 
   .icon {

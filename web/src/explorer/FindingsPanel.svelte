@@ -71,7 +71,7 @@
             </dl>
           {/if}
           {#if target}
-            <Button variant="ghost" onclick={() => onselect(target)}>
+            <Button variant="ghost" hang onclick={() => onselect(target)}>
               Show <PathLabel path={finding.subject} max={32} />
             </Button>
           {/if}
