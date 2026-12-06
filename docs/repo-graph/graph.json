@@ -1173,6 +1173,11 @@
       "purpose": "Critique round 1 of the design system (C9.6): method, critique and audit scores, and 26 findings with severity and the fix commit (C9.6b–p) or the reason each stands"
     },
     {
+      "id": "docs/design/CRITIQUE-2.md",
+      "layer": "docs",
+      "purpose": "Critique round 2 of the shipped explorer and site (C12.8): method, critique and audit scores, the sameness test, and 48 findings with severity and the fix or the reason each stands"
+    },
+    {
       "id": "docs/design/DIRECTION.md",
       "layer": "docs",
       "purpose": "CD1.1 design direction: the three directions drawn from real reports, palettes with measured contrast, type pairings with measured sizes, scores, the choice, what A borrows, defects carried to CD1.2"
