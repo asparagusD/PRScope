@@ -126,7 +126,20 @@
     focusShown && tabStop?.startsWith('r:') ? Number(tabStop.slice(2)) : null,
   );
   const emphasis = $derived(pinnedRing ?? focusedRing);
-  const legs = $derived(courseOf(course.length ? course : retract));
+  const captionBox = $derived(
+    anchors.caption
+      ? [
+          {
+            left: anchors.caption.box.x,
+            top: anchors.caption.box.y,
+            right: anchors.caption.box.x + anchors.caption.box.width,
+            bottom: anchors.caption.box.y + anchors.caption.box.height,
+          },
+        ]
+      : [],
+  );
+  /** The course line; its labels keep off the change's caption and off every leg (G7). */
+  const legs = $derived(courseOf(course.length ? course : retract, captionBox));
   const onPath = $derived(onCourse(course));
   /** Module labels a drawn course line would overprint: hidden while it is drawn. */
   const yielded = $derived(yielding(layout.marks, legs));

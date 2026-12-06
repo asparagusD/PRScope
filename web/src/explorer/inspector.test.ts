@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { anchorsFor } from '$web/plot/anchors';
+import { courseOf, crosses, textBox } from '$web/plot/course';
 import { layoutPlot } from '$web/plot/layout';
 import Plot from '$web/plot/Plot.svelte';
 import { parseReport } from './data/read';
@@ -72,6 +74,35 @@ describe('the course line on the plot', () => {
     await rerender(bigProps([]));
     expect(container.querySelectorAll('g.aggregate.dimmed')).toHaveLength(0);
   });
+});
+
+describe('course labels read on real samples (G7)', () => {
+  it.each([720, 358])(
+    'no leg label lies on the change caption or under a leg, for every module (%i)',
+    (size) => {
+      const view = buildView(read('large-synthetic-150.json'));
+      const layout = layoutPlot(view, { size });
+      const box = anchorsFor(layout).caption?.box;
+      const caption = box
+        ? [{ left: box.x, top: box.y, right: box.x + box.width, bottom: box.y + box.height }]
+        : [];
+      for (const mark of layout.marks.filter((m) => m.ring > 0)) {
+        const legs = courseOf(courseFor(view, layout, `m:${mark.path}`), caption);
+        for (const leg of legs) {
+          if (!leg.label) continue;
+          const at = textBox(leg.label.x, leg.label.y, leg.label.text, leg.label.anchor);
+          for (const c of caption) {
+            const apart =
+              at.right <= c.left || c.right <= at.left || at.bottom <= c.top || c.bottom <= at.top;
+            expect(apart, `${mark.path}: ${leg.label.text} on the caption`).toBe(true);
+          }
+          for (const other of legs)
+            expect(crosses(other, at), `${mark.path}: ${leg.label.text} under a leg`).toBe(false);
+        }
+      }
+    },
+    30_000,
+  );
 });
 
 describe('Inspector', () => {

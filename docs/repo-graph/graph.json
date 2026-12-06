@@ -14341,6 +14341,16 @@
     },
     {
       "from": "web/src/explorer/inspector.test.ts",
+      "to": "web/src/plot/anchors.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspector.test.ts",
+      "to": "web/src/plot/course.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspector.test.ts",
       "to": "web/src/plot/layout.ts",
       "kind": "js"
     },

@@ -44,7 +44,8 @@ const around = (x: number, y: number, half: number): Box => ({
   right: x + half,
   bottom: y + half,
 });
-function textBox(x: number, y: number, text: string, anchor: 'start' | 'end'): Box {
+/** The box a leg label's text takes, for its placement and for tests. */
+export function textBox(x: number, y: number, text: string, anchor: 'start' | 'end'): Box {
   const width = Math.ceil([...text].length * ADVANCE);
   return {
     left: anchor === 'start' ? x : x - width,
@@ -56,11 +57,12 @@ function textBox(x: number, y: number, text: string, anchor: 'start' | 'end'): B
 
 const baseName = (path: string) => path.slice(path.lastIndexOf('/') + 1);
 
-export function courseOf(legs: readonly Leg[]): CourseLeg[] {
+export function courseOf(legs: readonly Leg[], avoid: readonly Box[] = []): CourseLeg[] {
   // The legs' own labels and badges must not overprint each other either: a label that
   // would overprint one goes to the other side of its badge, and is dropped if both sides are
-  // taken (its file:line is in the inspector and the list). CRITIQUE-2 #1.
-  const taken: Box[] = [];
+  // taken (its file:line is in the inspector and the list). CRITIQUE-2 #1. Nor may a label lie
+  // on the change's caption (`avoid`) or under a leg, its own included (G7).
+  const taken: Box[] = [...avoid];
   const drawn = legs.flatMap((leg, i) => {
     if (!leg.start || !leg.end || !leg.basis || leg.elided) return [];
     const badge = {
@@ -95,23 +97,29 @@ export function courseOf(legs: readonly Leg[]): CourseLeg[] {
     if (leg.hop !== null) taken.push(around(leg.badge.x, leg.badge.y, BADGE_HALF));
   return drawn.map((leg) => {
     if (!leg.label) return leg;
-    const { text, y } = leg.label;
+    const { text, y: level } = leg.label;
+    // Beside the badge, right then left; a leg that runs level with its badge would cross
+    // either, so then just above or below it, on the right.
+    const lift = BADGE_HALF + HALF_HEIGHT;
     const sides = [
-      { x: leg.badge.x + LABEL_GAP, anchor: 'start' as const },
-      { x: leg.badge.x - LABEL_GAP, anchor: 'end' as const },
+      { x: leg.badge.x + LABEL_GAP, y: level, anchor: 'start' as const },
+      { x: leg.badge.x - LABEL_GAP, y: level, anchor: 'end' as const },
+      { x: leg.badge.x + LABEL_GAP, y: level - lift, anchor: 'start' as const },
+      { x: leg.badge.x + LABEL_GAP, y: level + lift, anchor: 'start' as const },
     ];
     for (const side of sides) {
-      const box = textBox(side.x, y, text, side.anchor);
+      const box = textBox(side.x, side.y, text, side.anchor);
       if (taken.some((t) => overlaps(t, box))) continue;
+      if (drawn.some((other) => crosses(other, box))) continue;
       taken.push(box);
-      return { ...leg, label: { x: side.x, y, text, anchor: side.anchor } };
+      return { ...leg, label: { x: side.x, y: side.y, text, anchor: side.anchor } };
     }
     return { ...leg, label: null };
   });
 }
 
 /** Whether a leg (a straight line) passes through a box: walked in short steps. */
-function crosses(leg: CourseLeg, box: Box): boolean {
+export function crosses(leg: CourseLeg, box: Box): boolean {
   const length = Math.hypot(leg.x2 - leg.x1, leg.y2 - leg.y1);
   const steps = Math.max(1, Math.ceil(length / STEP));
   for (let k = 0; k <= steps; k += 1) {
