@@ -57,8 +57,9 @@ export interface PlotAnchors {
     readonly swatch: Rect;
     readonly text: { readonly x: number; readonly y: number };
   };
-  /** The "n changed" caption at the centre, when the change is more than one mark. */
-  readonly caption: { readonly x: number; readonly y: number } | null;
+  /** The "n changed" caption at the centre, when the change is more than one mark; `box` is
+   *  where a leg passing under it is knocked out (CRITIQUE-2 #3). */
+  readonly caption: { readonly x: number; readonly y: number; readonly box: Rect } | null;
 }
 
 const FRAME_OUTER = 0.75;
@@ -264,7 +265,18 @@ export function anchorsFor(layout: Layout): PlotAnchors {
   };
   const kept = layout.marks.flatMap((m) => (m.label && !shed.has(m.path) ? [m.label.box] : []));
   const taken: Box[] = [...ringBoxes, ...markBoxes, ...kept];
-  const caption = captionBox && taken.every((o) => apart(captionBox, o)) ? at : null;
+  const caption =
+    at && captionBox && taken.every((o) => apart(captionBox, o))
+      ? {
+          ...at,
+          box: {
+            x: captionBox.left,
+            y: captionBox.top,
+            width: captionBox.right - captionBox.left,
+            height: captionBox.bottom - captionBox.top,
+          },
+        }
+      : null;
   return {
     bands: layout.rings.map((band) => ({
       ring: band.ring,

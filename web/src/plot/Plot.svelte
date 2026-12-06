@@ -513,6 +513,24 @@
       {/each}
     </g>
 
+    <!-- The caption sits over the legs and under the badges: a leg passing under it is knocked
+         out by a patch of the disc's own ground, so its count always reads (CRITIQUE-2 #3). -->
+    {#if anchors.caption}
+      <g data-sound="0" aria-hidden="true">
+        <rect
+          class="knockout"
+          x={anchors.caption.box.x}
+          y={anchors.caption.box.y}
+          width={anchors.caption.box.width}
+          height={anchors.caption.box.height}
+        />
+        <text class="caption" x={anchors.caption.x} y={anchors.caption.y} text-anchor="middle">
+          <tspan class="caption-count">{changedCount}</tspan>
+          <tspan x={anchors.caption.x} dy="1.33em">changed</tspan>
+        </text>
+      </g>
+    {/if}
+
     <g class="course-labels" aria-hidden="true">
       {#each legs as leg (leg.key)}
         <g data-leg-detail={leg.to}>
@@ -530,20 +548,6 @@
         </g>
       {/each}
     </g>
-
-    {#if anchors.caption}
-      <text
-        data-sound="0"
-        class="caption"
-        x={anchors.caption.x}
-        y={anchors.caption.y}
-        text-anchor="middle"
-        aria-hidden="true"
-      >
-        <tspan class="caption-count">{changedCount}</tspan>
-        <tspan x={anchors.caption.x} dy="1.33em">changed</tspan>
-      </text>
-    {/if}
 
     <g class="ring-labels">
       {#each layout.rings as band (band.ring)}
@@ -695,7 +699,8 @@
     transition: stroke var(--duration-ring-focus) var(--easing-hover);
   }
 
-  .disc {
+  .disc,
+  .knockout {
     fill: var(--surface);
   }
 
@@ -873,7 +878,8 @@
   }
 
   @media (forced-colors: active) {
-    .disc {
+    .disc,
+    .knockout {
       fill: Canvas;
     }
 

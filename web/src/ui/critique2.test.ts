@@ -170,3 +170,13 @@ describe('findings 18 and 19: plain explorer words, one word for one count', () 
     expect(explorer).toContain('{#if i > 0}{SEP}{/if}<span class="part">');
   });
 });
+
+describe("finding 3: a leg never crosses the change caption's count", () => {
+  const plot = read('../plot/Plot.svelte');
+  test('the caption is knocked out of the legs and drawn under the badges', () => {
+    const caption = plot.indexOf('class="knockout"');
+    expect(caption).toBeGreaterThan(plot.indexOf('<g class="course-lines"'));
+    expect(caption).toBeLessThan(plot.indexOf('<g class="course-labels"'));
+    expect(rule(style('../plot/Plot.svelte'), '.disc,\n  .knockout')).toContain('var(--surface)');
+  });
+});

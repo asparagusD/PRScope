@@ -227,3 +227,16 @@ describe('labels keep clear of counts and the frame (CRITIQUE-2 #2)', () => {
     },
   );
 });
+
+describe('the change caption has a box for its knockout (CRITIQUE-2 #3)', () => {
+  it('gives the caption of a many-file change the box it is knocked out by', () => {
+    const anchors = anchorsFor(layoutPlot(viewOf('prscope-pr11.json'), { size: 720 }));
+    const caption = anchors.caption;
+    expect(caption).not.toBeNull();
+    if (!caption) return;
+    expect(caption.box.x).toBeLessThan(caption.x);
+    expect(caption.box.x + caption.box.width).toBeGreaterThan(caption.x);
+    expect(caption.box.y).toBeLessThan(caption.y);
+    expect(caption.box.height).toBe(32);
+  });
+});
