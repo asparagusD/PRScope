@@ -417,8 +417,8 @@
                   unparsed={aggregate.weakest === 'not-analysed'}
                   selected={selected === stop}
                   dimmed={fadedGroup(aggregate)}
-                  cx={aggregate.x}
-                  cy={aggregate.y}
+                  cx={at?.x ?? aggregate.x}
+                  cy={at?.y ?? aggregate.y}
                 />
               {:else}
                 <NodeGlyph

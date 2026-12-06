@@ -89,6 +89,12 @@ const apart = (a: Box, b: Box): boolean =>
   a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
 /** Labels keep this much air between them, so two never read as one string. */
 const LABEL_CLEARANCE = 4;
+const around = (x: number, y: number, half: number): Box => ({
+  left: x - half,
+  top: y - half,
+  right: x + half,
+  bottom: y + half,
+});
 const grown = (b: Box): Box => ({
   left: b.left - LABEL_CLEARANCE,
   top: b.top - LABEL_CLEARANCE,
@@ -261,6 +267,27 @@ export function anchorsFor(layout: Layout): PlotAnchors {
     }),
   );
 
+  // A group of one is drawn as its node at its group's place, unless a ring label is there
+  // (a sector at north sits under the ring labels' column): then it moves along its radius to
+  // the first place in its band clear of every ring label (CRITIQUE-2 #8).
+  const singleAt = (a: (typeof layout.aggregates)[number]) => {
+    const mid = (a.start + a.end) / 2;
+    const clear = (p: { x: number; y: number }) =>
+      ringBoxes.every((b) => apart(grown(around(p.x, p.y, MARK_HALF)), b));
+    const at = { x: a.x, y: a.y };
+    if (clear(at)) return at;
+    // Nearest bearing to the middle first, inside its own sector only, at every radius.
+    const span = Math.floor((a.end - a.start) / 2);
+    for (let k = 0; k <= span; k += 1) {
+      for (const units of k === 0 ? [mid] : [mid + k, mid - k]) {
+        for (let r = a.inner + MARK_HALF + 1; r <= a.outer - MARK_HALF - 1; r += 1) {
+          const p = point(centre, r, units);
+          if (clear(p)) return { x: p.x, y: p.y };
+        }
+      }
+    }
+    return at;
+  };
   const most = layout.aggregates.reduce((m, a) => (a.ring > 0 ? Math.max(m, a.count) : m), 0);
   // A group of one is drawn as its node, never as a bar: a long stroke for the smallest count
   // reads as a sweep arm (CRITIQUE-2 #8).
@@ -333,7 +360,8 @@ export function anchorsFor(layout: Layout): PlotAnchors {
     bars,
     aggregateFocus: layout.aggregates.map((a) => {
       const bar = bars.find((b) => b.key === barKey(a));
-      return { key: barKey(a), ...(bar ? bar.mid : { x: a.x, y: a.y }) };
+      if (bar) return { key: barKey(a), ...bar.mid };
+      return { key: barKey(a), ...(a.ring > 0 ? singleAt(a) : { x: a.x, y: a.y }) };
     }),
     notAnalysed: { swatch, text: placeText },
     caption,

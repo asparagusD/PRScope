@@ -349,7 +349,20 @@ async function soundingFrames(browser, origin) {
     });
     const clicked = await open(sample, true);
     // Aggregate hit circles overlap on the 2,000 plot (C10 follow-up): the top one takes it.
-    await clicked.locator('svg.plot [data-sound="1"] .stop').first().click({ force: true });
+    // The first ring-1 module a click can reach: a stop under a ring label (a sector at north on
+    // the 2,000 plot, CRITIQUE-2 #8) would pin the ring instead, which cross-fades its bands.
+    const reachable = await clicked.evaluate(() =>
+      [...document.querySelectorAll('svg.plot [data-sound="1"] .stop')].findIndex((stop) => {
+        const hit = stop.querySelector('.hit') ?? stop;
+        const r = hit.getBoundingClientRect();
+        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return top !== null && stop.contains(top);
+      }),
+    );
+    await clicked
+      .locator('svg.plot [data-sound="1"] .stop')
+      .nth(Math.max(0, reachable))
+      .click({ force: true });
     const afterClick = await settled(clicked);
     /** @type {[string, { animating: number, hidden: number }][]} */
     const ends = [

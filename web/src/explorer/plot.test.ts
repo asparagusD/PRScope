@@ -284,3 +284,32 @@ describe('no radar costume (CRITIQUE-2 #8)', () => {
     expect(anchors.sectorLabels.length).toBeGreaterThanOrEqual(5);
   });
 });
+
+describe('a group of one never hides under a ring label (CRITIQUE-2 #8)', () => {
+  it.each([720, 600, 358])(
+    '2,000 modules at %i: a one-module node is clear wherever its cell allows',
+    (size) => {
+      const layout = layoutPlot(viewOf('large-synthetic-2000.json'), { size, includeTests: true });
+      const anchors = anchorsFor(layout);
+      const focus = new Map(anchors.aggregateFocus.map((f) => [f.key, f]));
+      const under = (p: { x: number; y: number }) =>
+        anchors.ringLabels.some(
+          ({ box }) =>
+            p.x + 6 > box.x &&
+            box.x + box.width > p.x - 6 &&
+            p.y + 6 > box.y &&
+            box.y + box.height > p.y - 6,
+        );
+      for (const a of layout.aggregates.filter((g) => g.ring > 0 && g.count === 1)) {
+        const p = focus.get(`${a.ring}:${a.sector}`);
+        if (!p || !under(p)) continue;
+        // Still under a label only when its whole cell is in the ring labels' column at north.
+        const label = anchors.ringLabels.find((l) => l.ring === a.ring);
+        expect(label, `${a.sector} ring ${a.ring} at ${size}`).toBeDefined();
+        if (!label) continue;
+        expect(Math.abs(a.x - layout.centre)).toBeLessThan(label.box.width / 2 + 6);
+        expect(a.y).toBeLessThan(layout.centre);
+      }
+    },
+  );
+});
