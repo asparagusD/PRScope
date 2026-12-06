@@ -43,14 +43,21 @@ describe('finding 14: a ghost button at a column edge lines up with the text abo
       'margin-inline-start: calc((var(--space-12) + var(--border-hairline)) * -1)',
     );
   });
-  test.each([
-    ['../explorer/ScorePanel.svelte', 'Explain the score'],
-    ['../explorer/FindingsPanel.svelte', 'Show <PathLabel'],
-  ])('%s hangs its "%s" button', (file, words) => {
-    const source = read(file);
-    const at = source.indexOf(words);
-    expect(source.lastIndexOf('<Button', at)).toBeGreaterThan(-1);
-    expect(source.slice(source.lastIndexOf('<Button', at), at)).toMatch(/\bhang\b/);
+  test.each([['../explorer/FindingsPanel.svelte', 'Show <PathLabel']])(
+    '%s hangs its "%s" button',
+    (file, words) => {
+      const source = read(file);
+      const at = source.indexOf(words);
+      expect(source.lastIndexOf('<Button', at)).toBeGreaterThan(-1);
+      expect(source.slice(source.lastIndexOf('<Button', at), at)).toMatch(/\bhang\b/);
+    },
+  );
+  test('"Explain the score" is an underlined link, as E01', () => {
+    const source = read('../explorer/ScorePanel.svelte');
+    expect(source).toMatch(/class="explain"[\s\S]{0,120}Explain the score/);
+    expect(rule(style('../explorer/ScorePanel.svelte'), '.explain')).toContain(
+      'text-decoration: underline',
+    );
   });
   test('"Full key" ends the Key note as an inline link, as E08a', () => {
     const source = read('../explorer/Explorer.svelte');

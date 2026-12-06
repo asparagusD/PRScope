@@ -32,7 +32,7 @@ export function place(
   surface: { width: number; height: number },
   viewport: { width: number; height: number },
   side: Side,
-  align: 'center' | 'start',
+  align: 'center' | 'start' | 'end',
   gap: number,
 ): Placement {
   const above = trigger.top - gap - surface.height;
@@ -48,7 +48,11 @@ export function place(
         ? 'bottom'
         : 'top';
   const wanted =
-    align === 'center' ? trigger.left + trigger.width / 2 - surface.width / 2 : trigger.left;
+    align === 'center'
+      ? trigger.left + trigger.width / 2 - surface.width / 2
+      : align === 'end'
+        ? trigger.right - surface.width
+        : trigger.left;
   const left = Math.min(Math.max(gap, wanted), Math.max(gap, viewport.width - gap - surface.width));
   return { top: chosen === 'top' ? Math.max(gap, above) : below, left, side: chosen };
 }

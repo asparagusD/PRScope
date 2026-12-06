@@ -43,7 +43,8 @@
         { width: node.offsetWidth, height: node.offsetHeight }, // unscaled by the entry
         { width: innerWidth, height: innerHeight },
         'bottom',
-        'start',
+        // E08a: the Key's wide popover shares the Key button's right edge.
+        wide ? 'end' : 'start',
         edgeGap(),
       );
       node.style.top = `${spot.top}px`;
@@ -153,6 +154,12 @@
   .popover.wide {
     inline-size: min(var(--popover-wide-width), calc(100vw - 2 * var(--space-8)));
     padding: var(--popover-pad-inline) var(--space-16);
+    /* It grows from the Key button's corner, its right edge (E08a). */
+    transform-origin: 100% 0;
+  }
+
+  .popover.wide:global([data-side='top']) {
+    transform-origin: 100% 100%;
   }
 
   .wide .title {

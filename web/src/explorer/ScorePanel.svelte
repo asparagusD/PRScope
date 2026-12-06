@@ -173,7 +173,10 @@
       {/if}
     {:else if scored}
       <div class="more">
-        <Button variant="ghost" hang onclick={() => (explaining = true)}>Explain the score</Button>
+        <!-- E01: a 13 px underlined link that opens the score dialog. -->
+        <button type="button" class="explain" onclick={() => (explaining = true)}>
+          Explain the score
+        </button>
         <span class="count">{model.rows.length} factors</span>
       </div>
       {#if model.floors.length > 0}<p class="note">{model.floors.join(' ')}</p>{/if}
@@ -277,6 +280,22 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-8);
+  }
+
+  .explain {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--type-small-size);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .explain:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
   }
 
   .factors {
