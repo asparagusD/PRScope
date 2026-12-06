@@ -359,7 +359,28 @@ Gate: G7
     - **Not checked:** Safari and Firefox VP9 playback (the still stays where `canPlayType` says no), touch devices.
   - **C12.6b README media:** `docs/media/explorer-day.png` and `explorer-night.png`, made by `web/scripts/readme-media.mjs` from the lab explorer on PRScope's own report with one course line drawn, shown in the README through a `<picture>` that follows the reader's scheme. `check-site` and `check-explorer` refuse them in either bundle.
     - **No animation:** the README animation was cut at C7 close (safe-to-cut item 1), and Stageshow's filming tools make stills and contact sheets, not animated images.
-- [ ] C12.7 motion review
+- [x] C12.7 motion review, in eleven commits (8e92496, 3d9b122, b796cca, a0801f3, 9f6ea5d, 52584ea, 930c097, 2a65a89, 395efc8, cfea908 and this one).
+  - **Review:** `review-animations` is user-invocable only (`disable-model-invocation`, SKILL_NOTES); the Skill tool refuses it, so it was **not run** in C12.7, and no approval verdict exists. improve-animations and animation-performance ran as read-only subagents. Fixed:
+    - C12.7a: the course and ring cross-fade flags stayed on after their motion, so search, filters, Escape and arrow focus later cross-faded up to ~300 strokes; they now end with the motion, and the bars dim with the marks on a ring pin.
+    - C12.7b: a killed sequence left its inline dash on leg masks (4 after ten selections); each sequence now removes its own.
+    - C12.7c: the home narrative's build was one 96 ms frame at 4x in the first scroll frame; it now runs in two idle periods, and both engines read every stroke length before any dash write.
+    - C12.7d: presses kept their scale under reduced motion; --press-scale is 1 there.
+    - C12.7e: the review film had no pause (WCAG 2.2.2); a pause button comes with the film, over its corner, and a pause holds.
+    - C12.7f: popovers and the dialog animated for Enter, Space and Escape; they change at once for keys.
+    - C12.7g: the theme crossfade guessed keys from :focus-visible; it asks motion/intent.ts.
+    - C12.7h: copy confirmations cross-faded for keys; gated on :not(:focus-visible).
+    - C12.7i: the home narrative's curves were the reverse of MOTION.md (rings now ease-out, the course in-out like the explorer).
+    - 8e92496: the lint-rules probe timeout recurred and blocked verify; ESLint now loads once in a beforeAll (DEBUG_LOG).
+  - **Reduced motion:** with it emulated in chrome-devtools, the explorer at 1440 and 1024 (load, pointer selection, deselect, ring pin, theme, Key popover, score dialog, filter, view switch, drawer) runs no animation but 100 ms opacity fades (popover, dialog); the sequences are created and set to their end without playing. All 18 site pages, loaded in same-origin frames that report reduced motion, run no animation; the home page keeps its static steps, no film and no view transition.
+  - **Performance:** docs/BENCHMARKS.md "Animation frame times": 2,000-module sounding, ten selections, each filter, a sector, the list and the home page, at 1x and 4x. No frame over 50 ms is caused by animation after C12.7c; frames over 50 ms that remain are the mount, a filter's re-layout and the static sector panel. Forced layout inside long frames: 0 ms in every explorer scenario.
+  - **Interruption (Playwright, real mouse and keys, built chain page):** the sounding under a click, Escape, wheel, filter, theme and view switch shows its end state at once and leaves no animation, inline style or flag. A course line interrupted by a second selection, Escape, Clear, a filter, a theme change or a view switch moves at most 2.5 % of a leg per frame on a takeover and leaves no animation, dash or flag. Ring focus retargets from the shown frame on a second click (one 0.43 step: the ease-out release curve, as uninterrupted) and snaps back on Escape (by design). The Key popover and score dialog closed mid-open by Escape or a second click end closed with nothing running; a second theme click mid-crossfade ends on Day with no transition left; the drawer at 1024 closed by Escape or replaced mid-slide leaves nothing; the score assembly skips to its end on a click, Tab or theme change.
+  - **Honesty:** MOTION_PLAN "What each animated order and number comes from" names the report field for the sounding's order and counts, the course line's legs, styles and badges, the score segments' order and lengths, ring focus, the home narrative and the film.
+  - **Follow-ups:**
+    - Run `/review-animations` (user-invocable) on the C12 motion and record its verdict before C12.G.
+    - The narrative's second idle callback is one 53 ms task at 4x (68 ms long frame while idle, before input); splitting rings and course into two timelines would bring it under 50 ms.
+    - Toast: hovering and hiding the tab both pause the hold and count elapsed time twice; showing the tab restarts it under the pointer (improve-animations P3). Not motion; not fixed.
+    - Not changed, by MOTION.md: the explorer's legs stay in-out (a short stall at each hop); the sounding's SVG opacity is not composited, but measured 13.3 ms frames at 2,000 modules at 4x; leg masks cover the whole plot (no cost seen).
+    - Not animation, seen in the traces: at 4x a filter toggle on the 2,000 sample re-lays the plot in 120 to 250 ms, and opening a sector takes one 83 ms frame with 22 ms of forced layout (C13.2's throttled trace).
 - [ ] C12.8 critique 2 + polish
 - [ ] C12.G gate G7
 

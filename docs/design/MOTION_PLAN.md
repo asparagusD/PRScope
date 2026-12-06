@@ -69,6 +69,25 @@ Verify column:
 - C12.2 adds the frame harness and the C10 shots follow-up: a selection with its course line, ring focus, the Key, and the page states.
 - Shots run with reduced motion on, so the animated rows are judged from frames and traces, not from shots.
 
+## What each animated order and number comes from (C12.7)
+
+Every animation that shows an order or a number reads it from report.json; none computes one of its own.
+
+| # | Animation | Order or number it shows | Report field |
+|---|---|---|---|
+| 1 | Sounding | the order the rings appear: hop count, ring 0 first | `affected[].hops`; ring 0 is the Python files in `changed[]` |
+| 1 | Sounding | each ring's count, shown with its marks | the number of `affected[]` records with that `hops` (ring 0: `changed[]` Python files); aggregated sectors count the same records by package (`graph.nodes[]`) |
+| 2 | Course line | the legs and their order, from the change outward | `affected[].why` (the why-path, importer to imported); a test's `tests[].why` |
+| 2 | Course line | each leg's line style | the basis of the leg's edge in `graph.edges` (the tuple's fourth item; the strongest when there are several), found by importer and imported through `graph.nodes[].path`; the inspector's path basis is `affected[].why_basis` |
+| 3 | Leg badges and rows | the hop number on each leg, file:line | the leg's position in `affected[].why`; the first import line of that `graph.edges` tuple (its sixth item) |
+| 4 | Score assembly | the order the segments fill: largest contribution first, ties in RISK_MODEL order | `risk.factors[].points` (zero-point factors draw no segment) |
+| 4 | Score assembly | each segment's length, the marker and the floor's lift | `risk.factors[].points`, `risk.score`; the lift from their sum to `risk.score` when a floor applies (`risk.floors[]`, `risk.pre_floor`) |
+| 5 | Ring focus | which band comes forward | the ring's hop count (`affected[].hops`); counts do not change |
+| 12 | Home narrative | ring order, then the course | the home page's sample report: `affected[].hops`, then `affected[].why` of the first module by path at the greatest `hops` (site/src/data/home.ts) |
+| 13 | Review film | the comment's numbers and the path drawn | a real report of a generated fixture repository, filmed (ADR-0050); labelled a demo with made-up content |
+
+The other rows (drawer, presses, hover, tooltip, popover, dialog, toast, copy, theme, spinner) show no number and no order.
+
 ## We will not animate
 
 | Element | Why not |
