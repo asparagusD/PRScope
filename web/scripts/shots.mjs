@@ -531,7 +531,10 @@ async function courseFrames(browser, origin) {
       let end = 0;
       for (const a of live) {
         const effect = /** @type {KeyframeEffect} */ (a.effect);
-        for (const k of effect.getKeyframes()) for (const key of Object.keys(k)) keys.add(key);
+        // Only the inspector's rows may rise (C12.7 review); nothing on the plot moves.
+        const row = effect.target?.hasAttribute('data-leg-row') ?? false;
+        for (const k of effect.getKeyframes())
+          for (const key of Object.keys(k)) if (!(row && key === 'transform')) keys.add(key);
         const t = effect.getTiming();
         end = Math.max(end, Number(t.delay) + Number(t.duration));
         if (effect.target?.hasAttribute('data-leg-reveal')) starts.push(Number(t.delay));
