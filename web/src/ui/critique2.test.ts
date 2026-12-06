@@ -232,3 +232,14 @@ describe('finding 23: the home steps letter tests as tests and number legs by ho
     expect(page).toContain('<li value={leg.hop ?? undefined}>');
   });
 });
+
+describe('finding 22: the hero snippet shows its whole pin line', () => {
+  test('the hero excerpt wraps, each continuation hung past the deepest indent', () => {
+    expect(read('../../site/src/pages/index.astro')).toMatch(
+      /<CodeBlock[^>]*key="hero"\s+wrap\s*\/>/,
+    );
+    const block = rule(style('../../site/src/components/CodeBlock.astro'), '.wrap :global(code)');
+    expect(block).toContain('white-space: pre-wrap');
+    expect(block).toContain('text-indent: -8ch');
+  });
+});

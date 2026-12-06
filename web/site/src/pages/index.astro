@@ -54,7 +54,7 @@ const legsByHop = [...legs].sort((a, b) => (a.hop ?? 0) - (b.hop ?? 0));
         date. It reads code as text and never runs it.
       </p>
       <div class="snippet">
-        <CodeBlock name="prscope-analyze.yml" file={analyzeFile} from={jobsLine} key="hero" />
+        <CodeBlock name="prscope-analyze.yml" file={analyzeFile} from={jobsLine} key="hero" wrap />
         <p class="snippet-note">
           The analysis half of the recommended set.{' '}
           <a class="text-link" href="#install">
