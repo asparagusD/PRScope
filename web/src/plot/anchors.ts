@@ -2,7 +2,7 @@
 // the north gap, sector ticks and labels in the margin, aggregate bars, the not-analysed place
 // and the centre caption. Pure and deterministic like the layout; the component only draws
 // these numbers (handoff §1 "Node and ring geometry", E01, E09).
-import type { Aggregate, Layout, Sector } from './layout';
+import { around, overlaps, type Aggregate, type Box, type Layout, type Sector } from './layout';
 import { sinCosTurn } from './trig';
 
 export interface Line {
@@ -100,23 +100,9 @@ const PLACE_TEXT_WIDTH = 96; // "Not analysed 2000"
 const RING_TEXT_CHARS = 8; // "8+ hops " before the count
 const RING_ADVANCE = 7;
 
-interface Box {
-  readonly left: number;
-  readonly top: number;
-  readonly right: number;
-  readonly bottom: number;
-}
-
-const apart = (a: Box, b: Box): boolean =>
-  a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+const apart = (a: Box, b: Box): boolean => !overlaps(a, b);
 /** Labels keep this much air between them, so two never read as one string. */
 const LABEL_CLEARANCE = 4;
-const around = (x: number, y: number, half: number): Box => ({
-  left: x - half,
-  top: y - half,
-  right: x + half,
-  bottom: y + half,
-});
 const grown = (b: Box): Box => ({
   left: b.left - LABEL_CLEARANCE,
   top: b.top - LABEL_CLEARANCE,
@@ -392,7 +378,8 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
       if (m.ring !== 0 && m.label && !apart(captionBox, m.label.box)) shed.add(m.path);
   }
   const kept = layout.marks.flatMap((m) => (m.label && !shed.has(m.path) ? [m.label.box] : []));
-  const taken: Box[] = required ? [] : [...ringBoxes, ...markBoxes, ...kept];
+  // Several changed marks carry no names (E01), so their count is their only words: kept.
+  const taken: Box[] = required || large ? [] : [...ringBoxes, ...markBoxes, ...kept];
   const caption =
     at && captionBox && taken.every((o) => apart(captionBox, o))
       ? {

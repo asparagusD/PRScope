@@ -29,9 +29,17 @@
   import { cssPx } from '$web/ui/position';
   import { visible } from '$web/ui/text';
   import { anchorsFor, barKey } from './anchors';
-  import { courseOf, onCourse, yielding } from './course';
+  import { courseBoxes, courseOf, onCourse, yielding } from './course';
   import { aggregateId, markId, move, ringId, stopsOf } from './keyboard';
-  import type { Aggregate, Layout, Leg, Mark, RingBand } from './layout';
+  import {
+    overlaps,
+    placeLabels,
+    type Aggregate,
+    type Layout,
+    type Leg,
+    type Mark,
+    type RingBand,
+  } from './layout';
   import { aggregateName, markName, ringName, summaryOf } from './names';
   import PlotTooltip from './PlotTooltip.svelte';
   import { soundingOrder, soundingSteps } from './sounding';
@@ -146,8 +154,29 @@
   /** The course line; its labels keep off the change's caption and off every leg (G7). */
   const legs = $derived(courseOf(course.length ? course : retract, captionBox));
   const onPath = $derived(onCourse(course));
+  /** A selection's path or the emphasised ring: named afresh, so every module of it that has
+   *  room is named, not only those the calm view named (E02, E03). */
+  const focus = $derived(
+    onPath.size > 0
+      ? onPath
+      : emphasis !== null
+        ? new Set(layout.marks.filter((m) => m.ring === emphasis).map((m) => m.path))
+        : null,
+  );
+  const shown = $derived(
+    focus
+      ? placeLabels(
+          layout.marks,
+          layout.aggregates,
+          layout,
+          focus,
+          // The path's names may cross its legs, on their halo, as E02's do; never its words.
+          (box) => [...captionBox, ...courseBoxes(legs)].some((o) => overlaps(o, box)),
+        )
+      : layout.marks,
+  );
   /** Module labels a drawn course line would overprint: hidden while it is drawn. */
-  const yielded = $derived(yielding(layout.marks, legs));
+  const yielded = $derived(focus ? new Set<string>() : yielding(shown, legs));
   const needle = $derived(query.trim().toLowerCase());
   const missed = (path: string) => needle !== '' && !path.toLowerCase().includes(needle);
   /** Off the selected path, off the emphasised ring or outside the search: drawn at 3:1,
@@ -168,7 +197,7 @@
     const rings = [...new Set(items.map((item) => item.ring))].sort((a, b) => a - b);
     return rings.map((ring) => ({ ring, list: items.filter((item) => item.ring === ring) }));
   }
-  const marksByRing = $derived(byRing(layout.marks));
+  const marksByRing = $derived(byRing(shown));
   const aggregatesByRing = $derived(byRing(layout.aggregates));
   /** Sector labels count modules on every ring, so they appear with the last ring. */
   const lastRing = $derived(soundingOrder(layout).at(-1) ?? 0);
@@ -542,7 +571,7 @@
                 cx={mark.x}
                 cy={mark.y}
               />
-              {#if mark.label && !yielded.has(mark.path) && !anchors.shed.has(mark.path)}
+              {#if mark.label && !yielded.has(mark.path) && ((focus && !mark.changed) || !anchors.shed.has(mark.path))}
                 <text
                   class={[
                     'mark-label',

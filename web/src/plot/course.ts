@@ -2,7 +2,9 @@
 // imported file to its importer, with a hop badge at its middle and "file:line" beside it.
 // Pure, like the layout; Plot.svelte only draws these numbers. A leg without both ends placed,
 // without an edge in the report, or across a cut in a long path draws no line.
-import type { Leg } from './layout';
+import { around, overlaps, textBox, type Box, type Leg } from './layout';
+
+export { textBox };
 
 export interface CourseLeg {
   readonly key: string;
@@ -23,37 +25,10 @@ export interface CourseLeg {
   } | null;
 }
 
-interface Box {
-  readonly left: number;
-  readonly top: number;
-  readonly right: number;
-  readonly bottom: number;
-}
-
 const LABEL_GAP = 16; // past the 20 px badge's edge, at 12 px text
-const ADVANCE = 7.2; // Plex Mono at 12 px, per code point (layout.ts LABEL_ADVANCE)
 const HALF_HEIGHT = 8; // half a 16 px line
 const BADGE_HALF = 10; // the 20 px hop badge
 const STEP = 4; // how finely a leg is walked when testing it against a label
-
-const overlaps = (a: Box, b: Box) =>
-  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-const around = (x: number, y: number, half: number): Box => ({
-  left: x - half,
-  top: y - half,
-  right: x + half,
-  bottom: y + half,
-});
-/** The box a leg label's text takes, for its placement and for tests. */
-export function textBox(x: number, y: number, text: string, anchor: 'start' | 'end'): Box {
-  const width = Math.ceil([...text].length * ADVANCE);
-  return {
-    left: anchor === 'start' ? x : x - width,
-    top: y - HALF_HEIGHT,
-    right: anchor === 'start' ? x + width : x,
-    bottom: y + HALF_HEIGHT,
-  };
-}
 
 const baseName = (path: string) => path.slice(path.lastIndexOf('/') + 1);
 
@@ -130,6 +105,14 @@ export function crosses(leg: CourseLeg, box: Box): boolean {
   return false;
 }
 
+/** The course's own words: each hop badge and each leg's file:line label. */
+export function courseBoxes(legs: readonly CourseLeg[]): Box[] {
+  return legs.flatMap((leg) => [
+    ...(leg.hop !== null ? [around(leg.badge.x, leg.badge.y, BADGE_HALF)] : []),
+    ...(leg.label ? [textBox(leg.label.x, leg.label.y, leg.label.text, leg.label.anchor)] : []),
+  ]);
+}
+
 /** The module labels that give way to a drawn course line: every one that a leg, a hop badge
  *  or a leg's file:line label would overprint. The course's own words always read; a module
  *  that gives way is still a mark, named on focus and in the list (CRITIQUE-2 #1). */
@@ -142,10 +125,7 @@ export function yielding(
   legs: readonly CourseLeg[],
 ): ReadonlySet<string> {
   if (legs.length === 0) return new Set();
-  const course: Box[] = legs.flatMap((leg) => [
-    ...(leg.hop !== null ? [around(leg.badge.x, leg.badge.y, BADGE_HALF)] : []),
-    ...(leg.label ? [textBox(leg.label.x, leg.label.y, leg.label.text, leg.label.anchor)] : []),
-  ]);
+  const course = courseBoxes(legs);
   const out = new Set<string>();
   for (const m of marks) {
     // A changed file's name never gives way: it is the change's own words, and magenta is

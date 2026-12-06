@@ -26,11 +26,11 @@ exports[`the layout of real samples > fan-in.json is placed as pinned 1`] = `
   "marks": [
     "src/admin.py r1 (471, 255) label start",
     "src/auth.py r0 (360, 360) label start",
-    "src/main.py r2 (621, 437)",
+    "src/main.py r2 (621, 437) label end",
     "src/payments.py r1 (504, 412) label start",
     "src/users.py r1 (379, 512) label start",
     "tests/test_auth.py r1 (207, 348) label end",
-    "tests/test_payments.py r2 (122, 491)",
+    "tests/test_payments.py r2 (122, 491) label start",
     "tests/test_users.py r2 (167, 169) label end",
   ],
   "rings": [

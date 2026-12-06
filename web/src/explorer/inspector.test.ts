@@ -57,7 +57,7 @@ describe('labels follow their marks (E02, E03)', () => {
     await user.click(ring as SVGGElement);
     const named = [...container.querySelectorAll('g.mark text.mark-label')];
     expect(named.length).toBeGreaterThan(0);
-    expect(container.querySelectorAll('text.mark-label.faded').length).toBeGreaterThan(0);
+    // A pinned ring names its own modules afresh; another ring's names are faded or not drawn.
     for (const label of named) {
       const path = label.closest('g.mark')?.getAttribute('data-path') ?? '';
       const mark = selfLayout.marks.find((m) => m.path === path);

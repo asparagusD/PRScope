@@ -66,7 +66,7 @@ export interface Label {
   readonly text: string;
   readonly x: number;
   readonly y: number;
-  readonly anchor: 'start' | 'end';
+  readonly anchor: Anchor;
   readonly box: Box;
 }
 export interface Mark {
@@ -153,6 +153,8 @@ export const CHANGE_LIFT = 16;
 const CAPTION_CLEAR = 47;
 const LABEL_OFFSET = 10;
 const LABEL_GAP = 8;
+/** A focused name set under (or over) its mark: E02's reporting/graph.py, 16 px down. */
+const FOCUS_DROP = 16;
 const LABEL_HALF_HEIGHT = 8;
 const LABEL_ADVANCE = 7.2; // Plex Mono at 12 px, per code point
 const RING_LABEL_STRIP = 48;
@@ -379,25 +381,42 @@ function aggregateOf(
   };
 }
 
-const overlaps = (a: Box, b: Box): boolean =>
+/** Box helpers shared by the plot's modules (course.ts, anchors.ts). */
+export const overlaps = (a: Box, b: Box): boolean =>
   a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-const around = (x: number, y: number, half: number): Box => ({
+export const around = (x: number, y: number, half: number): Box => ({
   left: x - half,
   top: y - half,
   right: x + half,
   bottom: y + half,
 });
+export type Anchor = 'start' | 'middle' | 'end';
+/** The box a line of 12 px mono text takes, set from x by its anchor. */
+export function textBox(x: number, y: number, text: string, anchor: Anchor): Box {
+  const width = Math.ceil([...text].length * LABEL_ADVANCE);
+  const left = anchor === 'start' ? x : anchor === 'end' ? x - width : x - width / 2;
+  return { left, top: y - LABEL_HALF_HEIGHT, right: left + width, bottom: y + LABEL_HALF_HEIGHT };
+}
 
 /** Greedy labels: changed first, then nearer rings, then path. A label that would overlap a
- * mark, an aggregate, another label, the ring-label strip or the sheet edge is dropped. */
-function placeLabels(
-  marks: Mark[],
-  directions: ReadonlyMap<string, number>,
+ * mark, an aggregate, another label, the ring-label strip or the sheet edge is dropped.
+ * With a focus (a selection's path, a pinned ring) only its own modules are named afresh,
+ * around the focused and changed marks, the changed files' names kept and nowhere `blocked`
+ * (the change's caption, the course's words): the calm view's other names are faded anyway (E02, E03). */
+export function placeLabels(
+  marks: readonly Mark[],
   aggregates: readonly Aggregate[],
   layout: { size: number; centre: number; r0: number },
+  focus?: ReadonlySet<string>,
+  blocked: (box: Box) => boolean = () => false,
 ): Mark[] {
   const obstacles: Box[] = [
-    ...marks.map((m) => around(m.x, m.y, MARK_BOX)),
+    // A focus fades every other mark, and its names may cross them on their halo (E02); the
+    // changed files' names it keeps stay clear.
+    ...marks.flatMap((m) =>
+      !focus || focus.has(m.path) || m.changed ? [around(m.x, m.y, MARK_BOX)] : [],
+    ),
+    ...(focus ? marks.flatMap((m) => (m.changed && m.label ? [m.label.box] : [])) : []),
     ...aggregates.map((a) => around(a.x, a.y, AGGREGATE_BOX)),
     {
       left: layout.centre - RING_LABEL_STRIP,
@@ -406,36 +425,86 @@ function placeLabels(
       bottom: layout.centre - layout.r0,
     },
   ];
-  const order = [...marks].sort(
-    (a, b) =>
-      Number(b.changed) - Number(a.changed) || a.ring - b.ring || byCodePoint(a.path, b.path),
-  );
-  const labels = new Map<string, Label>();
-  for (const m of order) {
-    const [s, c] = sinCosTurn(directions.get(m.path) ?? 0);
-    const right = m.x >= layout.centre;
-    const x = m.x + Math.round(LABEL_OFFSET * s) + (right ? LABEL_GAP : -LABEL_GAP);
-    const y = m.y - Math.round(LABEL_OFFSET * c);
-    // A changed file that could not be parsed says so in words, not by its hatch alone (E10c).
-    const text =
-      m.changed && m.status === 'not-analysed'
-        ? `${shortPath(m.path)} · not parsed`
-        : shortPath(m.path);
-    const width = Math.ceil([...text].length * LABEL_ADVANCE);
-    const box = {
-      left: right ? x : x - width,
-      top: y - LABEL_HALF_HEIGHT,
-      right: right ? x + width : x,
-      bottom: y + LABEL_HALF_HEIGHT,
-    };
-    const lo = SHEET_CLEARANCE;
-    const hi = layout.size - SHEET_CLEARANCE;
-    const inside = box.left >= lo && box.top >= lo && box.right <= hi && box.bottom <= hi;
-    if (!inside || obstacles.some((o) => overlaps(o, box))) continue;
-    obstacles.push(box);
-    labels.set(m.path, { text, x, y, anchor: right ? 'start' : 'end', box });
+  // A focus names its own modules only, deepest first, so a selection's far end and a pinned
+  // ring's members are named before the chain's near links (E02, E03).
+  const order = focus
+    ? marks
+        .filter((m) => focus.has(m.path) && !(m.changed && m.label))
+        .sort((a, b) => b.ring - a.ring || byCodePoint(a.path, b.path))
+    : // Several changed marks are named by their count, not one by one (E01, S01's step 1);
+      // one changed file is named (E09, E10c).
+      marks
+        .filter((m) => m.ring > 0 || marks.filter((o) => o.ring === 0).length === 1)
+        .sort(
+          (a, b) =>
+            Number(b.changed) - Number(a.changed) || a.ring - b.ring || byCodePoint(a.path, b.path),
+        );
+  const lo = SHEET_CLEARANCE;
+  const hi = layout.size - SHEET_CLEARANCE;
+  const far = order[0]?.ring;
+  // Every name outward first, then at its other spots: on its inner side, centred under its
+  // mark or over it, or outward a line lower or higher (E01, E02 set names so). A focus tries every spot for its
+  // far end first (E02's reporting/graph.py, under its mark).
+  const place = (named: readonly Mark[]) => {
+    const taken = [...obstacles];
+    const labels = new Map<string, Label>();
+    for (const pass of [0, 1])
+      for (const m of named) {
+        if (labels.has(m.path)) continue;
+        const [s, c] = sinCosTurn(m.bearing);
+        const right = m.x >= layout.centre;
+        // A changed file that could not be parsed says so in words, not by its hatch alone (E10c).
+        const text =
+          m.changed && m.status === 'not-analysed'
+            ? `${shortPath(m.path)} · not parsed`
+            : shortPath(m.path);
+        const ox = m.x + Math.round(LABEL_OFFSET * s) + (right ? LABEL_GAP : -LABEL_GAP);
+        const oy = m.y - Math.round(LABEL_OFFSET * c);
+        const side = right ? 'start' : 'end';
+        const spots: [number, number, Anchor][] = [[ox, oy, side]];
+        // A centred name keeps inside the sheet, still under its mark.
+        const half = Math.ceil([...text].length * LABEL_ADVANCE) / 2;
+        const cx = Math.min(Math.max(m.x, lo + half), hi - half);
+        // Calm, the change keeps its one spot: under it goes its caption (CRITIQUE-2 #7).
+        if ((pass && (focus || m.ring > 0)) || (focus && m.ring === far))
+          spots.push(
+            // The inner side, toward the centre: E01's reporting/graph.py.
+            [m.x + (right ? -LABEL_GAP : LABEL_GAP), m.y, right ? 'end' : 'start'],
+            [cx, m.y + FOCUS_DROP, 'middle'],
+            [cx, m.y - FOCUS_DROP, 'middle'],
+            [ox, oy + FOCUS_DROP, side],
+            [ox, oy - FOCUS_DROP, side],
+          );
+        for (const [x, y, anchor] of spots) {
+          const box = textBox(x, y, text, anchor);
+          const inside = box.left >= lo && box.top >= lo && box.right <= hi && box.bottom <= hi;
+          if (!inside || blocked(box) || taken.some((o) => overlaps(o, box))) continue;
+          taken.push(box);
+          labels.set(m.path, { text, x, y, anchor, box });
+          break;
+        }
+      }
+    return labels;
+  };
+  let named = order;
+  let labels = place(named);
+  // Calm, a ring is named whole or not at all, since a partly named ring reads as a selection:
+  // E01 names its 2- and 3-hop rings and none of its 29 modules at 1 hop. The largest ring not
+  // named whole gives its room to the others, one ring at a time.
+  const size = (ring: number) => named.filter((m) => m.ring === ring).length;
+  for (;;) {
+    const part = named.flatMap((m) => (labels.has(m.path) ? [] : [m.ring]));
+    if (focus || part.length === 0) break;
+    const drop = part.reduce((a, b) =>
+      size(b) > size(a) || (size(b) === size(a) && b < a) ? b : a,
+    );
+    named = named.filter((m) => m.ring !== drop);
+    labels = place(named);
   }
-  return marks.map((m) => ({ ...m, label: labels.get(m.path) ?? null }));
+  return marks.map((m) => ({
+    ...m,
+    label: labels.get(m.path) ?? (focus && m.changed ? m.label : null),
+  }));
 }
 
 export function layoutPlot(input: PlotInput, options: LayoutOptions): Layout {
@@ -597,7 +666,6 @@ export function layoutPlot(input: PlotInput, options: LayoutOptions): Layout {
   }
 
   const marks: Mark[] = [];
-  const directions = new Map<string, number>();
   const aggregates: Aggregate[] = [];
   for (const segment of segments) {
     if (!segment.points) {
@@ -609,7 +677,6 @@ export function layoutPlot(input: PlotInput, options: LayoutOptions): Layout {
     segment.items.forEach((item, i) => {
       const p = segment.points?.[i] as Point;
       const bearing = segment.ring === 0 && segment.items.length === 1 ? 0 : p.units;
-      directions.set(item.path, bearing);
       const { path, kind, changed: isChanged, hops, ring, basis, status, sector } = item;
       marks.push({
         path,
@@ -629,9 +696,7 @@ export function layoutPlot(input: PlotInput, options: LayoutOptions): Layout {
   }
   marks.sort((a, b) => byCodePoint(a.path, b.path));
   const labelled =
-    marks.length <= o.labelLimit
-      ? placeLabels(marks, directions, aggregates, { size, centre, r0 })
-      : marks;
+    marks.length <= o.labelLimit ? placeLabels(marks, aggregates, { size, centre, r0 }) : marks;
   return {
     size,
     centre,
