@@ -84,7 +84,7 @@
               {#if leg.hop !== null}<HopNumeral hops={leg.hop} variant="badge" />{/if}
               <span class="step">
                 <span class="where">
-                  <PathLabel path={leg.importer} />{#if leg.line !== null}<span class="line">
+                  <PathLabel path={leg.importer} fit />{#if leg.line !== null}<span class="line">
                       :{leg.line}
                     </span>{/if}
                 </span>
@@ -101,7 +101,7 @@
         {#if inspection.origin}
           <li class="origin">
             <span class="dot" aria-hidden="true"></span>
-            <PathLabel path={inspection.origin.path} />
+            <PathLabel path={inspection.origin.path} fit />
             <span class="changed">changed</span>
             <span class="kind">
               {inspection.origin.kind}
@@ -289,6 +289,16 @@
     display: flex;
     min-inline-size: 0;
     color: var(--text);
+  }
+
+  /* The path gives way, middle first, and the line number stays whole (C12.8, CRITIQUE-2 #5). */
+  .where :global(.path-label) {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+  }
+
+  .line {
+    flex: none;
   }
 
   .what,

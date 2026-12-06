@@ -54,3 +54,16 @@ describe('finding 14: a ghost button at a column edge lines up with the text abo
     expect(source.slice(source.lastIndexOf('<Button', at), at)).toMatch(/\bhang\b/);
   });
 });
+
+describe('finding 5: inspector paths middle-truncate, never hard-clip', () => {
+  const source = read('../explorer/Inspector.svelte');
+  test('the legs and the origin row fit their paths to the column', () => {
+    expect(source).toContain('<PathLabel path={leg.importer} fit />');
+    expect(source).toContain('<PathLabel path={inspection.origin.path} fit />');
+  });
+  test('the path shrinks and the line number does not', () => {
+    const css = style('../explorer/Inspector.svelte');
+    expect(rule(css, '.where :global(.path-label)')).toContain('min-inline-size: 0');
+    expect(rule(css, '.line')).toContain('flex: none');
+  });
+});
