@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { render } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Plot from '$web/plot/Plot.svelte';
+import { easing } from '$web/motion/tokens';
 import { setMedia } from '../../../tests/support/browser';
 import { loadMotionTokens } from '../../../tests/support/motion-tokens';
 import { home, type PlotState } from '../data/home';
@@ -157,6 +158,28 @@ describe('the stage', () => {
     expect(legs.map((l) => l.reveals[0]?.getAttribute('data-leg-reveal'))).toEqual(
       home.plots.course.wide.course.map((leg) => leg.to),
     );
+  });
+
+  it('enters the rings on ease-out and moves the course on in-out, as MOTION.md (C12.7)', () => {
+    const rings = figure(home.plots.rings);
+    const course = figure(home.plots.course);
+    const { timeline } = buildNarrative(rings, course);
+    const at = (target: Element) =>
+      timeline
+        .getChildren(true, true, false)
+        .filter((t) => (t as gsap.core.Tween).targets().includes(target))
+        .map((t) => {
+          const ease = (t as gsap.core.Tween).vars.ease;
+          return typeof ease === 'function' ? ease(0.25) : NaN;
+        });
+    const ring = ringLayers(rings, 1)[0];
+    const reveal = legsOf(course)[0]?.reveals[0];
+    if (!ring || !reveal) throw new Error('no ring or leg');
+    for (const v of at(ring)) expect(v).toBeCloseTo(easing('out').fn(0.25), 6);
+    for (const v of at(reveal)) expect(v).toBeCloseTo(easing('in-out').fn(0.25), 6);
+    expect(at(ring).length).toBeGreaterThan(0);
+    expect(at(reveal).length).toBeGreaterThan(0);
+    timeline.kill();
   });
 
   it('copies a drawing with its own ids and references', () => {

@@ -13274,6 +13274,11 @@
     },
     {
       "from": "web/site/src/motion/narrative.test.ts",
+      "to": "web/src/motion/tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/narrative.test.ts",
       "to": "web/src/plot/Plot.svelte",
       "kind": "js"
     },

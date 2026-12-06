@@ -107,7 +107,7 @@ export function buildNarrative(rings: ParentNode, course: ParentNode): Narrative
       from: { opacity: 0 },
       to: { opacity: 1 },
       duration: 'scroll-step',
-      easing: 'in-out',
+      easing: 'out',
       stagger: 'scroll-step',
     },
   ];
@@ -115,13 +115,14 @@ export function buildNarrative(rings: ParentNode, course: ParentNode): Narrative
   const a = layers(rings);
   const b = layers(course);
   // The course: the selection's dimming cross-fades (step 3's marks over step 2's), then each
-  // leg draws with its badge and label, the selection ring with the first.
+  // leg draws with its badge and label, the selection ring with the first. Curves as MOTION.md:
+  // the rings enter on ease-out, the course moves on in-out like the explorer's (C12.7).
   const dim: Step = {
     targets: [b.differ],
     from: { opacity: 0 },
     to: { opacity: 1 },
     duration: 'course-dim',
-    easing: 'out',
+    easing: 'in-out',
   };
   const courseSteps: Step[] = [
     dim,
@@ -130,7 +131,7 @@ export function buildNarrative(rings: ParentNode, course: ParentNode): Narrative
       from: { draw: 0 },
       to: { draw: 1 },
       duration: 'course-leg',
-      easing: 'out',
+      easing: 'in-out',
       stagger: 'course-leg',
     },
     {
@@ -138,7 +139,7 @@ export function buildNarrative(rings: ParentNode, course: ParentNode): Narrative
       from: { opacity: 0 },
       to: { opacity: 1 },
       duration: 'course-leg',
-      easing: 'out',
+      easing: 'in-out',
       stagger: 'course-leg',
       with: true,
     },
