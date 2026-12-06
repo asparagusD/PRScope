@@ -118,3 +118,108 @@ textarea {
     transition-duration: var(--duration-reduced-fade) !important;
   }
 }
+
+/* The explorer's loading state (handoff E10g), static in explorer.html so it paints while the
+   page and its report are still being read; main.ts replaces it. It is drawn like the page
+   states: App's page padding, TitleBlock's bar and EmptyState's sheet. */
+.boot {
+  display: grid;
+  gap: var(--space-16);
+  padding: var(--space-16) var(--space-24) var(--space-48);
+}
+
+.boot-title {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--title-block-gap);
+  min-block-size: var(--title-block-height);
+  padding: var(--space-8) var(--banner-pad-inline);
+  border-block-end: var(--border-ink) solid var(--border-strong-color);
+}
+
+.boot-mark {
+  flex: none;
+  margin-block-start: var(--space-2);
+  inline-size: var(--title-block-mark);
+  block-size: var(--title-block-mark);
+  fill: none;
+  stroke: var(--mark);
+  stroke-width: var(--border-strong);
+}
+
+.boot-stop {
+  fill: var(--surface);
+  stroke-width: var(--icon-stroke);
+}
+
+.boot-origin {
+  fill: var(--mark);
+  stroke: none;
+}
+
+.boot-name {
+  margin: 0;
+  font-size: var(--title-size);
+  line-height: var(--title-line);
+  font-weight: var(--weight-semibold);
+}
+
+.boot-message {
+  display: grid;
+  place-content: center;
+  gap: var(--space-12);
+  min-block-size: calc(var(--space-96) * 6);
+  padding: var(--space-24) var(--space-16);
+}
+
+.boot-message > *,
+.boot-message p {
+  max-inline-size: calc(var(--space-96) * 4 + var(--space-24));
+  margin: 0;
+}
+
+.boot-sheet {
+  inline-size: var(--empty-mark);
+  block-size: var(--empty-mark);
+  fill: none;
+  stroke: var(--mark);
+}
+
+.boot-outer {
+  stroke-width: var(--border-strong);
+}
+
+.boot-inner {
+  stroke-width: var(--border-neatline-inner);
+}
+
+.boot-heading {
+  font-size: var(--type-h2-size);
+  line-height: var(--type-h2-line);
+  font-weight: var(--weight-semibold);
+}
+
+.boot-body {
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  color: var(--text-body);
+}
+
+.boot-format {
+  font-family: var(--font-data);
+  font-size: var(--type-micro-size);
+  line-height: var(--type-micro-line);
+  color: var(--text-secondary);
+}
+
+@media (max-width: 480px) {
+  .boot {
+    padding-inline: var(--space-16);
+  }
+}
+
+@media (max-width: 767px) {
+  .boot-title {
+    padding-inline: var(--space-16);
+  }
+}

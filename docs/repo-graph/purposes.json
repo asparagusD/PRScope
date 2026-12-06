@@ -782,5 +782,6 @@
   "web/site/src/lib/release.ts": "The site's one release switch (PRE_RELEASE): the pre-release notice on every page and the placeholder in place of PRScope's action pins in install snippets; C13.7 turns it off",
   "web/site/src/lib/release.test.ts": "The release switch: the notice's words, and every PRScope action pin in examples/ shown as the placeholder before the release and unchanged after",
   "web/site/public/social-image.png": "The social card (handoff X01, 1280 x 640), named by every page's og:image",
-  "web/tests/mark-grammar.test.ts": "Mark grammar (G7): dashed, dotted and hatched patterns and the magenta tokens only in src/ui/marks/ and a named list of sites that draw a mark or a changed file's label, with probes"
+  "web/tests/mark-grammar.test.ts": "Mark grammar (G7): dashed, dotted and hatched patterns and the magenta tokens only in src/ui/marks/ and a named list of sites that draw a mark or a changed file's label, with probes",
+  "web/tests/loading-state.test.ts": "Tests: the explorer's static loading state (E10g) in explorer.html before the report data, cleared by main.ts before mount, its format matching SCHEMA_VERSION"
 }
