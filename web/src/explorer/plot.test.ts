@@ -143,8 +143,13 @@ describe.each(['prscope-c8.json', 'large-synthetic-2000.json', 'fan-in.json'])(
     const layout = layoutPlot(viewOf(name), { size: 720, includeTests: true });
     const anchors = anchorsFor(layout);
 
-    it('places one tick at every sector boundary', () => {
-      expect(anchors.ticks).toHaveLength(layout.sectors.length + 1);
+    it('places a tick only at the boundaries of labelled sectors (CRITIQUE-2 #8)', () => {
+      const labelled = new Set(anchors.sectorLabels.map((l) => l.key));
+      const units = new Set(
+        layout.sectors.flatMap((s) => (labelled.has(s.key) ? [s.start, s.end] : [])),
+      );
+      expect(anchors.ticks).toHaveLength(units.size);
+      expect(anchors.ticks.length).toBeLessThanOrEqual(layout.sectors.length + 1);
     });
 
     it('keeps sector labels inside the inner neatline, at distinct places', () => {
@@ -159,8 +164,8 @@ describe.each(['prscope-c8.json', 'large-synthetic-2000.json', 'fan-in.json'])(
       expect(places.size).toBe(anchors.sectorLabels.length);
     });
 
-    it('draws one bar per aggregate off the centre, longest for the largest count', () => {
-      const outer = layout.aggregates.filter((a) => a.ring > 0);
+    it('draws one bar per group of two or more off the centre, longest for the largest', () => {
+      const outer = layout.aggregates.filter((a) => a.ring > 0 && a.count > 1);
       expect(anchors.bars).toHaveLength(outer.length);
       const lengths = anchors.bars.map((b) => Math.hypot(b.x2 - b.x1, b.y2 - b.y1));
       const largest = outer.reduce((m, a) => Math.max(m, a.count), 0);
@@ -249,5 +254,33 @@ describe('the change is labelled at every size of report (CRITIQUE-2 #7)', () =>
     expect(anchors.caption).not.toBeNull();
     const changedSectors = layout.sectors.filter((s) => s.changed > 0).map((s) => s.key);
     for (const key of changedSectors) expect(anchors.sectorLabels.map((l) => l.key)).toContain(key);
+  });
+});
+
+describe('no radar costume (CRITIQUE-2 #8)', () => {
+  it.each([720, 358])('a group of one module is never drawn as a bar (%i)', (size) => {
+    for (const name of ['prscope-3541022.json', 'large-synthetic-2000.json', 'prscope-c8.json']) {
+      const layout = layoutPlot(viewOf(name), { size, includeTests: true });
+      const anchors = anchorsFor(layout);
+      const single = new Set(
+        layout.aggregates
+          .filter((a) => a.ring > 0 && a.count === 1)
+          .map((a) => `${a.ring}:${a.sector}`),
+      );
+      for (const bar of anchors.bars) expect(single.has(bar.key), `${name} ${bar.key}`).toBe(false);
+    }
+  });
+
+  it('the 2,000-module plot names about ten of its 100 sectors and ticks only those', () => {
+    const layout = layoutPlot(viewOf('large-synthetic-2000.json'), {
+      size: 720,
+      includeTests: true,
+    });
+    expect(layout.sectors.length).toBeGreaterThan(90);
+    const anchors = anchorsFor(layout);
+    expect(anchors.ticks.length).toBeLessThanOrEqual(2 * 11);
+    // E09: about ten sectors named, evenly spread, and the changed one.
+    expect(anchors.sectorLabels.length).toBeLessThanOrEqual(11);
+    expect(anchors.sectorLabels.length).toBeGreaterThanOrEqual(5);
   });
 });

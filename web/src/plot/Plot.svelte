@@ -409,6 +409,17 @@
                   stroke-dasharray={stroke?.dasharray}
                   stroke-linecap={stroke?.linecap}
                 />
+              {:else if aggregate.ring > 0}
+                <!-- A group of one module: its own node, in its basis (CRITIQUE-2 #8). -->
+                <NodeGlyph
+                  kind={aggregate.sector.startsWith('test:') ? 'test' : 'source'}
+                  basis={aggregate.weakest}
+                  unparsed={aggregate.weakest === 'not-analysed'}
+                  selected={selected === stop}
+                  dimmed={fadedGroup(aggregate)}
+                  cx={aggregate.x}
+                  cy={aggregate.y}
+                />
               {:else}
                 <NodeGlyph
                   kind="source"

@@ -42,7 +42,7 @@ export interface PlotAnchors {
     readonly y: number;
     readonly box: Rect;
   }[];
-  /** Short ticks outside the outer ring at every sector boundary. */
+  /** Short ticks outside the outer ring at the boundaries of labelled sectors. */
   readonly ticks: readonly Line[];
   /** Sector labels that fit; a label that would collide is left to the list. */
   readonly sectorLabels: readonly SectorLabel[];
@@ -100,6 +100,9 @@ const SWATCH_W = 22;
 const SWATCH_H = 10;
 const SWATCH_GAP = 6;
 const SIDE = 0.25; // |sin| below this reads as top or bottom: centre the label
+/** Above this many sectors only a sample is named, about SECTOR_LABEL_SAMPLE of them (E09). */
+const SECTOR_LABEL_LIMIT = 24;
+const SECTOR_LABEL_SAMPLE = 10;
 /** How far a changed sector's label may slide from its middle, in turn units (5760 a turn),
  *  nearest first, from half a degree out to 15 degrees, so it stays beside its sector. */
 const CHANGED_SLIDE = [8, 16, 32, 48, 64, 96, 128, 160, 192, 240];
@@ -142,13 +145,6 @@ export function anchorsFor(layout: Layout): PlotAnchors {
     return { ring: band.ring, x: centre, y, box };
   });
 
-  const boundaries = layout.sectors.flatMap((s, i) => (i === 0 ? [s.start, s.end] : [s.end]));
-  const ticks = boundaries.map((units) => {
-    const a = point(centre, rH + TICK_FROM, units);
-    const b = point(centre, rH + TICK_TO, units);
-    return { x1: a.x, y1: a.y, x2: b.x, y2: b.y };
-  });
-
   const swatch = {
     x: size - PLACE_INSET - SWATCH_W,
     y: size - PLACE_INSET - SWATCH_H,
@@ -188,7 +184,17 @@ export function anchorsFor(layout: Layout): PlotAnchors {
       (a.key < b.key ? -1 : 1),
   );
   const labels = new Map<string, SectorLabel>();
+  // A very divided sheet (E09: 100 packages) names about ten sectors, evenly spread, and every
+  // sector holding the change: a full ring of names and ticks reads as a bezel (CRITIQUE-2 #8).
+  const step =
+    layout.sectors.length > SECTOR_LABEL_LIMIT
+      ? Math.ceil(layout.sectors.length / SECTOR_LABEL_SAMPLE)
+      : 1;
+  const eligible = new Set(
+    layout.sectors.flatMap((s, i) => (i % step === 0 || s.changed > 0 ? [s.key] : [])),
+  );
   for (const sector of bySize) {
+    if (!eligible.has(sector.key)) continue;
     const text = sectorText(sector);
     // Both lines count: "a< 1" may sit over a wider "1 changed" (break-ui at 390, C10.7).
     const longest = Math.max(
@@ -238,6 +244,16 @@ export function anchorsFor(layout: Layout): PlotAnchors {
     }
   }
   const sectorLabels = layout.sectors.flatMap((s) => labels.get(s.key) ?? []);
+  // A boundary tick only beside a labelled sector: a ring of unlabelled ticks reads as a bezel
+  // (no radar costume, design-language), and a tick names nothing on its own (CRITIQUE-2 #8).
+  const tickUnits = [
+    ...new Set(layout.sectors.flatMap((s) => (labels.has(s.key) ? [s.start, s.end] : []))),
+  ].sort((a, b) => a - b);
+  const ticks = tickUnits.map((units) => {
+    const a = point(centre, rH + TICK_FROM, units);
+    const b = point(centre, rH + TICK_TO, units);
+    return { x1: a.x, y1: a.y, x2: b.x, y2: b.y };
+  });
   const shed = new Set(
     layout.marks.flatMap((m) => {
       const box = m.label?.box;
@@ -246,8 +262,10 @@ export function anchorsFor(layout: Layout): PlotAnchors {
   );
 
   const most = layout.aggregates.reduce((m, a) => (a.ring > 0 ? Math.max(m, a.count) : m), 0);
+  // A group of one is drawn as its node, never as a bar: a long stroke for the smallest count
+  // reads as a sweep arm (CRITIQUE-2 #8).
   const bars = layout.aggregates
-    .filter((a) => a.ring > 0)
+    .filter((a) => a.ring > 0 && a.count > 1)
     .map((a) => {
       const room = Math.max(1, a.outer - a.inner - 2 * BAR_PAD);
       const length = Math.max(2, Math.round((room * a.count) / most));
