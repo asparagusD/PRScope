@@ -13,7 +13,17 @@ export default defineConfig({
   trailingSlash: 'always',
   output: 'static',
   outDir: fileURLToPath(new URL('../dist/site', import.meta.url)),
-  integrations: [svelte()],
+  // ADR-0045's short scoped-class hashes, as the explorer builds them, and no version marker:
+  // the demo pages' JS budget (ADR-0049). runes repeats svelte.config.js, as in the explorer.
+  integrations: [
+    svelte({
+      compilerOptions: {
+        runes: true,
+        discloseVersion: false,
+        cssHash: ({ hash, css }) => `s${hash(css).slice(0, 5)}`,
+      },
+    }),
+  ],
   // Docs code blocks get Prism's classes at build time, styled from tokens (styles/prose.css);
   // no inline styles and no script.
   markdown: { syntaxHighlight: 'prism' },
