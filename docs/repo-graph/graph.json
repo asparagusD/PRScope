@@ -5725,6 +5725,19 @@
       "purpose": "Astro strictest TypeScript for the site, with the $web alias to the shared code"
     },
     {
+      "id": "web/src/buildtime/tokens.test.ts",
+      "layer": "web",
+      "purpose": "Tests for the explorer build's unused-token strip: script reads, chains to a fixed point, kept families, nested values",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/buildtime/tokens.ts",
+      "layer": "web",
+      "purpose": "Explorer build step: drops custom-property declarations nothing in the finished page reads (var() or a script string), keeping the families read by built names"
+    },
+    {
       "id": "web/src/explorer/App.svelte",
       "layer": "web",
       "purpose": "The explorer page: reads the embedded report once, then the explorer or the designed page state"
@@ -13639,6 +13652,11 @@
       "kind": "js"
     },
     {
+      "from": "web/src/buildtime/tokens.test.ts",
+      "to": "web/src/buildtime/tokens.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/explorer/App.svelte",
       "to": "web/src/explorer/Explorer.svelte",
       "kind": "js"
@@ -15836,6 +15854,11 @@
     {
       "from": "web/tests/support/measure-order.ts",
       "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/vite.explorer.config.ts",
+      "to": "web/src/buildtime/tokens.ts",
       "kind": "js"
     }
   ]

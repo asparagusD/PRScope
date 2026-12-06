@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import { stripUnusedTokens } from './src/buildtime/tokens';
 
 const src = fileURLToPath(new URL('./src', import.meta.url));
 
@@ -16,6 +17,28 @@ export default defineConfig({
       compilerOptions: { runes: true, cssHash: ({ hash, css }) => `s${hash(css).slice(0, 5)}` },
     }),
     viteSingleFile({ removeViteModuleLoader: true }),
+    {
+      // After inlining: drop the custom properties nothing in the page reads (src/buildtime/tokens.ts).
+      name: 'prscope-strip-tokens',
+      enforce: 'post',
+      generateBundle: {
+        order: 'post',
+        handler(_, bundle) {
+          for (const file of Object.values(bundle)) {
+            if (file.type !== 'asset' || !file.fileName.endsWith('.html')) continue;
+            const html = String(file.source);
+            const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
+              .map((m) => m[1])
+              .join('\n');
+            file.source = html.replace(
+              /(<style\b[^>]*>)([\s\S]*?)(<\/style>)/g,
+              (_, open: string, css: string, close: string) =>
+                open + stripUnusedTokens(css, scripts) + close,
+            );
+          }
+        },
+      },
+    },
   ],
   resolve: { alias: { $web: src } },
   build: {

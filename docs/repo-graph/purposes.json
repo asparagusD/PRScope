@@ -450,6 +450,8 @@
   "web/site/svelte.config.js": "Re-exports the workspace Svelte config where Astro's Svelte integration looks for it",
   "web/site/tsconfig.json": "Astro strictest TypeScript for the site, with the $web alias to the shared code",
   "web/site/src/pages/index.astro": "The site's home page (handoff S01): title block with the install snippet, the plot of a real report, three numbered steps in three plot states, the report's own limitations, both install sets and the security paragraph",
+  "web/src/buildtime/tokens.test.ts": "Tests for the explorer build's unused-token strip: script reads, chains to a fixed point, kept families, nested values",
+  "web/src/buildtime/tokens.ts": "Explorer build step: drops custom-property declarations nothing in the finished page reads (var() or a script string), keeping the families read by built names",
   "web/src/explorer/main.ts": "Explorer entry: mounts App.svelte with the shared base styles",
   "web/src/explorer/App.svelte": "The explorer page: reads the embedded report once, then the explorer or the designed page state",
   "web/src/motion/README.md": "Index of the shared motion code: tokens, reduced motion, Svelte transitions, the sequencer and its Web Animations engine, the number stepper and the engine contract; GSAP only on the site",
