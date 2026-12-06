@@ -564,7 +564,7 @@
           {@render listView()}
           <section class="plot-section" aria-labelledby="plot-section-title">
             <h2 id="plot-section-title">Plot</h2>
-            <p class="caption">
+            <p class="lede">
               The same modules, by hops from the change. Select a mark to see why it is here.
             </p>
             {#if states.noPython}{@render noPythonView()}{:else}{@render plotView()}{/if}
@@ -756,6 +756,16 @@
     font-family: var(--font-data);
     font-size: var(--type-micro-size);
     line-height: var(--type-micro-line);
+    color: var(--text-secondary);
+  }
+
+  /* A sentence, so the lettering face; mono is for data such as the counts line above
+     (C12.8, CRITIQUE-2 #17). */
+  .lede {
+    margin: 0;
+    font-family: var(--font-lettering);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
     color: var(--text-secondary);
   }
 

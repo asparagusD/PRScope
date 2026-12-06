@@ -141,10 +141,12 @@
     min-inline-size: 0;
   }
 
+  /* A sentence, so the lettering face; mono is for data (C12.8, CRITIQUE-2 #17). */
   .lede {
     margin: 0;
-    font-family: var(--font-data);
-    font-size: var(--type-micro-size);
+    font-family: var(--font-lettering);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
     color: var(--text-secondary);
   }
 

@@ -134,3 +134,14 @@ describe('finding 16: the phone sample picker is one full-width column', () => {
     expect(query).toMatch(/\.samples ul \{\s*display: grid;\s*inline-size: 100%;/);
   });
 });
+
+describe('finding 17: sentences are lettered, data is mono', () => {
+  test.each(['../explorer/ListView.svelte', '../explorer/Explorer.svelte'])(
+    '%s sets its lede in the lettering face at small size',
+    (file) => {
+      const lede = rule(style(file), '.lede');
+      expect(lede).toContain('var(--font-lettering)');
+      expect(lede).toContain('var(--type-small-size)');
+    },
+  );
+});
