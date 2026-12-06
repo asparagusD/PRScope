@@ -539,7 +539,14 @@
               />
               {#if mark.label && !yielded.has(mark.path) && !anchors.shed.has(mark.path)}
                 <text
-                  class={['mark-label', { test: mark.kind === 'test', changed: mark.changed }]}
+                  class={[
+                    'mark-label',
+                    {
+                      test: mark.kind === 'test',
+                      changed: mark.changed,
+                      faded: faded(mark.path, mark.ring, mark.changed ? undefined : mark.sector),
+                    },
+                  ]}
                   x={mark.label.x}
                   y={mark.label.y}
                   text-anchor={mark.label.anchor}
@@ -826,9 +833,22 @@
     font-size: var(--type-centre-count-size);
   }
 
-  [data-emphasis] .ring-stop:not(.on) .ring-label,
-  [data-emphasis] .mark:has(:global(.dimmed)) .mark-label {
+  [data-emphasis] .ring-stop:not(.on) .ring-label {
     fill: var(--text-secondary);
+  }
+
+  /* A faded mark gives up its name: a selection names its path (E02), a pinned ring its own
+     modules (E03), a search its matches. The mark stays, dimmed and selectable. */
+  .mark-label.faded {
+    opacity: 0;
+  }
+
+  .plot[data-ring-motion] .mark-label {
+    transition: opacity var(--duration-ring-focus) var(--easing-hover);
+  }
+
+  .plot[data-course-motion] .mark-label {
+    transition: opacity var(--duration-course-dim) var(--easing-hover);
   }
 
   .place-label {

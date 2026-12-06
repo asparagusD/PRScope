@@ -22,6 +22,59 @@ const read = (name: string): Report => {
   return result.report;
 };
 
+describe('labels follow their marks (E02, E03)', () => {
+  const self = buildView(read('prscope-3541022.json'));
+  const selfLayout = layoutPlot(self, { size: 720 });
+  const far = selfLayout.marks.find(
+    (m) => m.path === 'src/prscope/reporting/graph.py',
+  ) as (typeof selfLayout.marks)[number];
+  const selfProps = (course: ReturnType<typeof courseFor>) => ({
+    layout: selfLayout,
+    notAnalysed: 0,
+    changedCount: 12,
+    course,
+  });
+
+  it("names only the path's modules: every label off the path is faded with its mark (E02)", async () => {
+    const course = courseFor(self, selfLayout, `m:${far.path}`);
+    const { container, rerender } = render(Plot, selfProps(course));
+    const onPath = new Set(course.flatMap((l) => [l.from, l.to]));
+    const labels = [...container.querySelectorAll<SVGTextElement>('g.mark text.mark-label')];
+    expect(labels.length).toBeGreaterThan(0);
+    for (const label of labels) {
+      const path = label.closest('g.mark')?.getAttribute('data-path') ?? '';
+      expect(label.classList.contains('faded'), path).toBe(!onPath.has(path));
+    }
+    await rerender(selfProps([]));
+    expect(container.querySelectorAll('text.mark-label.faded')).toHaveLength(0);
+  });
+
+  it('names only the pinned ring and the search matches (E03)', async () => {
+    const user = userEvent.setup();
+    const { container, rerender } = render(Plot, selfProps([]));
+    const ring = container.querySelector<SVGGElement>('[data-stop="r:2"]');
+    expect(ring).not.toBeNull();
+    await user.click(ring as SVGGElement);
+    const named = [...container.querySelectorAll('g.mark text.mark-label')];
+    expect(named.length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('text.mark-label.faded').length).toBeGreaterThan(0);
+    for (const label of named) {
+      const path = label.closest('g.mark')?.getAttribute('data-path') ?? '';
+      const mark = selfLayout.marks.find((m) => m.path === path);
+      expect(label.classList.contains('faded'), path).toBe(mark?.ring !== 2);
+    }
+    await user.click(ring as SVGGElement);
+    await rerender({ ...selfProps([]), query: 'analysis' });
+    expect(container.querySelectorAll('text.mark-label.faded').length).toBeGreaterThan(0);
+    for (const label of container.querySelectorAll('g.mark text.mark-label')) {
+      const path = label.closest('g.mark')?.getAttribute('data-path') ?? '';
+      expect(label.classList.contains('faded'), path).toBe(
+        !path.toLowerCase().includes('analysis'),
+      );
+    }
+  });
+});
+
 describe('the course line on the plot', () => {
   const view = buildView(read('large-synthetic-150.json'));
   const layout = layoutPlot(view, { size: 720 });
