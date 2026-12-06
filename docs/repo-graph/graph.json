@@ -5720,6 +5720,19 @@
       "purpose": "Astro strictest TypeScript for the site, with the $web alias to the shared code"
     },
     {
+      "id": "web/src/buildtime/css-hash.test.ts",
+      "layer": "web",
+      "purpose": "Tests for the short scoped-class hash: prefix and length, repeat builds, the collision guard",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/buildtime/css-hash.ts",
+      "layer": "web",
+      "purpose": "Build-time Svelte cssHash (ADR-0045): \"s\" and n characters of Svelte's hash, failing the build on a collision"
+    },
+    {
       "id": "web/src/buildtime/tokens.test.ts",
       "layer": "web",
       "purpose": "Tests for the explorer build's unused-token strip: script reads, chains to a fixed point, kept families, nested values",
@@ -12912,6 +12925,11 @@
       "kind": "js"
     },
     {
+      "from": "web/site/astro.config.mjs",
+      "to": "web/src/buildtime/css-hash.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/site/src/components/CodeBlock.astro",
       "to": "web/site/src/components/CopyButton.svelte",
       "kind": "js"
@@ -13644,6 +13662,11 @@
     {
       "from": "web/site/svelte.config.js",
       "to": "web/svelte.config.js",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/buildtime/css-hash.test.ts",
+      "to": "web/src/buildtime/css-hash.ts",
       "kind": "js"
     },
     {
@@ -15849,6 +15872,11 @@
     {
       "from": "web/tests/support/measure-order.ts",
       "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/vite.explorer.config.ts",
+      "to": "web/src/buildtime/css-hash.ts",
       "kind": "js"
     },
     {

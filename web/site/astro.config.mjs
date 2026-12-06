@@ -6,6 +6,7 @@
 import { fileURLToPath } from 'node:url';
 import svelte from '@astrojs/svelte';
 import { defineConfig } from 'astro/config';
+import { shortCssHash } from '../src/buildtime/css-hash';
 
 export default defineConfig({
   site: 'https://asparagusd.github.io',
@@ -13,14 +14,14 @@ export default defineConfig({
   trailingSlash: 'always',
   output: 'static',
   outDir: fileURLToPath(new URL('../dist/site', import.meta.url)),
-  // ADR-0045's short scoped-class hashes, as the explorer builds them, and no version marker:
-  // the demo pages' JS budget (ADR-0049). runes repeats svelte.config.js, as in the explorer.
+  // ADR-0045's scoped-class hashes, here "s" + 3 (the build fails on a collision), and no
+  // version marker: the demo pages' JS budget (ADR-0049). runes repeats svelte.config.js.
   integrations: [
     svelte({
       compilerOptions: {
         runes: true,
         discloseVersion: false,
-        cssHash: ({ hash, css }) => `s${hash(css).slice(0, 5)}`,
+        cssHash: shortCssHash(3),
       },
     }),
   ],
