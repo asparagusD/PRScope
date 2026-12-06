@@ -133,6 +133,17 @@
   overflow-wrap: anywhere;
 }
 
+/* A default breaks at its separators (the <wbr> after "_", "," and "="), and inside a word
+   only if one part is wider than the column. */
+.config-table code.breakable {
+  overflow-wrap: break-word;
+}
+
+.config-table .key-head th {
+  padding-block-end: var(--space-2);
+  border-block-end: 0;
+}
+
 .fixed-list {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);

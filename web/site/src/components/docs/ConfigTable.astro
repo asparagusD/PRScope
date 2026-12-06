@@ -13,11 +13,19 @@ interface Props {
 const { table } = Astro.props;
 const rows = config.keys.filter((row) => row.table === table);
 if (rows.length === 0) throw new Error(`docs: no configuration keys in [${table}]`);
+/** An identifier or list breaks only after "_", "," or "=", never inside a word
+ *  (CRITIQUE-2 #25: "init_changed_with_dependen / ts"). */
+const parts = (text: string) => text.split(/(?<=[_,=])/);
 ---
 
 <div class="table-frame" role="region" aria-label={`Keys of [${table}]`} tabindex="0">
   <table class="config-table">
     <thead>
+      <tr class="key-head">
+        <th scope="colgroup" colspan="3">
+          Key
+        </th>
+      </tr>
       <tr>
         <th scope="col">Type</th>
         <th scope="col">Default</th>
@@ -34,7 +42,14 @@ if (rows.length === 0) throw new Error(`docs: no configuration keys in [${table}
         <tr class="value-row">
           <td>{row.type}</td>
           <td>
-            <code>{row.default}</code>
+            <code class="breakable">
+              {parts(row.default).map((part) => (
+                <>
+                  {part}
+                  <wbr />
+                </>
+              ))}
+            </code>
           </td>
           <td>{row.allowed}</td>
         </tr>

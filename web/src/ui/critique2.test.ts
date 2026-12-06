@@ -272,3 +272,14 @@ describe('finding 20: site copy says no more than it can', () => {
     );
   });
 });
+
+describe('finding 25: configuration tables name the key row and break defaults at separators', () => {
+  test('a Key header row, and defaults split after "_", "," and "="', () => {
+    const table = read('../../site/src/components/docs/ConfigTable.astro');
+    expect(table).toMatch(/<th scope="colgroup" colspan="3">\s*Key\s*<\/th>/);
+    expect(table).toContain('text.split(/(?<=[_,=])/)');
+    expect(rule(read('../../site/src/styles/prose.css'), '.config-table code.breakable')).toContain(
+      'overflow-wrap: break-word',
+    );
+  });
+});
