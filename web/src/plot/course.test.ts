@@ -84,6 +84,11 @@ describe('yielding', () => {
     ]);
   });
 
+  it("never hides a changed file's name, the change's own words (G7)", () => {
+    const marks = [{ path: 'auth.py', changed: true, label: { box: box(220, 96, 60) } }];
+    expect([...yielding(marks, legs)]).toEqual([]);
+  });
+
   it('hides nothing when no course is drawn', () => {
     expect(yielding([{ path: 'x.py', label: { box: box(0, 0, 10) } }], []).size).toBe(0);
   });

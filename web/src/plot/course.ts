@@ -134,7 +134,11 @@ export function crosses(leg: CourseLeg, box: Box): boolean {
  *  or a leg's file:line label would overprint. The course's own words always read; a module
  *  that gives way is still a mark, named on focus and in the list (CRITIQUE-2 #1). */
 export function yielding(
-  marks: readonly { readonly path: string; readonly label: { readonly box: Box } | null }[],
+  marks: readonly {
+    readonly path: string;
+    readonly changed?: boolean;
+    readonly label: { readonly box: Box } | null;
+  }[],
   legs: readonly CourseLeg[],
 ): ReadonlySet<string> {
   if (legs.length === 0) return new Set();
@@ -144,7 +148,9 @@ export function yielding(
   ]);
   const out = new Set<string>();
   for (const m of marks) {
-    if (!m.label) continue;
+    // A changed file's name never gives way: it is the change's own words, and magenta is
+    // never alone (CRITIQUE-2 #7, G7). The course's labels keep off it instead (Plot).
+    if (!m.label || m.changed) continue;
     const box = m.label.box;
     if (course.some((c) => overlaps(c, box)) || legs.some((leg) => crosses(leg, box)))
       out.add(m.path);
