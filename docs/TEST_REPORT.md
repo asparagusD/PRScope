@@ -13,7 +13,7 @@ Status values: `pass`, `fail`, `not run`, `not verified`. Evidence is a command 
 | G4 | C6.G | **pass** | see "G4 evidence" below; CI run 47199073546 |
 | G5 | C7.G | **pass** | see "G5 evidence" below; CI runs with the C7 pull request |
 | G6 | C8.G | **pass** | see "G6 evidence" below; sandbox runs (private repository) |
-| G7 | C12.G | **fail** (first run, re-run, rounds 3 to 7) | see "G7 evidence", "G7 re-run" and rounds 3 to 7 below |
+| G7 | C12.G | **fail** (first run, re-run, rounds 3 to 8) | see "G7 evidence", "G7 re-run" and rounds 3 to 8 below |
 | G8 | C13.G | not run | |
 
 ## G0 evidence (2026-12-03)
@@ -567,6 +567,22 @@ Newly checked: E02 and E03 Night at 1440 and 1024 (only recorded differences); E
 Not checked: E04, E09, E11 again; E10b in Night or at 390; the system, craft and motion boards; the drawer's motion.
 
 Verdict: **G7: FAIL** (round 7). Item 1 drops a sentence that says what the plot means; item 2 pushes the 1024 plot past the window.
+
+## G7 re-run, round 8 (2026-12-07)
+
+After round 7's fixes (aef7599). `python tools/dev.py shots`: OK, 270 shots, smoke on 19 samples over 114 pages, contract `{"reduce":"pass","no-preference":"pass"}`. A fresh-context sub-agent measured the live site and pages rendered from HEAD (3541022, fifty-findings, large-synthetic-2000 and -150, newer-format and damaged copies) in Playwright.
+
+Round 7's claims, checked: none false (E10b's sentence with a counted change, clear of its caption at 1440 and 390 Night; at 1024 the counts line under the plot and the plot inside a 768 px window; 1440 keeps the line above; every earlier claim). One correction: round 7 said the 1024 plot ends at y 700; it ends at y 710, still inside the window.
+
+Unrecorded differences, worst first:
+1. E04 tests shown (3541022, 1440): ring 1 is laid out in nine rows (r 82 to 194) whose inner rows hold one mark per sector, so each sector's marks line up radially (7 source marks on a diagonal, 4 tests in a column): the "sweep arms" CRITIQUE-2 #8 removed. E04 lays ring 1 out in three arcs (r 116, 139, 162; 21, 24 and 17 marks).
+2. E09 (large-synthetic-2000, 1440): the ring labels are printed over marks and bars ("1 hop 16" over 7 marks, "2 hops 113" over 6, "3 hops 424" over 5 including a bar, "4 hops 761" over 2), and "8 hops 6" crowds the "pkg0 19 / 1 changed" sector label. E09 keeps every ring label in a clear north gutter.
+3. E10b with a counted change (fifty-findings): the sentence is 12 px regular in the secondary ink (E10b: 14 px, 500, ink); the change's count is "50 changed" at 12 px where E10b draws a 28 px magenta numeral (3541022's several marks do get the large count); the right column shows the "Select a module" hint though nothing can be selected (E10a lost its hint in round 2).
+Also: E10e's checker pointer ("/affected/0/hops: not integer") is in PROGRESS but not in the stands table.
+
+Not checked: E03 pinned at 1024 after the caption move, E09 with a sector open, E10b with its change drawn as marks, S02 and S03 again, the system, craft and motion boards, the drawer's motion.
+
+Verdict: **G7: FAIL** (round 8). Items 1 and 2 are layout failures in the plot (rows and the north gutter), not styling.
 
 ## SPEC §11 test cases
 
