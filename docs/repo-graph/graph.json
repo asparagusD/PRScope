@@ -6746,7 +6746,7 @@
     {
       "id": "web/tests/hardcoded-values.test.ts",
       "layer": "web",
-      "purpose": "Scans web/src, web/lab and web/site/src: no hex or rgb() colour, px radius or ms duration outside tokens.css, and no primitive --p-* token outside web/src/styles",
+      "purpose": "Scans web/src, web/lab and web/site/src: no hex or rgb() colour, px radius, ms duration or px/rem/em size (tokens, queries and the 1px clip excepted) outside tokens.css, and no primitive --p-* token outside web/src/styles",
       "modules": [
         "node:fs",
         "node:path",
@@ -6782,6 +6782,17 @@
       "purpose": "Proves the ESLint project rules fire: every network call in src, site and scripts, GSAP outside the site, React outside the demos island",
       "modules": [
         "eslint",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/tests/mark-grammar.test.ts",
+      "layer": "web",
+      "purpose": "Mark grammar (G7): dashed, dotted and hatched patterns and the magenta tokens only in src/ui/marks/ and a named list of sites that draw a mark or a changed file's label, with probes",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
         "vitest"
       ]
     },

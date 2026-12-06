@@ -470,7 +470,7 @@
   "web/src/styles/tokens.css": "Soundings tokens: the Day and Night primitive tables (--p-*), space, radius, border, type, geometry and motion scales, the semantic layer components use (surface, text, rule, basis-*, pull-request, focus), Night by data-theme or system preference, forced-colours mapping",
   "web/src/styles/tokens.test.ts": "Token tests: tokens.css matches design/handoff/cd1.2-tokens.json, both Night blocks agree, WCAG AA for every text and mark token in both themes, the four bases differ by pattern, focus is solid ink",
   "web/tests/support/tokens.ts": "Test support: reads tokens.css blocks, resolves var() per theme and computes WCAG 2 contrast",
-  "web/tests/hardcoded-values.test.ts": "Scans web/src, web/lab and web/site/src: no hex or rgb() colour, px radius or ms duration outside tokens.css, and no primitive --p-* token outside web/src/styles",
+  "web/tests/hardcoded-values.test.ts": "Scans web/src, web/lab and web/site/src: no hex or rgb() colour, px radius, ms duration or px/rem/em size (tokens, queries and the 1px clip excepted) outside tokens.css, and no primitive --p-* token outside web/src/styles",
   "web/lab/TokenSheet.svelte": "Lab token sheet: every semantic colour, the four basis patterns, the type scale and the space scale, drawn from tokens only",
   ".claude/launch.json": "Dev servers for the Claude desktop preview: the web lab (npm --prefix web run dev on port 5173)",
   "tools/subset_fonts.py": "Builds the embedded fonts: downloads the two IBM Plex npm tarballs with pinned sha512 (never installed), subsets six faces to 205 characters (Basic Latin, Latin-1), unhinted, renames the families (OFL Reserved Font Name) and writes WOFF2 and OFL.txt; --check fails on drift",
@@ -781,5 +781,6 @@
   ".github/workflows/pages.yml": "Builds and checks the site on every pull request and push to main (build:site); only a push to main uploads it and deploys to GitHub Pages (pages: write, id-token: write, github-pages environment), official Pages actions pinned by SHA",
   "web/site/src/lib/release.ts": "The site's one release switch (PRE_RELEASE): the pre-release notice on every page and the placeholder in place of PRScope's action pins in install snippets; C13.7 turns it off",
   "web/site/src/lib/release.test.ts": "The release switch: the notice's words, and every PRScope action pin in examples/ shown as the placeholder before the release and unchanged after",
-  "web/site/public/social-image.png": "The social card (handoff X01, 1280 x 640), named by every page's og:image"
+  "web/site/public/social-image.png": "The social card (handoff X01, 1280 x 640), named by every page's og:image",
+  "web/tests/mark-grammar.test.ts": "Mark grammar (G7): dashed, dotted and hatched patterns and the magenta tokens only in src/ui/marks/ and a named list of sites that draw a mark or a changed file's label, with probes"
 }
