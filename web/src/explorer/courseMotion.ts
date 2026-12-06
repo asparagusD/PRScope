@@ -2,8 +2,9 @@
 // each leg's solid mask line (data-leg-reveal) and its badge and label (data-leg-detail); the
 // inspector marks each step (data-leg-row), all by the leg's importer path. Legs draw from the
 // change outward at course-leg a leg, never past course-cap; a leg's badge, label and inspector
-// row arrive with it; the selection ring with the first leg. Only opacity and the mask's
-// stroke-dashoffset move, so a dashed leg is dashed from its first pixel.
+// row arrive with it; the selection ring with the first leg. Only opacity, the mask's
+// stroke-dashoffset and the rows' 4 px rise move, so a dashed leg is dashed from its first pixel
+// and nothing on the plot leaves the place its data gives it.
 import type { Frame, Step } from '$web/motion/sequencer';
 
 export interface CourseParts {
@@ -57,11 +58,26 @@ export function framesOf(parts: CourseParts): Map<string, Frame> {
   }
   for (const el of parts.details.flat()) {
     const key = partKey(el);
-    const opacity = Number.parseFloat(getComputedStyle(el).opacity);
-    if (key && Number.isFinite(opacity)) frames.set(key, { opacity });
+    const style = getComputedStyle(el);
+    const opacity = Number.parseFloat(style.opacity);
+    if (!key || !Number.isFinite(opacity)) continue;
+    // A row also carries its rise: the matrix's vertical offset (none once it has landed).
+    const y = isRow(el) ? riseOf(style.transform) : undefined;
+    frames.set(key, y === undefined ? { opacity } : { opacity, y });
   }
   return frames;
 }
+
+const isRow = (el: Element) => el.hasAttribute('data-leg-row');
+
+/** The vertical offset of a computed 2D transform ("matrix(a, b, c, d, e, f)"); 0 for none. */
+function riseOf(transform: string): number {
+  const values = /^matrix\((.+)\)$/.exec(transform)?.[1]?.split(',').map(Number);
+  const f = values?.[5];
+  return f !== undefined && Number.isFinite(f) ? f : 0;
+}
+/** How far an inspector row rises as it arrives (px); the plot's badges never move. */
+const ROW_RISE = 4;
 
 export function courseSteps(parts: CourseParts, from: ReadonlyMap<string, Frame>): Step[] {
   const fromOf = (target: Element) => {
@@ -80,10 +96,22 @@ export function courseSteps(parts: CourseParts, from: ReadonlyMap<string, Frame>
       cap: 'course-cap',
     },
     {
-      targets: parts.details,
+      targets: parts.details.map((group) => group.filter((el) => !isRow(el))),
       from: { opacity: 0 },
       fromOf,
       to: { opacity: 1 },
+      duration: 'course-leg',
+      easing: 'out',
+      stagger: 'course-leg',
+      cap: 'course-cap',
+      with: true,
+    },
+    {
+      // The inspector's rows enter as list rows do: a short rise with the fade (C12.7 review).
+      targets: parts.details.map((group) => group.filter(isRow)),
+      from: { opacity: 0, y: ROW_RISE },
+      fromOf,
+      to: { opacity: 1, y: 0 },
       duration: 'course-leg',
       easing: 'out',
       stagger: 'course-leg',

@@ -104,6 +104,22 @@ describe('drawing a course line on a pointer selection', () => {
     expect(container.querySelector('svg.plot')?.hasAttribute('data-course-motion')).toBe(true);
   });
 
+  it('inspector rows rise 4 px as they fade in; plot badges only fade (C12.7 review)', async () => {
+    const { user, mark } = await explorer('chain.json');
+    await user.click(mark('src/main.py'));
+    await tick();
+    const rows = Recorded.live().filter((a) => a.target.hasAttribute('data-leg-row'));
+    expect(rows).toHaveLength(2);
+    for (const row of rows) {
+      expect(row.keyframes[0]?.['opacity']).toBe(0);
+      expect(row.keyframes[0]?.['transform']).toBe('translate(0px, 4px) scale(1)');
+      expect(row.keyframes[1]?.['transform']).toBe('translate(0px, 0px) scale(1)');
+    }
+    const badges = Recorded.live().filter((a) => a.target.hasAttribute('data-leg-detail'));
+    expect(badges.length).toBeGreaterThan(0);
+    for (const badge of badges) expect(badge.writes).toEqual(['opacity']);
+  });
+
   it('a dashed leg draws as dashes: only its solid mask moves, its pattern never changes', async () => {
     const { user, mark, container } = await explorer('conditional-imports.json');
     await user.click(mark('src/users/user_000.py'));
