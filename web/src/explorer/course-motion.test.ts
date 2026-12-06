@@ -140,6 +140,28 @@ describe('drawing a course line on a pointer selection', () => {
     expect(svg()?.hasAttribute('data-course-motion')).toBe(false);
   });
 
+  it('a finished or replaced sequence leaves no dash of its own on a leg mask (C12.7)', async () => {
+    const { user, mark, container } = await explorer('chain.json');
+    const dashed = () =>
+      [...container.querySelectorAll<SVGElement>('[data-leg-reveal]')].filter(
+        (el) => el.style.strokeDasharray !== '',
+      );
+    await user.click(mark('src/main.py'));
+    await tick();
+    expect(dashed().length).toBeGreaterThan(0);
+    // A second selection mid-draw: the old sequence is destroyed after the new one dashed the
+    // shared legs, and must not take the new one's dash away.
+    await user.click(mark('src/users.py'));
+    await tick();
+    const live = new Set(Recorded.live().map((a) => a.target));
+    for (const el of dashed()) expect(live.has(el)).toBe(true);
+    expect(dashed().length).toBeGreaterThan(0);
+    Recorded.all.forEach((a) => a.finish());
+    await tick();
+    await tick();
+    expect(dashed()).toHaveLength(0);
+  });
+
   it('a second selection mid-draw takes over and leaves no stale leg or animation', async () => {
     const { user, mark, reveals } = await explorer('chain.json');
     await user.click(mark('src/main.py'));

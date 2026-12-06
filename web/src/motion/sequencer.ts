@@ -238,10 +238,17 @@ function keyframe(frame: Frame, keys: Set<keyof Frame>, length: number): Keyfram
  * compositor (transform and opacity).
  */
 export const waapi: Engine = (placed, total) => {
+  const owner = {};
+  const dashed: SVGElement[] = [];
   const animations = placed.map((p) => {
     const keys = new Set([...Object.keys(p.from), ...Object.keys(p.to)] as (keyof Frame)[]);
     const length = keys.has('draw') ? strokeLength(p.target) : 0;
-    if (keys.has('draw')) (p.target as SVGElement).style.strokeDasharray = `${length} ${length}`;
+    if (keys.has('draw')) {
+      const target = p.target as SVGElement;
+      target.style.strokeDasharray = `${length} ${length}`;
+      dashOwner.set(target, owner);
+      dashed.push(target);
+    }
     const animation = p.target.animate(
       [keyframe(p.from, keys, length), keyframe(p.to, keys, length)],
       {
@@ -289,6 +296,17 @@ export const waapi: Engine = (placed, total) => {
     },
     kill() {
       for (const a of animations) a.cancel();
+      // The dash goes with the sequence that set it, unless a newer one has set its own since
+      // (a selection that takes over mid-draw): a stale dash would cut a leg short once the
+      // plot is laid out again at another size (C12.7).
+      for (const target of dashed) {
+        if (dashOwner.get(target) !== owner) continue;
+        target.style.removeProperty('stroke-dasharray');
+        dashOwner.delete(target);
+      }
     },
   };
 };
+
+/** Which sequence last dashed an element for drawing. */
+const dashOwner = new WeakMap<Element, object>();
