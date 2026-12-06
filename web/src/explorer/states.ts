@@ -217,7 +217,7 @@ export function ringPanel(view: View, layout: Layout, ring: number | null): Ring
   const sentence = `Each ${
     band.ring === 1 && !deeper
       ? 'imports a changed file'
-      : `reaches a changed file through ${hops}${deeper ? ' or more' : ''} imports in a row`
+      : `is ${hops}${deeper ? ' or more' : ''} imports from a changed file`
   }. Esc returns to the whole plot.`;
   return { ring: band.ring, title, sentence, modules };
 }

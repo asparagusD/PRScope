@@ -43,12 +43,9 @@
       (child) => child !== node && getComputedStyle(child).display !== 'none',
     );
     const used = others.reduce((sum, child) => sum + child.getBoundingClientRect().width, 0);
+    // The rows a fitted label sits in have no border; their padding is taken off.
     const inner =
-      row.getBoundingClientRect().width -
-      (parseFloat(style.paddingInlineStart) || 0) -
-      (parseFloat(style.paddingInlineEnd) || 0) -
-      (parseFloat(style.borderInlineStartWidth) || 0) -
-      (parseFloat(style.borderInlineEndWidth) || 0);
+      row.clientWidth - parseFloat(style.paddingInlineStart) - parseFloat(style.paddingInlineEnd);
     return Math.max(own, inner - used - gap * others.length);
   }
 
