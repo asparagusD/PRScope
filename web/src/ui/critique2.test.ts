@@ -126,3 +126,11 @@ describe('finding 15: running text sets about 75 characters, with no stranded la
     );
   });
 });
+
+describe('finding 16: the phone sample picker is one full-width column', () => {
+  test('below 600 px the samples list is a one-column grid across the width', () => {
+    const page = style('../../site/src/pages/demo/[...sample].astro');
+    const query = page.slice(page.indexOf('@media (max-width: 599px)'));
+    expect(query).toMatch(/\.samples ul \{\s*display: grid;\s*inline-size: 100%;/);
+  });
+});
