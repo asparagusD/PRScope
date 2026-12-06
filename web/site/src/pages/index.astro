@@ -11,6 +11,7 @@ import analyzeRaw from '../../../../examples/fork-safe/prscope-analyze.yml?raw';
 import publishRaw from '../../../../examples/fork-safe/prscope-publish.yml?raw';
 import simpleRaw from '../../../../examples/simple/prscope.yml?raw';
 import CautionsBox from '$web/ui/CautionsBox.svelte';
+import NodeMark from '$web/ui/marks/NodeMark.svelte';
 import CodeBlock from '../components/CodeBlock.astro';
 import PlotFigure from '../components/PlotFigure.astro';
 import ReviewFilm from '../components/ReviewFilm.astro';
@@ -32,6 +33,11 @@ const plotProps = { changedCount: changedPython, notAnalysed: home.notAnalysed }
 const analyzeLines = analyzeFile.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n');
 const jobsLine = analyzeLines.findIndex((line) => line === 'jobs:') + 1;
 const selectedName = splitPath(selected.path);
+/** Step 1's files, sources first, then tests in the test lettering (CRITIQUE-2 #23). */
+const tests = new Set(home.changedTests);
+const changedSources = home.changedFiles.filter((path) => !tests.has(path));
+/** Step 3's legs by hop from the change, so the list's numbers are the plot's badges. */
+const legsByHop = [...legs].sort((a, b) => (a.hop ?? 0) - (b.hop ?? 0));
 ---
 
 <SiteLayout
@@ -86,14 +92,32 @@ const selectedName = splitPath(selected.path);
           The changed Python files sit at the centre, filled magenta. Magenta marks this pull
           request and nothing else.
         </p>
-        <p>This change touches {changedPython} Python files:</p>
+        <p>
+          This change touches {changedPython} Python files: {changedSources.length} source modules
+          and {tests.size} tests.
+        </p>
         <ul class="changed-files">
-          {home.changedFiles.map((path) => {
+          {changedSources.map((path) => {
             const { dir, name } = splitPath(path);
             return (
               <li>
-                <span class="dir">{dir}</span>
-                <span class="file">{name}</span>
+                <span class="path">
+                  <span class="dir">{dir}</span>
+                  <span class="file">{name}</span>
+                </span>
+              </li>
+            );
+          })}
+          {home.changedTests.map((path) => {
+            const { dir, name } = splitPath(path);
+            return (
+              <li class="test">
+                <NodeMark kind="test" basis={null} changed size={8} box={12} />
+                <span class="path">
+                  <span class="dir">{dir}</span>
+                  <span class="file">{name}</span>
+                </span>
+                <span class="word">test</span>
               </li>
             );
           })}
@@ -144,8 +168,8 @@ const selectedName = splitPath(selected.path);
           Here, <code>{selectedName.name}</code> is {hopWord(selected.hops)} hops from the change:
         </p>
         <ol class="legs">
-          {legs.map((leg) => (
-            <li>
+          {legsByHop.map((leg) => (
+            <li value={leg.hop ?? undefined}>
               <code>
                 {leg.importer}
                 {leg.line !== null && `:${leg.line}`}
@@ -428,13 +452,39 @@ const selectedName = splitPath(selected.path);
     overflow-wrap: anywhere;
   }
 
+  /* A test: slanted mono, its square mark and the word "test" (design-language lettering). */
+  .changed-files .test {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+  }
+
+  .changed-files .test :global(.node-mark) {
+    flex: none;
+    align-self: center;
+  }
+
+  .changed-files .test .path {
+    font-style: italic;
+  }
+
+  .changed-files .word {
+    flex: none;
+    font-family: var(--font-lettering);
+    font-size: var(--type-micro-size);
+    color: var(--text-secondary);
+  }
+
   .dir {
     color: var(--text-secondary);
   }
 
-  /* A changed file's name: magenta marks this pull request (design-language). */
+  /* A changed file's name: magenta marks this pull request (design-language). A name never
+     breaks inside itself; the line breaks after its directory. */
   .file {
     color: var(--pull-request);
+    white-space: nowrap;
   }
 
   .legs {

@@ -55,6 +55,9 @@ function expected() {
     .filter((/** @type {{is_python: boolean}} */ c) => c.is_python)
     .map((/** @type {{path: string}} */ c) => c.path)
     .sort();
+  const changedTests = report.changed.filter(
+    (/** @type {{is_python: boolean, role: string}} */ c) => c.is_python && c.role === 'test',
+  ).length;
   const affected = /** @type {{path: string, hops: number, why: string[]}[]} */ (report.affected);
   const counts = new Map();
   for (const a of affected) counts.set(a.hops, (counts.get(a.hops) ?? 0) + 1);
@@ -85,6 +88,7 @@ function expected() {
     base: report.pull_request.merge_base.slice(0, 7),
     head: report.pull_request.head.slice(0, 7),
     changed,
+    changedTests,
     reached: report.stats.direct + report.stats.transitive,
     counts: [...counts.entries()].sort((a, b) => a[0] - b[0]),
     selected,
@@ -92,6 +96,8 @@ function expected() {
     limitationLines: report.limitations.length + extraLines,
     numbers: new Set([
       changed.length,
+      changed.length - changedTests,
+      changedTests,
       report.stats.direct + report.stats.transitive,
       ...counts.keys(),
       ...counts.values(),
@@ -128,9 +134,11 @@ function homeFacts(doc) {
     `${want.changed.length} Python files changed, ${want.reached} modules reached`,
     'hero caption',
   );
-  const listed = [...main.querySelectorAll('.changed-files li')].map((li) =>
-    squash(li.textContent ?? '').replace(/ /g, ''),
-  );
+  // Each file's path only (a test row also carries its mark and the word "test"), in path
+  // order whatever the grouping (sources first, then tests: CRITIQUE-2 #23).
+  const listed = [...main.querySelectorAll('.changed-files li .path')]
+    .map((path) => squash(path.textContent ?? '').replace(/ /g, ''))
+    .sort();
   if (JSON.stringify(listed) !== JSON.stringify(want.changed))
     out.push(
       `index.html: changed files ${JSON.stringify(listed)} are not the report's ${JSON.stringify(want.changed)}`,
@@ -143,7 +151,9 @@ function homeFacts(doc) {
   const legs = [...main.querySelectorAll('.legs li')].map((li) => squash(li.textContent ?? ''));
   if (legs.length !== want.legs.length)
     out.push(`index.html: ${legs.length} legs listed, the report's path has ${want.legs.length}`);
-  want.legs.forEach((leg, i) => {
+  // Listed by hop from the change, as the plot's badges number them: the report's why runs
+  // from the module back to the change, so the list is its reverse.
+  [...want.legs].reverse().forEach((leg, i) => {
     if (!legs[i]?.startsWith(`${leg} imports `))
       out.push(`index.html: leg ${i + 1} is not "${leg} imports …"`);
   });

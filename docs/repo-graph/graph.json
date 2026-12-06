@@ -13516,6 +13516,11 @@
       "kind": "js"
     },
     {
+      "from": "web/site/src/pages/index.astro",
+      "to": "web/src/ui/marks/NodeMark.svelte",
+      "kind": "js"
+    },
+    {
       "from": "web/site/src/scripts/review-film.test.ts",
       "to": "web/site/src/scripts/review-film.ts",
       "kind": "js"

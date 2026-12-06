@@ -215,3 +215,20 @@ describe('finding 21: only the embedded faces are drawn', () => {
     expect(test).toContain('font-style: italic');
   });
 });
+
+describe('finding 23: the home steps letter tests as tests and number legs by hop', () => {
+  const page = read('../../site/src/pages/index.astro');
+  test('step 1 sets changed tests with the square, the slant and the word "test"', () => {
+    expect(page).toContain('<NodeMark kind="test" basis={null} changed size={8} box={12} />');
+    expect(page).toContain('<span class="word">test</span>');
+    expect(rule(style('../../site/src/pages/index.astro'), '.changed-files .test .path')).toContain(
+      'font-style: italic',
+    );
+  });
+  test('step 3 lists the legs by hop, so the numbers are the badges', () => {
+    expect(page).toContain(
+      'const legsByHop = [...legs].sort((a, b) => (a.hop ?? 0) - (b.hop ?? 0));',
+    );
+    expect(page).toContain('<li value={leg.hop ?? undefined}>');
+  });
+});

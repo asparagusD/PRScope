@@ -78,6 +78,11 @@ export const home = {
     .filter((c) => c.is_python)
     .map((c) => c.path)
     .sort(),
+  /** The same files split by role, so tests are lettered as tests (CRITIQUE-2 #23). */
+  changedTests: report.changed
+    .filter((c) => c.is_python && c.role === 'test')
+    .map((c) => c.path)
+    .sort(),
   reached: view.counts.direct + view.counts.transitive,
   byHop,
   selected: chosen,
