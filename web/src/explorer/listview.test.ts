@@ -215,3 +215,37 @@ describe('a hostile path', () => {
     expect(container.querySelector('table')?.getAttribute('aria-label')).toBe('Hostile');
   });
 });
+
+describe('rows that wrap and the window (E05, G7)', () => {
+  const table = (name: string) => {
+    const view = buildView(read(name));
+    const rows = rowsFor(view, 'transitive', NO_FILTERS, { key: 'hops', dir: 'desc' });
+    const { container } = render(ListTable, {
+      label: 'Transitive',
+      columns: COLUMNS.transitive,
+      rows,
+      sort: { key: 'hops', dir: 'desc' },
+      onsort: () => {},
+      selected: null,
+      onselect: () => {},
+    });
+    return { rows, container };
+  };
+
+  it('draws every row of a table up to 200 rows, so a wrapped chain never upsets the window', () => {
+    const { rows, container } = table('large-synthetic-150.json');
+    expect(rows.length).toBeGreaterThan(40);
+    expect(rows.length).toBeLessThanOrEqual(200);
+    expect(container.querySelectorAll('tbody tr.row')).toHaveLength(rows.length);
+    expect(container.querySelector('tr.spacer')).toBeNull();
+    expect(container.querySelector('table.windowed')).toBeNull();
+  });
+
+  it('windows a longer table with one-line rows, the chain whole in its title', () => {
+    const { rows, container } = table('large-synthetic-2000.json');
+    expect(container.querySelector('table.windowed')).not.toBeNull();
+    expect(container.querySelectorAll('tbody tr.row').length).toBeLessThan(rows.length);
+    const via = container.querySelector('.cell.via .text');
+    expect(via?.getAttribute('title')).toBe(rows[0]?.via);
+  });
+});

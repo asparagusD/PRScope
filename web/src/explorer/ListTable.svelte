@@ -31,6 +31,9 @@
   /** Drawn before the first measurement (and in jsdom, which measures nothing). */
   const FIRST_WINDOW = 40;
   const FALLBACK_ROW = 36;
+  /** Up to this many rows every row is drawn, so a row may wrap (E05's whole chain); a longer
+   *  table is windowed by a fixed row height, and its rows keep to one line (G7). */
+  const WINDOW_FROM = 200;
 
   let scroller = $state<HTMLElement | null>(null);
   let scrollTop = $state(0);
@@ -41,8 +44,9 @@
   const visibleCount = $derived(
     viewport > 0 ? Math.ceil(viewport / rowHeight) + 2 * OVERSCAN : FIRST_WINDOW,
   );
-  const first = $derived(Math.max(0, Math.floor(scrollTop / rowHeight) - OVERSCAN));
-  const last = $derived(Math.min(rows.length, first + visibleCount));
+  const windowed = $derived(rows.length > WINDOW_FROM);
+  const first = $derived(windowed ? Math.max(0, Math.floor(scrollTop / rowHeight) - OVERSCAN) : 0);
+  const last = $derived(windowed ? Math.min(rows.length, first + visibleCount) : rows.length);
   const shown = $derived(rows.slice(first, last));
   const indexOf = $derived(new Map(rows.map((row, i) => [row.id, i])));
   /** The row that holds the tab stop: the active one, else the selected one, else the first. */
@@ -74,6 +78,15 @@
     if (!row) return;
     active = row.id;
     const node = scroller;
+    if (!windowed) {
+      // Every row is drawn and may wrap: the row itself says where it is.
+      void tick().then(() => {
+        const tr = node?.querySelector<HTMLElement>(`tr[data-row="${i}"]`);
+        tr?.scrollIntoView?.({ block: 'nearest' });
+        if (focus) tr?.focus({ preventScroll: true });
+      });
+      return;
+    }
     if (node) {
       const header = node.querySelector('thead')?.getBoundingClientRect().height ?? 0;
       const top = i * rowHeight;
@@ -144,6 +157,7 @@
     aria-label={label}
     aria-rowcount={rows.length + 1}
     aria-colcount={columns.length}
+    class={{ windowed }}
     {onkeydown}
     data-columns={columns.map((c) => c.key).join(' ')}
   >
@@ -353,6 +367,8 @@
 
   .row {
     block-size: var(--list-row-height);
+    /* Under the sticky header when scrolled to. */
+    scroll-margin-block-start: var(--list-row-height);
     background: transparent;
     cursor: pointer;
     transition: background-color var(--duration-hover) var(--easing-hover);
@@ -406,12 +422,13 @@
     color: var(--text-secondary);
   }
 
-  /* The chain and the test relation wrap whole, as E05's "Why it is here" (G7). */
-  .cell.via {
+  /* The chain and the test relation wrap whole, as E05's "Why it is here" (G7); a windowed table
+     keeps one line per row and the whole chain in the title. */
+  table:not(.windowed) .cell.via {
     white-space: normal;
   }
 
-  .cell.via .text {
+  table:not(.windowed) .cell.via .text {
     padding-block: var(--space-4);
     overflow-wrap: anywhere;
   }
