@@ -156,9 +156,11 @@
     color: var(--control-on-text);
   }
 
+  /* No box, so no edge: Night's raised highlight would float over the label alone (C12.8). */
   .ghost {
     border-color: transparent;
     background: transparent;
+    box-shadow: none;
   }
 
   .icon {

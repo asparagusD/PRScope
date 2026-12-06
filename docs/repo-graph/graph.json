@@ -6549,6 +6549,16 @@
       ]
     },
     {
+      "id": "web/src/ui/critique2.test.ts",
+      "layer": "web",
+      "purpose": "Regression tests for the CRITIQUE-2 fixes (C12.8), read from component source where jsdom cannot render the state",
+      "modules": [
+        "node:fs",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
       "id": "web/src/ui/marks/BasisChip.svelte",
       "layer": "web",
       "purpose": "Static chip with a basis swatch and its word, 22 px or 20 px in tables"

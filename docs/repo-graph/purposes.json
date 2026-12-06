@@ -599,6 +599,7 @@
   "docs/design/CRITIQUE-2.md": "Critique round 2 of the shipped explorer and site (C12.8): method, critique and audit scores, the sameness test, and 48 findings with severity and the fix or the reason each stands",
   "docs/design/CRITIQUE-1.md": "Critique round 1 of the design system (C9.6): method, critique and audit scores, and 26 findings with severity and the fix commit (C9.6b–p) or the reason each stands",
   "web/lab/OverlaySheet.svelte": "Lab sheet: the floating surfaces open for shots (tooltip through its trigger's focus, popover through its trigger, toast with a message), or the modal dialog open on its own",
+  "web/src/ui/critique2.test.ts": "Regression tests for the CRITIQUE-2 fixes (C12.8), read from component source where jsdom cannot render the state",
   "web/src/ui/critique1.test.ts": "Regression tests for the CRITIQUE-1 fixes (C9.6), read from component source where jsdom cannot render the state",
   "web/samples/chain.json": "Explorer sample report.json (real CLI output, tools/samples.py) for the chain fixture (3 direct, 1 transitive)",
   "web/samples/cycle.json": "Explorer sample report.json (real CLI output, tools/samples.py) for the cycle fixture",
