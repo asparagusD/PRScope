@@ -221,7 +221,7 @@
     setSelection(id);
   }
 
-  /** The drawer (1024 and below) slides in from its edge after a pointer selection, by one Web
+  /** The drawer (below 1024) slides in from its edge after a pointer selection, by one Web
    *  Animation on the panel token and curve; a key, or reduced motion, shows it at once. It leaves
    *  at once: Svelte's transition runtime for an exit cost the demo pages 1.35 KB gzip (ADR-0049). */
   const slideIn: Attachment<HTMLElement> = (drawer) =>
@@ -377,6 +377,17 @@
     document.getElementById('explorer-findings')?.focus();
   }
 
+  /** The inspector's "Show in list": the first table that shows the selected row (E02). */
+  function showInList() {
+    const rows = allRows(view);
+    const shown = LIST_TABS.filter((t) =>
+      rows[t].some((row) => row.target === selected && passes(row, t, filters)),
+    );
+    tab = shown[0] ?? tab;
+    sort = null;
+    mode = 'list';
+  }
+
   function clearFilters() {
     hidden = new Set();
     tests = true;
@@ -414,6 +425,8 @@
     />
   {/if}
   {#if ring && !sector && !inspection}<RingPanel panel={ring} />{/if}
+  <!-- E02: a selection's inspector leads the right column, above the score. -->
+  {#if wide.current && !sector && inspection}{@render inspector()}{/if}
   {#each [states.testsOnly, states.nothingAffected] as note, i (i)}
     {#if note}
       <section class="note" aria-labelledby="note-{i}">
@@ -429,13 +442,18 @@
       onassembled={() => (assembled = true)}
     />{/if}
   {#if guide && !wide.current}<LargeGuide {guide} />{/if}
-  {#if wide.current && !sector && (inspection || !ring)}<Inspector
-      {inspection}
-      hint={selected !== null && selected === hintFor}
-      onclose={(event) => choose(null, event && byPointer(event.currentTarget) ? 'pointer' : 'key')}
-    />{/if}
+  {#if wide.current && !sector && !inspection && !ring}{@render inspector()}{/if}
   <!-- E01 1440: with nothing selected, the right column ends with the Key. -->
   {#if wide.current && !sector && !inspection && !ring}<Key level={2} />{/if}
+{/snippet}
+
+{#snippet inspector()}
+  <Inspector
+    {inspection}
+    hint={selected !== null && selected === hintFor}
+    onclose={(event) => choose(null, event && byPointer(event.currentTarget) ? 'pointer' : 'key')}
+    onlist={mode === 'list' ? undefined : showInList}
+  />
 {/snippet}
 
 {#snippet noPythonView()}
@@ -613,6 +631,10 @@
       <aside class="side" aria-label="Impact, findings and tests">
         {#if wide.current}
           {@render impact()}
+        {:else if inspection && !narrow.current}
+          <!-- E02 1024: the selection takes the side column; the tabs come back when it clears. -->
+          {@render inspector()}
+          <CautionsBox items={limits} level={2} />
         {:else}
           <Tabs
             label="Side panels"
@@ -640,14 +662,9 @@
       </aside>
     </div>
     <PrintSummary {view} {score} />
-    {#if !wide.current && inspection}
+    {#if narrow.current && inspection}
       <aside class="drawer" aria-label="Selected module" {@attach slideIn}>
-        <Inspector
-          {inspection}
-          hint={selected !== null && selected === hintFor}
-          onclose={(event) =>
-            choose(null, event && byPointer(event.currentTarget) ? 'pointer' : 'key')}
-        />
+        {@render inspector()}
       </aside>
     {/if}
   {/if}
@@ -775,7 +792,7 @@
     font-weight: var(--weight-semibold);
   }
 
-  /* E02 at 1024 and the phone: the inspector as a drawer over the side column, not modal;
+  /* The phone (below 1024): the inspector as a drawer over the page, not modal;
      its close button and Escape on the plot or list clear the selection. */
   .drawer {
     position: fixed;

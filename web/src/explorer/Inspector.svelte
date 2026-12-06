@@ -17,9 +17,11 @@
     onclose: (event?: MouseEvent) => void;
     /** Shows "Each leg is one import." over the steps: the first course line of a load only. */
     hint?: boolean;
+    /** Opens the list on the table that holds this module (E02 "Show in list"). */
+    onlist?: () => void;
   }
 
-  let { inspection, onclose, hint = false }: Props = $props();
+  let { inspection, onclose, hint = false, onlist }: Props = $props();
 
   const id = $props.id();
   let copied = $state(false);
@@ -159,6 +161,7 @@
     {/each}
 
     <div class="actions">
+      {#if onlist}<Button icon="list" onclick={onlist}>Show in list</Button>{/if}
       <Button
         icon="copy"
         confirmLabel="Copied"

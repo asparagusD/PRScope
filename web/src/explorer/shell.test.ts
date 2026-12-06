@@ -311,18 +311,62 @@ describe('widths and print (C10.7b)', () => {
   const NARROW = '(max-width: 1023px)';
   afterEach(() => setMedia(NARROW, false));
 
-  it('at 1024 the inspector is a drawer that opens with a selection and closes with it', async () => {
+  it('at 1024 the inspector takes the side column in place of the tabs (E02 1024)', async () => {
+    const user = userEvent.setup();
+    const view = buildView(read('prscope-c8.json'));
+    render(Explorer, { view, fragment: false });
+    await user.click(screen.getByRole('button', { name: 'List' }));
+    const row = within(screen.getByRole('grid')).getAllByRole('row')[1] as HTMLElement;
+    await user.click(row);
+    const side = screen.getByRole('complementary', { name: 'Impact, findings and tests' });
+    const panel = within(side).getByRole('region', { name: 'Selected module' });
+    expect(panel).toHaveTextContent((row.dataset['id'] ?? '').slice(2));
+    expect(document.querySelector('aside.drawer')).toBeNull();
+    expect(within(side).queryByRole('tablist', { name: 'Side panels' })).toBeNull();
+    expect(within(side).getByRole('heading', { name: 'Limits of this analysis' })).toBeTruthy();
+    await user.click(within(panel).getByRole('button', { name: 'Clear the selection' }));
+    expect(within(side).getByRole('tablist', { name: 'Side panels' })).toBeInTheDocument();
+  });
+
+  it('below 1024 the inspector is a drawer that opens with a selection and closes with it', async () => {
+    setMedia(NARROW, true);
     const user = userEvent.setup();
     const view = buildView(read('prscope-c8.json'));
     render(Explorer, { view, fragment: false });
     expect(document.querySelector('aside.drawer')).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'List' }));
     const row = within(screen.getByRole('grid')).getAllByRole('row')[1] as HTMLElement;
     await user.click(row);
     const drawer = screen.getByRole('complementary', { name: 'Selected module' });
     expect(drawer).toHaveTextContent((row.dataset['id'] ?? '').slice(2));
     await user.click(within(drawer).getByRole('button', { name: 'Clear the selection' }));
     expect(screen.queryByRole('complementary', { name: 'Selected module' })).toBeNull();
+  });
+
+  it('at 1440 a selection puts the inspector above the score (E02)', async () => {
+    setMedia(WIDE, true);
+    const user = userEvent.setup();
+    render(Explorer, { view: buildView(read('prscope-c8.json')), fragment: false });
+    await user.click(screen.getByRole('button', { name: 'List' }));
+    await user.click(within(screen.getByRole('grid')).getAllByRole('row')[1] as HTMLElement);
+    const panel = screen.getByRole('region', { name: 'Selected module' });
+    const score = screen.getByRole('heading', { name: 'Potential change impact' });
+    expect(panel.compareDocumentPosition(score) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('"Show in list" opens the table that holds the selected module, still selected (E02)', async () => {
+    setMedia(WIDE, true);
+    const user = userEvent.setup();
+    const view = buildView(read('prscope-c8.json'));
+    const { container } = render(Explorer, { view, fragment: false });
+    const deep = view.report.affected.find((a) => a.hops > 1) ?? view.report.affected[0];
+    const mark = container.querySelector<SVGGElement>(`svg.plot [data-path="${deep?.path}"]`);
+    mark?.focus();
+    await user.keyboard('{Enter}');
+    await user.click(screen.getByRole('button', { name: 'Show in list' }));
+    const tab = (deep?.hops ?? 1) > 1 ? /^Transitive/ : /^Direct/;
+    expect(screen.getByRole('tab', { name: tab })).toHaveAttribute('aria-selected', 'true');
+    const row = container.querySelector(`[data-id="m:${deep?.path}"]`);
+    expect(row).toHaveAttribute('aria-selected', 'true');
   });
 
   it('below 1024 the list comes first and the plot below it, with no view switch', () => {

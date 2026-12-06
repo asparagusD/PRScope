@@ -46,6 +46,7 @@ afterEach(() => {
   unload();
   restore();
   setMedia(REDUCED, false);
+  setMedia('(max-width: 1023px)', false);
   history.replaceState(null, '', location.pathname);
 });
 
@@ -245,7 +246,7 @@ describe('what never animates', () => {
   });
 });
 
-describe('the inspector drawer at 1024', () => {
+describe('the inspector drawer below 1024', () => {
   // Svelte starts a transition with a zero-length animation holding its first frame (the real
   // one follows when that finishes, which a recorded animation never does): look for the frame.
   const drawerMotion = () =>
@@ -257,7 +258,7 @@ describe('the inspector drawer at 1024', () => {
 
   it('slides in from its edge after a pointer selection', async () => {
     setMedia('(min-width: 1440px)', false);
-    setMedia('(min-width: 1024px)', true);
+    setMedia('(max-width: 1023px)', true);
     const { user, mark, container } = await explorer('chain.json');
     await user.click(mark('src/main.py'));
     await tick();
@@ -267,7 +268,7 @@ describe('the inspector drawer at 1024', () => {
 
   it('appears at once after a keyboard selection', async () => {
     setMedia('(min-width: 1440px)', false);
-    setMedia('(min-width: 1024px)', true);
+    setMedia('(max-width: 1023px)', true);
     const { user, mark, container } = await explorer('chain.json');
     mark('src/main.py').focus();
     await user.keyboard('{Enter}');
