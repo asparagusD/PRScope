@@ -631,6 +631,7 @@
   "web/src/explorer/data/view.ts": "The explorer view-model: modules by ring and sector, counts by basis, tests by relation; the only thing components read",
   "web/src/explorer/data/read.test.ts": "Every sample passes the runtime check; damaged, missing and newer-version payloads give their problem",
   "web/src/explorer/data/view.test.ts": "The view-model's counts equal each sample's stats; rings, sectors and test groups hold every record once",
+  "web/src/explorer/data/check-length.test.ts": "Tests: maxLength counts code points at its limit (astral and plain characters), and plural prints counts as toLocaleString('en-US') does, after the C13.2 speed-ups",
   "web/src/explorer/data/contract.test.ts": "report.gen.ts is current with report.schema.json; the generator refuses unchecked keywords",
   "docs/adr/ADR-0043-property-tests-for-the-web.md": "ADR: fast-check 4.10.3 (MIT, with pure-rand 8.4.2) as an exact-pinned web dev dependency for property tests, run with fixed seeds beside explicit boundary examples",
   "web/src/plot/trig.ts": "Deterministic sine, cosine (only floor, +, -, * on turn units) and integer square root for the plot layout",

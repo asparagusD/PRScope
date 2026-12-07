@@ -60,8 +60,11 @@ export function check(shape: Shape, value: unknown, at = ''): Failure | null {
 }
 
 function checkString(shape: Exclude<Shape, boolean>, value: string, at: string): Failure | null {
-  if (shape.maxLength !== undefined && [...value].length > shape.maxLength) {
-    return { at, reason: `over ${shape.maxLength} characters` };
+  // Code points never outnumber UTF-16 units, so only a string longer in units is counted
+  // (spreading every string cost 55 ms of the 2,000-module load at 4x CPU, C13.2).
+  const max = shape.maxLength;
+  if (max !== undefined && value.length > max && [...value].length > max) {
+    return { at, reason: `over ${max} characters` };
   }
   if (shape.pattern !== undefined && !matches(shape.pattern, value)) {
     return { at, reason: 'not in the allowed form' };

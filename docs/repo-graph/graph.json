@@ -5950,6 +5950,14 @@
       "purpose": "The course line's sequence (C12.3): leg masks from the change outward at course-leg each under course-cap, each leg's badge, label and inspector row with it, the selection ring; frames of the current state by leg so a new selection takes over mid-draw"
     },
     {
+      "id": "web/src/explorer/data/check-length.test.ts",
+      "layer": "web",
+      "purpose": "Tests: maxLength counts code points at its limit (astral and plain characters), and plural prints counts as toLocaleString('en-US') does, after the C13.2 speed-ups",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
       "id": "web/src/explorer/data/check.ts",
       "layer": "web",
       "purpose": "Checks a value against SCHEMA: types, required and unknown fields, enums, code-point caps, patterns, ranges"
@@ -14510,6 +14518,16 @@
     {
       "from": "web/src/explorer/courseMotion.ts",
       "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/data/check-length.test.ts",
+      "to": "web/src/explorer/data/check.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/data/check-length.test.ts",
+      "to": "web/src/ui/text.ts",
       "kind": "js"
     },
     {

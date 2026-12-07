@@ -85,9 +85,13 @@ export function fitPath(path: string, max?: number): PathParts {
   };
 }
 
+/** One en-US formatter for every count: toLocaleString builds a new one per call, which
+ *  cost 75 ms of the 2,000-module load at 4x CPU (C13.2); the digits are the same. */
+const EN_US = new Intl.NumberFormat('en-US');
+
 /** "1 module", "1,240 modules": a count and its noun, the count in en-US digits. */
 export const plural = (n: number, one: string, many: string): string =>
-  `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
+  `${EN_US.format(n)} ${n === 1 ? one : many}`;
 
 /** Code-point order, the explorer's one order for paths and names (HC4). */
 export const byCodePoint = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
