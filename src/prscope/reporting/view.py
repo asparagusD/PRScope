@@ -263,7 +263,9 @@ def from_json(data: Mapping[str, Any]) -> ReportView:
             (
                 int(d["detail"])
                 for d in data["diagnostics"]
-                if d["code"] == Code.TOO_MANY_FILES.value and d["detail"].isdigit()
+                if d["code"] == Code.TOO_MANY_FILES.value
+                and d["detail"].isascii()
+                and d["detail"].isdigit()
             ),
             default=None,
         ),

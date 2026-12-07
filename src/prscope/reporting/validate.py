@@ -22,8 +22,9 @@ from dataclasses import dataclass
 from typing import Any
 
 from prscope.model.basis import Basis
+from prscope.model.diagnostics import Code
 from prscope.model.paths import RepoPath
-from prscope.model.policy import DEFAULT_REPORT, DEFAULT_RISK, ReportPolicy
+from prscope.model.policy import DEFAULT_REPORT, DEFAULT_RISK, FLAG_NAMES, ReportPolicy
 from prscope.model.report_schema import (
     MAX_DEPTH,
     PATH_LIST_CAP,
@@ -43,6 +44,15 @@ from prscope.model.report_schema import (
 from prscope.model.risk import FactorId, FloorId
 
 MAX_PROBLEMS = 50
+# Evidence values the renderers print as words or numbers, never through the escaper
+# (C13.3a): each must be exactly what the analysis writes. Names and paths (module,
+# package, target, file) are escaped wherever they are printed.
+_DIGITS = re.compile(pattern("digits") or "")
+_EVIDENCE_WORDS: dict[str, frozenset[str]] = {
+    "diagnostic": frozenset(code.value for code in Code),
+    "roots_changed": frozenset({"true"}),
+}
+_EVIDENCE_NUMBERS = frozenset({"dependents", "keys", "line", "package_init_only", "sites"})
 MAX_INT_DIGITS = 16  # report_schema.MAX_INT is 2**53 - 1, sixteen digits
 _KINDS: tuple[TextKind, ...] = ("path", "root", "sha", "repository", "word", "digits")
 _PATTERNS = {kind: re.compile(found) for kind in _KINDS if (found := pattern(kind)) is not None}
@@ -279,6 +289,18 @@ class _Rules:
         self.counts()
         self.truncation()
         self.risk()
+        self.evidence()
+
+    def evidence(self) -> None:
+        for i, finding in enumerate(self.r["findings"]):
+            for key, value in finding["evidence"]:
+                words = _EVIDENCE_WORDS.get(key)
+                number = key in _EVIDENCE_NUMBERS and _DIGITS.fullmatch(value) is not None
+                if (words is not None and value not in words) or (
+                    key in _EVIDENCE_NUMBERS and not number
+                ):
+                    at = _pointer(_pointer("/findings", i), "evidence")
+                    self.out.add(at, "bad-evidence", f"{key} is a fixed word or a number")
 
     def status(self) -> None:
         if (self.r["status"] == "incomplete") != (self.r["risk"] is None):
@@ -434,8 +456,14 @@ class _Rules:
         if risk["lower_bound"] != truncated:
             self.out.add("/risk/lower_bound", "risk-arithmetic", "follows analysis-truncated")
         for i, factor in enumerate(factors):
+            at = _pointer("/risk/factors", i)
             if len(factor["subjects"]) != _bounded_length(factor["subject_count"]):
-                self.out.add(_pointer("/risk/factors", i), "bad-count", "subject_count")
+                self.out.add(at, "bad-count", "subject_count")
+            if any(_DIGITS.fullmatch(value) is None for value in factor["detail"].values()):
+                self.out.add(_pointer(at, "detail"), "bad-detail", "details are numbers")
+            flags = factor["id"] == FactorId.STRUCTURAL_FLAGS.value
+            if flags and not set(factor["subjects"]) <= set(FLAG_NAMES):
+                self.out.add(_pointer(at, "subjects"), "bad-flag", "subjects are flag names")
 
 
 def check(raw: bytes, policy: ReportPolicy = DEFAULT_REPORT) -> Result:

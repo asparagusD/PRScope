@@ -181,3 +181,24 @@ def test_the_file_cap_says_how_many_files_were_found_and_how_many_analysed() -> 
         "- The Python file count passed the limit; the rest were not analysed "
         "(`too-many-files`): 50,001 Python files found, 20,000 analysed."
     ) in comment.splitlines()
+
+
+# --- defence in depth: forged free text never becomes markup (C13.3a, THREAT_MODEL T8) ----
+
+_FORGED = "x |\n\n## Fake [link](https://evil.example) @acme/team <img src=x> ` ²"
+
+
+def test_free_text_the_validator_would_refuse_still_renders_inert() -> None:
+    """from_json trusts its input; the renderer must not, for the fields it prints raw."""
+    data = json.loads((GOLDEN_DIR / "deleted-module" / "report.json").read_bytes())
+    finding = data["findings"][0]
+    finding["evidence"] = sorted([*finding["evidence"], ["diagnostic", _FORGED]])
+    finding["evidence"] = [[k, _FORGED if k == "line" else v] for k, v in finding["evidence"]]
+    for factor in data["risk"]["factors"]:
+        factor["detail"] = {key: "²" for key in factor["detail"]}
+        if factor["id"] == "structural_flags":
+            factor["subjects"] = [_FORGED]
+    comment = markdown.render(from_json(data))
+    for raw in ("evil.example", "@acme", "<img", "## Fake", "²"):
+        assert raw not in comment
+    assert "(line ?)" in comment and "Flags: ?." in comment

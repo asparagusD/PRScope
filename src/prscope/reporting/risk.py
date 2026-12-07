@@ -9,9 +9,11 @@ given; each output escapes them (A14).
 
 from __future__ import annotations
 
+from collections import defaultdict
 from collections.abc import Callable, Sequence
 from typing import Protocol
 
+from prscope.model.policy import FLAG_NAMES
 from prscope.model.risk import FactorId, FloorId
 
 
@@ -82,7 +84,10 @@ def _n(count: int, one: str, many: str) -> str:
 def reason_sentence(factor: FactorLike, name: Callable[[str], str] = _plain) -> str:
     """One sentence for one factor, from its template id and details; ``name`` escapes
     the repository paths it mentions for the output at hand (A14)."""
-    d = {key: int(value) for key, value in factor.detail if value.isdigit()}
+    # A detail that is missing or not a number reads as 0: even an unvalidated report
+    # cannot make this raise (C13.3a).
+    d: defaultdict[str, int] = defaultdict(int)
+    d.update((k, int(v)) for k, v in factor.detail if v.isascii() and v.isdigit())
     if factor.id is FactorId.DIRECT_REACH:
         conditional = d.get("conditional", 0)
         extra = f" ({conditional} of them conditionally)" if conditional else ""
@@ -120,7 +125,9 @@ def reason_sentence(factor: FactorLike, name: Callable[[str], str] = _plain) -> 
         return f"{factor.raw} changed source modules have no test file that imports them."
     if not factor.subjects:
         return "No structural flags."
-    return "Flags: " + ", ".join(s.replace("_", "-") for s in factor.subjects) + "."
+    # Only our own flag names are printed, whatever the report holds (C13.3a).
+    flags = [s.replace("_", "-") for s in factor.subjects if s in FLAG_NAMES]
+    return "Flags: " + (", ".join(flags) or "?") + "."
 
 
 def risk_sentences(risk: RiskLike, name: Callable[[str], str] = _plain) -> list[str]:

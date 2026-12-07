@@ -2324,7 +2324,10 @@
       "modules": [
         "__future__",
         "__future__.annotations",
+        "collections",
         "collections.abc",
+        "collections.defaultdict",
+        "prscope.model.policy",
         "prscope.model.risk",
         "typing"
       ]
@@ -2365,6 +2368,7 @@
         "dataclasses.dataclass",
         "json",
         "prscope.model.basis",
+        "prscope.model.diagnostics",
         "prscope.model.paths",
         "prscope.model.policy",
         "prscope.model.report_schema",
@@ -8952,6 +8956,11 @@
     },
     {
       "from": "src/prscope/reporting/risk.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/risk.py",
       "to": "src/prscope/model/risk.py",
       "kind": "python"
     },
@@ -8998,6 +9007,11 @@
     {
       "from": "src/prscope/reporting/validate.py",
       "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/validate.py",
+      "to": "src/prscope/model/diagnostics.py",
       "kind": "python"
     },
     {

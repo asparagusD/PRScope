@@ -171,6 +171,24 @@ def _plural(count: int, one: str, many: str) -> str:
     return f"{count} {one if count == 1 else many}"
 
 
+_CODES = frozenset(c.value for c in Code)
+
+
+def _number(value: str) -> str:
+    """An evidence number as printed: ASCII digits, or '?' for anything else (C13.3a)."""
+    return value if value.isascii() and value.isdigit() else "?"
+
+
+def _count(value: str) -> int:
+    """An evidence number as a count, 0 for anything that is not one (C13.3a)."""
+    return int(value) if value.isascii() and value.isdigit() else 0
+
+
+def _word(value: str) -> str:
+    """A diagnostic code as printed: one of ours, or '?' for anything else (C13.3a)."""
+    return value if value in _CODES else "?"
+
+
 class _Writer:
     def __init__(self, report: ReportView, policy: CommentPolicy) -> None:
         self.r = report
@@ -310,7 +328,9 @@ class _Writer:
     def _finding(self, f: FindingView) -> str:
         e = dict(f.evidence)
         subject = self.path(f.subject)
-        line = f" (line {e['line']})" if "line" in e else ""
+        # Numbers and fixed words are re-read as such, so even an unvalidated report cannot
+        # put markup here (C13.3a); names and paths go through self.path.
+        line = f" (line {_number(e['line'])})" if "line" in e else ""
         moved = (
             "; the default source roots moved in this pull request"
             if e.get("roots_changed") == "true"
@@ -328,26 +348,28 @@ class _Writer:
                 f"{self.path(e.get('target', ''))}{moved}."
             )
         if f.code is FindingCode.CONFIG_CHANGED_IN_PR:
-            keys = int(e.get("keys", "0"))
+            keys = _count(e.get("keys", "0"))
             return (
                 f"This pull request changes {_plural(keys, 'key', 'keys')} of "
                 "`[tool.prscope]`; the merge-base's configuration applies until it is merged."
             )
         if f.code is FindingCode.INIT_CHANGED:
-            only = int(e.get("package_init_only", "0"))
+            only = _count(e.get("package_init_only", "0"))
             extra = f", {only} of them only through package initialisation" if only else ""
+            dependents = _count(e.get("dependents", "0"))
             return (
-                f"{subject} changed; {_plural(int(e.get('dependents', '0')), 'module', 'modules')}"
+                f"{subject} changed; {_plural(dependents, 'module', 'modules')}"
                 f" depend on it{extra}."
             )
         if f.code is FindingCode.PACKAGING_CHANGED:
             return f"{subject} changed; it is a packaging file ({self.path(e.get('file', ''))})."
         if f.code is FindingCode.PARSE_FAILED_IN_CHANGE:
+            diagnostic = _word(e.get("diagnostic", ""))
             return (
-                f"{subject} changed and could not be parsed (`{e.get('diagnostic', '')}`); its "
+                f"{subject} changed and could not be parsed (`{diagnostic}`); its "
                 "own imports are not known."
             )
-        calls = _plural(int(e.get("sites", "0")), "dynamic import call", "dynamic import calls")
+        calls = _plural(_count(e.get("sites", "0")), "dynamic import call", "dynamic import calls")
         return f"{subject} changed and has {calls}{line}; they are not traced."
 
     def changed(self) -> _List:
