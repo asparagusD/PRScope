@@ -54,13 +54,20 @@
     // Only a pointer animates (ADR-0048): the trigger by Enter or Space, and Escape, open and
     // close it at once; a pointer on the trigger or outside it lets it grow and fade (C12.7).
     const onbeforetoggle = () => node.toggleAttribute('data-instant', !byPointer(document.body));
+    // Tab past its last control closes it, so it never covers the control that takes focus
+    // (WCAG 2.4.11); back to its trigger, or out of the window, it stays.
+    const onfocusout = ({ relatedTarget: to }: FocusEvent) => {
+      if (to instanceof Node && to !== invoker && !node.contains(to)) node.hidePopover?.();
+    };
     const unwatch = watchIntent();
     node.addEventListener('beforetoggle', onbeforetoggle);
     node.addEventListener('toggle', ontoggle);
+    node.addEventListener('focusout', onfocusout);
     return () => {
       unwatch();
       node.removeEventListener('beforetoggle', onbeforetoggle);
       node.removeEventListener('toggle', ontoggle);
+      node.removeEventListener('focusout', onfocusout);
     };
   };
 </script>
