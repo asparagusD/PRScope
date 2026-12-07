@@ -470,7 +470,7 @@ Gate: G8
   - **Pins:** the examples and README now say to pin a release's full SHA with `# v0.1.0` and explain `@v0` as convenient but weaker.
   - **Not verified:** release.yml has not run; the first tag is C13.7. `contents: write` for creating releases and refs is from GitHub's docs summary, not read verbatim. download-artifact v8 has not been tried with upload-artifact v7 here.
   - **C13.7 steps:**
-    - the owner turns on immutable releases before tagging;
+    - ~~the owner turns on immutable releases before tagging~~ done 2026-12-08: `gh api repos/asparagusD/PRScope/immutable-releases` gives `{"enabled":true,"enforced_by_owner":false}`;
     - tag v0.1.0, then move the examples', README's and site's pins to its SHA with `# v0.1.0`;
     - bump to 0.1.1.dev0;
     - re-run the README's laptop commands at the release pin (they print 0.1.0.dev0 at 17f49f9 today).
