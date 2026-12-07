@@ -3366,6 +3366,25 @@
       ]
     },
     {
+      "id": "tests/test_cli_drills.py",
+      "layer": "tests",
+      "purpose": "Reliability drills through python -I -m prscope (C13.2): git missing, a repository with no Python files, an empty diff, and unrelated histories with no merge-base",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "json",
+        "os",
+        "pathlib",
+        "subprocess",
+        "support.goldens",
+        "support.goldens.cli",
+        "support.repo_builder",
+        "support.repo_builder.build",
+        "sys"
+      ]
+    },
+    {
       "id": "tests/test_cli_explain_risk.py",
       "layer": "tests",
       "purpose": "End-to-end tests of prscope explain-risk: the R0 ladder, an applied floor, a local --config named as cli, no Python source change",
@@ -10276,6 +10295,21 @@
     },
     {
       "from": "tests/test_cli_changes.py",
+      "to": "tests/support/repo_builder.py",
+      "kind": "python-sibling"
+    },
+    {
+      "from": "tests/test_cli_drills.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
+      "from": "tests/test_cli_drills.py",
+      "to": "tests/support/goldens.py",
+      "kind": "python-sibling"
+    },
+    {
+      "from": "tests/test_cli_drills.py",
       "to": "tests/support/repo_builder.py",
       "kind": "python-sibling"
     },

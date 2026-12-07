@@ -246,6 +246,7 @@
   "tests/support/test_catalogue.py": "Tests that every catalogue entry builds, its expected changes equal git diff -M, chain is the SPEC F3 example, and repo() caches",
   "tests/support/test_repo_builder.py": "Tests for the fixture builder: identical ids, sha256, odd paths via ls-tree -z, rename detection, modes, rejected inputs, hermeticity, large_synthetic",
   "tests/test_cli_analyze.py": "End-to-end tests of `python -I -m prscope analyze` on the pair fixture: deterministic report, Markdown, stdout, usage errors, failure exit, --version",
+  "tests/test_cli_drills.py": "Reliability drills through python -I -m prscope (C13.2): git missing, a repository with no Python files, an empty diff, and unrelated histories with no merge-base",
   "tests/test_cli_changes.py": "Tests prscope changes: docs-only gives no Python source changes and exit 0, JSON output with rejected names, and the no-merge-base incomplete report",
   "tests/test_cli_explain_risk.py": "End-to-end tests of prscope explain-risk: the R0 ladder, an applied floor, a local --config named as cli, no Python source change",
   "tests/test_cli_graph.py": "Tests prscope graph end to end: text with roots, nodes and edges, JSON with cycles, unresolved imports, --explain showing why requests is external and why a relative import has nowhere to go, non-Python paths refused, hostile paths escaped",

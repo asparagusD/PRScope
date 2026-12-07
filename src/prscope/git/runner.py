@@ -87,6 +87,10 @@ class GitTimeout(GitError):
     """Git did not finish within the policy timeout and was killed."""
 
 
+class GitMissing(GitError):
+    """No git executable on PATH: the environment, never the commits, is at fault."""
+
+
 class GitTooOld(GitError):
     """The installed git lacks an option the runner depends on."""
 
@@ -165,7 +169,7 @@ def git_executable() -> str:
         candidate = directory / name
         if candidate.is_file() and os.access(candidate, os.X_OK):
             return str(candidate)
-    raise GitError("git is not installed or not on PATH")
+    raise GitMissing("git is not installed or not on PATH")
 
 
 @functools.cache
@@ -334,8 +338,8 @@ def resolve_commit(text: str, *, cwd: Path) -> Sha:
             ["rev-parse", "--verify", "--quiet", "--end-of-options", text + "^{commit}"],
             cwd=cwd,
         )
-    except GitTimeout:
-        raise
+    except (GitTimeout, GitMissing):
+        raise  # not an answer about the commit: a missing git is never "no such commit"
     except GitError as error:
         raise CommitNotFound("no commit with that name", error.returncode) from error
     sha = Sha.parse(output.decode("ascii", "replace").strip())

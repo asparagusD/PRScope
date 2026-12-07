@@ -641,6 +641,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     except runner.GitTooOld as error:
         sys.stderr.write(f"prscope: {error.reason}\n")
         return EXIT_INTERNAL_ERROR
+    except runner.GitMissing:
+        sys.stderr.write("prscope: error: git is not installed or not on PATH\n")
+        return EXIT_INTERNAL_ERROR
     except Exception as error:  # every failure becomes one line and exit 1
         if args.debug:
             traceback.print_exc()
