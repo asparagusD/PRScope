@@ -1193,6 +1193,11 @@
       "purpose": "ADR-0064: the comment takes the design's layout (sentence-case level, reach sentence, Related tests, reasons collapsed under the factor table, a basis-labelled graph of the nearest dependents, bare full commit ids) and keeps the SPEC disclaimer, the visible score statement and the count of distinct test files (C13.5)"
     },
     {
+      "id": "docs/adr/ADR-0065-footer-commit-links-from-the-job.md",
+      "layer": "docs",
+      "purpose": "ADR-0065: the comment footer links its short commit ids to github.com only from the publishing job's own checked repository (never a report field), superseding ADR-0064's bare ids, which GitHub did not autolink in a posted comment (C13.5)"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"

@@ -410,6 +410,33 @@ def test_no_footer_link_off_github_com(
     assert code == ExitCode.OK and "Interactive report" not in server.bodies(PR)[0]
 
 
+def test_the_footer_links_both_commits_to_the_jobs_own_repository(
+    api: tuple[FakeGitHub, FakeGitHub], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    server, storage = api
+    _artifact(server, storage, _valid_zip())
+    code, _ = _run(tmp_path, capsys)
+    body = server.bodies(PR)[0]
+    link = f"[<code>{HEAD[:7]}</code>](https://github.com/{REPO}/commit/{HEAD})"
+    assert code == ExitCode.OK and f"head {link}" in body
+
+
+def test_no_commit_links_off_github_com(
+    api: tuple[FakeGitHub, FakeGitHub],
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    server, storage = api
+    monkeypatch.setenv("GITHUB_API_URL", "https://ghe.example.com/api/v3")
+    _artifact(server, storage, _valid_zip())
+    code, _ = _run(tmp_path, capsys)
+    body = server.bodies(PR)[0]
+    assert (
+        code == ExitCode.OK and f"head <code>{HEAD[:7]}</code>" in body and "/commit/" not in body
+    )
+
+
 def test_a_run_id_that_is_not_the_triggering_runs_is_refused(
     api: tuple[FakeGitHub, FakeGitHub], capsys: pytest.CaptureFixture[str]
 ) -> None:

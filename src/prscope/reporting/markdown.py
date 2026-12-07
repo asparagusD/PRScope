@@ -8,8 +8,8 @@ The order (ADR-0064, after the design's M01): the marker, a verdict line naming 
 commit (ADR-0017) and a sentence of reach, the disclaimer, a summary table, Findings,
 Changed files, Directly and Transitively affected, Related tests, Potential change impact
 (factor table, each factor's reason collapsed, the verbatim statement), the graph of the
-nearest dependents, Limitations and a footer with both full commit ids, which GitHub
-links. Each item names its basis in words.
+nearest dependents, Limitations and a footer whose commit ids link to github.com when the
+publishing job names its own repository. Each item names its basis in words.
 
 Lists longer than ``max_items_inline`` collapse into ``<details>``. Over the byte budget
 the mini-graph goes first, then rows leave the list with the most rendered bytes (ties by
@@ -79,9 +79,15 @@ EXPLORER_LINE = (
     "download {name} (kept for up to 7 days), unzip it and open explorer.html in a browser.</sub>"
 )
 _SLUG = re.compile(r"[A-Za-z0-9._-]{1,100}/[A-Za-z0-9._-]{1,100}")
-# A full commit id, printed bare so that GitHub links it to the comment's own repository.
 _COMMIT = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 _MAX_ID = 10**15  # below 2**53, like every number PRScope reads (cli.MAX_NUMBER_DIGITS)
+
+
+def _slug(value: str) -> str:
+    """A github.com owner/name slug, checked: no dot segments, no URL syntax."""
+    if _SLUG.fullmatch(value) is None or set(value.split("/")) & {".", ".."}:
+        raise ValueError("not an owner/name repository slug")
+    return value
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,11 +99,7 @@ class ExplorerLink:
     attempt: int
 
     def __post_init__(self) -> None:
-        if _SLUG.fullmatch(self.repository) is None or set(self.repository.split("/")) & {
-            ".",
-            "..",
-        }:
-            raise ValueError("not an owner/name repository slug")
+        _slug(self.repository)
         for value in (self.run_id, self.attempt):
             if type(value) is not int or not 0 < value < _MAX_ID:
                 raise ValueError("run id and attempt are positive integers")
@@ -197,9 +199,10 @@ def _word(value: str) -> str:
 
 
 class _Writer:
-    def __init__(self, report: ReportView, policy: CommentPolicy) -> None:
+    def __init__(self, report: ReportView, policy: CommentPolicy, slug: str | None) -> None:
         self.r = report
         self.p = policy
+        self.slug = slug
         self.s = report.stats
         self.changed_paths = {c.path for c in report.changed}
         # The graph's targets: also a renamed file's old path, whose importers it lost.
@@ -393,10 +396,12 @@ class _Writer:
             f"{SOURCE_WORDS.get(r.config_source, 'defaults')}, roots {roots}</sub>",
         ]
 
-    @staticmethod
-    def commit(value: str) -> str:
-        """A full commit id, bare for GitHub to link; a short code for anything else."""
-        return value if _COMMIT.fullmatch(value) else code(value[:7])
+    def commit(self, value: str) -> str:
+        """A short id, linked to its commit page when the job named its repository."""
+        short = code(value[:7])
+        if self.slug is None or _COMMIT.fullmatch(value) is None:
+            return short
+        return f"[{short}](https://github.com/{self.slug}/commit/{value})"
 
     # --- lists -------------------------------------------------------------------------
 
@@ -601,9 +606,12 @@ def render(
     report: ReportView,
     policy: CommentPolicy = DEFAULT_COMMENT,
     explorer: ExplorerLink | None = None,
+    repository: str | None = None,
 ) -> str:
-    """The comment; ``explorer`` adds the footer line naming the run with the explorer."""
-    w = _Writer(report, policy)
+    """The comment; ``explorer`` adds the footer line naming the run with the explorer, and
+    ``repository`` (the publishing job's own, on github.com; never a report field) links the
+    footer's commit ids (ADR-0064)."""
+    w = _Writer(report, policy, None if repository is None else _slug(repository))
     head = [MARKER, w.verdict(), "", *w.reach(), f"> {DISCLAIMER}", "", *w.summary(), ""]
     lists: list[_List] = []
     body_after: list[str] = []

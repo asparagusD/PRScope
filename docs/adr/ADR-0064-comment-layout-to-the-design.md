@@ -1,6 +1,6 @@
 # ADR-0064 The comment takes the design's layout where it keeps every claim at least as weak
 
-Status: accepted · Date: 2026-12-08 · Chunk: C13.5 · Amends ADR-0011 (graph scope) and ADR-0017 (footer ids); recorded as A36
+Status: accepted, decision 6 superseded by ADR-0065 · Date: 2026-12-08 · Chunk: C13.5 · Amends ADR-0011 (graph scope) and ADR-0017 (footer ids); recorded as A36
 
 ## Context
 design/HANDOFF_SUMMARY.md §7 lists seven changes to `reporting/markdown.py` (M01 against the renderer's output for 50edf97..3541022). Some change copy that SPEC §5 F6 or RISK_MODEL §1 fix verbatim, so this is a decision about what the comment claims (HC3, honest-impact 5 and 7). The job summary is the same renderer (`summary.render`), so every change reaches it too. Checked on 50edf97..3541022: 55 test relations over 54 distinct test files (`tests/unit/analysis/test_context.py` imports an affected module and name-matches `github/context.py`); `stats.related_tests` and the explorer (`view.ts`) both count 54. Checked (docs.github.com, "Autolinked references and URLs"): a commit SHA in a comment is converted into a link to the commit in that repository. Not checked: that a job summary autolinks it, and that Mermaid renders inside `<details open>` (the sandbox comment is the check).

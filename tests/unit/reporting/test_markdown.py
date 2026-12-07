@@ -313,9 +313,19 @@ def test_a_graph_over_the_cap_or_cut_says_so(repo: Callable[[str], BuiltRepo]) -
     assert "```mermaid" not in cut and "graph was cut to its size limit" in cut
 
 
-def test_the_footer_prints_full_commit_ids_for_github_to_link() -> None:
+def test_the_footer_links_commits_only_for_the_given_repository() -> None:
     view = from_json(json.loads((GOLDEN_DIR / "worked-example" / "report.json").read_bytes()))
-    footer = markdown.render(view).rstrip().splitlines()[-1]
-    assert f"base {view.base} · head {view.head} ·" in footer and "](" not in footer
-    odd = markdown.render(replace(view, base="v1)[x](y")).rstrip().splitlines()[-1]
-    assert "base <code>" in odd and "](" not in odd
+    plain = markdown.render(view).rstrip().splitlines()[-1]
+    assert f"base <code>{view.base[:7]}</code> · head <code>{view.head[:7]}</code>" in plain
+    linked = markdown.render(view, repository="octo/demo").rstrip().splitlines()[-1]
+    head = f"[<code>{view.head[:7]}</code>](https://github.com/octo/demo/commit/{view.head})"
+    assert f"head {head}" in linked
+    # The report's own repository field is never used for a link.
+    assert "/commit/" not in markdown.render(replace(view, repository="octo/demo"))
+
+
+@pytest.mark.parametrize("slug", ["octo/../x", "a/b)[x](y", "octo", "./x"])
+def test_a_bad_repository_slug_is_refused(slug: str) -> None:
+    view = from_json(json.loads((GOLDEN_DIR / "worked-example" / "report.json").read_bytes()))
+    with pytest.raises(ValueError, match="slug"):
+        markdown.render(view, repository=slug)

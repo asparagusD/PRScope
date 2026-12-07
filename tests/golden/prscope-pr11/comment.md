@@ -128,4 +128,4 @@ Each arrow points from an importing module to the changed file it imports and is
 - Static analysis only. No code was executed.
 - Not supported: `sys.path` or `sys.modules` changes; `.pth` files, import hooks, editable installs, `PYTHONPATH`; `pkgutil` and `pkg_resources` namespace declarations; computed `importlib` or `__import__` names, `getattr` indirection, `exec`, `eval`; plugin entry points; lazy imports switched on outside the source; framework string references (`INSTALLED_APPS`, `"app.models.User"`, task names); stub files (`.pyi`) and compiled extensions.
 
-<sub>PRScope <code>normalised</code> · base 98586aea169212f8b6e321d2f65fd744d00f7008 · head f58c5f6e6d46660c2e32ea9f444354dce6682ef9 · configuration: pyproject.toml at the merge-base, roots <code>src</code>, <code>tests</code>, <code>&#46;</code></sub>
+<sub>PRScope <code>normalised</code> · base <code>98586ae</code> · head <code>f58c5f6</code> · configuration: pyproject.toml at the merge-base, roots <code>src</code>, <code>tests</code>, <code>&#46;</code></sub>

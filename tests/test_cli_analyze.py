@@ -154,7 +154,7 @@ def test_markdown_comment(cwd: Path, pair: BuiltRepo) -> None:
     assert (
         lines[1] == f"**Potential change impact: 28/100 · Low** · head <code>{pair.head[:7]}</code>"
     )
-    assert f"base {pair.base} · head {pair.head} ·" in lines[-1]  # full ids, linked by GitHub
+    assert f"base <code>{pair.base[:7]}</code>" in lines[-1]  # no link without --pr context
     assert SCORE_STATEMENT in markdown  # RISK_MODEL §1, verbatim, in every report
     assert "| Direct reach | 1 (full at 32) | 25 | 4 |" in markdown
     assert "| Structural flags | 0 (full at 15) | 15 | 0 |\n" in markdown

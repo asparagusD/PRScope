@@ -27,4 +27,4 @@ No Python source module changed; no impact was scored.
 - Static analysis only. No code was executed.
 - Not supported: `sys.path` or `sys.modules` changes; `.pth` files, import hooks, editable installs, `PYTHONPATH`; `pkgutil` and `pkg_resources` namespace declarations; computed `importlib` or `__import__` names, `getattr` indirection, `exec`, `eval`; plugin entry points; lazy imports switched on outside the source; framework string references (`INSTALLED_APPS`, `"app.models.User"`, task names); stub files (`.pyi`) and compiled extensions.
 
-<sub>PRScope <code>normalised</code> · base a5c144d0e7b0d868b0ec97acad5da335bff8d780 · head 4b18c344473458bc6dc27e83c967a2e2fdd97c8e · configuration: defaults, roots <code>&#46;</code></sub>
+<sub>PRScope <code>normalised</code> · base <code>a5c144d</code> · head <code>4b18c34</code> · configuration: defaults, roots <code>&#46;</code></sub>

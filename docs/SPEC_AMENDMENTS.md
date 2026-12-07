@@ -234,9 +234,9 @@ Changes to docs/SPEC.md §1–§7 and §9–§14. CLAUDE.md makes SPEC "as amend
   - **Heading.** "Related tests" replaces "Test impact".
   - **Score.** The factor table has no Reason column. The reasons are in a collapsed list under the table. RISK_MODEL §1's statement stays visible.
   - **Graph.** The Mermaid graph shows the nearest dependents only: edges into a changed, deleted or renamed-away file, each labelled with its basis.
-  - **Footer.** It prints the full base and head ids, which GitHub links.
+  - **Footer.** The short base and head ids link to their commits when the publishing job names its own repository on github.com (ADR-0065). A full id printed bare was not linked in a posted comment.
   - **Unchanged.** The disclaimer stays verbatim, and the count of related test files stays as it was.
 - **Why:**
   - It follows the design handoff (HANDOFF_SUMMARY §7) wherever no claim gets stronger.
   - The reasons stay in the report, and the definition stays in view.
-- **Status:** accepted. Tested in C13.5: `test_markdown.py::test_the_reach_sentence_counts_modules_and_test_files_once`, `::test_the_reach_sentence_says_at_least_for_a_lower_bound`, `::test_the_reasons_are_collapsed_and_the_statement_stays_visible`, `::test_the_graph_shows_only_edges_into_changed_files_with_their_basis`, `::test_a_graph_over_the_cap_or_cut_says_so`, `::test_the_footer_prints_full_commit_ids_for_github_to_link`, and the goldens.
+- **Status:** accepted. Tested in C13.5: `test_markdown.py::test_the_reach_sentence_counts_modules_and_test_files_once`, `::test_the_reach_sentence_says_at_least_for_a_lower_bound`, `::test_the_reasons_are_collapsed_and_the_statement_stays_visible`, `::test_the_graph_shows_only_edges_into_changed_files_with_their_basis`, `::test_a_graph_over_the_cap_or_cut_says_so`, `::test_the_footer_links_commits_only_for_the_given_repository`, `tests/publish/test_run.py::test_the_footer_links_both_commits_to_the_jobs_own_repository`, and the goldens.

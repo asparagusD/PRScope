@@ -530,4 +530,4 @@ Related means connected by imports or naming. It does not mean these tests exerc
 - Static analysis only. No code was executed.
 - Not supported: `sys.path` or `sys.modules` changes; `.pth` files, import hooks, editable installs, `PYTHONPATH`; `pkgutil` and `pkg_resources` namespace declarations; computed `importlib` or `__import__` names, `getattr` indirection, `exec`, `eval`; plugin entry points; lazy imports switched on outside the source; framework string references (`INSTALLED_APPS`, `"app.models.User"`, task names); stub files (`.pyi`) and compiled extensions.
 
-<sub>PRScope <code>normalised</code> · base 7d02acc6b0055d96b9f72bc4ad85d38bf4c13a20 · head faaca2a8b255d98a543bca0738fb018d66b25734 · configuration: defaults, roots <code>&#46;</code></sub>
+<sub>PRScope <code>normalised</code> · base <code>7d02acc</code> · head <code>faaca2a</code> · configuration: defaults, roots <code>&#46;</code></sub>

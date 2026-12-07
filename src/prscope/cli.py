@@ -401,7 +401,7 @@ def _publish(args: argparse.Namespace) -> int:
             _client(context),
             context.repository,
             args.pr,
-            markdown.render(view),
+            markdown.render(view, repository=_commit_links(context)),
             marker=markdown.MARKER,
             author=args.author,
             max_bytes=DEFAULT_COMMENT.comment_byte_budget,
@@ -479,6 +479,7 @@ def _publish_run(args: argparse.Namespace) -> int:
                 body = markdown.render(
                     from_json(decision.report),
                     explorer=_explorer_link(client, context, run.id, run.attempt, args.run_id),
+                    repository=_commit_links(context),
                 )
             except (ValueError, KeyError, IndexError, TypeError):
                 # A renderer defect on a validated report: the trusted notice replaces an
@@ -514,6 +515,12 @@ def _publish_run(args: argparse.Namespace) -> int:
         return EXIT_INTERNAL_ERROR
     sys.stdout.write(_outcome_line(outcome) + "\n")
     return EXIT_INTERNAL_ERROR if unrendered else EXIT_OK
+
+
+def _commit_links(context: Context) -> str | None:
+    """ADR-0064: the footer links its commit ids only on github.com, to the job's own
+    repository (never the report's)."""
+    return context.repository if context.api_url == DEFAULT_API_URL else None
 
 
 def _explorer_link(
