@@ -19,7 +19,6 @@
   // nothing. With `courseMotion` the marks' dimming cross-fades; without it, it is instant.
   import { onDestroy, untrack } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
-  import { SvelteMap } from 'svelte/reactivity';
   import { byPointer, watchIntent } from '$web/motion/intent';
   import { createSequencer } from '$web/motion/sequencer';
   import { duration } from '$web/motion/tokens';
@@ -236,13 +235,21 @@
   /** Pointer or key: the plot tells the explorer how each selection was made. */
   const watching: Attachment<SVGSVGElement> = () => watchIntent();
 
-  const elements = new SvelteMap<string, SVGGElement>();
+  // Each stop's element; `registered` counts changes so the tooltip's anchor follows a stop
+  // whose element is drawn afresh (a plain Map, not SvelteMap: its runtime is not shipped).
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- reactive through `registered`
+  const elements = new Map<string, SVGGElement>();
+  let registered = $state(0);
   const register =
     (stop: string): Attachment<SVGGElement> =>
     (node) => {
+      // untrack: the attachment must not depend on the counter it bumps.
+      const bump = () => untrack(() => (registered += 1));
       elements.set(stop, node);
+      bump();
       return () => {
         if (elements.get(stop) === node) elements.delete(stop);
+        bump();
       };
     };
 
@@ -252,7 +259,7 @@
   let timer: ReturnType<typeof setTimeout> | undefined;
   let lastShown = Number.NEGATIVE_INFINITY;
   const tipFor = $derived(hovered ?? (focusShown ? tabStop : null));
-  const tipAnchor = $derived(tipFor ? (elements.get(tipFor) ?? null) : null);
+  const tipAnchor = $derived(registered >= 0 && tipFor ? (elements.get(tipFor) ?? null) : null);
   const markById = $derived(new Map(layout.marks.map((m) => [markId(m.path), m])));
   const raised = $derived(
     [...new Set([selected, focusShown ? tabStop : null])].flatMap((stop) => {
