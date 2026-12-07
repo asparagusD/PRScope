@@ -54,6 +54,8 @@ export interface LayoutOptions {
   /** Past this many marks the plot names nothing; names come from the list (handoff E11). */
   readonly labelLimit?: number;
   readonly includeTests?: boolean;
+  /** An opened sector's key: it takes 64° and its modules are grouped last (E09). */
+  readonly open?: string | undefined;
 }
 
 export interface Box {
@@ -519,7 +521,7 @@ const perRing = (l: Layout) => l.rings.map((b) => l.marks.filter((m) => m.ring =
  *  ring 1 would otherwise lose marks. */
 export function layoutPlot(input: PlotInput, options: LayoutOptions): Layout {
   const o = { ...DEFAULTS, includeTests: false, ...options };
-  const key = JSON.stringify({ ...o, size: 0 });
+  const key = JSON.stringify({ ...o, size: 0, open: 0 });
   const known = bandChoice.get(input) ?? {};
   bandChoice.set(input, known);
   let floor = known[key];
@@ -527,7 +529,7 @@ export function layoutPlot(input: PlotInput, options: LayoutOptions): Layout {
   if (floor === undefined) {
     // Nothing aggregates under the floor: it stands (ADR-0055, E01 to the pixel). Otherwise
     // pure √ unless the floor draws more marks, ring by ring; a full tie goes to pure √.
-    const reference = { ...options, size: BAND_REFERENCE };
+    const reference = { ...options, size: BAND_REFERENCE, open: undefined };
     atReference = layoutWith(input, reference, true);
     floor = !atReference.aggregates.some((a) => a.ring > 0);
     if (!floor) {
@@ -541,7 +543,7 @@ export function layoutPlot(input: PlotInput, options: LayoutOptions): Layout {
     known[key] = floor;
   }
   const chosen =
-    atReference && Math.round(options.size) === BAND_REFERENCE
+    atReference && !options.open && Math.round(options.size) === BAND_REFERENCE
       ? atReference
       : layoutWith(input, options, floor);
   // Direct dependents are never demoted (HC3): where the other rule draws more of ring 1 at
@@ -594,6 +596,7 @@ export function layoutWith(input: PlotInput, options: LayoutOptions, floor: bool
   ].sort(byCodePoint);
   const spans = sectorSpans(
     keys.map((k) => items.filter((i) => i.sector === k && i.ring > 0).length),
+    keys.indexOf(o.open as string),
   );
   const nameOf = (key: string) => key.slice(key.indexOf(':') + 1);
   const lastOf = (name: string) => name.slice(name.lastIndexOf('/') + 1);
@@ -697,6 +700,7 @@ export function layoutWith(input: PlotInput, options: LayoutOptions, floor: bool
   const largestFirst = [...segments].sort(
     (a, b) =>
       Number(a.ring === 0) - Number(b.ring === 0) ||
+      Number(a.sector === o.open) - Number(b.sector === o.open) ||
       b.items.length - a.items.length ||
       b.ring - a.ring ||
       byCodePoint(a.sector, b.sector),

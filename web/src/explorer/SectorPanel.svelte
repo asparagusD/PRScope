@@ -16,7 +16,8 @@
 
   let { sector, onlist, onclose }: Props = $props();
 
-  const FIRST = 5;
+  /** E09 lists eight, then how many more the list holds. */
+  const FIRST = 8;
   const shown = $derived(sector.modules.slice(0, FIRST));
   const more = $derived(sector.modules.length - shown.length);
 </script>
@@ -41,7 +42,7 @@
   </table>
   <div class="actions">
     {#if more > 0}
-      <Button variant="ghost" onclick={onlist}>{more} more in the list</Button>
+      <Button variant="ghost" onclick={onlist}>and {more} more in the list</Button>
     {/if}
     <Button variant="secondary" icon="close" onclick={onclose}>Close sector</Button>
   </div>
@@ -100,10 +101,10 @@
     text-align: end;
   }
 
+  /* E09: the rest of the list, then Close sector on its own row. */
   .actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    display: grid;
+    justify-items: start;
     gap: var(--space-8);
   }
 </style>

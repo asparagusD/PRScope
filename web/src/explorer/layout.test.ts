@@ -175,3 +175,41 @@ describe('ring bands on large reports (ADR-0057 D)', () => {
       );
   });
 });
+
+describe('an opened sector (E09, pkg7)', () => {
+  const big = () => viewOf('large-synthetic-2000.json');
+  const KEY = 'source:pkg7';
+
+  it('takes 64° and, from 600 px, draws every one of its modules as a mark', () => {
+    for (const size of [720, 600, 358]) {
+      const layout = layoutPlot(big(), { size, open: KEY });
+      const sector = layout.sectors.find((s) => s.key === KEY);
+      expect(sector && sector.end - sector.start, `${size}`).toBe(1024); // 64° of 5,760
+      // On the phone a 64° slice of a ring cannot hold twelve marks at the pitch: they group.
+      if (size < 600) continue;
+      const drawn = layout.marks.filter((m) => m.sector === KEY && !m.changed).length;
+      const grouped = layout.aggregates.filter((a) => a.sector === KEY && a.ring > 0);
+      expect(grouped, `${size}`).toEqual([]);
+      expect(drawn, `${size}`).toBe(sector?.modules);
+    }
+  });
+
+  it('leaves the rings where they were and tiles the other sectors round it', () => {
+    for (const size of [720, 600, 358]) {
+      const closed = layoutPlot(big(), { size });
+      const open = layoutPlot(big(), { size, open: KEY });
+      expect(open.rings).toEqual(closed.rings);
+      const spans = open.sectors.map((s) => [s.start, s.end] as const);
+      for (let i = 1; i < spans.length; i += 1) expect(spans[i]?.[0]).toBe(spans[i - 1]?.[1]);
+      expect(spans[0]?.[0]).toBe(112);
+      expect(spans.at(-1)?.[1]).toBe(5760 - 112);
+      for (const [start, end] of spans) expect(end - start).toBeGreaterThan(0);
+    }
+  });
+
+  it('changes nothing when the key names no sector', () => {
+    expect(layoutPlot(big(), { size: 720, open: 'source:none' })).toEqual(
+      layoutPlot(big(), { size: 720 }),
+    );
+  });
+});

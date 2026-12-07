@@ -56,8 +56,9 @@ export interface PlotAnchors {
     readonly buried: boolean;
     readonly short: Rect;
   }[];
-  /** Short ticks outside the outer ring at the boundaries of labelled sectors. */
-  readonly ticks: readonly Line[];
+  /** Short ticks outside the outer ring at the boundaries of labelled sectors; an opened
+   *  sector's run in from the disc (E09). */
+  readonly ticks: readonly (Line & { readonly open: boolean })[];
   /** Sector labels that fit; a label that would collide is left to the list. */
   readonly sectorLabels: readonly SectorLabel[];
   /** Module labels that give way to a sector label (a count outranks a name): hidden. */
@@ -290,10 +291,13 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
   const tickUnits = [
     ...new Set(layout.sectors.flatMap((s) => (labels.has(s.key) ? [s.start, s.end] : []))),
   ].sort((a, b) => a - b);
+  // An opened sector's bounds run in from the disc: E09's two rules round pkg7.
+  const opened = layout.sectors.find((s) => s.key === open);
   const ticks = tickUnits.map((units) => {
-    const a = point(centre, rH + TICK_FROM, units);
+    const open = units === opened?.start || units === opened?.end;
+    const a = point(centre, open ? layout.r0 : rH + TICK_FROM, units);
     const b = point(centre, rH + TICK_TO, units);
-    return { x1: a.x, y1: a.y, x2: b.x, y2: b.y };
+    return { x1: a.x, y1: a.y, x2: b.x, y2: b.y, open };
   });
   const shed = new Set(
     layout.marks.flatMap((m) => {

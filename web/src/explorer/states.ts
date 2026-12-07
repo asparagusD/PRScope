@@ -117,6 +117,8 @@ export function plotCaptionParts(
   changed: number,
   unreached = 0,
   unparsed = 0,
+  /** An opened sector's name: "sector pkg7 opened" (E09). */
+  open = '',
 ): string[] {
   const plotted =
     layout.marks.filter((m) => !m.changed).length +
@@ -124,6 +126,7 @@ export function plotCaptionParts(
   const parts = [
     `${plural(plotted + changed, 'module', 'modules')} plotted`,
     changedPhrase(changed, unparsed),
+    ...(open ? [`sector ${open} opened`] : []),
     ...layout.rings.map(
       (r) => `${r.count.toLocaleString('en-US')} at ${r.label} ${r.label === '1' ? 'hop' : 'hops'}`,
     ),

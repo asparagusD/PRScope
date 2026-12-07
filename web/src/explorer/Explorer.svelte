@@ -263,7 +263,20 @@
   // The input depends on the report and the filters that change the plotted set, never on size
   // or search, so the band rule chosen for it is reused across a resize (ADR-0057 D).
   const plotInput = $derived(plotInputFor(view, { hidden, tests, query: '' }));
-  const layout = $derived(layoutPlot(plotInput, { size, includeTests: tests }));
+  /** The opened sector (E09): a selected group opens its sector, which stays open while one of
+   *  its source modules is selected; any other selection closes it. */
+  let lastOpen: string | null = null;
+  const openKey = $derived.by(() => {
+    const s = selected ?? '';
+    return (lastOpen = s.startsWith('a:')
+      ? s.slice(s.indexOf(':', 2) + 1)
+      : s.startsWith('m:') && `source:${view.byPath.get(s.slice(2))?.sector}` === lastOpen
+        ? lastOpen
+        : null);
+  });
+  const layout = $derived(
+    layoutPlot(plotInput, { size, includeTests: tests, open: openKey ?? undefined }),
+  );
   const states = $derived(contentState(view));
   const guide = $derived(largeGuide(view, layout));
   const sector = $derived(openSector(view, layout, selected));
@@ -286,6 +299,7 @@
       view.counts.changedPython,
       notReached(view.report),
       states.unparsed.length,
+      openKey?.slice(openKey.indexOf(':') + 1),
     ),
   );
   /** Between the caption's counts: the spaces are where a line may break. */
@@ -485,7 +499,7 @@
     {#each caption as part, i (i)}{#if i > 0}{SEP}{/if}<span class="part">{part}</span>{/each}
   </p>
   <Plot
-    openSector={sector?.key ?? null}
+    openSector={openKey}
     {layout}
     notAnalysed={view.report.stats.not_analysed}
     changedCount={view.counts.changedPython}

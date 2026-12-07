@@ -130,19 +130,27 @@ export function ringBands(
   });
 }
 
+/** An opened sector's span: 64° of the turn (E09 widens pkg7 to 26.9°-91°). */
+export const OPEN_SECTOR = 1024;
+
 /** Sector spans in turn units, in the order given: each at least MIN_SECTOR (or an equal share
  * when that cannot fit), the rest proportional to `weights` (apportion's shares sum exactly,
- * so the spans tile the sheet outside the north gap). */
+ * so the spans tile the sheet outside the north gap). The sector at `open` takes OPEN_SECTOR,
+ * or all of it when alone, and the others share the rest (E09). */
 export function sectorSpans(
   weights: readonly number[],
+  open = -1,
 ): { readonly start: number; readonly end: number }[] {
   const usable = NORTH_GAP.start - NORTH_GAP.end;
-  const least = Math.min(MIN_SECTOR, Math.floor(usable / Math.max(1, weights.length)));
-  const extra = apportion(usable - weights.length * least, weights);
+  const others = weights.filter((_, i) => i !== open);
+  const held = open < 0 ? 0 : others.length ? OPEN_SECTOR : usable;
+  const least = Math.min(MIN_SECTOR, Math.floor((usable - held) / Math.max(1, others.length)));
+  const extra = apportion(usable - held - others.length * least, others);
   let at: number = NORTH_GAP.end;
-  return extra.map((e) => {
+  let k = 0;
+  return weights.map((_, i) => {
     const start = at;
-    at += least + e;
+    at += i === open ? held : least + (extra[k++] as number);
     return { start, end: at };
   });
 }

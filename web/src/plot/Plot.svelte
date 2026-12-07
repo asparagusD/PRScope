@@ -62,7 +62,7 @@
     /** The explorer's search: marks whose path does not contain it are dimmed, never moved
      *  or removed, so the sheet keeps its shape while typing. Compared case-insensitively. */
     query?: string;
-    /** An opened sector's key ("source:pkg7"): every other sector is dimmed (E09). */
+    /** An opened sector's key ("source:pkg7"): named "(open)", its bounds ruled in (E09). */
     openSector?: string | null;
     /** Play the sounding once, on mount (the explorer's first paint only). */
     sound?: boolean;
@@ -183,15 +183,13 @@
   const missed = (path: string) => needle !== '' && !path.toLowerCase().includes(needle);
   /** Off the selected path, off the emphasised ring or outside the search: drawn at 3:1,
    *  still selectable. */
-  const faded = (path: string, ring: number, sector?: string) =>
+  const faded = (path: string, ring: number) =>
     (onPath.size > 0 && !onPath.has(path)) ||
     (emphasis !== null && ring !== emphasis) ||
-    (openSector !== null && sector !== undefined && sector !== openSector) ||
     missed(path);
   const fadedGroup = (a: Aggregate) =>
     (onPath.size > 0 && !a.members.some((m) => onPath.has(m))) ||
     (emphasis !== null && a.ring !== emphasis) ||
-    (openSector !== null && a.sector !== openSector) ||
     (needle !== '' && a.members.every(missed));
 
   /** Items grouped by ring in hop order, so each ring is one target for the sounding. */
@@ -427,7 +425,13 @@
       <!-- Sector bounds cross every ring, so they appear with the last ring and its labels. -->
       <g data-sound={lastRing}>
         {#each anchors.ticks as tick, i (i)}
-          <line class="tick" x1={tick.x1} y1={tick.y1} x2={tick.x2} y2={tick.y2} />
+          <line
+            class={['tick', { open: tick.open }]}
+            x1={tick.x1}
+            y1={tick.y1}
+            x2={tick.x2}
+            y2={tick.y2}
+          />
         {/each}
       </g>
     </g>
@@ -588,7 +592,7 @@
                 unparsed={mark.status === 'not-analysed'}
                 selected={selected === stop}
                 focused={stop === tabStop && focusShown}
-                dimmed={faded(mark.path, mark.ring, mark.changed ? undefined : mark.sector)}
+                dimmed={faded(mark.path, mark.ring)}
                 cx={mark.x}
                 cy={mark.y}
               />
@@ -599,7 +603,7 @@
                     {
                       test: mark.kind === 'test',
                       changed: mark.changed,
-                      faded: faded(mark.path, mark.ring, mark.changed ? undefined : mark.sector),
+                      faded: faded(mark.path, mark.ring),
                     },
                   ]}
                   x={mark.label.x}
@@ -836,6 +840,11 @@
   .tick {
     stroke: var(--text-secondary);
     stroke-width: var(--border-hairline);
+  }
+
+  /* An opened sector's two rules, in ink (E09). */
+  .tick.open {
+    stroke: var(--mark);
   }
 
   .neatline .outer {

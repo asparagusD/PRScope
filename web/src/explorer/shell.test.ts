@@ -278,8 +278,9 @@ describe('content states in the shell (E09, E10a-c)', () => {
     group?.focus();
     await user.keyboard('{Enter}');
     const panel = screen.getByRole('region', { name: /^Sector pkg7/ });
-    expect(within(panel).getAllByRole('row')).toHaveLength(6);
-    await user.click(within(panel).getByRole('button', { name: /more in the list/ }));
+    // E09: eight modules (and the header row), then how many more the list holds.
+    expect(within(panel).getAllByRole('row')).toHaveLength(9);
+    await user.click(within(panel).getByRole('button', { name: 'and 12 more in the list' }));
     expect(screen.getByRole('searchbox', { name: 'Search paths' })).toHaveValue('pkg7/');
     expect(screen.getByRole('tab', { name: /^Transitive/ })).toHaveAttribute(
       'aria-selected',
@@ -413,5 +414,38 @@ describe('widths and print (C10.7b)', () => {
     expect(summary.textContent).toContain('57 Python files changed · 24 direct dependents');
     expect(summary.textContent).toContain('It is not the chance that the change contains a defect');
     for (const line of limitationLines(view.report)) expect(summary.textContent).toContain(line);
+  });
+});
+
+describe('opening a sector (E09)', () => {
+  it('a group opens its sector wide, a module of it keeps it open, and Escape closes it', async () => {
+    const { container } = render(Explorer, {
+      view: buildView(read('large-synthetic-2000.json')),
+      fragment: false,
+    });
+    const marks = () => container.querySelectorAll('[data-stop^="m:pkg7/"]').length;
+    const groups = () => container.querySelectorAll('[data-stop$=":source:pkg7"]').length;
+    const open = () => container.querySelector('.sector-label.open')?.textContent?.trim();
+    expect(groups()).toBeGreaterThan(0);
+    (container.querySelector('[data-stop="a:4:source:pkg7"]') as SVGGElement).dispatchEvent(
+      new MouseEvent('click', { bubbles: true }),
+    );
+    await tick();
+    expect(marks()).toBe(20);
+    expect(groups()).toBe(0);
+    expect(open()).toBe('pkg7 20 (open)');
+    expect(screen.getByRole('heading', { name: /^Sector pkg7/ })).toBeInTheDocument();
+    expect(container.textContent).toContain('sector pkg7 opened');
+    (container.querySelector('[data-stop^="m:pkg7/"]') as SVGGElement).dispatchEvent(
+      new MouseEvent('click', { bubbles: true }),
+    );
+    await tick();
+    expect(marks()).toBe(20);
+    expect(open()).toBe('pkg7 20 (open)');
+    const plot = container.querySelector('[data-stop^="m:pkg7/"]') as SVGGElement;
+    plot.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await tick();
+    expect(groups()).toBeGreaterThan(0);
+    expect(open()).toBeUndefined();
   });
 });
