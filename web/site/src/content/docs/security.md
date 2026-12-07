@@ -45,7 +45,7 @@ The explorer is one HTML file with a content security policy that allows only it
 - flaws in Python's parser or in git;
 - self-hosted runners, which PRScope does not document.
 
-A pull request that changes the files PRScope runs with (by default anything under `.github/`) gets only a notice, because the publish job checks the workflow path and the protected paths before it renders anything.
+A pull request that changes the files PRScope runs with (always anything under `.github/`, plus any folder you add) gets only a notice, because the publish job checks the workflow path and the protected paths before it renders anything.
 
 ## Reporting a vulnerability
 

@@ -2,6 +2,14 @@
 
 One entry per failure that needed the debug-protocol skill, newest first. Copy the template, fill every line, and keep entries short.
 
+## 2026-12-07 · C13.3 · the hermetic builder test saw a stranger in the system temp folder
+- Reproduce: `python tools/dev.py verify` at aedd4f9: `tests/support/test_repo_builder.py::test_builder_leaves_nothing_outside_its_directory` failed with one extra entry in the system temp folder, `claude-a022-cwd`; expected none. `uv run --locked pytest -q tests/support/test_repo_builder.py -k leaves_nothing` alone: 1 passed.
+- Layer: fixture (the repository builder), below every product layer.
+- Hypotheses: (1) another process wrote to the shared system temp folder during the test's window: confirmed, the name is the working-directory file the agent's own shell tool writes there for each command, and shell commands were running beside the 6-minute pytest; (2) the builder leaks a scratch directory: refuted, the test passes alone and the name is not one the builder or git uses; (3) git writes a temp file outside the builder's directory: refuted for the same reason.
+- Root cause: the test snapshots a folder every process on the machine shares, and the agent ran shell commands during the verify.
+- Fix: none to the code; verify runs with no other shell command beside it. The test stays as it is: it is the only check that the builder is hermetic.
+- Recognize it next time: an extra `claude-*-cwd` (or any other foreign name) in this test's message while something else was running.
+
 ## 2026-12-04 · C8.0 · added files could push merge-base importers out of the parse budget
 - Reproduce: `uv run --locked pytest -q tests/integration/test_bulk_added_files.py` with the new `bulk-added-files` fixture (20 added files that sort before the importers). Under `max_total_parse_bytes` sized for the changed file, both importers and one added file, and under `max_files=4`, `affected` was empty; expected `src/zz_user.py` direct and `src/zz_far.py` transitive.
 - Layer: pipeline parse stage (`_parse_head`), below the fixture and git layers, which listed the 21 changes correctly.

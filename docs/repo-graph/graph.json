@@ -288,6 +288,11 @@
       "purpose": "Project front page: one-sentence description, pre-release warning, what exists so far (design, scaffold, verify, walking skeleton), and links to the spec, progress and licence"
     },
     {
+      "id": "SECURITY.md",
+      "layer": "meta",
+      "purpose": "How to report a vulnerability privately, the security model in one page, and what a maintainer must not change in the workflows"
+    },
+    {
       "id": "actions/analyze/action.yml",
       "layer": "actions",
       "purpose": "Composite action, unprivileged: checks out the PR as data only, installs PRScope from its own source with no pip, runs analyze with -I from RUNNER_TEMP, uploads prscope-report-<attempt> even on failure and, with the explorer input (default true), prscope-explorer-<attempt>"
@@ -846,6 +851,11 @@
       "id": "docs/PROGRESS.md",
       "layer": "docs",
       "purpose": "Chunk checklist with planned and actual hours and gates, decisions D1-D14 with starting positions, cuts and follow-ups"
+    },
+    {
+      "id": "docs/SECURITY_REVIEW.md",
+      "layer": "docs",
+      "purpose": "The C13.3 security review: every threat-model row mapped to its function, proof and status, every reviewer finding answered, the fresh-eyes checks and sandbox drills, and the supply-chain inventory and audits"
     },
     {
       "id": "docs/SPEC.md",

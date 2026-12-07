@@ -48,6 +48,7 @@
   ".python-version": "Local development interpreter pin for uv: Python 3.11, the oldest supported minor",
   "CLAUDE.md": "Session rules for Claude Code: project scope, roles, session start, hard constraints, working method, commit format, git workflow, shared concepts, skills and MCP routing",
   "LICENSE": "MIT licence for PRScope",
+  "SECURITY.md": "How to report a vulnerability privately, the security model in one page, and what a maintainer must not change in the workflows",
   "README.md": "Project front page: one-sentence description, pre-release warning, what exists so far (design, scaffold, verify, walking skeleton), and links to the spec, progress and licence",
   "examples/fork-safe/prscope-analyze.yml": "Example workflow (recommended set, unprivileged): pull_request, contents: read, runs the pinned analyze action",
   "examples/fork-safe/prscope-publish.yml": "Example workflow (recommended set, privileged): workflow_run of analyze, actions: read and pull-requests: write, only the pinned publish action; ADR-0032's single zizmor ignore",
@@ -806,6 +807,7 @@
   "docs/adr/ADR-0061-explorer-load-target-missed-on-the-cap.md": "ADR-0061: the explorer keeps its usable-under-1-s target at 4x CPU; v0.1.0 misses it on the 2,000-module cap (1,384 ms) and records it; the samples replace the never-built hub-900",
   "docs/adr/ADR-0062-github-is-always-protected.md": "ADR-0062: .github/ is always a protected path for publish; --protected-path only adds prefixes, and the analyze path must be under .github/workflows/ (C13.3 review)",
   "docs/adr/ADR-0063-publish-queue-and-pr-snapshot.md": "ADR-0063: the publish concurrency keeps the default queue (actionlint rejects queue: max; the author-triggered suppression is a recorded residual) and the write requires the pull request unchanged since its files were judged (updated_at, C13.3 review)",
+  "docs/SECURITY_REVIEW.md": "The C13.3 security review: every threat-model row mapped to its function, proof and status, every reviewer finding answered, the fresh-eyes checks and sandbox drills, and the supply-chain inventory and audits",
   "docs/adr/ADR-0056-explorer-css-budget-measured-for-g7.md": "ADR-0056: the explorer CSS budget set to 73,000 B, the build with G7's named fixes rounded up to 500; the demo cap unchanged; a stop rule on re-deriving it",
   "docs/adr/ADR-0055-ring-bands-sqrt-rule-with-capacity-floor.md": "ADR-0055: ring bands by the handoff's √ rule, widened only where a ring's modules would not fit at the pitch; supersedes ADR-0014's population-scaled rings"
 }
