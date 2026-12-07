@@ -61,6 +61,25 @@ describe('Popover', () => {
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     expect(surface).toHaveTextContent('Confirmed 37');
   });
+
+  test('it closes when focus leaves it for another control, so it never covers focus (2.4.11)', () => {
+    const children = html('<button>Confirmed 37</button>');
+    render(Popover, { label: 'Filter', title: 'Filter by basis', children });
+    const trigger = screen.getByRole('button', { name: 'Filter' });
+    const surface = document.querySelector('[popover]') as HTMLElement;
+    const inside = surface.querySelector('button') as HTMLElement;
+    const outside = document.body.appendChild(document.createElement('button'));
+    const hide = vi.fn();
+    surface.hidePopover = hide;
+    const leave = (to: Element | null) =>
+      inside.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: to }));
+    leave(trigger); // back to its own trigger: stays open
+    leave(null); // the window lost focus: stays open
+    expect(hide).not.toHaveBeenCalled();
+    leave(outside);
+    expect(hide).toHaveBeenCalledOnce();
+    outside.remove();
+  });
 });
 
 describe('Popover and Dialog motion (C12.7)', () => {

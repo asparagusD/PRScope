@@ -195,3 +195,14 @@ def test_half_a_dogfood_pair_is_refused(tmp_path: Path) -> None:
     _dogfood_pair(tmp_path, "a" * 40, "a" * 40)
     (tmp_path / ".github" / "workflows" / "dogfood-publish.yml").unlink()
     assert len(rules.check(tmp_path)) == 1
+
+
+def test_example_pins_are_read_from_every_example(tmp_path: Path) -> None:
+    """C13.3: dev.py workflows checks each pin against EXAMPLE_PIN_FLOOR and HEAD."""
+    sha = "1" * 40
+    folder = tmp_path / "examples" / "x"
+    folder.mkdir(parents=True)
+    (folder / "a.yml").write_text(f"- uses: asparagusD/PRScope/actions/analyze@{sha} # v")
+    (folder / "b.yml").write_text("- uses: actions/checkout@" + "2" * 40)
+    assert rules.example_pins(tmp_path) == {sha}
+    assert len(rules.example_pins()) == 1  # the real examples pin one PRScope commit

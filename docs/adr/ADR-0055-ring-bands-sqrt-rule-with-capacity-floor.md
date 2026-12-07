@@ -1,6 +1,6 @@
 # ADR-0055 Ring bands by the handoff's √ rule, with a capacity floor
 
-Status: accepted · Date: 2026-12-06 · Chunk: C12.G · Supersedes ADR-0014's "Ring radius scales with population"; the rest of ADR-0014 stands.
+Status: accepted · Date: 2026-12-06 · Chunk: C12.G · Supersedes ADR-0014's "Ring radius scales with population"; the rest of ADR-0014 stands. Amended by ADR-0057 (large reports).
 
 ## Context
 G7 re-run item 9 found the plot's ring widths off the handoff. HANDOFF_SUMMARY §1 gives rk = r0 + (rH − r0)·√(k/H), with no population term. Checked against the artboard SVGs to 0.1 px: E01–E04 at 720 and 560, E09, E10c and E10f follow it exactly; E11 (the 150-module stress at 560) alone is linear, equal 36.8 px bands from r0 44. ADR-0014 weighted the √ rule by each ring's population ("total + H·n"). That rule matches no artboard: E01's ring 1 ends at 240 where the artboard ends it at 202.8. ADR-0053 promises that every module the sheet can hold is drawn at its 12 px pitch.

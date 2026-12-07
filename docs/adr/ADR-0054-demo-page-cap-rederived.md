@@ -1,6 +1,6 @@
 # ADR-0054 The demo pages' JavaScript cap, derived again by ADR-0049's rule
 
-Status: accepted (second opinion: agree with changes, adopted) · Date: 2026-12-06 · Chunk: C12.G · Amends ADR-0049's figure, not its rule
+Status: superseded by ADR-0059 (second opinion: agree with changes, adopted) · Date: 2026-12-06 · Chunk: C12.G · Amends ADR-0049's figure, not its rule
 
 ## Context
 G7's fixes added the explorer's ring panel (E03), the Key block, hit circles that never overlap, the north gutter and the loading state. The demo pages reached 79,993 B gzip against ADR-0049's 80,000 B cap, and the next two fixes took them to 80,033 B:

@@ -803,28 +803,232 @@ Not checked: E03 pinned at 1024 after the caption move, E09 with a sector open, 
 
 Verdict: **G7: FAIL** (round 8). Items 1 and 2 are layout failures in the plot (rows and the north gutter), not styling.
 
+## C13.1 accessibility audit (2026-12-07)
+
+Target: WCAG 2.2 AA (PRODUCT.md "Accessibility & Inclusion"). Built from 1eee005 plus the C13.1 fixes: explorer pages written by `prscope render --html` for eight samples (prscope-3541022, large-synthetic-2000, hostile-paths, worked-example, chain, no-python-change, conditional-imports, syntax-error-hub), the site's production build under `astro preview`, and the comment Markdown rendered from the same reports. Tools: the playwright MCP server (keyboard-only runs, accessibility snapshots, scripted DOM checks, emulated media) and the chrome-devtools MCP server (Lighthouse accessibility), both on headless Chrome. No real screen reader was run (see the last table).
+
+### Keyboard-only tasks in the explorer (1440, then 390)
+
+| Task | Plot view | List view |
+|---|---|---|
+| Find the changed files | Tab reaches the plot as one stop; Home is the change; the centre's marks are named "…, changed in this pull request" | Left arrow from the default Direct tab to "Changed files 16"; rows sorted A to Z |
+| Read the direct dependents | Up arrow to ring 1 ("Ring 1 hop: 29 modules"), Left and Right along it; each mark named with its hops and basis in words | Direct tab: a grid with `th scope=col` headers and `aria-sort`; one roving row stop, Up, Down, Home, End |
+| Learn why a 3-hop module is listed | Up arrow three times, Right, Enter: the inspector lists each leg with its line, import and basis word; Tab goes on to Clear, Show in list, Copy path | Transitive tab, Enter on a row: the same inspector |
+| Read the score's factors | "Explain the score" opens a modal dialog with focus on its heading; a table with a caption, column and row headers; Escape returns focus to the button | the same button, in the same place |
+| Open the key | "Key" opens the popover; Tab reaches "Full key"; Escape closes it | the same |
+
+Focus is visible on every stop: a 2 px solid ink ring (inset inside segmented controls), and the plot's own focus ring and tooltip on marks. Focus order follows the page: theme, view, search, filters, Show tests, Key, plot or list, side column. Escape closes what it opened. Below 1024 the inspector is a native modal drawer (G7 round 16).
+
+### Checks
+
+| Check | Result | Evidence |
+|---|---|---|
+| Accessible names on marks and controls | pass | every `role=button` mark and ring label has an `aria-label` with its path, role, hops and basis in words; icon buttons are named ("Clear the selection"); the plot is a group named by its `<title>` and described by a text summary ("…37 potentially affected modules sit on 3 rings by hops…") |
+| Tables with real headers | pass | List tables: `role=grid` on a native table, `th scope=col`, `aria-sort`; the score dialog's table: caption, column and row headers |
+| Status messages (4.1.3) | **fail, fixed** | the page had no live region: a search or filter changed the counts silently. Fix: one polite `role=status` region, "N modules shown", 500 ms after the last change; silent on load and on selection, whose `aria-pressed` and `aria-selected` already announce it. Playwright: empty on load and while typing "reporting", "10 modules shown" after the pause |
+| Focus not obscured (2.4.11) | **fail, fixed** | at 1440, with a module selected, Tab past the Key popover's "Full key" landed on "Clear the selection", which the open popover covered entirely; at 390, Tab past the Filters popover landed on "Show tests" and "Key", both covered. Fix: a popover closes when focus leaves it for a control outside it (not for its own trigger, nor when the window loses focus). Playwright: the popover is closed when focus reaches each of those controls |
+| Content on focus dismissible (1.4.13) | **fail, fixed (issue #13)** | Escape left a keyboard-focus tooltip open, and a resting pointer kept its mark's tooltip while keys moved focus. Fix: Escape dismisses it and focus stays; a key that moves focus takes the tooltip with it |
+| Names read once | **fail, fixed** | the inspector read "3 hops hops from the change" (the badge's hidden unit, then the visible word); the visible word is now `aria-hidden` |
+| Text contrast, both themes | pass | every visible text node of 4 samples × Day and Night × Plot and List, measured against its composited ground: lowest 6.11:1 (Night secondary ink) and 6.23:1 (Day); none under 4.5:1 |
+| Contrast of the marks (1.4.11) | pass | against the darkest ring tint: Day ink 13.17, secondary ink 5.31, magenta 5.53; Night ink 8.56, secondary ink 4.98, magenta 4.90; ring rules (neutral guides) at least 3.30:1 |
+| 200% zoom (a 720 px viewport) | pass | no horizontal scroll and no clipped text, on 3 samples in both views |
+| Reflow at 320 px (1.4.10) | pass | no horizontal scroll; every section present (score, the List first, the Plot after it, findings, tests, limits); the List's tab strip scrolls inside itself with an edge cue; paths elide visibly and keep the full path as their name |
+| Reduced motion | pass | with `prefers-reduced-motion: reduce`, no animation at load or on a pointer selection, and popovers fade only (100 ms opacity); with no preference the sounding and course line run (120 ms steps) |
+| Forced colours (both schemes) | pass | the four bases keep their patterns and words (solid, dashed, dotted, hatched) in the filter chips, the Key, the List's basis chips and the plot (dashed conditional marks); the change keeps its fill, place and "changed" label; focus outlines are drawn in system colours |
+| Target size (2.5.8) | pass with one item open | controls are at least 24 px or spaced; plot marks (14 to 20 px) pass by the equivalent-control exception, because each List row (36 px) selects the same module. **Open:** at 390 a ring label is 17 px tall and closer than 12 px to marks, and its emphasis has no exact equivalent control (the List's Hops column gives the same modules); recorded in issue #15 |
+| Lighthouse accessibility | pass, 100 | explorer (prscope-3541022, desktop), home (mobile), docs/quick-start, demo/prscope-pr11 (desktop), 404 (snapshot mode, because a 404 status stops a navigation audit); reports in `build/a11y/lh-*/` (not committed) |
+
+### The site
+
+| Check | Result | Evidence |
+|---|---|---|
+| Headings in order | pass | 15 pages: one `h1` each, no skipped level among visible headings |
+| Landmarks | pass | header, main, footer and named navs ("Site", "Docs", "Previous and next", "On this page", "Footer"); the two "Docs" navs are the desktop and phone forms, and only one is rendered at a time |
+| Skip link | pass | "Skip to content" is the first focusable element on every page and points at `#main`, which exists |
+| Alt text | pass | every `img` has `alt`; SVG images are named; no unnamed SVG outside a named control |
+| Code blocks by keyboard | pass | every overflowing `pre` has `tabindex=0`, scrolls with the arrow keys and shows the focus ring; copy buttons are named per file ("Copy prscope-analyze.yml") |
+
+### The comment (Markdown)
+
+| Check | Result | Evidence |
+|---|---|---|
+| Reads as plain text | pass | the first line is the level and score in words ("Potential change impact: 68/100 · HIGH"), then the definition quote and a summary table; lists say "imports", "via" and "(2 hops)"; collapsed lists say how many more ("Show 19 more modules") |
+| Through its headings | pass | Findings, Changed files, Directly affected, Transitively affected, Test impact (By import, By heuristic, Changed modules no test imports), Potential change impact, Import graph, Limitations; the headline is a bold line above them, not a heading |
+| Basis in words | pass | every list row ends with its basis word ("confirmed", "conditional (type-checking)", "heuristic (naming)"); the Mermaid graph's dotted arrows are explained in words below it, and every edge is also listed in words |
+
+### Not verified here
+
+| What | Why | What would verify it |
+|---|---|---|
+| A real screen reader (NVDA, JAWS, VoiceOver, TalkBack) on the explorer, the site and the comment | none is installed or scriptable in this environment; the evidence is the browser's accessibility tree | a session with NVDA on Windows and VoiceOver on macOS |
+| Windows High Contrast itself | only emulated (`forced-colors: active` in Chromium) | a Windows machine with a contrast theme |
+| How GitHub exposes the comment's Mermaid diagram to assistive technology, and the raw Markdown in plain-text notification e-mails (escaped names such as `cli&#46;py`) | GitHub's renderer and mailer cannot be run here | a sandbox comment read with a screen reader, and a notification e-mail |
+| Touch gestures on a phone | emulated viewports only; the plot is display-only on touch (ADR-0053) | a physical phone |
+
+## C13.2 performance and reliability (2026-12-07)
+
+### Benchmarks against the budgets
+
+| Budget (ARCHITECTURE §9, TEST_STRATEGY §6) | Measured | Verdict | Evidence |
+|---|---|---|---|
+| 5,000 modules analysed in < 10 s on `ubuntu-latest` | 4.273 s end to end (analysis 3.498 s, then report, comment and explorer), median of 5; 135.0 MiB peak | pass | CI job `bench` (run 47792533565, `bench.json`); it now fails any push or pull request over 10 s; BENCHMARKS "End to end by repository size" |
+| SPEC §11.16: 2,000 modules < 20 s, two byte-identical runs | | pass | `tests/integration/test_large.py` in `verify` (C8.G) |
+| Install plus analysis < 30 s | about 1.8 s (install 1.5 s, analysis 0.3 s) in a 10 s analyze job; comment 29 s after the PR event | pass | sandbox PR 14, run 47803223642 (BENCHMARKS) |
+| Comment ≤ 60,000 UTF-8 bytes | 59,960 B on the largest sample, lists cut with "… and N more" | pass | BENCHMARKS "Comment size"; drill below |
+| Explorer usable < 1 s after load at 4× CPU | 1,384 ms on the 2,000-module cap; 417 ms (150 modules); 354 ms (PRScope's own report) | **missed on the cap**, decided in ADR-0061; issue #22 | BENCHMARKS "Explorer" |
+| Memory | 102.5 MiB (Windows) and 135.0 MiB (`ubuntu-latest`) at 5,000 modules; the explorer's live heap 16.5 to 20.8 MiB over a 17.5-minute session, no detached nodes | recorded (no budget) | BENCHMARKS "Peak memory", "Explorer" |
+
+### Reliability drills
+
+| Drill | What happened | Result | Evidence |
+|---|---|---|---|
+| git missing | `prscope analyze` said "a commit id given is not a commit in --repo" (exit 2) | **fail, fixed** (e89145b): "git is not installed or not on PATH", exit 1; `analyze` still writes its incomplete report | `tests/test_cli_drills.py::test_git_missing_is_named_as_git_missing` |
+| A shallow checkout | no merge-base: an incomplete report with `shallow-history`, exit 0 | pass | `tests/test_cli_changes.py::test_no_merge_base_gives_an_incomplete_report_with_a_reason` |
+| A repository with no Python files | complete, "no Python source module changed", score 0 | pass | `test_cli_drills.py::test_a_repository_with_no_python_files` |
+| An empty diff (base equal to head) | complete, nothing changed, score 0 | pass | `test_cli_drills.py::test_an_empty_diff_base_equal_to_head` |
+| A base that is not an ancestor | unrelated histories: the report said "No merge-base was found in this clone" and the CLI advised a full fetch, which cannot help; a head that is an ancestor of the base: a complete report with no change (the merge-base is the head) | **fail, fixed** (698382b): the words name both causes (a shallow clone, or no shared history) | `test_cli_drills.py::test_unrelated_histories_name_both_causes` |
+| 50,000 files | 50,000 `.py` files: 20,000 analysed, `too-many-files`, the score marked a lower bound (30, the truncation floor), analysis 18.6 s; but the limitation read "…: 1" (a count of diagnostics). 50,000 non-Python files: listed, not capped, a normal report | **fail, fixed** (3acd438): "…: 50,001 Python files found, 20,000 analysed." in the comment and the explorer | scratch drill (80 s to build, not committed); `test_markdown.py::test_the_file_cap_says_how_many_files_were_found_and_how_many_analysed`, `words.test.ts` "the file cap" |
+| The API returns 500 three times | the first call and both retries fail: `publish-run` exits 1 with "publish failed: GitHub API 500", posts nothing, never prints the token | pass | `tests/publish/test_run.py::test_the_api_answering_500_three_times_fails_the_job_and_posts_nothing`; `test_publisher.py::test_persistent_5xx_gives_up_after_two_retries` |
+| A comment body at the size limit | exactly 60,000 UTF-8 bytes of two-byte characters is posted; one byte more is refused before any request | pass | `test_publisher.py::test_a_body_at_the_byte_budget_is_posted_and_one_byte_more_is_not`. GitHub's own limit (65,536 characters, not in its docs) is still not verified: no sandbox comment reached it |
+| Two pushes within seconds | rule decided (ADR-0060): the head is read again before every write attempt and a moved head writes nothing; no write waits over 10 s. Before: an older run past its checks could overwrite the newer comment | **fail, fixed** (c56619e); sandbox: two pushes 3 s apart on PR 16, the first analyze cancelled by the concurrency group, one comment naming the newest head `d54f10b` | `test_run.py::test_a_push_during_the_publish_run_means_no_write`, `test_publisher.py::test_the_head_is_checked_again_before_a_retried_write`; `build/sandbox-c13/drills.json` (not committed) |
+| The analyze job cancelled midway | sandbox PR 16: the cancel landed after both uploads (the analysis takes 0.3 s), so the run was `cancelled` with a valid report; publish posted nothing. No partial artifact was published, but an older head's comment would have stayed on show | **fail, fixed** (8b7c3ca): such a run gets the trusted "No analysis is available for head" notice, never its report. A cancel before the upload leaves no artifact and already got the notice | analyze run 47803878856, publish run 47803932182 (gh api); `test_run.py::test_the_conclusion_rule` |
+
+### Not verified here
+
+| What | Why | What would verify it |
+|---|---|---|
+| The explorer on a mid-range laptop | only 4× throttling on a desktop processor was measured (ADR-0061) | a laptop measurement |
+| A cancel landing during an artifact upload | the analysis took 0.3 s; the drill's cancel landed after both uploads. GitHub finalises an artifact only when its upload completes (not checked in GitHub's docs) | a sandbox run with a slower analysis, cancelled mid-upload |
+| git's own peak memory | Linux reports a forked child's peak from the parent's pages (C13.2c) | sampling git's RSS from /proc while it runs |
+| GitHub's comment size limit (65,536) | not documented; no comment reached it | a sandbox comment at and above it |
+
 ## SPEC §11 test cases
 
-| # | Case | Test file | Status |
+Checked clause by clause in C13.4 (2026-12-08). Fixtures are Python data in `tests/support/catalogue.py`, built as git objects (A33); goldens are compared byte for byte by `tests/test_goldens.py`. "As amended" names the amendment that changed the clause. Every test named passes in `python tools/dev.py verify` (2102 passed, 2 skipped).
+
+| # | Case | Fixture | Tests | Status |
+|---|---|---|---|---|
+| 1 | One file importing another | `pair` | `tests/integration/test_blast_fixtures.py` (`pair`), golden `pair` | pass |
+| 2 | Multiple direct dependents, sorted by path | `chain`, `fan-in` | `test_blast_fixtures.py` (`chain`), `tests/integration/test_gate_g4.py::test_spec_f3_example`, goldens `chain`, `fan-in` | pass |
+| 3 | Multi-level chain d → c → b → a with shortest paths | built in the test | `tests/unit/analysis/test_blast_radius.py::test_spec_case_3_four_level_chain_with_its_shortest_paths` (C13.4), `::test_long_chain_does_not_recurse`, `test_gate_g4.py::test_traversal_equals_the_relaxation_oracle` | pass |
+| 4 | Circular imports: terminates, reports b and c, excludes a | `cycle` | `test_gate_g4.py::test_the_cycle_fixture_terminates`, `::test_no_changed_file_is_ever_listed_as_affected`, `test_blast_radius.py::test_cycle_through_the_origin_terminates_and_never_lists_the_origin`, golden `cycle` | pass |
+| 5 | Relative imports; beyond the top-level package unresolved, no crash | `relative` | `tests/integration/test_resolution_fixtures.py` (`relative`), `tests/integration/test_gate_g3.py` (e05, e06, e09), `tests/test_cli_graph.py::test_explain_relative_and_unresolved_imports` | pass |
+| 6 | Absolute imports, submodule, attribute, aliases, parent `__init__` edges | `absolute` | `test_resolution_fixtures.py` (`absolute`), `test_gate_g3.py` (e01–e04) | pass |
+| 7 | External and stdlib imports: no edge, classified | `external-lookalike` | `test_resolution_fixtures.py` (`external-lookalike`), `test_gate_g3.py` (e11) | pass |
+| 8 | Missing module: unresolved internal, no edge, listed under limitations | `missing-module` | `test_resolution_fixtures.py` (`missing-module`), `test_gate_g3.py` (e13), `tests/unit/reporting/test_markdown.py::test_unresolved_internal_imports_are_listed_under_limitations` (C13.4) | pass |
+| 9 | Deleted module: importer direct through a ghost, counted in the score | `deleted-module` | `tests/integration/test_removed_modules.py`, `test_gate_g3.py` (e20), `tests/integration/test_changeset_fixtures.py::test_the_score_from_git`, golden `deleted-module` | pass, as amended: A31 replaces `deleted_or_renamed` with change breadth, the `import-no-longer-resolves` flag and its floor |
+| 10 | Renamed module: `renamed` with old and new paths, both importers | `renamed-module`, `renamed-module-updated` | `test_removed_modules.py`, `tests/integration/test_gate_g1.py::test_every_fixture_matches_an_independent_computation`, golden `renamed-module` | pass, as amended (A35): the updated importer is a changed file, so it is listed under changed files, never as affected |
+| 11 | Multiple changed files: union, minimum distances, changed files not affected | `multi-change` | `test_blast_radius.py::test_two_origins_union_without_duplicates_and_the_nearest_origin_wins`, `test_gate_g4.py::test_no_changed_file_is_ever_listed_as_affected`, golden `multi-change` | pass |
+| 12 | Syntax error and NUL bytes listed; the rest completes | `syntax-error` | `tests/unit/analysis/test_parser.py`, `tests/integration/test_parse_stage.py::test_one_syntax_error_leaves_every_other_outcome_intact`, `test_markdown.py::test_unparsable_files_are_listed_under_limitations` (C13.4) | pass, as amended (A35): the comment gives a count per diagnostic; the paths are in report.json and the explorer |
+| 13 | Package `__init__.py`: package edges, init change, relative base | `init-packages` and variants, `relative` | `test_gate_g3.py` (e04, e07, e18, e19), `test_changeset_fixtures.py::test_raw_factors_of_an_init_change_from_git`, `tests/unit/analysis/test_risk.py` (R7, R8) | pass, as amended: A5/ADR-0016 replace `package_init_changed` with the `init-changed` finding and two flags |
+| 14 | Namespace packages | `namespace-packages` | `test_gate_g3.py` (e10), `tests/integration/test_index_fixtures.py` | pass |
+| 15 | Tests importing changed modules; labels; never "covers" or "exercises" | `tests-importing`, `fan-in` | `test_changeset_fixtures.py::test_import_confirmed_test_impact_from_git`, `test_markdown.py::test_test_relations_render_their_labels` (C13.4), `tests/integration/test_gate_g5.py::test_rendered_outputs_never_say_covers_or_exercises` (C13.4) | pass, as amended (A35): the labels read "imports …" and "its file name matches …; no import found" |
+| 16 | 2,000 modules within budget, byte-identical | `large_synthetic(2000)` | `tests/integration/test_large.py::test_two_thousand_modules_in_budget_and_byte_identical` | pass (under 20 s on every CI leg) |
+| — | Risk algorithm in isolation | hand-built inputs | `tests/unit/analysis/test_score.py` (band edges 29/30, 59/60, custom weights, clamping, `test_structural_flags_at_zero_below_at_and_above_the_cap`, `test_transitive_reach_at_zero_below_at_and_above_its_saturation`, C13.4), `tests/property/test_score.py`, `test_risk.py` (R0–R8b), `tests/unit/test_config.py` (invalid values fall back per key, ADR-0010) | pass, as amended: A31 recomputes the §2 example to 33 (R0); 43 is the DATA_MODEL §11 cross-check |
+| — | No affected modules | `hostile-paths` (eight changed leaves) | golden `hostile-paths` ("None found." for both lists), `test_markdown.py::test_every_fixture_renders_with_its_limitations_and_statement`, `::test_zero_affected_and_zero_tests_read_plainly` | pass |
+| — | No Python changes | `no-python-change` | `test_markdown.py::test_no_python_change_skips_the_impact_lists`, golden `no-python-change` | pass |
+| — | Escaping of ``we`ird\|<b>@user.py`` | `hostile-paths` | `test_markdown.py::test_hostile_paths_cannot_form_markup`, `tests/unit/reporting/test_escape.py`, golden `hostile-paths` | pass |
+| — | Publishing against a fake HTTP layer | fake API | `tests/publish/test_publisher.py` (create, edit, pagination, other authors, 403), `tests/test_cli_publish.py` | pass, as amended (A9): the job summary is always written by analyze, not a 403 fallback |
+| — | Security regression scan | this repository | `tests/tools/test_check_static_only.py` | pass |
+
+## SPEC §5 and §9 coverage
+
+Checked bullet by bullet in C13.4 (2026-12-08) against the code and SPEC_AMENDMENTS. "Changed" names the amendment or ADR that replaced the bullet. Module paths are under `src/prscope/`; tests under `tests/`.
+
+| Bullet | Implemented | Tested | Status |
 |---|---|---|---|
-| 1 | One file importing another | `tests/integration/test_gate_g3.py` (E1), `tests/unit/analysis/test_graph.py` | pass at graph level (G3); blast radius in C6 |
-| 2 | Multiple direct dependents | `tests/integration/test_blast_fixtures.py` (`chain`), `tests/integration/test_gate_g4.py` | pass (G4): three direct dependents of `auth` |
-| 3 | Multi-level chains | `tests/unit/analysis/test_blast_radius.py` (F3 example, a 3,000-long chain), `tests/integration/test_blast_fixtures.py` | pass (G4) |
-| 4 | Circular imports | `tests/integration/test_gate_g4.py` (`cycle` fixture, a 5,000-node cycle), `tests/unit/analysis/test_blast_radius.py` | pass (G4): terminates, the changed file is never listed |
-| 5 | Relative imports | `tests/integration/test_gate_g3.py` (E5–E9), `relative` fixture in `tests/integration/test_resolution_fixtures.py` | pass at graph level (G3), including beyond the top-level package |
-| 6 | Absolute imports | `tests/integration/test_gate_g3.py` (E1–E4), `absolute` fixture | pass at graph level (G3), with `__init__` edges |
-| 7 | External package imports | `tests/integration/test_gate_g3.py` (E11, E12, E23), `external-lookalike` fixture | pass at graph level (G3): no edge, never by file name |
-| 8 | Missing modules | `tests/integration/test_gate_g3.py` (E13), `missing-module` fixture | pass at graph level (G3): `unresolved-internal`, no edge |
-| 9 | Deleted modules | `tests/integration/test_removed_modules.py`, `tests/integration/test_gate_g4.py` | pass (G4): ghosts keep stale importers, one finding per importing line |
-| 10 | Renamed modules | `tests/integration/test_removed_modules.py`, `tests/integration/test_gate_g4.py` | pass (G4): stale importers only; none when references were updated |
-| 11 | Multiple changed files | `tests/unit/analysis/test_blast_radius.py`, `tests/golden/multi-change` | pass (G4): one multi-source search, nearest origin wins, every origin listed |
-| 12 | Files with syntax errors | `tests/unit/analysis/test_parser.py`, `tests/integration/test_parse_stage.py` | pass at parse level (G2): a syntax error and NUL bytes are not analysed with their diagnostic, every other file's outcome is intact, and the report completes; the report section wording comes in C8.2 |
-| 13 | Packages containing `__init__.py` | `tests/integration/test_gate_g3.py` (E2, E3, E18, E19, E21, E22), `init-packages` fixture | pass at graph level (G3) |
-| 14 | Namespace packages | `tests/integration/test_gate_g3.py` (E10), `namespace-packages` fixture | pass at graph level (G3): no file, no init edge, open namespace external |
-| 15 | Test files importing modified modules | `tests/integration/test_changeset_fixtures.py` (`tests-importing`, `conftest-scope`), `tests/unit/analysis/test_test_impact.py`, `tests/unit/analysis/test_related_tests.py`, `tests/integration/test_gate_g5.py` (F4) | pass (G5): import relations with hops and basis, name matches labelled heuristic, conftest scope |
-| 16 | Large dependency graphs | `tests/integration/test_large.py`, docs/BENCHMARKS.md "Blast radius" | pass (C8.G): 2,000 modules under 20 s, two runs byte-identical |
-| — | Risk algorithm in isolation | `tests/unit/analysis/test_score.py`, `tests/unit/analysis/test_risk.py`, `tests/property/test_score.py` | pass (G5): RISK_MODEL §9 R0–R8b and DATA_MODEL §11 to the point; P1, P3–P7 under `prscope-ci` |
-| — | Report with no affected modules | golden `no-python-change`; sandbox PR 4 (docs only) and PR 6 (added file, "None found.") | pass (G6) |
+| **F1** merge-base diff, `-z`, renames at 50%, argument lists | `git/changes.py` (`changed_files`, `parse_raw`, `_diff_args`), `git/runner.py` | `unit/git/test_changes.py`, `integration/test_gate_g1.py` | done; changed by A1/ADR-0003 (explicit merge-base) |
+| F1 status map, type changes, other statuses | `git/changes.py` (`_KIND`), `model/changes.py` | `test_changes.py::test_every_change_kind_maps_exactly`, `::test_a_py_file_turned_symlink_is_type_changed_and_skipped` | changed by A30 (own kind) and ADR-0002 (`ignored-status` diagnostic) |
+| F1 Python filter; `.py`→`.txt` deleted, `.txt`→`.py` added | `model/changes.py::is_python_change`, `analysis/changeset.py::origins` | `test_changes_and_diagnostics.py::test_python_filter_follows_spec_f1`, `unit/analysis/test_changeset.py::test_origins_by_change_kind`, `::test_a_text_file_renamed_to_python_is_an_added_origin` (C13.4) | done |
+| F1 changed files matching `exclude` dropped | not implemented: excluded files leave the index and the graph, but a changed excluded file is still listed and counted | none | **gap**, issue #20 |
+| F1 binary counts; no-Python report | `git/changes.py` (`numstat-unknown`), `reporting/markdown.py` | `test_changes.py`, `unit/reporting/test_markdown.py::test_no_python_change_skips_the_impact_lists` | changed by ADR-0002 (unknown, not 0) and A31 (score 0 with its statement) |
+| **F2** bytes, PEP 263, `ast.parse`; every import form; relative anchors | `analysis/parser.py`, `analysis/imports.py` (iterative walk), `analysis/resolver.py` | `unit/analysis/test_parser.py`, `test_imports.py::test_spec_f2_forms`, `test_resolver.py` (IR rows) | done; conditional imports changed by A4/ADR-0006 (basis) |
+| F2 nodes, internal edges, stdlib, external, unresolved internal, `shadows-stdlib` | `analysis/graph.py`, `analysis/resolver.py` | `unit/analysis/test_graph.py`, `test_resolver.py`, `integration/test_gate_g3.py` | done (A28 for open namespaces) |
+| F2 exclusions, symlinks, size cap | `analysis/roots.py`, `git/snapshot.py`, `analysis/parser.py` | `test_roots.py`, `unit/git/test_snapshot.py`, `integration/test_parse_stage.py` | done (A18, A24) |
+| **F3** reverse multi-source BFS, ghosts, cycles, changed files never affected, distances, one path | `analysis/blast_radius.py`, `analysis/changeset.py` | `unit/analysis/test_blast_radius.py`, `integration/test_gate_g4.py`, `property/test_traversal.py` | done; ties changed by ADR-0006 (stronger basis first); package-init and type-only dependents by A5 |
+| **F4** test patterns and `conftest.py`; import relations | `analysis/classify.py`, `analysis/test_impact.py` | `test_classify.py`, `test_test_impact.py`, `integration/test_changeset_fixtures.py` | done; `tests.py` added by A34 |
+| F4 name matches, the untested list, conftest scope, wording | `analysis/test_impact.py`, `reporting/markdown.py` (`RELATED_MEANS`) | `test_related_tests.py`, `integration/test_gate_g5.py` | changed by ADR-0008, A12 and A35 (changed modules only; labels) |
+| **F5** deterministic additive score, configurable weights, statement, levels | `analysis/risk.py`, `config.py`, `reporting/risk.py` | `unit/analysis/test_score.py`, `test_risk.py`, `unit/test_config.py`, `unit/reporting/test_risk_text.py` | changed by A31/ADR-0009/ADR-0016 (structural factors; the §2 example is 33) and A15 (statement) |
+| **F6** marker, sections, escaping, `<details>`, byte budget, footer, goldens | `reporting/markdown.py`, `reporting/escape.py` | `test_markdown.py`, `test_escape.py`, `test_goldens.py` | done; budget in bytes by A14; Limitations give counts per diagnostic (A35) |
+| **§9** module index, roots, longest-root own name, absolute and relative resolution | `analysis/roots.py`, `analysis/resolver.py` | `test_roots.py`, `test_resolver.py`, `test_gate_g3.py` (E1–E23) | done; ambiguity changed by A26, default roots by A32, projects by A29 |
+| §9 the report states the unsupported forms | `reporting/limitations.py` (C13.4) | `tools/test_limitations.py`, goldens | done (C13.4a) |
+| §9 cycles, deleted and renamed modules, dropped imports | `analysis/blast_radius.py`, `analysis/findings.py` | `test_blast_radius.py`, `integration/test_removed_modules.py` | done; changed by A6/ADR-0007 (`import-no-longer-resolves`, `import-dropped-in-change`) |
+| §9 monorepos: 5,000 files under 60 s | `tools/bench.py`, CI `bench` | `integration/test_large.py`; BENCHMARKS (4.273 s) | done |
+| §9 monorepos: README says explicit `source_roots` are needed | — | — | **open**: README rewrite is C13.5 |
+| §9 dynamic imports: detected, literal ones resolved conditionally, named in Limitations | `analysis/dynamic.py`, `analysis/imports.py` | `test_dynamic.py`, `test_changeset.py::test_dynamic_imports_in_a_changed_file` | changed by A27 (literal targets get conditional edges) and A35 (counts) |
+
+**Repo graph, C13.4.** Purposes re-read; four stale ones rewritten (`pipeline.py`, `model/report.py`, `README.md`, the parked Impeccable hooks). `graph-check` OK, 1,364 files. 203 files have no modelled incoming reference, and each is accounted for:
+- entry points: `__main__.py`, `py.typed`, `tools/*.py` run by `dev.py` or by hand, Vite, Astro and Svelte configs, Astro pages, the lab;
+- data read by glob or convention: `web/samples/*.json` through `lab/main.ts` and `layout.test.ts`, fonts through `fonts.css` and `tools/subset_fonts.py`, the site's content pages and demo films, snapshot files;
+- design and decision records: `design/`, `docs/design/`, `PREMORTEM.md`, `DESIGN.md`, `PRODUCT.md`;
+- type stubs (`web/scripts/jsdom.d.ts`, through `tsconfig.json`'s `scripts` include).
+
+None was deleted. The differential self-check (`tests/integration/test_self_graph.py`) passes.
+
+## G8 evidence: final acceptance (2026-12-08)
+
+Release candidate: **a743b73** (`chunk/C13-release`, PR 21). Every check below was re-run today; none is quoted from an earlier gate.
+
+| # | Check | Evidence (today) | Result |
+|---|---|---|---|
+| 1 | `verify` on a fresh clone | A fresh `git clone` of the public repository into the system temp directory, then `uv sync --locked`, `npm ci --prefix web --ignore-scripts` and `python tools/dev.py verify` on Windows: "verify OK: 9 steps" (pytest 2122 passed, 2 skipped; web 2333 tests passed; explorer-browser OK). CI run 47920525199 at a743b73: verify on ubuntu-latest and windows-latest, each with Python 3.11 and 3.15, pass; web, bench and the dogfood analyze pass | pass |
+| 2 | Gates G0–G7 PASS in this report | G0 to G6: PASS. **G7: not passed; skipped by the maintainer's decision** (2026-12-07, "G7 re-run, round 17, and the gate skipped"); issue #16 lists what a pass needs | **fail** |
+| 2a | Their key checks today | Tripwire: `test_gate_g2.py::test_tripwire_code_is_never_imported_or_run`, 1 passed. Differential self-check: `test_self_graph.py::test_prscope_agrees_with_the_repo_graph_on_this_repository`, 1 passed. Traversal oracles: `test_gate_g4.py::test_traversal_equals_the_relaxation_oracle` and `tests/property/test_traversal.py`, both pass. Score properties: `tests/property/test_score.py`, 6 passed. Reports byte-identical across runs and hash seeds: `test_gate_g5.py::test_every_fixture_gives_byte_identical_reports_across_runs_and_hash_seeds`, 1 passed. All of `test_gate_g1`–`g5`, `test_self_graph`, both property files and `test_large`: 334 passed. Forged-artifact drill: sandbox PR 34 (below). Byte-identical re-run: sandbox PR 27 (below). Design fidelity: `python tools/dev.py shots`, "shots OK: 270 shots, smoke 19 samples on 114 pages, contract {"reduce":"pass","no-preference":"pass"}"; the visual review itself is G7's, not passed | pass (G7's review: not passed) |
+| 3 | SPEC §14, all fourteen | Table "SPEC §14 at G8" below | pass |
+| 4 | The four invariants | Below | pass |
+| 5 | Final sandbox run at a743b73 | `tools/sandbox.py --cases abcdefghi`: cases a–i on PRs 27–33 (h is a second push to 27, i a re-run of 30), every publish decision "report: every check holds". Read back through the API: exactly one comment by `github-actions[bot]` on each PR, naming the PR's current head; its score and summary row equal the run's report.json; the explorer artifact embeds that same report.json, opens in Chrome with 0 console errors and 0 requests off the file, and shows the same score and head. Per PR (head, score, direct, transitive, related tests): 27 7c33f34 37 3 3 4; 28 653d099 30 1 0 0; 29 ec5c9cc 15 0 0 0; 30 5cb3a2e 0 0 0 0; 31 1c6e6b8 42 3 3 4; 32 4db92b9 7 0 0 0; 33 e9ffd22 41 3 3 4 | pass |
+| 5a | Forged artifact | PR 34 replaced the analyze workflow (same name and path) with a job uploading Markdown with a mention, a link and a heading as `prscope-report-1`. Publish run 47926256585: `Actions: read`, `PullRequests: write`, no checkout, "no-analysis-notice: no valid artifact", "comment created". The comment is the trusted "No analysis is available for head `278e922`" notice; none of the forged text is in it | pass |
+| 5b | Byte-identical re-run | PR 27's analyze run 47925376697 re-run (attempt 2): `prscope-report-1` and `prscope-report-2` both SHA-256 `89431f78…695225`; publish run 47926235468 edited the same comment | pass |
+| 5c | One workflow file | PR 35's head holds only `examples/simple/prscope.yml`, its analyze action pinned to a743b73; the fork-safe pair is deleted in that head. Only the workflow `PRScope` ran (run 47930712966, `Contents: read, Metadata: read, PullRequests: write`), and it logged "comment created (id 7497665012)": 37/100 Medium for head 07ce0f2, by `github-actions[bot]` | pass |
+| 6 | PRScope's comment on PR 21 | Comment 7477988513 by `github-actions[bot]` is the protected-paths notice for head a743b73: the PR changes `.github/` (release.yml, the issue template), which is always protected (ADR-0062), so that notice is the correct output. The dogfood run 47920525289's report.json for 1eee005..a743b73 equals a local `prscope analyze` of the same commits in every count (35 changed Python and 95 other files, 35 direct, 0 transitive, 56 related tests, 167 modules), score 77 High, and the same affected and test paths | pass |
+| 7 | No open high or medium finding | Security review: no high or medium finding open; four residuals (#23–#26) carry no severity and are mitigated as SECURITY_REVIEW §2 says. Accessibility: one AA item open, target size 2.5.8 for ring labels at 390 (issue #15). CRITIQUE-2: mediums #27 (docs disclosures at 390), #28 ("Reading the report" without the plot or comment), #29 (home without the real score) and #32 (the film's generic browser mock) were deferred "for C13" and are not done; #30 and #31 stand on the handoff's own design (HANDOFF §7 item 8 keeps the codes) | **fail** |
+| 8 | "Not verified" complete and honest | The table "Not verified" was completed today with the C13.1, C13.2, C13.3, C13.5, C13.6 and G7 items; the real-fork test is in it | pass |
+| 9 | No secret or personal detail | 363 commits (`git rev-list --all`), every patch, searched for GitHub, OpenAI and AWS tokens, private keys and Slack tokens: 0 matches; for Windows, macOS and Linux home paths, the local user name and the user's private e-mail domain: 0 matches. Authors: only the owner's GitHub noreply address and GitHub's. `secret_scanning` and push protection enabled; `GET /secret-scanning/alerts`: 0 | pass |
+| 10 | Others' issues and pull requests | `GET /issues?state=all` and every issue comment: no issue, pull request or comment by anyone but the owner and `github-actions[bot]`, ever. Issue #13 was fixed in 260f7c8 (C13.1) and closed today with that reference | pass |
+
+### SPEC §14 at G8
+
+| # | Criterion | Evidence (today) |
+|---|---|---|
+| 1 | Installable with one workflow file and a pinned version | `uv tool install git+https://github.com/asparagusD/PRScope@17f49f9…` then analyze in a fresh clone (C13.5b, run today); the 0.1.0 wheel installed with `pip --no-index` into a clean venv runs --version, analyze and validate (`python tools/dev.py package`); one workflow file: row 5c |
+| 2 | Runs on opened, synchronize, reopened | all four examples carry `types: [opened, synchronize, reopened]`; sandbox opened (PRs 27–35), synchronize (case h on PR 27) |
+| 3 | Detects changed Python files | cases a (modified), b (deleted), c (renamed), d (docs only: 0 changed Python, score 0), f (added); `test_gate_g1.py` in the 334 |
+| 4 | Parses internal imports with `ast` | `test_gate_g2.py`, `test_gate_g3.py` in the 334; static-only scan "64 files, 0 offenders" in verify |
+| 5 | Builds the directed graph | `test_self_graph.py` and `test_gate_g3.py`, pass |
+| 6 | Direct and transitive dependents, the auth.py example exactly | `test_gate_g4.py` (`test_spec_f3_example`, the relaxation oracle), pass; case a: 3 direct, 3 transitive, matching the fixture |
+| 7 | Related tests by documented heuristics, never "covers" | `test_gate_g5.py` (including `test_rendered_outputs_never_say_covers_or_exercises`), pass; every sandbox comment carries "It does not mean these tests exercise the changed code" |
+| 8 | Deterministic, explainable, configurable score | `tests/property/test_score.py` 6 passed; byte-identical reports (row 2a, row 5b); case g changes `[tool.prscope]` weights; each comment's factor table and "Why each factor scored" list |
+| 9 | Readable Markdown report | the golden comments in `tests/test_goldens.py` (verify); collapsed `<details>` in the large-synthetic golden; the sandbox comments' sections |
+| 10 | One comment, updated | rows 5 and 5b: one bot comment per PR, edited on case h's push and on the re-run |
+| 11 | Edge cases without crashing | case b (deleted, still imported), c (renamed), e (syntax error), f (hostile path); the SPEC §11 tests in verify |
+| 12 | Never executes repository code | tripwire (row 2a); static-only scan; publish logs show no checkout; analyze runs `python -I` from `$RUNNER_TEMP` |
+| 13 | Tests cover the main analysis, all sixteen SPEC §11 cases | 2122 tests pass; "SPEC §11 test cases" table (C13.4) |
+| 14 | No paid service or backend | `dependencies = []` and no Requires-Dist in the wheel (`tools/wheel_check.py`); the network only in `github/` (graph-check rules); the sandbox ran on GitHub-hosted runners with the workflow token |
+
+### The four invariants
+
+- **Static only.** The tripwire fixture's code was never imported or run, the AST scan finds no forbidden call in `src/` (64 files, 0 offenders), and the forged-artifact and sandbox runs show analyze reading git objects with `python -I` from `$RUNNER_TEMP`.
+- **Honest impact.** Every test entry in every fixture's comment ends with its basis and the untested list follows the "related" sentence (`test_every_test_entry_shows_its_relation_and_basis`, now live since C13.5a), no output says "covers" or "exercises", and every sandbox comment prints its limitations.
+- **Determinism.** Byte-identical reports across runs and hash seeds on every fixture, and across two GitHub runs of the same commits (PR 27, `89431f78…`).
+- **Least privilege.** Every analyze run today logged `Contents: read, Metadata: read`, every publish run `Actions: read, PullRequests: write` with no checkout, and the forged artifact reached the pull request only as the trusted notice.
+
+Verdict: **G8: FAIL**:
+- **G7 is not passed.** The maintainer skipped it on 2026-12-07. A pass needs an independent explorer review of one commit, Firefox and WebKit, a real touch device and the sweeps as a repository check (issue #16).
+- **Medium design findings are still open:**
+  - CRITIQUE-2 #27, #28, #29 and #32, deferred to C13 and not done;
+  - the 2.5.8 target-size item at 390 (issue #15).
+
+Everything else holds.
+
+**The gate (2026-12-08).** After the FAIL above, the maintainer decided to skip G8 and track what is open as issues, as for G7. G8 is recorded as **not passed**, not as a pass:
+- #16 what a G7 pass still needs;
+- #15 the explorer below 1024 px, including the 2.5.8 target-size item at 390;
+- #27 docs at 390: three disclosures before the first sentence (CRITIQUE-2 #27);
+- #28 "Reading the report" without the plot or the comment (CRITIQUE-2 #28);
+- #29 the home page without the real score (CRITIQUE-2 #29);
+- #30 the film's generic browser mock (CRITIQUE-2 #32).
+
+Verdict: **G8: not passed; skipped by decision.**
 
 ## SPEC §14 acceptance criteria
 
@@ -849,7 +1053,7 @@ Verdict: **G7: FAIL** (round 8). Items 1 and 2 are layout failures in the plot (
 
 | What | Why it could not be verified | What would verify it |
 |---|---|---|
-| Whether `python -I` processes a venv `.pth` file | not run yet | C8.5 spike: create the venv, run `python -I -c "import prscope"` (ADR-0012) |
+| Whether `python -I` processes a venv `.pth` file | not run yet | done (C8.5): `tests/test_install.py::test_isolated_mode_imports_prscope_through_a_venv_pth`, run in every verify |
 | Whether `GET /pulls/{n}` and `/pulls/{n}/files` need Contents read | the REST pages do not state it | done (C8.6): not needed; publish ran with `actions: read, pull-requests: write` only and published in all 9 sandbox cases (private repository; a public one not run) |
 | GitHub's comment body limit (65,536) and its unit | not in GitHub's docs; the C8.6 sandbox comments were all under 5 KB | a sandbox case with a report at and above the budget |
 | The exact `workflow_run.path` format | not documented in the pages read | done (C8.6): the runs API gives `.github/workflows/prscope-analyze.yml` |
@@ -861,3 +1065,10 @@ Verdict: **G7: FAIL** (round 8). Items 1 and 2 are layout failures in the plot (
 | Whether `actions/checkout` needs `fetch-depth: 0` for the merge-base | asserted by SPEC §4 only; not measured in C8.6 (the sandbox history is 1–3 commits) | a sandbox run with `fetch-depth: 1` on a longer history (pre-mortem 6) |
 | The runner's `safe.directory` retry after "dubious ownership" | cannot be reproduced on the development machine | a container job, or a repository owned by another user (ADR-0018) |
 | Whether killing Git for Windows' `cmd\git.exe` launcher leaves the real git running | the development machine resolves `mingw64\bin\git.exe` first | a run with only `cmd` on PATH (ADR-0019) |
+| A real screen reader, Windows High Contrast itself, touch on a phone, GitHub's Mermaid to assistive technology | listed with reasons under "C13.1 accessibility audit", "Not verified here" | as listed there |
+| The explorer on a mid-range laptop, a cancel during an upload, git's peak memory, GitHub's comment size limit | listed with reasons under "C13.2 performance and reliability", "Not verified here" | as listed there |
+| The compare API's permission, concurrency-group limits, `escape.plain`'s mention claim, the job summary on the run page, the 100,000-entry tree | listed in docs/SECURITY_REVIEW.md §1 (T15) and §5 | as listed there |
+| The G7 visual review's remaining evidence: an independent explorer review of one commit, Firefox and WebKit, a real touch device, the sweeps as a repository check | no second browser engine or touch device here; the gate was skipped by the maintainer (2026-12-07) | issue #16 |
+| The comment page as a signed-in reader sees it: GitHub drawing the Mermaid graph inside `<details open>` | the sandbox is private and no browser here is signed in to GitHub; `body_html` only marks the block (C13.5) | the sandbox PR opened in a signed-in browser |
+| `release.yml` end to end: a release from a tag, its assets, and the major tag moved | no tag exists before C13.7; that `contents: write` covers creating a release and a ref is from a summary of GitHub's permissions table, not a verbatim read (ADR-0066) | the v0.1.0 tag (C13.7) |
+| `actions/download-artifact` v8 reading an artifact written by `upload-artifact` v7 | not run before the first release | the v0.1.0 release run |

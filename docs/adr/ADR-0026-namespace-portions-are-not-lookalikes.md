@@ -1,6 +1,6 @@
 # ADR-0026 A known namespace portion is not a strong look-alike
 
-Status: accepted · Date: 2026-12-04 · Chunk: C7.4 · Supersedes ADR-0015
+Status: accepted · Date: 2026-12-04 · Chunk: C7.4 · Amends ADR-0015 (a name's own namespace portions are not strong matches)
 
 ## Context
 ADR-0015 made an external top-level name that equals a directory holding `.py` files a **strong** `possibly-internal` match, namespace directories included; strong matches raise `roots-suspect` and, from C7.4, the `analysis-truncated` floor (RISK_MODEL §4). A28 classifies `from ns import plugin` as external (`namespace-open`) when `ns` is a namespace package the index knows and `plugin` is in none of its portions, because an installed distribution may provide it. Under ADR-0015 that name strongly matches its own portion, so a correctly configured repository gets `roots-suspect`, and a change under `src/ns/` would be scored as a lower bound (seen on the `namespace-packages` fixture, PROGRESS). HC3 cuts both ways: no confident LOW from wrong roots, and no "roots look wrong" when they are right.

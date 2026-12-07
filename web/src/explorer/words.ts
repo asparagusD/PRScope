@@ -3,6 +3,7 @@
 // explorer, the comment and the CLI say the same thing about the same record.
 import { plural } from '$web/ui/text';
 import type { Report } from './data/report.gen';
+import { LIMITATION_TEXT } from './data/limitations.gen';
 
 type Finding = Report['findings'][number];
 type Test = Report['tests'][number];
@@ -68,16 +69,12 @@ export function relationSentence(t: Test): string {
   return `${t.path}: its file name matches ${t.subject}; no import found`;
 }
 
-export const LIMITATION_TEXT: Readonly<Record<string, string>> = {
-  'dynamic-not-traced': 'Dynamic imports, plugins and framework registration are not traced.',
-  'merge-base-only': 'The pull request is compared with its merge-base, not the latest base',
-  'python-version': 'Files using syntax newer than the analysing Python are not parsed.',
-  'static-only': 'Static analysis only. No code was executed.',
-  'unsupported-imports': 'Some import forms are not supported.',
-};
+/** The fixed limitations, from reporting/limitations.py through tools/limitations.py. */
+export { LIMITATION_TEXT } from './data/limitations.gen';
 
 export const DIAGNOSTIC_TEXT: Readonly<Record<string, string>> = {
-  'shallow-history': 'No merge-base was found in this clone',
+  'shallow-history':
+    'No merge-base was found: the clone is shallow, or the two commits share no history',
   'ignored-status': 'Changes with a status PRScope does not handle were ignored',
   'path-rejected': 'Files whose names cannot be shown safely were skipped',
   'symlink-skipped': 'Symbolic links were not followed or read',
@@ -125,7 +122,16 @@ export function limitationLines(report: Report): string[] {
       const behind = count ? ` (${plural(count, 'commit', 'commits')} behind)` : '';
       return `${fixed}${behind}.`;
     }
-    return `${DIAGNOSTIC_TEXT[code] ?? 'Other analysis problems'} (${code}): ${count}.`;
+    const text = DIAGNOSTIC_TEXT[code] ?? 'Other analysis problems';
+    // The file cap names the files it left out, not its count of diagnostics (C13.2).
+    const found = Math.max(
+      ...report.diagnostics.map((d) =>
+        d.code === 'too-many-files' && /^\d+$/.test(d.detail) ? Number(d.detail) : -1,
+      ),
+    );
+    if (code === 'too-many-files' && found >= 0)
+      return `${text} (${code}): ${plural(found, 'Python file', 'Python files')} found, ${report.stats.python_files.toLocaleString('en-US')} analysed.`;
+    return `${text} (${code}): ${count}.`;
   });
   const missing = report.stats.not_analysed;
   if (missing)

@@ -459,6 +459,9 @@ SCHEMA_GAPS = (
     "level follows the score; weights sum to 100; lower_bound follows analysis-truncated",
     "status is incomplete exactly when risk is null",
     "a list named in truncation is shorter than its total",
+    "finding evidence: dependents, keys, line, package_init_only and sites are numbers, "
+    "diagnostic is a diagnostic code, roots_changed is true; factor details are numbers; "
+    "structural_flags subjects are flag names",
 )
 
 _PATTERNS: dict[TextKind, str] = {

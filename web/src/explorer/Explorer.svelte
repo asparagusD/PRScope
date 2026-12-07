@@ -25,6 +25,7 @@
   import SegmentedControl from '$web/ui/SegmentedControl.svelte';
   import Tabs from '$web/ui/Tabs.svelte';
   import TitleBlock from '$web/ui/TitleBlock.svelte';
+  import VisuallyHidden from '$web/ui/VisuallyHidden.svelte';
   import FindingsPanel from './FindingsPanel.svelte';
   import FindingsStrip from './FindingsStrip.svelte';
   import KeyPage from './KeyPage.svelte';
@@ -352,6 +353,20 @@
   ]);
   const testTotal = $derived(testCount(view, filters));
 
+  // Status (WCAG 4.1.3): a search or filter changes what is shown, not focus, so one polite
+  // region counts it, once typing pauses. Only a reader's change speaks: never the load, and
+  // never a selection, which announces its own pressed or selected state.
+  const shownCount = $derived(BASES.reduce((sum, b) => sum + (hidden.has(b) ? 0 : chips[b]), 0));
+  let status = $state('');
+  let statusTimer: ReturnType<typeof setTimeout> | undefined;
+  function announce() {
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(
+      () => (status = `${plural(shownCount, 'module', 'modules')} shown`),
+      500,
+    );
+  }
+
   /** Writes the state into the fragment without adding history entries. */
   const syncFragment: Attachment = () => {
     if (!fragment) return;
@@ -390,11 +405,13 @@
     );
     hidden = next;
     keepSelection({ hidden: next, tests, query });
+    announce();
   }
 
   function setTests(shown: boolean) {
     tests = shown;
     keepSelection({ hidden, tests: shown, query });
+    announce();
   }
 
   /** Theme for this page only: the root's data-theme, never stored. */
@@ -434,6 +451,7 @@
     hidden = new Set();
     tests = true;
     query = '';
+    announce();
   }
 </script>
 
@@ -583,6 +601,7 @@
       {/snippet}
     </Banner>
   {/each}
+  <span role="status"><VisuallyHidden>{status}</VisuallyHidden></span>
   <div class="toolbar" role="group" aria-label="View and filters">
     {#if !narrow.current}
       <SegmentedControl
@@ -595,7 +614,11 @@
         onchange={(value) => (mode = value === 'list' ? 'list' : 'plot')}
       />
     {/if}
-    <SearchField label="Search paths" shortcut bind:value={query} />
+    <SearchField
+      label="Search paths"
+      shortcut
+      bind:value={() => query, (next) => ((query = next), announce())}
+    />
     {#if wide.current}
       {@render chipSet()}
     {:else}

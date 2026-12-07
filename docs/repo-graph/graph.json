@@ -35,7 +35,7 @@
     {
       "id": ".claude/hooks-disabled/impeccable.hooks.json",
       "layer": "claude",
-      "purpose": "Inert copy of the three hooks Impeccable's installer tried to enable; parked until C9.1 decides"
+      "purpose": "Inert copy of the three hooks Impeccable's installer tried to enable; ADR-0038 keeps them off and the detector runs by hand in design-review"
     },
     {
       "id": ".claude/launch.json",
@@ -228,6 +228,11 @@
       "purpose": "Git attributes: LF line endings for all text, binary handling for images and fonts"
     },
     {
+      "id": ".github/ISSUE_TEMPLATE/result-looks-wrong.md",
+      "layer": "actions",
+      "purpose": "Issue template for a result that looks wrong: asks for `prscope why` or `prscope graph --explain` output, the version, Python and configuration, and points security reports to SECURITY.md"
+    },
+    {
       "id": ".github/workflows/ci.yml",
       "layer": "actions",
       "purpose": "CI: tools/dev.py verify on ubuntu and windows with Python 3.11 and 3.15 (web checks skipped there), plus a web job running npm ci --ignore-scripts and the web verify on Node from web/.nvmrc; read-only token, SHA-pinned actions, uv cache saved only on push"
@@ -248,6 +253,11 @@
       "purpose": "Builds and checks the site on every pull request and push to main (build:site); only a push to main uploads it and deploys to GitHub Pages (pages: write, id-token: write, github-pages environment), official Pages actions pinned by SHA"
     },
     {
+      "id": ".github/workflows/release.yml",
+      "layer": "actions",
+      "purpose": "Release on a vX.Y.Z tag (ADR-0066): verify with read-only token, build and wheel-check with read-only token, then a contents: write job that publishes a draft-then-public release with the wheel, sdist and SHA256SUMS and moves the major tag; SHA-pinned actions"
+    },
+    {
       "id": ".gitignore",
       "layer": "meta",
       "purpose": "Git ignore rules: Python and Node build output, env files, editor/OS files, local-only third-party skill files and tool state"
@@ -263,9 +273,19 @@
       "purpose": "Local development interpreter pin for uv: Python 3.11, the oldest supported minor"
     },
     {
+      "id": "CHANGELOG.md",
+      "layer": "meta",
+      "purpose": "Changelog (Keep a Changelog): 0.1.0, unreleased until C13.7 tags it: analysis, outputs, actions, command line and known limitations"
+    },
+    {
       "id": "CLAUDE.md",
       "layer": "meta",
       "purpose": "Session rules for Claude Code: project scope, roles, session start, hard constraints, working method, commit format, git workflow, shared concepts, skills and MCP routing"
+    },
+    {
+      "id": "CONTRIBUTING.md",
+      "layer": "meta",
+      "purpose": "How to contribute: setup, the one verify command, the commit format, the repo graph and how to add a fixture and its goldens"
     },
     {
       "id": "DESIGN.md",
@@ -285,7 +305,12 @@
     {
       "id": "README.md",
       "layer": "meta",
-      "purpose": "Project front page: one-sentence description, pre-release warning, what exists so far (design, scaffold, verify, walking skeleton), and links to the spec, progress and licence"
+      "purpose": "Project front page: one-sentence description, pre-release notice, site link and explorer picture, links to the spec, progress and licence; its 'what exists so far' still describes the C2 scaffold and is rewritten in C13.5"
+    },
+    {
+      "id": "SECURITY.md",
+      "layer": "meta",
+      "purpose": "How to report a vulnerability privately, the security model in one page, and what a maintainer must not change in the workflows"
     },
     {
       "id": "actions/analyze/action.yml",
@@ -838,6 +863,11 @@
       "purpose": "Debug log: one entry per debug-protocol failure with reproduction, layer, root cause, fix and how to recognise it"
     },
     {
+      "id": "docs/FINAL_REPORT.md",
+      "layer": "docs",
+      "purpose": "Final report for v0.1.0: what was built against the spec and amendments, the fourteen C1 decisions and whether each held, planned against actual hours, cuts, user-facing benchmark numbers, what is not verified, follow-ups in priority order; names G7 and G8 as skipped"
+    },
+    {
       "id": "docs/MCP.md",
       "layer": "docs",
       "purpose": "MCP server table, exact install commands, licence and maintenance checks, safety rules and the GitHub auth decision"
@@ -846,6 +876,11 @@
       "id": "docs/PROGRESS.md",
       "layer": "docs",
       "purpose": "Chunk checklist with planned and actual hours and gates, decisions D1-D14 with starting positions, cuts and follow-ups"
+    },
+    {
+      "id": "docs/SECURITY_REVIEW.md",
+      "layer": "docs",
+      "purpose": "The C13.3 security review: every threat-model row mapped to its function, proof and status, every reviewer finding answered, the fresh-eyes checks and sandbox drills, and the supply-chain inventory and audits"
     },
     {
       "id": "docs/SPEC.md",
@@ -1153,6 +1188,46 @@
       "purpose": "ADR-0058: the centre disc stays 0.105 of the sheet on every report; E09's 40 px disc stands, measured to show no module more and to narrow ring 1 through the band rule"
     },
     {
+      "id": "docs/adr/ADR-0059-demo-cap-rounding-and-terminal-rule.md",
+      "layer": "docs",
+      "purpose": "ADR-0059: the demo pages' JavaScript cap is ADR-0049's derivation rounded down to the 100 B (81,600 B), frozen once the explorer reaches its budget"
+    },
+    {
+      "id": "docs/adr/ADR-0060-no-write-after-the-head-moves.md",
+      "layer": "docs",
+      "purpose": "ADR-0060: publish reads the pull request again before each write attempt and writes nothing once its head has moved; the write is retried by the publisher, never late (over 10 s)"
+    },
+    {
+      "id": "docs/adr/ADR-0061-explorer-load-target-missed-on-the-cap.md",
+      "layer": "docs",
+      "purpose": "ADR-0061: the explorer keeps its usable-under-1-s target at 4x CPU; v0.1.0 misses it on the 2,000-module cap (1,384 ms) and records it; the samples replace the never-built hub-900"
+    },
+    {
+      "id": "docs/adr/ADR-0062-github-is-always-protected.md",
+      "layer": "docs",
+      "purpose": "ADR-0062: .github/ is always a protected path for publish; --protected-path only adds prefixes, and the analyze path must be under .github/workflows/ (C13.3 review)"
+    },
+    {
+      "id": "docs/adr/ADR-0063-publish-queue-and-pr-snapshot.md",
+      "layer": "docs",
+      "purpose": "ADR-0063: the publish concurrency keeps the default queue (actionlint rejects queue: max; the author-triggered suppression is a recorded residual) and the write requires the pull request unchanged since its files were judged (updated_at, C13.3 review)"
+    },
+    {
+      "id": "docs/adr/ADR-0064-comment-layout-to-the-design.md",
+      "layer": "docs",
+      "purpose": "ADR-0064: the comment takes the design's layout (sentence-case level, reach sentence, Related tests, reasons collapsed under the factor table, a basis-labelled graph of the nearest dependents, bare full commit ids) and keeps the SPEC disclaimer, the visible score statement and the count of distinct test files (C13.5)"
+    },
+    {
+      "id": "docs/adr/ADR-0065-footer-commit-links-from-the-job.md",
+      "layer": "docs",
+      "purpose": "ADR-0065: the comment footer links its short commit ids to github.com only from the publishing job's own checked repository (never a report field), superseding ADR-0064's bare ids, which GitHub did not autolink in a posted comment (C13.5)"
+    },
+    {
+      "id": "docs/adr/ADR-0066-actions-run-their-own-directory-releases-carry-wheels.md",
+      "layer": "docs",
+      "purpose": "ADR-0066: the actions keep running PRScope from their own pinned directory; release.yml builds a reproducible wheel and sdist, checks them (clean install, no dependency, template, byte-equal to src/prscope) and publishes them with transport checksums, then moves v0; the version is one literal in pyproject.toml read from the running code (C13.6)"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -1233,6 +1308,11 @@
       "purpose": "How each installed design and motion skill is typed, what it runs, where it came from and which were skipped"
     },
     {
+      "id": "docs/media/comment.png",
+      "layer": "docs",
+      "purpose": "README image: GitHub's rendered HTML of a real PRScope comment on a sandbox pull request (case a, hub change) at 9cd099a, cut after the related tests; made in C13.5 from the issue-comments API body_html"
+    },
+    {
       "id": "docs/media/explorer-day.png",
       "layer": "docs",
       "purpose": "README still of the explorer, Day: PRScope's own change with one course line drawn (generated by web/scripts/readme-media.mjs)"
@@ -1290,7 +1370,17 @@
     {
       "id": "src/prscope/__init__.py",
       "layer": "package",
-      "purpose": "Package root: the __version__ string"
+      "purpose": "Package root: the __version__ string",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "functools",
+        "functools.cache",
+        "importlib.metadata",
+        "importlib.metadata.distribution",
+        "pathlib",
+        "tomllib"
+      ]
     },
     {
       "id": "src/prscope/__main__.py",
@@ -1626,6 +1716,7 @@
         "prscope.github.run",
         "prscope.github.run.decide",
         "prscope.github.run.parse_event",
+        "prscope.github.run.still_head",
         "prscope.model.paths",
         "prscope.model.policy",
         "prscope.model.report_schema",
@@ -1819,9 +1910,11 @@
       "modules": [
         "__future__",
         "__future__.annotations",
+        "collections.abc",
         "dataclasses",
         "dataclasses.dataclass",
         "prscope.github.client",
+        "prscope.model.policy",
         "typing"
       ]
     },
@@ -1985,7 +2078,7 @@
     {
       "id": "src/prscope/model/report.py",
       "layer": "model",
-      "purpose": "Skeleton report (schema 0.6): tool, refs, stats (parse, graph, blast-radius and test-mapping counts), changed files, affected records, changed dependencies, findings, the capped report graph with index edges, the test mapping lists, the full potential change impact record, diagnostics and permanent limitations; canonical JSON",
+      "purpose": "The report (schema 1.1): tool, refs, configuration, stats, changed files, affected records, changed dependencies, findings, the capped report graph, the test mapping lists, the potential change impact record, diagnostics, truncation and permanent limitations, with per-record path lists bounded (ADR-0028); canonical JSON",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -2059,7 +2152,7 @@
     {
       "id": "src/prscope/pipeline.py",
       "layer": "pipeline",
-      "purpose": "Wires the stages git -> analysis -> report: resolves commits, lists changed files from the merge-base, parses the head snapshot in ADR-0007 order and the merge-base's changed Python files through a blob-keyed cache with the byte budget, builds the head graph with ghosts, finds the blast radius, imports that no longer resolve and structural findings (blast_at), why_at for prscope why, and the report with its capped graph, and inspects one file for prscope imports and graph; tests and score are stubs",
+      "purpose": "Wires the stages git -> analysis -> report: resolves commits, lists changed files from the merge-base, reads configuration from the merge-base, parses the head snapshot in ADR-0007 order and the merge-base's changed Python files through a blob-keyed cache, builds the head graph with ghosts, finds the blast radius, findings, related tests and potential change impact, writes the report or an incomplete one; blast_at, risk_at, why_at, graph_at, explain_file and inspect_file for the other subcommands",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -2236,6 +2329,15 @@
       ]
     },
     {
+      "id": "src/prscope/reporting/limitations.py",
+      "layer": "reporting",
+      "purpose": "One source for the limitations every report prints: the fixed limitation sentences and the import forms PRScope does not support (IMPORT_RESOLUTION §10), copied to the explorer and the doc by tools/limitations.py",
+      "modules": [
+        "__future__",
+        "__future__.annotations"
+      ]
+    },
+    {
       "id": "src/prscope/reporting/markdown.py",
       "layer": "reporting",
       "purpose": "Markdown comment (pre-C8.2): marker, honesty sentences, commit ids, changed Python files, potential change impact with the verbatim statement, factor table and floors, findings, affected modules with basis, related tests with the Related-means sentence and untested lists, limitations; every path escaped; an optional footer line linking the analyze run that holds the explorer artifact, built from a checked slug and numeric ids (ADR-0047)",
@@ -2255,6 +2357,7 @@
         "prscope.reporting.escape.code",
         "prscope.reporting.escape.mermaid_label",
         "prscope.reporting.escape.middle",
+        "prscope.reporting.limitations",
         "prscope.reporting.risk",
         "prscope.reporting.risk.floor_sentences",
         "prscope.reporting.risk.reason_sentence",
@@ -2306,7 +2409,10 @@
       "modules": [
         "__future__",
         "__future__.annotations",
+        "collections",
         "collections.abc",
+        "collections.defaultdict",
+        "prscope.model.policy",
         "prscope.model.risk",
         "typing"
       ]
@@ -2347,6 +2453,7 @@
         "dataclasses.dataclass",
         "json",
         "prscope.model.basis",
+        "prscope.model.diagnostics",
         "prscope.model.paths",
         "prscope.model.policy",
         "prscope.model.report_schema",
@@ -3361,6 +3468,26 @@
       ]
     },
     {
+      "id": "tests/test_cli_drills.py",
+      "layer": "tests",
+      "purpose": "Reliability drills through python -I -m prscope (C13.2): git missing, a repository with no Python files, an empty diff, and unrelated histories with no merge-base",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "collections.abc",
+        "json",
+        "os",
+        "pathlib",
+        "subprocess",
+        "support.goldens",
+        "support.goldens.cli",
+        "support.repo_builder",
+        "support.repo_builder.build",
+        "support.repo_builder.git",
+        "sys"
+      ]
+    },
+    {
       "id": "tests/test_cli_explain_risk.py",
       "layer": "tests",
       "purpose": "End-to-end tests of prscope explain-risk: the R0 ladder, an applied floor, a local --config named as cli, no Python source change",
@@ -3526,7 +3653,21 @@
         "importlib.metadata",
         "pathlib",
         "prscope",
+        "pytest",
         "tomllib"
+      ]
+    },
+    {
+      "id": "tests/tools/test_bench.py",
+      "layer": "tests",
+      "purpose": "Tests for tools/bench.py, run as a subprocess: a child run times every stage once, reports output sizes and peak memory, and the budget flag fails a run over it",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "json",
+        "pathlib",
+        "subprocess",
+        "sys"
       ]
     },
     {
@@ -3582,6 +3723,21 @@
         "pytest",
         "sys",
         "types"
+      ]
+    },
+    {
+      "id": "tests/tools/test_limitations.py",
+      "layer": "tests",
+      "purpose": "The explorer's and IMPORT_RESOLUTION.md's copies of the limitations match reporting/limitations.py; every permanent limitation has words and names every unsupported form",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "limitations",
+        "pathlib",
+        "prscope.model.report_schema",
+        "prscope.reporting.limitations",
+        "prscope.reporting.limitations.plain",
+        "pytest"
       ]
     },
     {
@@ -4436,6 +4592,47 @@
       ]
     },
     {
+      "id": "tools/bench.py",
+      "layer": "tools",
+      "purpose": "dev.py bench (C13.2): analysis, report writing and both renderers on large_synthetic at 100, 1,000 and 5,000 modules, median per stage after a warm-up, peak memory per size, an optional end-to-end budget",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "argparse",
+        "collections",
+        "collections.abc",
+        "collections.defaultdict",
+        "ctypes",
+        "ctypes.wintypes",
+        "functools",
+        "json",
+        "os",
+        "pathlib",
+        "platform",
+        "prscope",
+        "prscope.git",
+        "prscope.git.runner",
+        "prscope.pipeline",
+        "prscope.reporting",
+        "prscope.reporting.html",
+        "prscope.reporting.markdown",
+        "prscope.reporting.report_json",
+        "prscope.reporting.validate",
+        "prscope.reporting.view",
+        "prscope.reporting.view.from_json",
+        "resource",
+        "statistics",
+        "subprocess",
+        "support.repo_builder",
+        "support.repo_builder.build",
+        "support.repo_builder.large_synthetic",
+        "sys",
+        "tempfile",
+        "time",
+        "typing"
+      ]
+    },
+    {
       "id": "tools/bench_blast.py",
       "layer": "tools",
       "purpose": "Benchmark for gate G4: stage times up to the blast radius (changes, snapshots and parse, index and graph, blast radius, findings, report graph) and pipeline.analyze on large_synthetic with its hub changed, plus the traversal on a 5,000-node single cycle and blast_at on the cycle fixture",
@@ -4585,7 +4782,7 @@
     {
       "id": "tools/dev.py",
       "layer": "tools",
-      "purpose": "Standard-library task runner: graph, graph-query, graph-check, static-only, workflows, shots (node web/scripts/shots.mjs), explorer-browser (tools/explorer_pages.py, then web/scripts/explorer-browser.mjs) and verify (ruff, format, mypy, pytest, static-only, graph-check, workflows, then the web workspace verify and explorer-browser unless PRSCOPE_SKIP_WEB=1); goldens --update, samples and docs-data through uv run",
+      "purpose": "Standard-library task runner: graph, graph-query, graph-check, static-only, workflows, package (uv build, then tools/wheel_check.py), shots (node web/scripts/shots.mjs), explorer-browser (tools/explorer_pages.py, then web/scripts/explorer-browser.mjs) and verify (ruff, format, mypy, pytest, static-only, graph-check, workflows, then the web workspace verify and explorer-browser unless PRSCOPE_SKIP_WEB=1); goldens --update, samples and docs-data through uv run",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -4627,6 +4824,20 @@
         "support.goldens.produce",
         "sys",
         "tempfile"
+      ]
+    },
+    {
+      "id": "tools/limitations.py",
+      "layer": "tools",
+      "purpose": "Writes the explorer's limitations.gen.ts and the generated unsupported-imports list in IMPORT_RESOLUTION.md §10 and the site's import-resolution page from reporting/limitations.py; --check reports drift",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "json",
+        "pathlib",
+        "prscope.reporting.limitations",
+        "prscope.reporting.limitations.plain",
+        "sys"
       ]
     },
     {
@@ -4795,6 +5006,24 @@
         "sys",
         "tarfile",
         "urllib.request"
+      ]
+    },
+    {
+      "id": "tools/wheel_check.py",
+      "layer": "tools",
+      "purpose": "Release check (C13.6, ADR-0066): one wheel and one sdist of the pyproject version; no runtime requirement; the explorer template; wheel files byte-equal to tracked src/prscope; a clean venv outside the repository installs it with pip --no-index and runs --version, analyze (--json, --markdown, --html) on worked-example and validate",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "pathlib",
+        "subprocess",
+        "support.catalogue",
+        "support.repo_builder",
+        "support.repo_builder.build",
+        "sys",
+        "tempfile",
+        "tomllib",
+        "zipfile"
       ]
     },
     {
@@ -5863,6 +6092,14 @@
       "purpose": "The course line's sequence (C12.3): leg masks from the change outward at course-leg each under course-cap, each leg's badge, label and inspector row with it, the selection ring; frames of the current state by leg so a new selection takes over mid-draw"
     },
     {
+      "id": "web/src/explorer/data/check-length.test.ts",
+      "layer": "web",
+      "purpose": "Tests: maxLength counts code points at its limit (astral and plain characters), and plural prints counts as toLocaleString('en-US') does, after the C13.2 speed-ups",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
       "id": "web/src/explorer/data/check.ts",
       "layer": "web",
       "purpose": "Checks a value against SCHEMA: types, required and unknown fields, enums, code-point caps, patterns, ranges"
@@ -5875,6 +6112,11 @@
         "node:fs",
         "vitest"
       ]
+    },
+    {
+      "id": "web/src/explorer/data/limitations.gen.ts",
+      "layer": "web",
+      "purpose": "Generated by tools/limitations.py: the fixed limitation sentences, the unsupported import forms among them, without code marks, for words.ts"
     },
     {
       "id": "web/src/explorer/data/read.test.ts",
@@ -6032,6 +6274,19 @@
       ]
     },
     {
+      "id": "web/src/explorer/plot-tooltip.test.ts",
+      "layer": "web",
+      "purpose": "Tests: the plot tooltip is dismissed by Escape, focused or hovered, with focus kept (WCAG 1.4.13, issue #13), and a key that moves focus takes it off a resting pointer's mark",
+      "modules": [
+        "@testing-library/svelte",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "svelte",
+        "vitest"
+      ]
+    },
+    {
       "id": "web/src/explorer/plot.ssr.test.ts",
       "layer": "web",
       "purpose": "The plot renders on the server from real samples: snapshots for chain and fan-in, one mark per placed module, hostile names as text",
@@ -6176,6 +6431,19 @@
       "id": "web/src/explorer/states.ts",
       "layer": "web",
       "purpose": "The explorer's content states from report records: no Python change, nothing affected, tests only, unparsed changes, a cut graph, the plot caption, the large-report guide, an opened sector"
+    },
+    {
+      "id": "web/src/explorer/status.test.ts",
+      "layer": "web",
+      "purpose": "Tests: one polite status region says how many modules a search or filter leaves, after typing pauses; silent on load and on selection (WCAG 4.1.3)",
+      "modules": [
+        "@testing-library/svelte",
+        "@testing-library/user-event",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
     },
     {
       "id": "web/src/explorer/words.test.ts",
@@ -7000,6 +7268,16 @@
       "kind": "command"
     },
     {
+      "from": ".github/workflows/release.yml",
+      "to": "tools/dev.py",
+      "kind": "command"
+    },
+    {
+      "from": ".github/workflows/release.yml",
+      "to": "tools/wheel_check.py",
+      "kind": "command"
+    },
+    {
       "from": ".mcp.json",
       "to": "tools/mcp/github-headers.mjs",
       "kind": "command"
@@ -7023,6 +7301,11 @@
       "from": "pyproject.toml",
       "to": "tools/subset_fonts.py",
       "kind": "command"
+    },
+    {
+      "from": "src/prscope/__init__.py",
+      "to": "pyproject.toml",
+      "kind": "path-ref"
     },
     {
       "from": "src/prscope/__main__.py",
@@ -7995,6 +8278,16 @@
       "kind": "python"
     },
     {
+      "from": "src/prscope/github/publisher.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/github/publisher.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
       "from": "src/prscope/github/run.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -8751,6 +9044,11 @@
     },
     {
       "from": "src/prscope/reporting/markdown.py",
+      "to": "src/prscope/reporting/limitations.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/markdown.py",
       "to": "src/prscope/reporting/risk.py",
       "kind": "python"
     },
@@ -8816,6 +9114,11 @@
     },
     {
       "from": "src/prscope/reporting/risk.py",
+      "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/risk.py",
       "to": "src/prscope/model/risk.py",
       "kind": "python"
     },
@@ -8862,6 +9165,11 @@
     {
       "from": "src/prscope/reporting/validate.py",
       "to": "src/prscope/model/basis.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/validate.py",
+      "to": "src/prscope/model/diagnostics.py",
       "kind": "python"
     },
     {
@@ -10195,6 +10503,21 @@
       "kind": "python-sibling"
     },
     {
+      "from": "tests/test_cli_drills.py",
+      "to": "tests/conftest.py",
+      "kind": "fixture"
+    },
+    {
+      "from": "tests/test_cli_drills.py",
+      "to": "tests/support/goldens.py",
+      "kind": "python-sibling"
+    },
+    {
+      "from": "tests/test_cli_drills.py",
+      "to": "tests/support/repo_builder.py",
+      "kind": "python-sibling"
+    },
+    {
       "from": "tests/test_cli_explain_risk.py",
       "to": "tests/conftest.py",
       "kind": "fixture"
@@ -10387,6 +10710,31 @@
     {
       "from": "tests/test_package.py",
       "to": "src/prscope/__init__.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/tools/test_limitations.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/tools/test_limitations.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/tools/test_limitations.py",
+      "to": "src/prscope/model/report_schema.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/tools/test_limitations.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/tools/test_limitations.py",
+      "to": "src/prscope/reporting/limitations.py",
       "kind": "python"
     },
     {
@@ -11945,6 +12293,61 @@
       "kind": "python"
     },
     {
+      "from": "tools/bench.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench.py",
+      "to": "src/prscope/git/runner.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench.py",
+      "to": "src/prscope/reporting/html.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench.py",
+      "to": "src/prscope/reporting/markdown.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench.py",
+      "to": "src/prscope/reporting/report_json.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench.py",
+      "to": "src/prscope/reporting/validate.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench.py",
+      "to": "src/prscope/reporting/view.py",
+      "kind": "python"
+    },
+    {
       "from": "tools/bench_blast.py",
       "to": "src/prscope/__init__.py",
       "kind": "python-init"
@@ -12225,6 +12628,21 @@
       "kind": "python"
     },
     {
+      "from": "tools/limitations.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/limitations.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/limitations.py",
+      "to": "src/prscope/reporting/limitations.py",
+      "kind": "python"
+    },
+    {
       "from": "tools/repo_graph/build.py",
       "to": ".claude/settings.json",
       "kind": "path-ref"
@@ -12323,6 +12741,11 @@
       "from": "tools/site_docs.py",
       "to": "src/prscope/model/policy.py",
       "kind": "python"
+    },
+    {
+      "from": "tools/wheel_check.py",
+      "to": "pyproject.toml",
+      "kind": "path-ref"
     },
     {
       "from": "tools/workflow_rules.py",
@@ -13886,6 +14309,11 @@
     },
     {
       "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
       "to": "web/src/ui/marks/Key.svelte",
       "kind": "js"
     },
@@ -14315,6 +14743,16 @@
       "kind": "js"
     },
     {
+      "from": "web/src/explorer/data/check-length.test.ts",
+      "to": "web/src/explorer/data/check.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/data/check-length.test.ts",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/explorer/data/check.ts",
       "to": "web/src/explorer/data/shape.ts",
       "kind": "js"
@@ -14597,6 +15035,26 @@
     {
       "from": "web/src/explorer/pagestate.test.ts",
       "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot-tooltip.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot-tooltip.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot-tooltip.test.ts",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot-tooltip.test.ts",
+      "to": "web/src/plot/layout.ts",
       "kind": "js"
     },
     {
@@ -14920,6 +15378,36 @@
       "kind": "js"
     },
     {
+      "from": "web/src/explorer/status.test.ts",
+      "to": "web/src/explorer/Explorer.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/status.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/status.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/status.test.ts",
+      "to": "web/src/explorer/list.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/status.test.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/status.test.ts",
+      "to": "web/tests/support/browser.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/explorer/words.test.ts",
       "to": "web/src/explorer/data/read.ts",
       "kind": "js"
@@ -14927,6 +15415,11 @@
     {
       "from": "web/src/explorer/words.test.ts",
       "to": "web/src/explorer/words.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/words.ts",
+      "to": "web/src/explorer/data/limitations.gen.ts",
       "kind": "js"
     },
     {

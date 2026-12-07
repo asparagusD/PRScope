@@ -76,3 +76,25 @@ describe.each(goldens)('the words of golden %s', (name) => {
     expect(limitationLines(report)).toEqual(section(comment, /^### Limitations/));
   });
 });
+
+describe('the file cap (C13.2)', () => {
+  it('says how many Python files were found and analysed, as the comment does', () => {
+    const raw = JSON.parse(readFileSync(join(GOLDEN, 'pair', 'report.json'), 'utf8'));
+    raw.diagnostics.push({
+      code: 'too-many-files',
+      detail: '50001',
+      line: null,
+      path: null,
+      severity: 'warning',
+    });
+    raw.limitations = [...raw.limitations, { code: 'too-many-files', count: 1 }].sort(
+      (a: { code: string }, b: { code: string }) => (a.code < b.code ? -1 : 1),
+    );
+    raw.stats.python_files = 20000;
+    const parsed = parseReport(JSON.stringify(raw));
+    if (!parsed.ok) throw new Error(parsed.problem.kind);
+    expect(limitationLines(parsed.report)).toContain(
+      'The Python file count passed the limit; the rest were not analysed (too-many-files): 50,001 Python files found, 20,000 analysed.',
+    );
+  });
+});

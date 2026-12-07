@@ -1,6 +1,6 @@
 # ADR-0005 Edge semantics: kinds kept apart, ambiguous attributes weakened
 
-Status: accepted · Date: 2026-12-03 · Chunk: C1.6
+Status: accepted · Date: 2026-12-03 · Chunk: C1.6 · Decision 2 refined by ADR-0023
 
 ## Context
 D5 asks which edges an import statement creates. IMPORT_RESOLUTION.md (IR) §4–9 is the starting position: ancestor package-init edges, submodule before attribute, no edge for an unresolved import, ambiguity by root order. HC3 forbids upgrading a basis. A5 promises that importers reached only through package-init edges are shown separately.

@@ -74,14 +74,26 @@ def workflows() -> int:
         if subprocess.call(ancestor, cwd=ROOT, stderr=subprocess.DEVNULL) != 0:
             print(f"workflows FAIL: dogfood pin {sha[:12]} is not an ancestor of HEAD")
             return 1
+    # C13.3: the examples users copy carry every publish security fix and our own history.
+    floor = workflow_rules.EXAMPLE_PIN_FLOOR
+    for sha in sorted(workflow_rules.example_pins(ROOT)):
+        for older, newer in ((floor, sha), (sha, "HEAD")):
+            ancestor = ["git", "merge-base", "--is-ancestor", older, newer]
+            if subprocess.call(ancestor, cwd=ROOT, stderr=subprocess.DEVNULL) != 0:
+                print(
+                    f"workflows FAIL: example pin {sha[:12]} is not between {floor[:12]} and HEAD"
+                )
+                return 1
     print(f"workflows OK: zizmor audited {len(audited)} files, then {len(steps)} more checks")
     return 0
 
 
 GOLDENS_ABOUT = "rewrite golden files deliberately: goldens --update <case>... (via uv run)"
+BENCH_ABOUT = "time analysis, report and render at 100, 1,000, 5,000 modules (via uv run)"
 SAMPLES_ABOUT = "real reports for the explorer into web/samples/: samples [<name>...] (via uv run)"
 DOCS_ABOUT = "the site's configuration and CLI reference into web/site/src/generated/ (via uv run)"
 SHOTS_ABOUT = "lab screenshots at 1440/1024/390, Day and Night, into design/shots/ (Chrome)"
+PACKAGE_ABOUT = "uv build a wheel and sdist into build/dist/, then tools/wheel_check.py on them"
 EXPLORER_ABOUT = "the packaged explorer in Chrome: no request, CSP holds, hostile reports as text"
 
 
@@ -100,6 +112,21 @@ def shots(args: list[str]) -> int:
         return 2
     command, cwd = _shots_command(node, args)
     return subprocess.call(command, cwd=cwd)
+
+
+def package() -> int:
+    """C13.6: the release workflow's build and check, run the same way here."""
+    uv = shutil.which("uv")
+    if uv is None:
+        print("package FAIL: `uv` is not on PATH")
+        return 2
+    dist = ROOT / "build" / "dist"
+    shutil.rmtree(dist, ignore_errors=True)
+    if subprocess.call([uv, "build", "--out-dir", str(dist)], cwd=ROOT) != 0:
+        print("package FAIL: uv build failed")
+        return 1
+    check = str(ROOT / "tools" / "wheel_check.py")
+    return subprocess.call([uv, "run", "--locked", "python", check, str(dist)], cwd=ROOT)
 
 
 def explorer_browser() -> int:
@@ -189,11 +216,13 @@ def main(argv: list[str]) -> int:
         *TASKS,
         "verify",
         "goldens",
+        "bench",
         "samples",
         "docs-data",
         "workflows",
         "shots",
         "explorer-browser",
+        "package",
     )
     if not argv or argv[0] in ("-h", "--help", "help") or argv[0] not in known:
         print((__doc__ or "").strip())
@@ -202,11 +231,13 @@ def main(argv: list[str]) -> int:
             print(f"  {name:<12} {about}")
         print(f"  {'verify':<12} {VERIFY_ABOUT}")
         print(f"  {'goldens':<12} {GOLDENS_ABOUT}")
+        print(f"  {'bench':<12} {BENCH_ABOUT}")
         print(f"  {'samples':<12} {SAMPLES_ABOUT}")
         print(f"  {'docs-data':<12} {DOCS_ABOUT}")
         print(f"  {'workflows':<12} {WORKFLOWS_ABOUT}")
         print(f"  {'shots':<12} {SHOTS_ABOUT}")
         print(f"  {'explorer-browser':<12} {EXPLORER_ABOUT}")
+        print(f"  {'package':<12} {PACKAGE_ABOUT}")
         return 0 if argv and argv[0] in ("-h", "--help", "help") else 2
     if argv[0] == "verify":
         return verify()
@@ -216,7 +247,9 @@ def main(argv: list[str]) -> int:
         return shots(argv[1:])
     if argv[0] == "explorer-browser":
         return explorer_browser()
-    if argv[0] in ("goldens", "samples", "docs-data"):
+    if argv[0] == "package":
+        return package()
+    if argv[0] in ("goldens", "bench", "samples", "docs-data"):
         uv = shutil.which("uv")
         if uv is None:
             print(f"{argv[0]} FAIL: `uv` is not on PATH")

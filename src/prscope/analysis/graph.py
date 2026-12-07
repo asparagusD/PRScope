@@ -77,7 +77,7 @@ def _lookalikes(
     policy: GraphPolicy,
     portions: Mapping[str, set[str]],
 ) -> tuple[PossiblyInternal, ...]:
-    """IR §7 rule 4, ADR-0015 as superseded by ADR-0026: an external top-level name that
+    """IR §7 rule 4, ADR-0015 as amended by ADR-0026: an external top-level name that
     equals a directory holding ``.py`` files (strong, namespace directories included,
     except the name's own namespace portions under the importers' roots) or a module stem
     (weak) in either snapshot. External names are never stdlib names, so weak matches

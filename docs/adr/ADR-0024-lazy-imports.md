@@ -1,6 +1,6 @@
 # ADR-0024 Python 3.15 lazy imports are conditional
 
-Status: accepted · Date: 2026-12-04 · Chunk: C7.0
+Status: accepted · Date: 2026-12-04 · Chunk: C7.0 · Amends ADR-0008 (lazy edges count in the test gap)
 
 ## Context
 PEP 810 (Python 3.15) adds `lazy import x` and `lazy from m import y`. Until now such a statement was an ordinary record, `confirmed` at top level when PRScope runs on 3.15, and a syntax error (file not analysed) on 3.11–3.14 (A16). `confirmed` claims the import runs whenever the importer is imported, which a lazy import does not (HC3, ADR-0006). The test gap and reach count every edge except type-checking-only ones (RISK_MODEL §5, ADR-0008).

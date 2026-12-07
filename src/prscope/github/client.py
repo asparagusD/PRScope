@@ -43,10 +43,12 @@ _IDEMPOTENT = frozenset({"GET", "PATCH"})
 class GitHubError(Exception):
     """A failed request: the HTTP status (None when there was no response) and a reason."""
 
-    def __init__(self, status: int | None, reason: str) -> None:
+    def __init__(self, status: int | None, reason: str, wait: float | None = None) -> None:
         super().__init__(f"GitHub API {status if status is not None else 'error'}: {reason}")
         self.status = status
         self.reason = reason
+        # Seconds GitHub asked to wait (a rate limit), when the caller retries for itself.
+        self.wait = wait
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -158,16 +160,21 @@ class Client:
             return None
         return min(wait, self.max_wait_seconds)
 
-    def request(self, method: str, path_or_url: str, body: object | None = None) -> Response:
-        """One API call with bounded retries; a 2xx response, or GitHubError."""
+    def request(
+        self, method: str, path_or_url: str, body: object | None = None, *, retry: bool = True
+    ) -> Response:
+        """One API call with bounded retries; a 2xx response, or GitHubError. With
+        ``retry=False`` it is one attempt, and a rate limit's wait is on the error instead:
+        the publisher retries its write itself, checking the head before each try (C13.2)."""
         url = self._url(path_or_url)
         payload = None if body is None else json.dumps(body).encode("utf-8")
+        retries = self.max_retries if retry else 0
         attempt = 0
         while True:
             try:
                 response = self._send(method, url, payload)
             except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
-                if attempt >= self.max_retries or method not in _IDEMPOTENT:
+                if attempt >= retries or method not in _IDEMPOTENT:
                     raise GitHubError(None, f"no response ({type(error).__name__})") from None
                 attempt += 1
                 self.sleep(float(2 ** (attempt - 1)))
@@ -178,12 +185,12 @@ class Client:
             # A POST is retried only when GitHub says it was not processed (rate limit): a
             # 5xx after a POST may still have created the comment.
             retryable = wait is not None or (response.status >= 500 and method in _IDEMPOTENT)
-            if not retryable or attempt >= self.max_retries:
+            if not retryable or attempt >= retries:
                 if 300 <= response.status < 400:
                     raise GitHubError(response.status, "redirects are not followed")
                 fallback = "rate limited" if wait is not None else "request failed"
                 raise GitHubError(
-                    response.status, _reason(response.status, response.body, fallback)
+                    response.status, _reason(response.status, response.body, fallback), wait
                 )
             attempt += 1
             self.sleep(wait if wait is not None else float(2 ** (attempt - 1)))

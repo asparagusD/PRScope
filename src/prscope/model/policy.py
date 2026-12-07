@@ -413,6 +413,9 @@ class PublishPolicy:
     max_pr_files: int = 3_000
     # The triggering event's JSON (GITHUB_EVENT_PATH), read at most this many bytes.
     max_event_bytes: int = 10_000_000
+    # Seconds a comment write may wait before a retry (5xx backoff or a rate limit); a longer
+    # wait gives up instead, so an older run never writes after a newer one. ADR-0060.
+    max_write_wait_seconds: int = 10
 
     def __post_init__(self) -> None:
         for field in fields(self):

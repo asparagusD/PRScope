@@ -89,7 +89,7 @@ Each flag counts once (present or absent). Flags are raised only by changed **so
 | `import-no-longer-resolves` | 8 | a finding of that code exists (DATA_MODEL.md §6) |
 | `init-changed-with-dependents` | 5 | a changed `__init__.py` with an inert change has at least one importer of any kind, package-init edges included |
 | `init-changed-active` | 8 | the same, but the change is active (ADR-0016); replaces the 5-point flag |
-| `packaging-changed` | 4 | `pyproject.toml`, `setup.py`, `setup.cfg`, `MANIFEST.in` or `requirements*.txt` changed |
+| `packaging-changed` | 4 | `pyproject.toml`, `setup.py`, `setup.cfg`, `MANIFEST.in`, `tox.ini` or `requirements*.txt` changed |
 | `parse-failed-in-change` | 5 | a changed source file is `NotParsed` at head |
 | `dynamic-import-in-change` | 3 | a changed source file has a `dynamic-import` diagnostic or a `dynamic-literal` edge |
 
@@ -152,7 +152,7 @@ flag_points = { import_no_longer_resolves = 8, init_changed_with_dependents = 5,
 ```
 
 **Validation:**
-- Every value must be an integer ≥ 0, and each saturation ≥ 1.
+- Every value must be an integer ≥ 0, each flag's points at most 100, each saturation from 1 to 1,000,000 and `reach_saturation_percent` from 1 to 100.
 - `weights` must name all six factors and **sum to exactly 100**. Otherwise the whole `weights` table is **rejected**, the defaults are used and `config-invalid` (detail `risk.weights`) is recorded. We do not renormalise: renormalising would invent fractional weights the maintainer never wrote, and would silently change the meaning of every factor.
 - Any other invalid key falls back to its own default with `config-invalid`.
 - Unknown keys are ignored with `config-invalid`.

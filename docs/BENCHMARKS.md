@@ -1,14 +1,33 @@
 # Benchmarks
 
-Measured with `python tools/dev.py bench` (arrives in a later chunk) on generated repositories, unless a row says otherwise. Record the machine, OS, Python version and PRScope commit with every run. Never enter a number that was not measured.
+Measured with `python tools/dev.py bench` (C13.2) on generated repositories, unless a row says otherwise. Record the machine, OS, Python version and PRScope commit with every run. Never enter a number that was not measured.
 
-## Analysis time by repository size (seconds)
+## End to end by repository size (C13.2)
 
-| Modules | Snapshot | Parse | Resolve | Graph | Traverse | Total | Commit | Machine |
-|---|---|---|---|---|---|---|---|---|
-| 100 | | | | | | | | |
-| 1,000 | | | | | | | | |
-| 5,000 | | | | | | | | |
+`python tools/dev.py bench --repeat 5 --budget-seconds 10` builds `large_synthetic(n, seed=1)` for each size; its head change is to `pkg0/mod0.py`, a hub that every other module reaches (n − 1 affected). Each size runs in its own process: one warm-up, then the **median of 5** runs of what `prscope analyze --json --markdown --html` does: `pipeline.analyze`, the report writer and validator, and both renderers. Stages are timed by wrapping the pipeline's stage functions in the benchmark process only; a stage called inside another counts once. The CI job `bench` runs the same command on every push and pull request and fails over the ARCHITECTURE §9 budget.
+
+Machine A: AMD Ryzen 5 5600X (12 logical CPUs), 32 GB RAM, Windows 11 Pro (build 26300), Python 3.11.9, git 2.54.0.windows.1, commit d2cc6a9 plus `tools/bench.py`, 2026-12-07.
+Machine B: GitHub-hosted `ubuntu-latest` (image ubuntu26 20261129.15.1, 4 CPUs), Python 3.15.2, git 2.56.1: the CI job `bench` on pull request #21 (run 47792533565, `bench.json` artifact), merge commit cba0efd of a75d57b into main, 2026-12-07.
+
+| Stage (median of 5, s) | 100 A | 100 B | 1,000 A | 1,000 B | 5,000 A | 5,000 B |
+|---|---:|---:|---:|---:|---:|---:|
+| Changes (commits, merge-base, changed files, behind-base) | 0.088 | 0.013 | 0.087 | 0.013 | 0.089 | 0.013 |
+| Snapshots and parse (both trees listed, head parsed, merge-base's changed files) | 0.107 | 0.053 | 0.686 | 0.477 | 3.226 | 2.358 |
+| Index and graph (layouts, every record resolved) | 0.010 | 0.015 | 0.104 | 0.143 | 0.586 | 0.743 |
+| Blast radius | 0.002 | 0.003 | 0.027 | 0.038 | 0.170 | 0.208 |
+| Findings | 0.000 | 0.000 | 0.001 | 0.001 | 0.005 | 0.009 |
+| Test impact | 0.000 | 0.000 | 0.003 | 0.003 | 0.015 | 0.020 |
+| Score | 0.000 | 0.001 | 0.003 | 0.004 | 0.018 | 0.022 |
+| Report graph (capped subgraph) | 0.001 | 0.001 | 0.011 | 0.014 | 0.022 | 0.027 |
+| **`pipeline.analyze`** | **0.211** | **0.088** | **0.936** | **0.710** | **4.179** | **3.498** |
+| Write and validate `report.json` | 0.017 | 0.018 | 0.175 | 0.190 | 0.651 | 0.692 |
+| Markdown comment | 0.001 | 0.001 | 0.010 | 0.012 | 0.044 | 0.057 |
+| HTML explorer | 0.003 | 0.005 | 0.008 | 0.008 | 0.019 | 0.035 |
+| **End to end** | **0.233** | **0.112** | **1.128** | **0.922** | **4.897** | **4.273** |
+
+Both machines: 105 / 1,050 / 5,250 Python files, 99 / 999 / 4,999 affected; `report.json`, comment (UTF-8) and explorer bytes are 110,792 / 14,507 / 497,711, then 1,113,530 / 59,902 / 1,500,449, then 3,910,030 / 59,929 / 4,296,949 on A (B's are 10 B smaller: its git version string, `2.56.1` against `2.54.0.windows.1`, is shorter). Git's per-call start-up is most of "changes" on Windows (about 0.09 s against 0.013 s).
+
+Against the budgets (ARCHITECTURE §9): 5,000 modules end to end in **4.273 s on `ubuntu-latest`** (B), under the 10 s budget, which the CI job enforces on every push and pull request; 4.897 s on A. Parsing is the largest stage (2.4 of 4.3 s on B, 3.2 of 4.9 s on A) and was profiled in C4.G (`tools/bench_parse.py`): reading 5,250 blobs and `ast.parse` dominate. No budget is missed, so no stage was changed. The comment stays under its 60,000 B budget at every size (59,929 B at 5,000 modules, its lists cut with "… and N more (see the full report)").
 
 ## Git layer (C3.G, gate G1)
 
@@ -65,11 +84,13 @@ SPEC §11 case 16 (2,000 modules, two runs): `large_synthetic(2000, 1)` through 
 
 ## Peak memory (MiB)
 
-| Modules | Peak RSS | Commit | Machine |
-|---|---|---|---|
-| 100 | | | |
-| 1,000 | | | |
-| 5,000 | | | |
+The PRScope process's peak resident memory through one warm-up and five runs of the end-to-end benchmark above (`tools/bench.py`: Windows, the peak working set from `GetProcessMemoryInfo`; Linux, `getrusage` `ru_maxrss`, which is in KiB there, checked against CPython's `resource` source with context7). Git's own peak is not measured: the first CI run also read `RUSAGE_CHILDREN`, and it equalled the parent's peak at every size (35.7/36.6, 56.7/56.7, 135.0/135.0 MiB), because on Linux a forked child's `ru_maxrss` starts from the parent's pages; that figure was dropped rather than recorded.
+
+| Modules | A (Windows, Python 3.11) | B (`ubuntu-latest`, Python 3.15) |
+|---|---:|---:|
+| 100 | 31.1 MiB | 36.6 MiB |
+| 1,000 | 52.3 MiB | 56.7 MiB |
+| 5,000 | 102.5 MiB | 135.0 MiB |
 
 ## End-to-end workflow duration in the sandbox (seconds)
 
@@ -77,23 +98,41 @@ SPEC §11 case 16 (2,000 modules, two runs): `large_synthetic(2000, 1)` through 
 |---|---|---|---|---|---|
 | Small PR (sandbox cases a–h, 8 runs; median and range) | 9.5 (8–12) | 10.5 (9–12) | 27 (25–29) | private sandbox; analyze run 47252389097 (case a) | c6f19eb |
 | Re-run (case i, attempt 2) | 14 | 14 | not comparable (measured from the first attempt) | private sandbox; analyze run 47252429179 | c6f19eb |
+| Small PR, release candidate (case a, a hub modified) | 10 | 11 | 29 | private sandbox; PR 14, analyze run 47803223642 | c56619e |
+| Docs only, release candidate (case d) | 12 | 12 | 37 | private sandbox; PR 15, analyze run 47803246635 | c56619e |
+| Second push to PR 14, release candidate (case h) | 13 | 12 | 34 | private sandbox; analyze run 47803423532 | c56619e |
 | Large PR | not run | | | | |
 
 Job times are the jobs API's `started_at` to `completed_at` (whole seconds); "PR event to comment updated" is the analyze run's `created_at` to the comment's `updated_at`. GitHub-hosted ubuntu-latest, Python 3.15, 2026-12-04. Source: `python tools/sandbox.py` (`build/sandbox/evidence.json`).
 
+**Release candidate (C13.2, 2026-12-07):** `python tools/sandbox.py --cases adh` with both actions pinned to c56619e. Inside case a's analyze job (the composite action's log timestamps): checkout 1.2 s, `setup-python` 0.2 s, **install 1.5 s** (the pip-less venv and its `.pth`), **analysis 0.3 s** (12 modules), the two artifact uploads 0.9 s each; so install plus analysis is about 1.8 s of a 10 s job, the rest being job set-up and uploads. Artifacts: `prscope-report-1` 1,989 B and `prscope-explorer-1` 162,116 B (zipped, the runs API's `size_in_bytes`). The comment updated 29 s after the analyze run was created, most of it the two jobs' start-up and the `workflow_run` hand-off.
+
 ## Comment size
 
 | Scenario | Characters | Bytes | Truncated? | Commit |
-|---|---|---|---|---|
-| Section 2 example | | | | |
-| Largest fixture | | | | |
+|---|---:|---:|---|---|
+| Section 2 example (`web/samples/worked-example.json`) | 3,954 | 3,975 | no | d2cc6a9 |
+| Largest sample (`web/samples/large-synthetic-2600.json`) | 59,061 | 59,960 | yes: lists end "… and 2147 more (see the full report)" | d2cc6a9 |
+| `large_synthetic(5000, 1)` (bench) | not counted | 59,929 | yes | d2cc6a9 + bench |
+
+Rendered with `prscope render --markdown`; the budget is 60,000 UTF-8 bytes (ADR-0011).
 
 ## Explorer
 
-| Scenario | File size (KiB) | First render (ms) | Browser | Commit |
-|---|---|---|---|---|
-| Section 2 example | | | | |
-| 5,000-module repository | | | | |
+`prscope render --html` pages served on 127.0.0.1, measured with the chrome-devtools MCP server (headless Chrome, 1440×900, AMD Ryzen 5 5600X, a desktop processor), from a clean URL each time. "Free for input" is the end of the startup long task (ADR-0061's "usable"); "first plot stop" is when the plot's focusable stop is in the DOM; "select to paint" is Enter on a plot mark until it is pressed and two frames have drawn. Target: usable < 1 s at 4× CPU (TEST_STRATEGY §6).
+
+| Sample (modules plotted) | File | CPU | Runs | First plot stop | Free for input | Select to paint | Commit |
+|---|---:|---|---|---:|---:|---:|---|
+| large-synthetic-2000 (the cap) | 2,628,471 B | 4× | median of 5 | 1,051 ms | 1,453 ms | 162 ms | 3acd438 |
+| large-synthetic-2000, after 25c0da3 | 2,628,471 B | 4× | median of 5 | 1,010 ms | **1,384 ms (target missed, ADR-0061)** | 116 ms | 25c0da3 |
+| large-synthetic-2000 | | 1× | median of 5 | 207 ms | 290 ms | 28 ms | 25c0da3 |
+| large-synthetic-150 | | 4× | median of 3 | 326 ms | 417 ms | 77 ms | 25c0da3 |
+| prscope-3541022 (PRScope's own change) | 472,365 B | 4× | median of 3 | 282 ms | 354 ms | 64 ms | 25c0da3 |
+| spike: the plot one frame after the shell (not committed) | | 4× | median of 3 | 1,153 ms | about 900 ms, then the plot's task | 104 ms | spike |
+
+Where the cap's startup task goes (trace CPU samples, 4×): about 180 ms reading, validating and building the view; about 820 ms mounting the explorer, about 300 ms of it the plot layout (ADR-0057's double layout); about 175 ms of style and layout. The two speed-ups in 25c0da3 removed a per-string array copy in the length check (55 ms) and a formatter built per call in `plural` (75 ms).
+
+**Memory after use.** The 2,000-module page at 1× ran a scripted loop for 17.5 minutes (5,391 actions every 200 ms: plot selections, a basis filter off and on, a search typed and cleared, Plot · List, a row, a tab, Escape, the theme both ways, Show tests): no page error; the heap sampled every 30 s stayed between 13 and 74 MiB with no upward trend, and the DOM between 356 and 2,336 elements as the views changed. Heap snapshots (each forces a collection): 16.5 MiB live at the start, 20.8 MiB at the end, 0 detached DOM nodes; the end state is not the start state (a selection and another view), so the 4.3 MiB is not shown to be a leak, nor shown not to be one.
 
 ## Site home page
 

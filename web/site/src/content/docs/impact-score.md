@@ -15,7 +15,7 @@ The weights are the defaults. They sum to 100 and are read from the merge-base, 
 
 [[figure:factors]]
 
-The inputs are counted over source modules only, not tests, and over confirmed and conditional imports. Two kinds of dependent are listed but not counted: modules that reach the change only through a package's `__init__.py`, and modules that import it only under `if TYPE_CHECKING`.
+The inputs are counted over source modules only, not tests, and over confirmed and conditional imports. Two kinds of dependent are listed but not counted: modules that reach the change only through a package's `__init__.py` (unless that `__init__.py` changed in a way that runs code: then they count in transitive reach), and modules that import it only under `if TYPE_CHECKING`.
 
 ## Levels
 

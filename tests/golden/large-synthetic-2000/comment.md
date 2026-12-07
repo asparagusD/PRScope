@@ -1,5 +1,7 @@
 <!-- PRSCOPE_REPORT -->
-**Potential change impact: 62/100 · HIGH** · head <code>869fe97</code>
+**Potential change impact: 62/100 · High** · head <code>869fe97</code>
+
+16 modules depend on a changed file directly and 1983 more through them; no related test file was found.
 
 > PRScope reports potential impact found by static import analysis. A dependency on a changed file does not mean the dependent is broken.
 
@@ -50,7 +52,7 @@
 - <code>pkg14/mod714&#46;py</code> · 2 hops via <code>pkg6/mod6&#46;py</code> to <code>pkg0/mod0&#46;py</code> · confirmed
 
 <details>
-<summary>Show 428 more modules</summary>
+<summary>Show 423 more modules</summary>
 
 - <code>pkg15/mod15&#46;py</code> · 2 hops via <code>pkg1/mod1&#46;py</code> to <code>pkg0/mod0&#46;py</code> · confirmed
 - <code>pkg15/mod215&#46;py</code> · 2 hops via <code>pkg0/mod200&#46;py</code> to <code>pkg0/mod0&#46;py</code> · confirmed
@@ -475,17 +477,12 @@
 - <code>pkg78/mod178&#46;py</code> · 3 hops via <code>pkg14/mod114&#46;py</code> to <code>pkg0/mod0&#46;py</code> · confirmed
 - <code>pkg78/mod678&#46;py</code> · 3 hops via <code>pkg57/mod657&#46;py</code> to <code>pkg0/mod0&#46;py</code> · confirmed
 - <code>pkg78/mod878&#46;py</code> · 3 hops via <code>pkg30/mod330&#46;py</code> to <code>pkg0/mod0&#46;py</code> · confirmed
-- <code>pkg79/mod1179&#46;py</code> · 3 hops via <code>pkg22/mod22&#46;py</code> to <code>pkg0/mod0&#46;py</code> · confirmed
-- <code>pkg79/mod279&#46;py</code> · 3 hops via <code>pkg26/mod26&#46;py</code> to <code>pkg0/mod0&#46;py</code> · confirmed
-- <code>pkg79/mod379&#46;py</code> · 3 hops via <code>pkg22/mod22&#46;py</code> to <code>pkg0/mod0&#46;py</code> · confirmed
-- <code>pkg79/mod479&#46;py</code> · 3 hops via <code>pkg21/mod21&#46;py</code> to <code>pkg0/mod0&#46;py</code> · confirmed
-- <code>pkg79/mod679&#46;py</code> · 3 hops via <code>pkg31/mod231&#46;py</code> to <code>pkg0/mod0&#46;py</code> · confirmed
 
 </details>
 
-… and 1545 more (see the full report)
+… and 1550 more (see the full report)
 
-### Test impact
+### Related tests
 
 #### By import (0)
 
@@ -499,15 +496,27 @@ Related means connected by imports or naming. It does not mean these tests exerc
 
 ### Potential change impact
 
-| Factor | Value | Weight | Points | Reason |
-|---|---:|---:|---:|---|
-| Direct reach | 16 (full at 32) | 25 | 20 | 16 modules import a changed module directly. |
-| Transitive reach | 1999 (full at 525) | 20 | 20 | 1999 of 2100 source modules import a changed module directly or through other modules. |
-| Hub position | 2099 (full at 2099) | 15 | 15 | <code>pkg0/mod0&#46;py</code> is imported by 16 modules; 2099 of the 2099 other source modules are imported by fewer. |
-| Change breadth | 1 (full at 16) | 10 | 2 | 1 Python source module changed. |
-| Test gap | 1 (full at 3) | 15 | 5 | 1 changed source module has no test file that imports it. |
-| Structural flags | 0 (full at 15) | 15 | 0 | No structural flags. |
-| **Total** | | 100 | **62** | |
+| Factor | Value | Weight | Points |
+|---|---:|---:|---:|
+| Direct reach | 16 (full at 32) | 25 | 20 |
+| Transitive reach | 1999 (full at 525) | 20 | 20 |
+| Hub position | 2099 (full at 2099) | 15 | 15 |
+| Change breadth | 1 (full at 16) | 10 | 2 |
+| Test gap | 1 (full at 3) | 15 | 5 |
+| Structural flags | 0 (full at 15) | 15 | 0 |
+| **Total** | | 100 | **62** |
+
+<details>
+<summary>Why each factor scored</summary>
+
+- Direct reach: 16 modules import a changed module directly.
+- Transitive reach: 1999 of 2100 source modules import a changed module directly or through other modules.
+- Hub position: <code>pkg0/mod0&#46;py</code> is imported by 16 modules; 2099 of the 2099 other source modules are imported by fewer.
+- Change breadth: 1 Python source module changed.
+- Test gap: 1 changed source module has no test file that imports it.
+- Structural flags: No structural flags.
+
+</details>
 
 > Potential change impact summarises, from 0 to 100, how far this change reaches through the repository's import graph: how many modules import the changed code, how central the changed modules are, how many changed, whether a test imports them, and structural signals such as an import that no longer resolves. It is not the chance that the change contains a defect, it is not a judgement of code quality, and it is not advice to merge or not to merge. Its weights are uncalibrated: no defect data was used to choose them.
 
@@ -517,6 +526,6 @@ Related means connected by imports or naming. It does not mean these tests exerc
 - The pull request is compared with its merge-base, not the latest base.
 - Files using syntax newer than the analysing Python are not parsed.
 - Static analysis only. No code was executed.
-- Some import forms are not supported.
+- Not supported: `sys.path` or `sys.modules` changes; `.pth` files, import hooks, editable installs, `PYTHONPATH`; `pkgutil` and `pkg_resources` namespace declarations; computed `importlib` or `__import__` names, `getattr` indirection, `exec`, `eval`; plugin entry points; lazy imports switched on outside the source; framework string references (`INSTALLED_APPS`, `"app.models.User"`, task names); stub files (`.pyi`) and compiled extensions.
 
 <sub>PRScope <code>normalised</code> · base <code>34fde43</code> · head <code>869fe97</code> · configuration: defaults, roots <code>&#46;</code></sub>

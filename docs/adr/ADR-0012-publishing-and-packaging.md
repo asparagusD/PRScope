@@ -13,7 +13,7 @@ D12 asks how reports reach the PR and how PRScope is installed in each job. HC5 
 
 Facts checked (docs.github.com 2026-12-03): the fork token is read-only; `workflow_run` "is able to access secrets and write tokens" and runs from the default branch; "For privilege separation between workflows, `workflow_run` is a better trigger"; issue comments accept "Pull requests" write; artifacts need "Actions" read, and the download redirect "expires after 1 minute"; `permissions: {}` disables all; composite steps may use `uses:`, and `github.action_path` exists; the admin option "Send write tokens to workflows from pull requests" exists.
 
-Not checked: whether `GET /pulls/{n}` needs Contents read; whether `-I` processes venv `.pth` files; the Dependabot token in `workflow_run`.
+Not checked: whether `GET /pulls/{n}` needs Contents read; whether `-I` processes venv `.pth` files (checked in C8.5: it does); the Dependabot token in `workflow_run`.
 
 ## Decision
 (a), as specified in THREAT_MODEL §5, with these changes:

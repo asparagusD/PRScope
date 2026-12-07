@@ -54,8 +54,10 @@ class ShallowHistory(Exception):
 
     def __init__(self) -> None:
         super().__init__(
-            "base and head have no merge-base in this clone. Fetch the full history "
-            "(actions/checkout with fetch-depth: 0, or git fetch --unshallow) and rerun."
+            "base and head have no merge-base in this clone: the clone is shallow, or the two "
+            "commits share no history. Fetch the full history (actions/checkout with "
+            "fetch-depth: 0, or git fetch --unshallow) and rerun; unrelated commits cannot be "
+            "compared."
         )
 
 

@@ -15,10 +15,11 @@ token and trusts a pull-request number only after every check holds:
 
 Then the pull request's files are read: a change under a protected path (or a list at
 GitHub's 3,000-file cap) gets only a trusted notice. With no valid artifact (killed,
-cancelled, timed out, forged), the open pull request is looked up by head branch; exactly
-one that passes checks 2 and 3 gets the trusted "no analysis" notice. Anything else posts
-nothing. Reasons are fixed words: no text from the event, the artifact or the API is
-echoed. Pure decision logic over the client; the CLI renders and posts.
+cancelled, timed out, forged), or a report from a run whose conclusion refuses it (check 1:
+a run cancelled or timed out after its upload, C13.2), the open pull request is looked up
+by head branch; exactly one that passes checks 2 and 3 gets the trusted "no analysis"
+notice. Anything else posts nothing. Reasons are fixed words: no text from the event, the
+artifact or the API is echoed. Pure decision logic over the client; the CLI renders and posts.
 """
 
 from __future__ import annotations
@@ -68,6 +69,11 @@ class WorkflowRun:
     default_branch: str
 
 
+# Always protected, whatever the workflow adds (ADR-0062): a pull request that changes it may
+# have replaced the analyze workflow, so its artifact proves nothing (THREAT_MODEL T8).
+ALWAYS_PROTECTED = ".github/"
+
+
 @dataclass(frozen=True, slots=True)
 class Settings:
     """From the publish workflow on the default branch: trusted."""
@@ -83,6 +89,9 @@ class Decision:
     reason: str  # fixed words, safe to print
     number: int | None = None
     report: Mapping[str, Any] | None = None  # the validated report, for kind "report"
+    # The pull request's updated_at when its files were judged unprotected (kind "report"):
+    # the write must find it unchanged, or the files judged again (ADR-0063).
+    updated_at: str | None = None
 
 
 def _text(value: object, limit: int = 1_024) -> str | None:
@@ -164,6 +173,39 @@ def _pr_matches(pr: object, run: WorkflowRun, settings: Settings) -> str | None:
     return None
 
 
+def _updated(pr: object) -> object:
+    return pr.get("updated_at") if isinstance(pr, dict) else None
+
+
+def still_head(
+    client: Client,
+    repository: str,
+    number: int,
+    run: WorkflowRun,
+    settings: Settings,
+    judged: Decision | None = None,
+    policy: PublishPolicy = DEFAULT_PUBLISH,
+) -> bool:
+    """Read the pull request again right before the write: True only while checks 0, 2 and 3
+    still hold. Two pushes seconds apart can both pass ``decide``; the older run must not
+    overwrite the newer one's comment, so a moved head means it writes nothing (C13.2).
+
+    For a report (``judged``), the files were read after the head was checked, so a head
+    moved away and back (A -> B -> A) during that read would pass the head check. Any push
+    moves ``updated_at`` (sandbox, C13.3): if it moved, the files are judged again, and a
+    third read must show the same head and the same ``updated_at`` (ADR-0063)."""
+    path = f"/repos/{repository}/pulls/{number}"
+    pr = client.request("GET", path).json()
+    if _pr_matches(pr, run, settings) is not None:
+        return False
+    if judged is None or judged.updated_at is None or _updated(pr) == judged.updated_at:
+        return True
+    if _changes_protected(client, repository, number, settings, policy):
+        return False
+    again = client.request("GET", path).json()
+    return _pr_matches(again, run, settings) is None and _updated(again) == _updated(pr)
+
+
 def _changes_protected(
     client: Client, repository: str, number: int, settings: Settings, policy: PublishPolicy
 ) -> bool:
@@ -230,12 +272,17 @@ def decide(
     if not (
         run.conclusion == "success" or (run.conclusion == "failure" and status == "incomplete")
     ):
-        return Decision("nothing", "the run's conclusion does not allow a report")
-    problem = _pr_matches(
-        client.request("GET", f"/repos/{repository}/pulls/{number}").json(), run, settings
-    )
+        # Failed, cancelled or timed out after its upload: the report is not used, as if there
+        # were none, so an older head's comment still gets replaced by the notice (C13.2).
+        return _lookup_by_head(client, repository, run, settings)
+    pr = client.request("GET", f"/repos/{repository}/pulls/{number}").json()
+    problem = _pr_matches(pr, run, settings)
     if problem is not None:
         return Decision("nothing", problem)
     if _changes_protected(client, repository, number, settings, policy):
         return Decision("protected-notice", "the pull request changes protected paths", number)
-    return Decision("report", "every check holds", number, report)
+    updated = _updated(pr)
+    # No updated_at to bind to means the files cannot be bound to the head: notice only.
+    if not isinstance(updated, str):
+        return Decision("protected-notice", "the pull request has no updated_at", number)
+    return Decision("report", "every check holds", number, report, updated)

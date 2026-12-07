@@ -30,7 +30,13 @@ from prscope.github.context import (
     event_path,
     from_environment,
 )
-from prscope.github.run import Settings, decide, parse_event
+from prscope.github.run import (
+    ALWAYS_PROTECTED,
+    Settings,
+    decide,
+    parse_event,
+    still_head,
+)
 from prscope.model.paths import RepoPath
 from prscope.model.policy import (
     DEFAULT_COMMENT,
@@ -211,7 +217,8 @@ def _parser() -> _Parser:
     run.add_argument(
         "--protected-path",
         action="append",
-        help="a path prefix whose change gets only a notice (repeatable; default .github/)",
+        help="another path prefix whose change gets only a notice (repeatable; .github/ is "
+        "always one, ADR-0062)",
     )
     run.add_argument(
         "--author", type=_author, default=publisher.DEFAULT_AUTHOR, help="the bot login"
@@ -394,7 +401,7 @@ def _publish(args: argparse.Namespace) -> int:
             _client(context),
             context.repository,
             args.pr,
-            markdown.render(view),
+            markdown.render(view, repository=_commit_links(context)),
             marker=markdown.MARKER,
             author=args.author,
             max_bytes=DEFAULT_COMMENT.comment_byte_budget,
@@ -413,6 +420,8 @@ def _outcome_line(outcome: publisher.Outcome) -> str:
         others = f"; {outcome.others} other PRScope comment(s) left unchanged"
     if outcome.action == "skipped":
         return publisher.SKIPPED_NOTICE
+    if outcome.action == "superseded":
+        return "comment not written: the pull request's head moved; the newer run reports it"
     if outcome.action == "would-create":
         return "dry run: would create the comment"
     if outcome.action == "would-edit":
@@ -424,6 +433,10 @@ def _publish_run(args: argparse.Namespace) -> int:
     """The privileged job's one command (ADR-0012, ADR-0017): verify the triggering
     workflow_run through the API, then post the rendered report, a trusted notice, or
     nothing. Never runs or checks out pull-request code."""
+    if not args.analyze_path.startswith(".github/workflows/"):
+        # GitHub runs workflows only from there, and .github/ is always protected (ADR-0062).
+        sys.stderr.write("prscope: error: --analyze-path must be under .github/workflows/\n")
+        return EXIT_USAGE
     try:
         context = from_environment()
         event_file = Path(event_path())
@@ -446,7 +459,8 @@ def _publish_run(args: argparse.Namespace) -> int:
     settings = Settings(
         analyze_path=args.analyze_path,
         base_branches=tuple(args.base_branch or (run.default_branch,)),
-        protected_paths=tuple(args.protected_path or (".github/",)),
+        # ADR-0062: .github/ is always protected; the flag only adds prefixes.
+        protected_paths=tuple(sorted({ALWAYS_PROTECTED, *(args.protected_path or ())})),
     )
     client = _client(context)
     try:
@@ -454,13 +468,26 @@ def _publish_run(args: argparse.Namespace) -> int:
             client, context.repository, run, settings, lambda data: validate.check(data).report
         )
         sys.stdout.write(f"{decision.kind}: {decision.reason}\n")
+        if decision.kind == "protected-notice":
+            sys.stdout.write(f"protected paths: {terminal(' '.join(settings.protected_paths))}\n")
         if decision.kind == "nothing" or decision.number is None:
             return EXIT_OK
+        number = decision.number
+        unrendered = False
         if decision.kind == "report" and decision.report is not None:
-            body = markdown.render(
-                from_json(decision.report),
-                explorer=_explorer_link(client, context, run.id, run.attempt, args.run_id),
-            )
+            try:
+                body = markdown.render(
+                    from_json(decision.report),
+                    explorer=_explorer_link(client, context, run.id, run.attempt, args.run_id),
+                    repository=_commit_links(context),
+                )
+            except (ValueError, KeyError, IndexError, TypeError):
+                # A renderer defect on a validated report: the trusted notice replaces an
+                # older head's comment, and the job still fails (C13.3b). No detail is
+                # printed: the exception may quote report text.
+                sys.stdout.write("no-analysis-notice: the report could not be rendered\n")
+                body = notices.no_analysis(run.head_sha, run.id, run.conclusion)
+                unrendered = True
         elif decision.kind == "protected-notice":
             body = notices.protected_paths(run.head_sha)
         else:
@@ -474,12 +501,26 @@ def _publish_run(args: argparse.Namespace) -> int:
             author=args.author,
             max_bytes=DEFAULT_COMMENT.comment_byte_budget,
             dry_run=args.dry_run,
+            current=lambda: still_head(
+                client,
+                context.repository,
+                number,
+                run,
+                settings,
+                decision if decision.kind == "report" else None,
+            ),
         )
     except (GitHubError, publisher.BodyRefused) as error:
         sys.stderr.write(f"prscope: publish failed: {terminal(str(error))}\n")
         return EXIT_INTERNAL_ERROR
     sys.stdout.write(_outcome_line(outcome) + "\n")
-    return EXIT_OK
+    return EXIT_INTERNAL_ERROR if unrendered else EXIT_OK
+
+
+def _commit_links(context: Context) -> str | None:
+    """ADR-0064: the footer links its commit ids only on github.com, to the job's own
+    repository (never the report's)."""
+    return context.repository if context.api_url == DEFAULT_API_URL else None
 
 
 def _explorer_link(
@@ -640,6 +681,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return EXIT_USAGE
     except runner.GitTooOld as error:
         sys.stderr.write(f"prscope: {error.reason}\n")
+        return EXIT_INTERNAL_ERROR
+    except runner.GitMissing:
+        sys.stderr.write("prscope: error: git is not installed or not on PATH\n")
         return EXIT_INTERNAL_ERROR
     except Exception as error:  # every failure becomes one line and exit 1
         if args.debug:

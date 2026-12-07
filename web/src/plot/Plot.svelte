@@ -248,7 +248,9 @@
   let instant = $state(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
   let lastShown = Number.NEGATIVE_INFINITY;
-  const tipFor = $derived(hovered ?? (focusShown ? tabStop : null));
+  // Escape dismisses it, hovered or focused, and focus stays put (WCAG 1.4.13, issue #13).
+  const tipStop = $derived(hovered ?? (focusShown ? tabStop : null));
+  const tipFor = $derived(tipStop === dismissed ? null : tipStop);
   const tipAnchor = $derived(registered >= 0 && tipFor ? (elements.get(tipFor) ?? null) : null);
   const markById = $derived(new Map(layout.marks.map((m) => [markId(m.path), m])));
   const raised = $derived(
@@ -365,6 +367,8 @@
     const next = move(stops, tabStop, event.key);
     if (next === null) return;
     event.preventDefault();
+    // The tooltip follows the key, not a pointer left resting on another mark.
+    hovered = dismissed = null;
     active = next;
     elements.get(next)?.focus();
   }

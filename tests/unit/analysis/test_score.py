@@ -8,7 +8,7 @@ import itertools
 import pytest
 
 from prscope.analysis.risk import band, score
-from prscope.model.policy import DEFAULT_RISK, RiskPolicy
+from prscope.model.policy import DEFAULT_RISK, FLAG_NAMES, RiskPolicy
 from prscope.model.risk import FactorId, FloorId, RawFactor, RawFactors
 
 
@@ -168,3 +168,53 @@ def test_custom_weights_at_the_band_edges(direct: int, gap: int, total: int, lev
     risk = score(_raw(direct=32, affected=1, population=40, policy=policy), policy)
     assert (risk.score, risk.level) == (total, level)
     assert [f.weight for f in risk.factors] == [direct, 0, 0, 0, gap, 0]
+
+
+def _flag_sets() -> dict[str, tuple[str, ...]]:
+    """One flag set below, exactly at and above the flag saturation (SPEC §11, C13.4)."""
+    found: dict[str, tuple[str, ...]] = {}
+    for size in range(len(FLAG_NAMES) + 1):
+        for flags in itertools.combinations(FLAG_NAMES, size):
+            total = sum(DEFAULT_RISK.points_for(flag) for flag in flags)
+            kind = (
+                "zero"
+                if total == 0
+                else "below"
+                if total < DEFAULT_RISK.flag_saturation
+                else "at"
+                if total == DEFAULT_RISK.flag_saturation
+                else "above"
+            )
+            found.setdefault(kind, flags)
+    return found
+
+
+@pytest.mark.parametrize("kind", ["zero", "below", "at", "above"])
+def test_structural_flags_at_zero_below_at_and_above_the_cap(kind: str) -> None:
+    flags = _flag_sets()[kind]
+    factor = score(_raw(flags=flags)).factors[-1]
+    assert factor.id is FactorId.STRUCTURAL_FLAGS
+    if kind == "zero":
+        assert factor.points == 0
+    elif kind == "below":
+        assert 0 < factor.points < factor.weight
+    else:
+        assert factor.points == factor.weight
+
+
+@pytest.mark.parametrize(
+    ("affected", "kind"), [(0, "zero"), (5, "below"), (10, "at"), (30, "above")]
+)
+def test_transitive_reach_at_zero_below_at_and_above_its_saturation(
+    affected: int, kind: str
+) -> None:
+    """Population 40: saturation is 25% of 40, 10 modules (RISK_MODEL §3.2). Hub position
+    cannot go above its cap: its raw value is at most the number of other modules."""
+    assert DEFAULT_RISK.reach_saturation_percent * 40 // 100 == 10
+    factor = score(_raw(affected=affected, population=40)).factors[1]
+    assert factor.id is FactorId.TRANSITIVE_REACH
+    expected = {"zero": 0, "at": factor.weight, "above": factor.weight}
+    if kind == "below":
+        assert 0 < factor.points < factor.weight
+    else:
+        assert factor.points == expected[kind]

@@ -5,6 +5,11 @@
 # - a pull request runs its own copy of this file, so its author can remove the step.
 # It runs separately from the analyze and publish workflows, which never fail on the score,
 # so the comment is still posted whatever this check says.
+#
+# Pin the action by the full commit SHA of a release, with the version in a comment
+# (`@<40-hex sha> # v0.1.0`). `@v0` also works and follows every 0.x release, which is
+# convenient but weaker: a tag can be moved, so whoever controls PRScope's repository
+# decides what runs here. A full SHA cannot change. Never pin by branch.
 name: PRScope gate
 
 on:
@@ -21,7 +26,7 @@ jobs:
       contents: read
     steps:
       - id: analyze
-        uses: asparagusD/PRScope/actions/analyze@e72edc2e1b9c755f359ba46c25d188d4767f1e7a # C8 pre-release
+        uses: asparagusD/PRScope/actions/analyze@17f49f94d272097acfae6c6e00500d91ab68256c # C13.3 pre-release
         with:
           upload: "false"
 

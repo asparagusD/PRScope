@@ -145,11 +145,21 @@ describe('parity with the Python reporter', () => {
       const rows = comment
         .split('\n')
         .map((line) => line.split(' | ').map((c) => c.replace(/^\| ?| ?\|$/g, '')))
-        .filter((cells) => cells.length === 5 && titles.has(cells[0] ?? ''));
+        .filter((cells) => cells.length === 4 && titles.has(cells[0] ?? ''));
       expect(rows).toHaveLength(6);
-      for (const [title, , weight, points, reason] of rows) {
+      // Each factor's reason is in the collapsed "Why each factor scored" list (ADR-0064).
+      const reasons = new Map(
+        comment
+          .split('\n')
+          .filter((line) => line.startsWith('- '))
+          .map((line) => line.slice(2).split(': '))
+          .filter(([title]) => titles.has(title ?? ''))
+          .map(([title, ...rest]) => [title ?? '', rest.join(': ')]),
+      );
+      expect(reasons.size).toBe(6);
+      for (const [title, , weight, points] of rows) {
         const row = model.rows.find((r) => r.title === title);
-        expect(row?.reason).toBe(plain(reason ?? ''));
+        expect(row?.reason).toBe(plain(reasons.get(title ?? '') ?? ''));
         expect(String(row?.weight)).toBe(weight);
         expect(String(row?.points)).toBe(points);
       }

@@ -1,5 +1,7 @@
 <!-- PRSCOPE_REPORT -->
-**Potential change impact: 23/100 · LOW** · head <code>032ac43</code>
+**Potential change impact: 23/100 · Low** · head <code>032ac43</code>
+
+No module was found to depend on a changed file; no related test file was found.
 
 > PRScope reports potential impact found by static import analysis. A dependency on a changed file does not mean the dependent is broken.
 
@@ -26,7 +28,7 @@ None found.
 
 None found.
 
-### Test impact
+### Related tests
 
 #### By import (0)
 
@@ -47,15 +49,27 @@ Related means connected by imports or naming. It does not mean these tests exerc
 
 ### Potential change impact
 
-| Factor | Value | Weight | Points | Reason |
-|---|---:|---:|---:|---|
-| Direct reach | 0 (full at 32) | 25 | 0 | 0 modules import a changed module directly. |
-| Transitive reach | 0 (full at 10) | 20 | 0 | 0 of 8 source modules import a changed module directly or through other modules. |
-| Hub position | 0 (full at 7) | 15 | 0 | <code>--output&#61;x&#46;py</code> is imported by 0 modules; 0 of the 7 other source modules are imported by fewer. |
-| Change breadth | 8 (full at 16) | 10 | 8 | 8 Python source modules changed. |
-| Test gap | 8 (full at 3) | 15 | 15 | 8 changed source modules have no test file that imports them. |
-| Structural flags | 0 (full at 15) | 15 | 0 | No structural flags. |
-| **Total** | | 100 | **23** | |
+| Factor | Value | Weight | Points |
+|---|---:|---:|---:|
+| Direct reach | 0 (full at 32) | 25 | 0 |
+| Transitive reach | 0 (full at 10) | 20 | 0 |
+| Hub position | 0 (full at 7) | 15 | 0 |
+| Change breadth | 8 (full at 16) | 10 | 8 |
+| Test gap | 8 (full at 3) | 15 | 15 |
+| Structural flags | 0 (full at 15) | 15 | 0 |
+| **Total** | | 100 | **23** |
+
+<details>
+<summary>Why each factor scored</summary>
+
+- Direct reach: 0 modules import a changed module directly.
+- Transitive reach: 0 of 8 source modules import a changed module directly or through other modules.
+- Hub position: <code>--output&#61;x&#46;py</code> is imported by 0 modules; 0 of the 7 other source modules are imported by fewer.
+- Change breadth: 8 Python source modules changed.
+- Test gap: 8 changed source modules have no test file that imports them.
+- Structural flags: No structural flags.
+
+</details>
 
 > Potential change impact summarises, from 0 to 100, how far this change reaches through the repository's import graph: how many modules import the changed code, how central the changed modules are, how many changed, whether a test imports them, and structural signals such as an import that no longer resolves. It is not the chance that the change contains a defect, it is not a judgement of code quality, and it is not advice to merge or not to merge. Its weights are uncalibrated: no defect data was used to choose them.
 
@@ -66,6 +80,6 @@ Related means connected by imports or naming. It does not mean these tests exerc
 - Files whose names cannot be shown safely were skipped (`path-rejected`): 3.
 - Files using syntax newer than the analysing Python are not parsed.
 - Static analysis only. No code was executed.
-- Some import forms are not supported.
+- Not supported: `sys.path` or `sys.modules` changes; `.pth` files, import hooks, editable installs, `PYTHONPATH`; `pkgutil` and `pkg_resources` namespace declarations; computed `importlib` or `__import__` names, `getattr` indirection, `exec`, `eval`; plugin entry points; lazy imports switched on outside the source; framework string references (`INSTALLED_APPS`, `"app.models.User"`, task names); stub files (`.pyi`) and compiled extensions.
 
 <sub>PRScope <code>normalised</code> · base <code>e9fa76d</code> · head <code>032ac43</code> · configuration: defaults, roots <code>&#46;</code></sub>

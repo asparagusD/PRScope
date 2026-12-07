@@ -2,6 +2,14 @@
 
 One entry per failure that needed the debug-protocol skill, newest first. Copy the template, fill every line, and keep entries short.
 
+## 2026-12-07 · C13.3 · the hermetic builder test saw a stranger in the system temp folder
+- Reproduce: `python tools/dev.py verify` at aedd4f9: `tests/support/test_repo_builder.py::test_builder_leaves_nothing_outside_its_directory` failed with one extra entry in the system temp folder, `claude-a022-cwd`; expected none. `uv run --locked pytest -q tests/support/test_repo_builder.py -k leaves_nothing` alone: 1 passed.
+- Layer: fixture (the repository builder), below every product layer.
+- Hypotheses: (1) another process wrote to the shared system temp folder during the test's window: confirmed, the name is the working-directory file the agent's own shell tool writes there for each command, and shell commands were running beside the 6-minute pytest; (2) the builder leaks a scratch directory: refuted, the test passes alone and the name is not one the builder or git uses; (3) git writes a temp file outside the builder's directory: refuted for the same reason.
+- Root cause: the test snapshots a folder every process on the machine shares, and the agent ran shell commands during the verify.
+- Fix: none to the code; verify runs with no other shell command beside it. The test stays as it is: it is the only check that the builder is hermetic.
+- Recognize it next time: an extra `claude-*-cwd` (or any other foreign name) in this test's message while something else was running.
+
 ## 2026-12-04 · C8.0 · added files could push merge-base importers out of the parse budget
 - Reproduce: `uv run --locked pytest -q tests/integration/test_bulk_added_files.py` with the new `bulk-added-files` fixture (20 added files that sort before the importers). Under `max_total_parse_bytes` sized for the changed file, both importers and one added file, and under `max_files=4`, `affected` was empty; expected `src/zz_user.py` direct and `src/zz_far.py` transitive.
 - Layer: pipeline parse stage (`_parse_head`), below the fixture and git layers, which listed the 21 changes correctly.
@@ -209,3 +217,11 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 - Cause: new code where the pages had 81 B of room.
 - Fix: no budget change. The capacity check became one loop, a redundant `Math.max` went, and the phone list's "Show all" noun is taken from the table caption instead of a second map: 80,998 B. The measured marks and radii are unchanged.
 - Recognize it next time: under 100 B of room on the demo pages; measure `build:site` before verify.
+
+## 2026-12-07 · C13.2 · the explorer misses "usable < 1 s" at 4x CPU on the 2,000-module cap
+- Reproduce: `prscope render --html` of web/samples/large-synthetic-2000.json, chrome-devtools at 1440x900 and 4x CPU, five loads from a clean URL; a PerformanceObserver records long tasks and a MutationObserver the plot's first stop. Expected: the main thread free for input before 1,000 ms (TEST_STRATEGY §6). Got: 1,453 ms (median), one startup long task of 1.2-1.35 s.
+- Layer: web (the explorer's first render); the analysis and the report are not involved.
+- Hypotheses: (1) parsing and validating the 2.2 MB embedded report dominates: refuted in part, the trace's CPU samples give about 180 ms to read, validate and build the view; (2) mounting the explorer and its DOM dominates: confirmed, about 820 ms, of which the plot layout about 300 ms (ADR-0057's double layout) and Svelte effects and DOM creation the rest, plus about 175 ms of style and layout; (3) avoidable overhead inside those stages: confirmed for two items, the length check spreading every string into an array (55 ms) and `toLocaleString` building a formatter per call (75 ms).
+- Fix: 25c0da3 removed both with identical results (1,453 to 1,384 ms). A spike that drew the plot one frame after the shell reached about 900 ms for the page but about 1,153 ms for the plot; not committed.
+- Cause left: the single first render of the explorer and its plot. Decision: ADR-0061 keeps the target and records the miss; issue #22 splits the first render.
+

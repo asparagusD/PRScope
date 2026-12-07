@@ -7,6 +7,11 @@
 #   share one job. PRScope never runs pull-request code, but any future flaw in the
 #   analysis would hold that token.
 # Prefer the fork-safe set unless pull requests from forks cannot run in this repository.
+#
+# Pin the action by the full commit SHA of a release, with the version in a comment
+# (`@<40-hex sha> # v0.1.0`). `@v0` also works and follows every 0.x release, which is
+# convenient but weaker: a tag can be moved, so whoever controls PRScope's repository
+# decides what runs here. A full SHA cannot change. Never pin by branch.
 name: PRScope
 
 on:
@@ -28,7 +33,7 @@ jobs:
       pull-requests: write
     steps:
       - id: analyze
-        uses: asparagusD/PRScope/actions/analyze@e72edc2e1b9c755f359ba46c25d188d4767f1e7a # C8 pre-release
+        uses: asparagusD/PRScope/actions/analyze@17f49f94d272097acfae6c6e00500d91ab68256c # C8 pre-release
         with:
           upload: "false"
 

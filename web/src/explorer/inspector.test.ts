@@ -183,6 +183,22 @@ describe('Inspector', () => {
     expect(screen.queryByRole('link')).toBeNull(); // a local run has no repository slug
   });
 
+  it('reads its hops once: "2 hops from the change", never "2 hops hops"', () => {
+    const view = buildView(read('chain.json'));
+    const { container } = render(Inspector, {
+      inspection: inspect(view, 'm:src/main.py'),
+      onclose: () => {},
+    });
+    const line = container.querySelector('.hops') as HTMLElement;
+    const heard = (node: Node): string =>
+      node instanceof Element && node.getAttribute('aria-hidden') === 'true'
+        ? ''
+        : node.nodeType === Node.TEXT_NODE
+          ? (node.textContent ?? '')
+          : [...node.childNodes].map(heard).join('');
+    expect(heard(line).replace(/\s+/g, ' ').trim()).toBe('2 hops from the change');
+  });
+
   it('says when a confirmed path also exists further away', () => {
     const view = buildView(read('conditional-imports.json'));
     render(Inspector, { inspection: inspect(view, 'm:src/both_paths.py'), onclose: () => {} });

@@ -1,6 +1,6 @@
 # ADR-0048 C12 motion plan: a fixed-length sounding, pointer-only motion, no GSAP in the explorer
 
-Status: accepted (its home-narrative line superseded by ADR-0051) · Date: 2026-12-06 · Chunk: C12.1
+Status: accepted (its home-narrative line superseded by ADR-0051) · Date: 2026-12-06 · Chunk: C12.1 · Supersedes ADR-0036's first-paint decision
 
 ## Context
 C12 asks for two signature moments (the sounding and the course line), a score that assembles, micro-interactions, a scroll-driven home page, two Stageshow demos, and GSAP core, ScrollTrigger and Flip where the budget allows. Four facts constrain it:

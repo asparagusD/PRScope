@@ -107,7 +107,7 @@ Changes to docs/SPEC.md §1–§7 and §9–§14. CLAUDE.md makes SPEC "as amend
 - **Spec says:** SPEC §6 defines `prscope analyze … [--publish]`.
 - **Proposed:** `analyze` writes `report.json`; `render` writes Markdown or HTML from a report; `validate` checks a report; `publish` posts a validated report. The inspection commands are `changes`, `imports`, `graph`, `why` and `explain-risk`. Exit codes stay 0, 1 and 2 as in SPEC §6.
 - **Why:** it separates the unprivileged job from the privileged one (A2) and lets each stage be inspected locally.
-- **Status:** accepted (ADR-0011, ADR-0012); extended by ADR-0030: `gate` joins the commands, and exit 3 (invalid report: `render`, `validate`, `gate`) and 4 (`gate` threshold reached) are added.
+- **Status:** accepted (ADR-0011, ADR-0012); extended by ADR-0030: `gate` joins the commands, and exit 3 (invalid report: `render`, `validate`, `gate`) and 4 (`gate` threshold reached) are added. `publish-run`, the privileged job's one command, joins with ADR-0017.
 
 ## A18 Snapshots come from git objects, not the checkout
 - **Spec says:** SPEC §4 steps 2 and 6 parse "every Python file in the head checkout".
@@ -118,14 +118,14 @@ Changes to docs/SPEC.md §1–§7 and §9–§14. CLAUDE.md makes SPEC "as amend
 ## A19 PR files are never on PRScope's import path
 - **Spec says:** SPEC §10.1 forbids importing repository code, but the SPEC §7 workflow runs `prscope` with the PR checkout as its working directory.
 - **Proposed:** PRScope runs as `python -I` from a directory with no PR files. The objects are fetched into a separate directory, which is never the working directory.
-- **Why:** a PR adding `prscope/__init__.py` or `sitecustomize.py` at its root must not be importable by the analyzer. This threat is not in SPEC §10. The behaviour of `-I` was checked in C1.5 (THREAT_MODEL T2). Whether it still processes a venv `.pth` file is not yet checked (ADR-0012).
+- **Why:** a PR adding `prscope/__init__.py` or `sitecustomize.py` at its root must not be importable by the analyzer. This threat is not in SPEC §10. The behaviour of `-I` was checked in C1.5 (THREAT_MODEL T2). Checked in C8.5: `-I` still processes the venv's `.pth` file, which is how both actions install PRScope (ADR-0012).
 - **Status:** accepted (ADR-0012).
 
 ## A20 Stale publishes are refused by head SHA
 - **Spec says:** SPEC §7 relies on `concurrency` to stop an older run overwriting a newer report.
 - **Proposed:** the publish job posts only if the API confirms that the PR's current head SHA equals the triggering run's head SHA, and that the PR's head repository and branch match the run's (THREAT_MODEL.md §5.4).
 - **Why:** with two workflows, `concurrency` on the analyze job no longer orders the publish runs. The check also guards the untrusted PR number (actions-security 4).
-- **Status:** changed (ADR-0012): four API checks (THREAT_MODEL.md §5.4), not the head SHA alone; extended by ADR-0017 (workflow path and PR-files checks).
+- **Status:** changed (ADR-0012): four API checks (THREAT_MODEL.md §5.4), not the head SHA alone; extended by ADR-0017 (workflow path and PR-files checks); ADR-0060 and ADR-0063 read the PR again before the write (unchanged head and `updated_at`).
 
 ## A21 An incomplete analysis still replaces the comment
 - **Spec says:** SPEC §6 exit code 1 on an internal error, with nothing published.
@@ -147,9 +147,9 @@ Changes to docs/SPEC.md §1–§7 and §9–§14. CLAUDE.md makes SPEC "as amend
 
 ## A24 Limits beyond file size
 - **Spec says:** SPEC §10.10 bounds file size, comment size and the job timeout.
-- **Proposed:** the policy module also bounds the number of files, the total bytes parsed, the imports per file, the AST node count per file, the affected list length in the report, artifact size and entry count, and the explorer subgraph size. Hitting a limit is a diagnostic with basis `not-analysed`.
+- **Proposed:** the policy module also bounds the number of files, the total bytes parsed, the imports per file, the AST depth per file (`max_ast_depth`, ADR-0022), the affected list length in the report, artifact size and entry count, and the explorer subgraph size. Hitting a limit is a diagnostic with basis `not-analysed`.
 - **Why:** a hostile PR can be large in ways other than one file (HC2).
-- **Status:** changed (ADR-0007, ADR-0009): budgets are counted per snapshot in a fixed order, and a cut analysis makes the score a lower bound with the `analysis-truncated` floor.
+- **Status:** changed (ADR-0007, ADR-0009, ADR-0022): budgets are counted per snapshot in a fixed order, and a cut analysis makes the score a lower bound with the `analysis-truncated` floor.
 
 ## A25 The PR title is not used
 - **Spec says:** SPEC does not use the title.
@@ -197,7 +197,7 @@ Changes to docs/SPEC.md §1–§7 and §9–§14. CLAUDE.md makes SPEC "as amend
 - **Spec says:** SPEC §6 and §9 use `["src"]` if `src/` exists, else `["."]`, with `.` as the lowest-priority fallback in §9.
 - **Proposed:** `src` is a default root only when it contains `.py` files **and** has no `src/__init__.py`. `.` is always the last root. Roots are validated per snapshot. A `roots-suspect` diagnostic flags layouts that look misconfigured (ADR-0004).
 - **Why:** when `src` is itself a package, treating it as a root breaks every relative import inside it. An unconfigured monorepo must report "roots look wrong" instead of a reassuring 0.
-- **Status:** accepted (ADR-0004), extended by ADR-0015 (`possibly-internal`).
+- **Status:** accepted (ADR-0004), extended by ADR-0015 (`possibly-internal`), as amended by ADR-0026.
 
 ## A33 Fixtures are built as git objects in code
 - **Spec says:** SPEC §11 stores fixture repositories as plain directory trees, copied into a temporary directory, then `git init` and two commits.
@@ -210,3 +210,33 @@ Changes to docs/SPEC.md §1–§7 and §9–§14. CLAUDE.md makes SPEC "as amend
 - **Proposed:** the default file-name patterns also include the exact name `tests.py`, which Django's `startapp` creates in every app. `*_tests.py` and Django's wider `test*.py` stay out of the defaults; all patterns remain configurable.
 - **Why:** HC3. Classed as a source module, a Django `tests.py` inflates reach and fan-in and charges a test gap the project does not have. Checked (context7 `/django/django`): "The default startapp template creates a `tests.py` file in the new application."
 - **Status:** accepted (ADR-0025).
+
+## A35 Report wording and granularity, recorded at the C13.4 audit
+- **Spec says:**
+  - SPEC §5 F4 labels a test relation "imports changed module" or "name match only", name-matches changed **or affected** modules, and shows `test_auth` as both an import and a name match.
+  - SPEC §5 F6 and §9 list the files that could not be parsed, were skipped or have dynamic imports in the Limitations.
+  - SPEC §11 case 10 reports "both importers" of a renamed module.
+- **Proposed (as built since C7.2 and C8.2):**
+  - **Labels.** A relation reads "<test> imports <module>", "<test> depends on <module> via <file> (N hops)" or "<test>: its file name matches <module>; no import found", each followed by its basis.
+  - **Name matches.** They are made for changed source modules only. A test that also imports the module appears once, as the import relation (DATA_MODEL §6).
+  - **Limitations.** The comment's Limitations give one line per diagnostic code with its count. The paths are in report.json's `diagnostics` and in the explorer.
+  - **Renamed modules.** An importer updated by the same PR is a changed file, so it is listed under changed files and never as affected (SPEC §5 F3).
+- **Why:**
+  - A label that names both ends and the basis says more than a fixed phrase.
+  - Name-matching affected modules would relate tests to code by spelling alone, many hops away (HC3).
+  - Per-file lists in the comment would crowd out the impact lists under the comment's byte budget (ADR-0011). The report keeps every path.
+- **Status:** accepted. Tested in C13.4: `test_markdown.py::test_test_relations_render_their_labels`, `::test_unparsable_files_are_listed_under_limitations`, `::test_unresolved_internal_imports_are_listed_under_limitations`, and `test_removed_modules.py` (`renamed-module`).
+
+## A36 The comment's layout after the design (C13.5)
+- **Spec says:** SPEC §5 F6 names the section "Test impact", gives the summary as one line of counts with "Risk **MEDIUM (43/100)**", and has a footer with short base and head ids. A15 and A31 write the level in capitals.
+- **Proposed (ADR-0064):**
+  - **Verdict.** The level is in sentence case ("Medium"). It is followed by one sentence of reach built from the report's counts. The sentence says "at least" when the score is a lower bound or files were not analysed.
+  - **Heading.** "Related tests" replaces "Test impact".
+  - **Score.** The factor table has no Reason column. The reasons are in a collapsed list under the table. RISK_MODEL §1's statement stays visible.
+  - **Graph.** The Mermaid graph shows the nearest dependents only: edges into a changed, deleted or renamed-away file, each labelled with its basis.
+  - **Footer.** The short base and head ids link to their commits when the publishing job names its own repository on github.com (ADR-0065). A full id printed bare was not linked in a posted comment.
+  - **Unchanged.** The disclaimer stays verbatim, and the count of related test files stays as it was.
+- **Why:**
+  - It follows the design handoff (HANDOFF_SUMMARY §7) wherever no claim gets stronger.
+  - The reasons stay in the report, and the definition stays in view.
+- **Status:** accepted. Tested in C13.5: `test_markdown.py::test_the_reach_sentence_counts_modules_and_test_files_once`, `::test_the_reach_sentence_says_at_least_for_a_lower_bound`, `::test_the_reasons_are_collapsed_and_the_statement_stays_visible`, `::test_the_graph_shows_only_edges_into_changed_files_with_their_basis`, `::test_a_graph_over_the_cap_or_cut_says_so`, `::test_the_footer_links_commits_only_for_the_given_repository`, `tests/publish/test_run.py::test_the_footer_links_both_commits_to_the_jobs_own_repository`, and the goldens.

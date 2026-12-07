@@ -4,10 +4,12 @@ Renders from a ``ReportView`` (validated report.json) and nothing else, and adds
 fact the report does not hold. Every path, module name and version goes through
 ``escape``; every other word is fixed text here or in ``reporting/risk.py``.
 
-The order: the marker, a verdict line naming the head commit (ADR-0017), the
-disclaimer, a summary table, Findings, Changed files, Directly and Transitively
-affected, Test impact, Potential change impact, the Mermaid mini-graph, Limitations
-and a footer. Each item names its basis in words.
+The order (ADR-0064, after the design's M01): the marker, a verdict line naming the head
+commit (ADR-0017) and a sentence of reach, the disclaimer, a summary table, Findings,
+Changed files, Directly and Transitively affected, Related tests, Potential change impact
+(factor table, each factor's reason collapsed, the verbatim statement), the graph of the
+nearest dependents, Limitations and a footer whose commit ids link to github.com when the
+publishing job names its own repository. Each item names its basis in words.
 
 Lists longer than ``max_items_inline`` collapse into ``<details>``. Over the byte budget
 the mini-graph goes first, then rows leave the list with the most rendered bytes (ties by
@@ -28,6 +30,7 @@ from prscope.model.impact import FindingCode, Relation
 from prscope.model.policy import DEFAULT_COMMENT, CommentPolicy
 from prscope.model.report import Report
 from prscope.reporting.escape import code, mermaid_label, middle
+from prscope.reporting.limitations import LIMITATION_TEXT
 from prscope.reporting.risk import (
     FACTOR_TITLES,
     NO_SOURCE_CHANGE,
@@ -59,6 +62,15 @@ NO_MERGE_BASE = (
     "history (fetch-depth: 0)."
 )
 MORE = "… and {n} more (see the full report)"
+GRAPH_NOTE = (
+    "Each arrow points from an importing module to the changed file it imports and is "
+    "labelled with its basis; thick borders are changed files; imports are read at the head, "
+    "and a deleted or renamed file's at the merge-base."
+)
+GRAPH_OMITTED = (
+    "The graph of the nearest dependents is not drawn: {why}. The lists above and the "
+    "explorer show every dependent."
+)
 # ADR-0047: the one link the comment builds, to the analyze run that holds the explorer
 # artifact. Worded after docs.github.com, "Downloading workflow artifacts": the run summary's
 # "Artifacts" section, where the artifact is clicked to download it (a zip, upload-artifact).
@@ -67,7 +79,15 @@ EXPLORER_LINE = (
     "download {name} (kept for up to 7 days), unzip it and open explorer.html in a browser.</sub>"
 )
 _SLUG = re.compile(r"[A-Za-z0-9._-]{1,100}/[A-Za-z0-9._-]{1,100}")
+_COMMIT = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 _MAX_ID = 10**15  # below 2**53, like every number PRScope reads (cli.MAX_NUMBER_DIGITS)
+
+
+def _slug(value: str) -> str:
+    """A github.com owner/name slug, checked: no dot segments, no URL syntax."""
+    if _SLUG.fullmatch(value) is None or set(value.split("/")) & {".", ".."}:
+        raise ValueError("not an owner/name repository slug")
+    return value
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,11 +99,7 @@ class ExplorerLink:
     attempt: int
 
     def __post_init__(self) -> None:
-        if _SLUG.fullmatch(self.repository) is None or set(self.repository.split("/")) & {
-            ".",
-            "..",
-        }:
-            raise ValueError("not an owner/name repository slug")
+        _slug(self.repository)
         for value in (self.run_id, self.attempt):
             if type(value) is not int or not 0 < value < _MAX_ID:
                 raise ValueError("run id and attempt are positive integers")
@@ -94,15 +110,10 @@ class ExplorerLink:
         return EXPLORER_LINE.format(run=self.run_id, url=url, name=name)
 
 
-LIMITATION_TEXT = {
-    "dynamic-not-traced": "Dynamic imports, plugins and framework registration are not traced.",
-    "merge-base-only": "The pull request is compared with its merge-base, not the latest base",
-    "python-version": "Files using syntax newer than the analysing Python are not parsed.",
-    "static-only": "Static analysis only. No code was executed.",
-    "unsupported-imports": "Some import forms are not supported.",
-}
 DIAGNOSTIC_TEXT = {
-    Code.SHALLOW_HISTORY: "No merge-base was found in this clone",
+    Code.SHALLOW_HISTORY: (
+        "No merge-base was found: the clone is shallow, or the two commits share no history"
+    ),
     Code.IGNORED_STATUS: "Changes with a status PRScope does not handle were ignored",
     Code.PATH_REJECTED: "Files whose names cannot be shown safely were skipped",
     Code.SYMLINK_SKIPPED: "Symbolic links were not followed or read",
@@ -169,12 +180,34 @@ def _plural(count: int, one: str, many: str) -> str:
     return f"{count} {one if count == 1 else many}"
 
 
+_CODES = frozenset(c.value for c in Code)
+
+
+def _number(value: str) -> str:
+    """An evidence number as printed: ASCII digits, or '?' for anything else (C13.3a)."""
+    return value if value.isascii() and value.isdigit() else "?"
+
+
+def _count(value: str) -> int:
+    """An evidence number as a count, 0 for anything that is not one (C13.3a)."""
+    return int(value) if value.isascii() and value.isdigit() else 0
+
+
+def _word(value: str) -> str:
+    """A diagnostic code as printed: one of ours, or '?' for anything else (C13.3a)."""
+    return value if value in _CODES else "?"
+
+
 class _Writer:
-    def __init__(self, report: ReportView, policy: CommentPolicy) -> None:
+    def __init__(self, report: ReportView, policy: CommentPolicy, slug: str | None) -> None:
         self.r = report
         self.p = policy
+        self.slug = slug
         self.s = report.stats
         self.changed_paths = {c.path for c in report.changed}
+        # The graph's targets: also a renamed file's old path, whose importers it lost.
+        self.gone = {c.path: "deleted" for c in report.changed if c.kind is ChangeKind.DELETED}
+        self.gone |= {c.old_path: "renamed" for c in report.changed if c.old_path is not None}
         nodes = report.nodes
         self.first_line: dict[tuple[str, str], int] = {}
         for edge in report.edges:
@@ -192,12 +225,50 @@ class _Writer:
         risk = self.r.risk
         if risk is None:
             return f"**Analysis did not complete** · head {head}"
-        line = f"**Potential change impact: {risk.score}/100 · {risk.level.upper()}**"
+        line = f"**Potential change impact: {risk.score}/100 · {risk.level.capitalize()}**"
         if risk.note == "no-python-source-change":
             line += " · no Python source module changed"
         elif risk.lower_bound:
             line += " · a lower bound"
         return f"{line} · head {head}"
+
+    def reach(self) -> list[str]:
+        """The design's sentence of reach, from the report's counts (empty with no change)."""
+        s = self.s
+        if self.r.merge_base is None or not s["changed_python"]:
+            return []
+        direct, transitive = s["direct"], s["transitive"]
+        risk = self.r.risk
+        partial = s["not_analysed"] > 0 or (risk is not None and risk.lower_bound)
+        least = "at least " if partial else ""
+        if direct + transitive == 0:
+            words = "No module was found to depend on a changed file"
+        elif direct == 0:
+            words = f"{least.capitalize()}{_plural(transitive, 'module', 'modules')} depend"
+            words += f"{'s' if transitive == 1 else ''} on a changed file through other modules"
+        else:
+            verb = "depends" if direct == 1 else "depend"
+            words = f"{least.capitalize()}{_plural(direct, 'module', 'modules')} {verb} on a "
+            words += "changed file directly"
+            if transitive:
+                words += f" and {least}{transitive} more through them"
+        related = s["related_tests"]
+        if related == 0:
+            return [f"{words}; no related test file was found.", ""]
+        tests = f"{least}{_plural(related, 'test file is', 'test files are')} related"
+        if "tests" not in dict(self.r.truncation):
+            imports = (Relation.IMPORTS_CHANGED, Relation.IMPORTS_AFFECTED)
+            by_import = {t.path for t in self.r.tests if t.relation in imports}
+            by_name = {t.path for t in self.r.tests} - by_import
+            parts = []
+            if by_import:
+                verb = "imports" if len(by_import) == 1 else "import"
+                parts.append(f"{len(by_import)} {verb} a changed or affected module")
+            if by_name:
+                verb = "matches" if len(by_name) == 1 else "match"
+                parts.append(f"{len(by_name)} only {verb} by file name")
+            tests += ": " + " and ".join(parts)
+        return [f"{words}; {tests}.", ""]
 
     def summary(self) -> list[str]:
         s = self.s
@@ -220,43 +291,69 @@ class _Writer:
             lines += [NO_SOURCE_CHANGE, ""]
         else:
             lines += [
-                "| Factor | Value | Weight | Points | Reason |",
-                "|---|---:|---:|---:|---|",
+                "| Factor | Value | Weight | Points |",
+                "|---|---:|---:|---:|",
             ]
             for f in risk.factors:
                 lines.append(
                     f"| {FACTOR_TITLES[f.id]} | {f.raw} (full at {f.saturation}) | {f.weight} "
-                    f"| {f.points} | {reason_sentence(f, self.path)} |"
+                    f"| {f.points} |"
                 )
-            lines.append(f"| **Total** | | 100 | **{risk.pre_floor}** | |")
+            lines.append(f"| **Total** | | 100 | **{risk.pre_floor}** |")
             lines.append("")
             raised = floor_sentences(risk)
             if raised:
                 lines += [" ".join(raised), ""]
+            lines += [
+                "<details>",
+                "<summary>Why each factor scored</summary>",
+                "",
+                *(
+                    f"- {FACTOR_TITLES[f.id]}: {reason_sentence(f, self.path)}"
+                    for f in risk.factors
+                ),
+                "",
+                "</details>",
+                "",
+            ]
         return [*lines, f"> {SCORE_STATEMENT}", ""]
 
     def mermaid(self) -> list[str]:
-        nodes, edges = self.r.nodes, self.r.edges
-        if not edges or len(nodes) > self.p.mermaid_node_cap:
+        """The nearest dependents: only edges into a changed file, each with its basis."""
+        nodes = self.r.nodes
+        edges = sorted(
+            {
+                (e.src, e.dst, e.basis)
+                for e in self.r.edges
+                if nodes[e.dst] in self.changed_paths or nodes[e.dst] in self.gone
+            }
+        )
+        used = sorted({i for src, dst, _ in edges for i in (src, dst)})
+        if not edges:
             return []
-        lines = ["### Import graph", "", "```mermaid", "graph RL"]
-        for i, node in enumerate(nodes):
-            label = mermaid_label(middle(node, self.p.max_path_display))
-            lines.append(f'  n{i}["{label}"]')
-        for edge in edges:
-            arrow = "-->" if edge.basis is Basis.CONFIRMED else "-.->"
-            lines.append(f"  n{edge.src} {arrow} n{edge.dst}")
-        changed = [f"n{i}" for i, node in enumerate(nodes) if node in self.changed_paths]
-        if changed:
-            lines += ["  classDef changed stroke-width:3px", f"  class {','.join(changed)} changed"]
-        return [
-            *lines,
-            "```",
+        cut = {name for name, _ in self.r.truncation if name.startswith("graph.")}
+        if cut:
+            return [GRAPH_OMITTED.format(why="report.json's graph was cut to its size limit"), ""]
+        if len(used) > self.p.mermaid_node_cap:
+            why = f"it has {len(used)} files, over the limit of {self.p.mermaid_node_cap}"
+            return [GRAPH_OMITTED.format(why=why), ""]
+        lines = [
+            "<details open>",
+            "<summary>Graph of the nearest dependents</summary>",
             "",
-            "Arrows point from the importing file; dotted arrows are conditional imports; "
-            "thick borders are changed files.",
-            "",
+            "```mermaid",
+            "graph RL",
         ]
+        for i in used:
+            label = mermaid_label(middle(nodes[i], self.p.max_path_display))
+            gone = f" ({self.gone[nodes[i]]})" if nodes[i] in self.gone else ""
+            lines.append(f'  n{i}["{label}{gone}"]')
+        for src, dst, basis in edges:
+            arrow = "-->" if basis is Basis.CONFIRMED else "-.->"
+            lines.append(f"  n{src} {arrow}|{BASIS_WORDS[basis]}| n{dst}")
+        changed = [f"n{i}" for i in used if nodes[i] in self.changed_paths or nodes[i] in self.gone]
+        lines += ["  classDef changed stroke-width:3px", f"  class {','.join(changed)} changed"]
+        return [*lines, "```", "", GRAPH_NOTE, "", "</details>", ""]
 
     def limitations(self) -> list[str]:
         lines = ["### Limitations", ""]
@@ -269,6 +366,15 @@ class _Writer:
                 lines.append(f"- {text}")
             else:
                 text = DIAGNOSTIC_TEXT.get(Code(name), "Other analysis problems")
+                found = self.r.files_found
+                if name == Code.TOO_MANY_FILES.value and found is not None:
+                    # The files the cap left out, not the count of diagnostics (C13.2).
+                    analysed = self.s["python_files"]
+                    lines.append(
+                        f"- {text} (`{name}`): {found:,} Python {'file' if found == 1 else 'files'}"
+                        f" found, {analysed:,} analysed."
+                    )
+                    continue
                 lines.append(f"- {text} (`{name}`): {count}.")
         missing = self.s["not_analysed"]
         if missing:
@@ -285,10 +391,17 @@ class _Writer:
         r = self.r
         roots = ", ".join(self.path(root) for root in r.config_roots)
         return [
-            f"<sub>PRScope {code(r.tool_version)} · base {code(r.base[:7])} · head "
-            f"{code(r.head[:7])} · configuration: {SOURCE_WORDS.get(r.config_source, 'defaults')}"
-            f", roots {roots}</sub>",
+            f"<sub>PRScope {code(r.tool_version)} · base {self.commit(r.base)} · head "
+            f"{self.commit(r.head)} · configuration: "
+            f"{SOURCE_WORDS.get(r.config_source, 'defaults')}, roots {roots}</sub>",
         ]
+
+    def commit(self, value: str) -> str:
+        """A short id, linked to its commit page when the job named its repository."""
+        short = code(value[:7])
+        if self.slug is None or _COMMIT.fullmatch(value) is None:
+            return short
+        return f"[{short}](https://github.com/{self.slug}/commit/{value})"
 
     # --- lists -------------------------------------------------------------------------
 
@@ -299,7 +412,9 @@ class _Writer:
     def _finding(self, f: FindingView) -> str:
         e = dict(f.evidence)
         subject = self.path(f.subject)
-        line = f" (line {e['line']})" if "line" in e else ""
+        # Numbers and fixed words are re-read as such, so even an unvalidated report cannot
+        # put markup here (C13.3a); names and paths go through self.path.
+        line = f" (line {_number(e['line'])})" if "line" in e else ""
         moved = (
             "; the default source roots moved in this pull request"
             if e.get("roots_changed") == "true"
@@ -317,26 +432,28 @@ class _Writer:
                 f"{self.path(e.get('target', ''))}{moved}."
             )
         if f.code is FindingCode.CONFIG_CHANGED_IN_PR:
-            keys = int(e.get("keys", "0"))
+            keys = _count(e.get("keys", "0"))
             return (
                 f"This pull request changes {_plural(keys, 'key', 'keys')} of "
                 "`[tool.prscope]`; the merge-base's configuration applies until it is merged."
             )
         if f.code is FindingCode.INIT_CHANGED:
-            only = int(e.get("package_init_only", "0"))
+            only = _count(e.get("package_init_only", "0"))
             extra = f", {only} of them only through package initialisation" if only else ""
+            dependents = _count(e.get("dependents", "0"))
             return (
-                f"{subject} changed; {_plural(int(e.get('dependents', '0')), 'module', 'modules')}"
+                f"{subject} changed; {_plural(dependents, 'module', 'modules')}"
                 f" depend on it{extra}."
             )
         if f.code is FindingCode.PACKAGING_CHANGED:
             return f"{subject} changed; it is a packaging file ({self.path(e.get('file', ''))})."
         if f.code is FindingCode.PARSE_FAILED_IN_CHANGE:
+            diagnostic = _word(e.get("diagnostic", ""))
             return (
-                f"{subject} changed and could not be parsed (`{e.get('diagnostic', '')}`); its "
+                f"{subject} changed and could not be parsed (`{diagnostic}`); its "
                 "own imports are not known."
             )
-        calls = _plural(int(e.get("sites", "0")), "dynamic import call", "dynamic import calls")
+        calls = _plural(_count(e.get("sites", "0")), "dynamic import call", "dynamic import calls")
         return f"{subject} changed and has {calls}{line}; they are not traced."
 
     def changed(self) -> _List:
@@ -413,7 +530,7 @@ class _Writer:
         imports = (Relation.IMPORTS_CHANGED, Relation.IMPORTS_AFFECTED)
         rows = [self._relation(t) for t in self.r.tests if t.relation in imports]
         return _List(
-            "### Test impact\n\n#### By import",
+            "### Related tests\n\n#### By import",
             rows,
             len(rows),
             "tests",
@@ -489,10 +606,13 @@ def render(
     report: ReportView,
     policy: CommentPolicy = DEFAULT_COMMENT,
     explorer: ExplorerLink | None = None,
+    repository: str | None = None,
 ) -> str:
-    """The comment; ``explorer`` adds the footer line naming the run with the explorer."""
-    w = _Writer(report, policy)
-    head = [MARKER, w.verdict(), "", f"> {DISCLAIMER}", "", *w.summary(), ""]
+    """The comment; ``explorer`` adds the footer line naming the run with the explorer, and
+    ``repository`` (the publishing job's own, on github.com; never a report field) links the
+    footer's commit ids (ADR-0064)."""
+    w = _Writer(report, policy, None if repository is None else _slug(repository))
+    head = [MARKER, w.verdict(), "", *w.reach(), f"> {DISCLAIMER}", "", *w.summary(), ""]
     lists: list[_List] = []
     body_after: list[str] = []
     if report.merge_base is None:

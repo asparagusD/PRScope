@@ -228,3 +228,10 @@ def test_dynamic_imports_in_a_changed_file() -> None:
         ("dynamic-import-in-change", "src/loader.py", {"line": "4", "sites": "2"})
     ]
     assert all(f.code is not FindingCode.IMPORT_NO_LONGER_RESOLVES for f in found)
+
+
+def test_a_text_file_renamed_to_python_is_an_added_origin() -> None:
+    """SPEC F1: `x.txt` renamed to `x.py` counts as added: the new path is an origin and the
+    old one, never a Python module, leaves no ghost (C13.4)."""
+    found = [p.value for p in origins([_changed("src/now.py", ChangeKind.RENAMED, "src/n.txt")])]
+    assert found == ["src/now.py"]

@@ -450,13 +450,48 @@ Gate: G7: **not passed; skipped by the maintainer's decision on 2026-12-07** aft
 ## C13 release
 Time: planned 8 / actual —
 Gate: G8
-- [ ] C13.1 accessibility
-- [ ] C13.2 performance
-- [ ] C13.3 security review
-- [ ] C13.4 spec coverage + audit
-- [ ] C13.5 README + docs
-- [ ] C13.6 packaging
-- [ ] C13.G gate G8
+- [x] C13.1 accessibility. Audit to WCAG 2.2 AA (TEST_REPORT "C13.1 accessibility audit"): the five explorer tasks by keyboard in Plot and List, names, tables, contrast of text and marks in both themes, 200% zoom, 320 px reflow, reduced motion, forced colours, the site (headings, landmarks, skip link, alt text, code blocks) and the comment as plain text; Lighthouse accessibility 100 on the explorer, home, docs, demo and 404. Four faults fixed, one commit each: no status messages (4.1.3), popovers covering the next focus (2.4.11), the tooltip Escape (1.4.13, issue #13), "hops" read twice. The demo pages needed 197 B for them: ADR-0059 rounds ADR-0049's derivation to the 100 B (81,600 B) and freezes it once the explorer reaches its budget (second opinion: agree with changes, adopted). Open: ring labels at 390 under 2.5.8 (issue #15). Not verified: a real screen reader, Windows High Contrast, GitHub's Mermaid and e-mail rendering, touch on a phone.
+- [x] C13.2 performance and reliability (TEST_REPORT "C13.2 performance and reliability", BENCHMARKS). `python tools/dev.py bench` times analysis, report and both renderers at 100, 1,000 and 5,000 modules (median of 5, peak memory), and the CI job `bench` holds 5,000 modules under 10 s on ubuntu-latest: 4.273 s, 135.0 MiB. Sandbox at the release candidate: install 1.5 s plus analysis 0.3 s in a 10 s job, comment 29 s after the PR event, artifacts 1,989 B and 162,116 B. Ten drills: git missing, a base that is not an ancestor, the file cap's wording, two pushes within seconds (ADR-0060, second opinion adopted) and a run cancelled after its upload failed and are fixed; the shallow checkout, no Python files, an empty diff, three 500s and a body at the byte limit held. The explorer: 1,384 ms free for input at 4x on the 2,000-module cap after two speed-ups, missing the 1 s target; ADR-0061 keeps the target and records the miss (second opinion adopted), issue #22 follows up; 17.5 minutes of scripted use, no error, live heap 16.5 to 20.8 MiB, no detached nodes. Not verified: a laptop, a cancel mid-upload, git's own memory, GitHub's comment size limit.
+- [x] C13.3 security review (docs/SECURITY_REVIEW.md, SECURITY.md). Every THREAT_MODEL row mapped to its function and proof (verified, or partly for T8 with no real fork and T15 without the 100,000-entry tree). The whole-history review and the second opinion's break-it pass found no code execution, token leak or wrong-pull-request write; five faults fixed, one commit each: free text in printed report fields (C13.3a), the notice when a report cannot be rendered (C13.3b), `.github/` always protected (C13.3c, ADR-0062), the write bound to an unchanged pull request (C13.3d, ADR-0063, which also drops ADR-0017's `queue: max`: actionlint rejects it), the examples pinned past the fixes with a floor check (C13.3e). Sandbox drills at 17f49f9: four forged artifacts (PRs 17-20) got the notice or nothing, the marker hijack (PR 21) left the user's comment untouched, the hostile paths (PR 22) stayed inert in the comment, the job summary and the explorer. Supply chain: 7 action pins match their tags, `npm audit` and `pip-audit` clean, the wheel holds only the package and the explorer template, no unapproved hook. Residuals: issues #23-#26. Not verified: fork pull requests end to end.
+- [x] C13.4 spec coverage + audit (TEST_REPORT "SPEC §11 test cases" and "SPEC §5 and §9 coverage"). All 16 §11 cases and the six additional tests pass, each with its fixture and test; six were partly asserted and gained tests (C13.4b): a four-level chain, unresolved imports and parse failures under Limitations, the test-relation labels, no "covers"/"exercises" in any output, factors at their caps. Every §5 and §9 bullet is mapped to code and tests or to the amendment that changed it; A35 records the wording and granularity that changed without one. Open: changed files matching `exclude` are still listed (issue #20) and the README's monorepo sentence (C13.5). One source for the limitations (C13.4a): `reporting/limitations.py` feeds the comment and summary, and `tools/limitations.py` writes the explorer's copy and the lists in IMPORT_RESOLUTION §10 and the site, with a drift test. Documents brought in line with the code: ARCHITECTURE (diagram, checks, budgets), IMPORT_RESOLUTION and DATA_MODEL (three never-emitted diagnostic codes marked reserved, schema 1.1, the worked example from the golden), RISK_MODEL, TEST_STRATEGY, SPEC_AMENDMENTS, CLAUDE.md, the site, and ADR status lines (ADR-0009 and ADR-0015 amended rather than superseded; one-sided amendments recorded on both ends). Repo graph: four stale purposes rewritten, 203 unreferenced files accounted for, none deleted; the self-check passes.
+- [x] C13.5 README + docs, in four commits (3e941d6, 9cd099a, 62b6046 and this one).
+  - **Comment (a):** the design's layout where no claim gets stronger (ADR-0064, A36). Changes: the level in sentence case and a sentence of reach ("at least" for a lower bound); "Related tests"; the factor table without its Reason column, the reasons collapsed under it, the RISK_MODEL §1 statement still visible; a basis-labelled graph of the nearest dependents in `<details open>`, with deleted and renamed-away targets marked and a line when it is not drawn. Kept: the SPEC disclaimer and 54 related test files (the design's 55 counted one file twice; HANDOFF §9 corrected). Second opinion: agree with changes, all adopted.
+  - **Sandbox:** PRs 23 and 24 at 3e941d6, then 25 and 26 at 9cd099a; every check held. At 3e941d6 the footer's bare full ids were not linked in the stored comment (`body_html`), although `POST /markdown` links them. ADR-0065 links the short ids from the publishing job's own repository on github.com, and 25 and 26 show both links. The revived G5 basis check (dead since 5c87436: it looked for a heading that did not exist) found that its pattern was wrong, not the renderer.
+  - **README (b):** written from commands that were run (uv tool install at the examples' pin, analyze, why, graph --explain, explain-risk in a fresh clone), with the X01 image, a real comment (GitHub's HTML for PR 25, `docs/media/comment.png`), the explorer still, both workflow sets pinned by SHA, the bases, hops, findings and the score, the limitations, a configuration table (with the monorepo sentence and test-pattern lines), the security model, how it was built, contributing and the licence. Viewed on github.com with Playwright: 11 sections, 3 images loaded.
+  - **Docs (c):** CHANGELOG.md (0.1.0, unreleased), CONTRIBUTING.md (verify, commit format, repo graph, adding a fixture), `.github/ISSUE_TEMPLATE/result-looks-wrong.md` asking for `prscope why` or `prscope graph --explain` output.
+  - **Not verified:** the signed-in comment page. The sandbox is private, and neither browser is signed in, so Mermaid inside `<details open>` was seen only as GitHub's marked block, not drawn.
+  - **Follow-ups:** the README and examples pin 17f49f9, which renders the older comment layout (C13.7 moves the pins); `prscope analyze` prints the level in capitals ("HIGH") while the comment says "High"; the sandbox is private while an old note asks for a public one (decide before release); the dogfood pin moves after the merge (ADR-0033).
+- [x] C13.6 packaging (ADR-0066).
+  - **Version:** 0.1.0 is one literal, in pyproject.toml; uv_build refuses a dynamic version. `prscope.__version__` is read lazily from the running code: the pyproject beside `src/`, else metadata the distribution owns, else `0+unknown`.
+  - **Build:** `uv build` gives a byte-identical wheel and sdist on two runs; `uv_build==0.11.7` is pinned exactly.
+  - **Check:** `python tools/dev.py package` builds and runs `tools/wheel_check.py`. A clean venv in the system temp directory installs the wheel with pip --no-index and runs --version, analyze on worked-example (--json, --markdown, --html) and validate. The wheel declares no Requires-Dist, holds the explorer template, and its files equal tracked src/prscope byte for byte.
+  - **Release workflow:** `.github/workflows/release.yml`, on a `vX.Y.Z` tag. verify (read), build and check (read), then a `contents: write` job with no build tool: a draft release with the wheel, sdist and SHA256SUMS, published, then `v0` moved.
+  - **Install source:** the actions still run their own pinned directory (option C over a checksum-verified release wheel); second opinion agree with changes, five of six adopted.
+  - **Pins:** the examples and README now say to pin a release's full SHA with `# v0.1.0` and explain `@v0` as convenient but weaker.
+  - **Not verified:** release.yml has not run; the first tag is C13.7. `contents: write` for creating releases and refs is from GitHub's docs summary, not read verbatim. download-artifact v8 has not been tried with upload-artifact v7 here.
+  - **C13.7 steps:**
+    - ~~the owner turns on immutable releases before tagging~~ done 2026-12-08: `gh api repos/asparagusD/PRScope/immutable-releases` gives `{"enabled":true,"enforced_by_owner":false}`;
+    - tag v0.1.0, then move the examples', README's and site's pins to its SHA with `# v0.1.0`;
+    - bump to 0.1.1.dev0;
+    - re-run the README's laptop commands at the release pin (they print 0.1.0.dev0 at 17f49f9 today).
+- [ ] C13.G gate G8. **G8: not passed; skipped by decision** (first run: **G8: FAIL** 2026-12-08, release candidate a743b73; TEST_REPORT "G8 evidence: final acceptance").
+  - **Failing items:**
+    - G7 is not passed (skipped by the maintainer's decision; issue #16 lists what a pass needs: an independent explorer review of one commit, Firefox and WebKit, a real touch device, the sweeps as a repository check);
+    - medium design findings remain open: CRITIQUE-2 #27, #28, #29 and #32 (deferred to C13, not done), and the 2.5.8 target-size item at 390 (issue #15).
+  - **Re-run today and holding:**
+    - verify on a fresh clone (9 steps) and in CI on Linux and Windows × Python 3.11 and 3.15;
+    - the tripwire, the self-check, both traversal oracles, the score properties and byte-identical reports;
+    - SPEC §14, all fourteen criteria;
+    - the four invariants;
+    - the final sandbox, cases a–i on PRs 27–33: one correct comment each, and each explorer artifact embeds the same report and opens cleanly in Chrome;
+    - the forged artifact (PR 34): the trusted notice only;
+    - a re-run giving a byte-identical report (PR 27);
+    - one workflow file (PR 35);
+    - the comment on PR 21: the protected-paths notice, correct, with the dogfood report equal to a local analysis;
+    - no secret or personal detail in 363 commits and 0 secret-scanning alerts;
+    - no issue or pull request from anyone else.
+  - **Housekeeping:** issue #13 is closed (fixed in 260f7c8). The "Not verified" table is completed.
+  - **Decision (2026-12-08):** the maintainer skipped G8 and asked for the open items as issues: #15 and #16 (existing), #27 to #30 (CRITIQUE-2 #27, #28, #29, #32). Recorded as **G8: not passed; skipped by decision**, not as a pass. C13.7 may proceed.
 - [ ] C13.7 release
 
 ## Decisions
@@ -472,7 +507,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 | D6 | Basis and traversal | Four classes; best-path node basis; type-checking-only unscored | refined | ADR-0006 |
 | D7 | Deleted and renamed modules | Head graph + ghosts (incl. type changes) + merge-base index and changed-file parses; generic finding | **changed** (no full base graph) | ADR-0007 |
 | D8 | Test mapping | Imports through re-export hops; scoped name matches; two named lists | refined | ADR-0008 |
-| D9 | Risk model | RISK_MODEL with exclusions, merge-base population, lower-bound floor | refined; active `__init__` changes count as reach (G0) | ADR-0009, superseded by ADR-0016 |
+| D9 | Risk model | RISK_MODEL with exclusions, merge-base population, lower-bound floor | refined; active `__init__` changes count as reach (G0) | ADR-0009, amended by ADR-0016 |
 | D10 | Configuration | TOML from the merge-base; size cap; strict types; never fatal | **changed** (unknown keys warn, not fail) | ADR-0010 |
 | D11 | Report contract | One field table; generated schema; UTF-8 byte budget; index edges | refined | ADR-0011 |
 | D12 | Publishing and packaging | Two workflows, two composite actions, pip-less install, public sandbox | refined (sandbox now public); workflow-path and PR-files checks, trusted notices (G0) | ADR-0012, ADR-0017 |
@@ -521,7 +556,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 - **The CD1.1 brief text:** if the original prompt turns up, add it verbatim as an appendix to `docs/design/BRIEF.md`.
 - **Node on this machine:** 24.14.0, while `.nvmrc` says 24.22.3 and jsdom and astro-eslint-parser declare 24.15 or later. Every check passed, but the pinned version is exercised only in CI.
 - ~~Verify Django's default `tests.py` layout from Django's docs before C7.1 (ADR-0008).~~ Done in C7.0: ADR-0025.
-- Show the active test patterns in the report's configuration section, and add README lines on adding `*_tests.py` or removing `tests.py` (ADR-0025 second opinion). Not done in C7.5a (the brief's config section lists roots and projects); due with C13.5's README.
+- Show the active test patterns in the report's configuration section (ADR-0025 second opinion; still open). ~~README lines on adding `*_tests.py` or removing `tests.py`~~ done in C13.5b.
 - In C8.6, check whether `GET /pulls/{n}` needs Contents read under the publish permissions (ADR-0012).
 - ~~Before C8.5's publish action runs `prscope publish`: the workflow-run verification (THREAT_MODEL §5.4 checks 0-4, ADR-0017's workflow path, base branch, protected paths and trusted notices) and the artifact download (size and entry checks, decompression cap, redirect without the token). C8.4 publishes to a PR number it is given; nothing may pass it a number from the artifact until then.~~ Done in C8.5a.
 - ~~Write the incomplete report.json on an internal error in `analyze` (A21) before C8.5 uploads it with `if: always()`.~~ Done in C8.5a.
@@ -535,6 +570,7 @@ Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with option
 
 ## Errata
 History is never rewritten; known faults in pushed commits are recorded here.
+- **3e941d6 (C13.5a):** its footer printed full commit ids bare on the strength of GitHub's autolinking, and its message said GitHub links them; the stored comment did not (sandbox PR 23). Fixed in 9cd099a (ADR-0065). It is also about 330 hand-written lines, over the ~200-line rule, as the brief fixed one commit for part a.
 - **58f1d76 message:** "MCP svelte: n/a (CSS-only change)"; CLAUDE.md asks for svelte-autofixer on every .svelte file before committing. It ran on Spinner.svelte right after the commit: no issues, no suggestions.
 - **f6872d6 verification:** committed without `python tools/dev.py shots`, whose course check then refused the rows' new transform; fixed in 3798ef1.
 - **384c975 message:** its Alternatives line says "no storage (ADR-0044 era rule)"; the explorer keeps no storage by C10.5's decision (fragment state, "No storage"), not ADR-0044.

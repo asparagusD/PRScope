@@ -1,6 +1,6 @@
 # ADR-0040 Ordered motion: one sequencer, a Web Animations engine in the explorer and GSAP on the site
 
-Status: accepted · Date: 2026-12-05 · Chunk: C9.4
+Status: accepted · Date: 2026-12-05 · Chunk: C9.4 · Amends ADR-0013 (the explorer's sequencer engine)
 
 ## Context
 C9.4 needs a sequencer for motion ordered across several elements (course line, score assembly, sector opening), skippable, reversible, interruptible, reporting completion and jumping to its end under reduced motion. The brief asks for one that wraps a GSAP timeline. The C12 moments built on it run in the explorer, where ADR-0013 forbids GSAP: a proprietary licence inside the MIT wheel, enforced by `rules.json`, ESLint and the post-build scan in `check-explorer.mjs` (gates, which CLAUDE.md never cuts). HC6 and the C10.8 CSP also apply.

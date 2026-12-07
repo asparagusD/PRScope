@@ -188,3 +188,62 @@ def test_every_mutation_of_a_golden_is_refused(pointer: str, key: str) -> None:
     assert (f"{pointer}/{key}_x", "unknown-key") in _codes_at(added)
     retyped = _mutated(lambda d: _resolve(d, pointer).__setitem__(key, {"wrong": []}))
     assert any(p.pointer.startswith(f"{pointer}/{key}") for p in retyped)
+
+
+# --- free text in fields the renderers print (C13.3a, THREAT_MODEL T8) ------------------
+
+DELETED = json.loads((GOLDEN / "deleted-module" / "report.json").read_bytes())
+MARKUP = "1) [x](https://evil.example) @octocat ![p](https://evil.example/p.png)"
+
+
+def _forged(change: Callable[[dict[str, Any]], None]) -> list[Problem]:
+    document = copy.deepcopy(DELETED)
+    change(document)
+    result = check(_bytes(document))
+    assert not result.valid and result.report is None
+    return list(result.problems)
+
+
+def _flags(document: dict[str, Any]) -> dict[str, Any]:
+    return next(f for f in document["risk"]["factors"] if f["id"] == "structural_flags")
+
+
+def _evidence(key: str, value: str) -> Callable[[dict[str, Any]], None]:
+    def change(document: dict[str, Any]) -> None:
+        evidence = [p for p in document["findings"][0]["evidence"] if p[0] != key]
+        document["findings"][0]["evidence"] = sorted([*evidence, [key, value]])
+
+    return change
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("line", MARKUP),
+        ("line", "²"),
+        ("line", "01"),
+        ("sites", "3 [x](y)"),
+        ("dependents", "-1"),
+        ("keys", "two"),
+        ("package_init_only", " 1"),
+        ("roots_changed", "yes"),
+        ("diagnostic", "syntax-error` [x](y) `"),
+    ],
+)
+def test_a_word_or_number_evidence_value_holds_nothing_else(key: str, value: str) -> None:
+    problems = _forged(_evidence(key, value))
+    assert ("/findings/0/evidence", "bad-evidence") in _codes_at(problems)
+
+
+def test_structural_flags_name_only_flags() -> None:
+    problems = _forged(lambda d: _flags(d).__setitem__("subjects", [MARKUP]))
+    assert ("/risk/factors/5/subjects", "bad-flag") in _codes_at(problems)
+
+
+def test_factor_details_are_numbers() -> None:
+    def change(document: dict[str, Any]) -> None:
+        factor = document["risk"]["factors"][0]
+        factor["detail"] = {key: MARKUP for key in factor["detail"]}
+
+    problems = _forged(change)
+    assert ("/risk/factors/0/detail", "bad-detail") in _codes_at(problems)

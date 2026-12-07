@@ -31,7 +31,7 @@ The comment says, for the pull request's head commit:
 - a potential change impact from 0 to 100, with every factor that makes it up;
 - what the analysis could not see.
 
-The [demo](../../demo/) shows the explorer, one HTML file that draws the same report as a plot. From v0.1.0 the analyze action uploads it with each run and the comment links it.
+The [demo](../../demo/) shows the explorer, one HTML file that draws the same report as a plot. The analyze action uploads it with each run, and the comment links it.
 
 ## 3. If the comment looks wrong
 

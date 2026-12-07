@@ -13,6 +13,11 @@
 # equal to its file path. Do not add steps: the zizmor ignore on the trigger below was
 # reviewed for exactly this job (no checkout, one pinned PRScope action, two permissions);
 # anything more needs its own review.
+#
+# Pin the action by the full commit SHA of a release, with the version in a comment
+# (`@<40-hex sha> # v0.1.0`). `@v0` also works and follows every 0.x release, which is
+# convenient but weaker: a tag can be moved, so whoever controls PRScope's repository
+# decides what runs here. A full SHA cannot change. Never pin by branch.
 name: PRScope publish
 
 on:
@@ -36,6 +41,6 @@ jobs:
       actions: read
       pull-requests: write
     steps:
-      - uses: asparagusD/PRScope/actions/publish@e72edc2e1b9c755f359ba46c25d188d4767f1e7a # C8 pre-release
+      - uses: asparagusD/PRScope/actions/publish@17f49f94d272097acfae6c6e00500d91ab68256c # C13.3 pre-release
         with:
           analyze-workflow-path: .github/workflows/prscope-analyze.yml

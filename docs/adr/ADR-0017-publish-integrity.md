@@ -1,6 +1,6 @@
 # ADR-0017 Publish integrity: trusted workflow only, no stale comments
 
-Status: accepted · Date: 2026-12-03 · Chunk: C1.G · Extends ADR-0012 · Decision 3's dogfood clause superseded by ADR-0033
+Status: accepted · Date: 2026-12-03 · Chunk: C1.G · Extends ADR-0012 · Decision 3's dogfood clause superseded by ADR-0033 · Decision 3's default clause superseded by ADR-0062 · Decision 8's `queue: max` superseded by ADR-0063
 
 ## Context
 The G0 review attacked the publishing model, and the attack worked. A fork PR can edit `prscope-analyze.yml`, or add a workflow with the same `name:`. Its run uses the PR's own workflow file, can rewrite `report.json` within every cap, and passes all four PR checks, so the bot posts a forged LOW. Re-running repeats the forgery. The review also found that a killed run leaves no artifact, so a stale comment survives (W3; A21, SPEC §5 F1), that the artifact attempt was unspecified, and that the concurrency keys were unsafe. A second review of this ADR found more: a SHA-only concurrency group lets another fork cancel a victim's pending publish; without an artifact there is no trusted PR number; local actions outside `.github/` were unprotected; and old base branches run older workflows.

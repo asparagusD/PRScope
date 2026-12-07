@@ -31,9 +31,9 @@ PRScope is an open-source GitHub Action and Python CLI. It analyses a pull reque
 Never cut an invariant, a gate, the two-workflow publisher, output escaping, the limitations section or reduced motion.
 
 ## Commands
-- `python tools/dev.py graph | graph-query <file> | graph-check` (available now)
-- `python tools/dev.py verify | static-only | workflows | samples | shots | bench | goldens` (added with the scaffold and later chunks)
-- `uv run prscope analyze | changes | imports | graph | why | explain-risk | render | validate | publish` (arrive with the CLI, one subcommand per feature chunk)
+- `python tools/dev.py graph | graph-query <file> | graph-check`
+- `python tools/dev.py verify | static-only | workflows | samples | shots | bench | goldens | docs-data | explorer-browser`
+- `uv run prscope analyze | changes | imports | graph | why | explain-risk | render | validate | gate | publish | publish-run`
 
 ## Hard constraints
 1. **Static only.**
@@ -83,7 +83,7 @@ Never cut an invariant, a gate, the two-workflow publisher, output escaping, the
 - **Nothing irreversible** outside the repository, its GitHub remote and the prscope-sandbox repository.
 
 ## Standard checks
-`python tools/dev.py verify` runs ruff check, ruff format --check, mypy, pytest, static-only and graph-check. The workflows check and the web checks join it later. Until verify exists (scaffold chunk), run `python tools/dev.py graph` and `python tools/dev.py graph-check`.
+`python tools/dev.py verify` runs ruff check, ruff format --check, mypy, pytest, static-only, graph-check, workflows, the web checks (`npm --prefix web run verify`, skipped when `PRSCOPE_SKIP_WEB=1`) and explorer-browser.
 
 ## Commit format (verbatim)
 ```

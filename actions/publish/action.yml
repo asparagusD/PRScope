@@ -27,8 +27,10 @@ inputs:
     description: Space-separated base branches to publish for (default the default branch).
     default: ""
   protected-paths:
-    description: Space-separated path prefixes; a pull request changing one gets only a notice.
-    default: ".github/"
+    description: >-
+      Space-separated path prefixes added to .github/, which is always protected; a pull request
+      changing one gets only a notice. Add any local action or script the analyze workflow runs.
+    default: ""
   comment-author:
     description: The bot login that owns the comment.
     default: github-actions[bot]

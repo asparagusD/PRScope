@@ -1,6 +1,6 @@
 # ADR-0057 Ring bands and ring labels on large reports (E09)
 
-Status: accepted, landed after the shrink pass (2026-12-07; see "As landed") · Date: 2026-12-07 · Chunk: C12.G · Would amend ADR-0055
+Status: accepted, landed after the shrink pass (2026-12-07; see "As landed") · Date: 2026-12-07 · Chunk: C12.G · Amends ADR-0055 (band spacing rule B, pure-√ guard D, ring-label rule F)
 
 ## Context
 G7 rounds 5 and 8 left E09 open: on the 2,000-module report the explorer's rings differ from the artboard and the ring labels lie on aggregate bars. Checked against `build/cd12/canvas/project/E09-Large-2000-modules.dc.html`: E09's ring edges are the handoff's pure √ rule (HANDOFF_SUMMARY, "Node and ring geometry") with r0 = 40 at 720 (130.5, 168, 196.8, 221, 242.4, 261.7, 279.5, 296); E09 draws one ring label, "8 hops"; its bars run to the 14° gap's edge at every radius. E01 labels all three rings, with marks kept clear. Shipped: ADR-0055's capacity floor squeezes rings 1-2 (edges 90, 114, 154, 209, ...) though only 60 marks are drawn either way (the 300-mark cap and small sectors aggregate the rest); 13 bars lie under ring labels at 720. Sliding bars within their sectors fixed 3 of 13 (the sectors next to north are a few degrees wide; a label needs about ±27°). ADR-0055's guarantee: no measured report draws fewer marks.
