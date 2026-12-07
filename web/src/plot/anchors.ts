@@ -234,7 +234,7 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
     const span = Math.floor((a.end - a.start) / 2);
     // Pitches in px: 10 keeps two outlined nodes apart, each next one is the most a tighter band
     // allows, 3 still leaves each a hit circle. A negative pitch leaves the labels out.
-    search: for (const pitch of [10, 9, 8, 7, 6, 5, 4, 3, -10, -8, -6, -3]) {
+    search: for (const pitch of [10, 9, 8, 7, 6, 5, 3, -10, -6, -3]) {
       const labels = pitch > 0;
       if (clear(at, labels, pitch)) break;
       for (let k = 0; k <= span; k += 1) {

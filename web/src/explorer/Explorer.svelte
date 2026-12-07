@@ -227,8 +227,9 @@
   /** The drawer (below 1024) slides in from its edge after a pointer selection, by one Web
    *  Animation on the panel token and curve; a key, or reduced motion, shows it at once. It leaves
    *  at once: Svelte's transition runtime for an exit cost the demo pages 1.35 KB gzip (ADR-0049). */
-  const slideIn: Attachment<HTMLElement> = (drawer) =>
+  const slideIn: Attachment<HTMLDialogElement> = (drawer) =>
     untrack(() => {
+      drawer.showModal?.();
       if (!courseMotion || isReduced()) return;
       const slide = drawer.animate(
         [
@@ -243,6 +244,21 @@
   const motionRoot: Attachment<HTMLElement> = (element) => {
     root = element;
     const unwatch = watchIntent();
+    // Focus never falls to the page (WCAG 2.4.3). A control pressed by key (a click with no
+    // pointer has detail 0) that goes with what it changed (Back, Clear the selection, Show in
+    // list, Show all, Close sector) hands focus to the plot's stop or the List's tab.
+    element.addEventListener('click', (event) => {
+      // After the click's own handlers and the update they cause (they run later, delegated).
+      if (!event.detail)
+        setTimeout(() => {
+          if (document.activeElement === document.body)
+            // In the open drawer, its Clear button: the page behind a modal takes no focus.
+            (
+              element.querySelector<HTMLElement>('.drawer button') ??
+              element.querySelector<HTMLElement>('.plot [tabindex="0"],[role=tab][tabindex="0"]')
+            )?.focus();
+        });
+    });
     return () => {
       unwatch();
       stopCourse();
@@ -447,12 +463,7 @@
         sort = null;
         setSelection(null);
       }}
-      onclose={async () => {
-        setSelection(null);
-        // The panel goes with its button: focus returns to the plot, which opened it.
-        await tick();
-        root?.querySelector<SVGElement>('.plot [tabindex="0"]')?.focus();
-      }}
+      onclose={() => setSelection(null)}
     />
   {/if}
   {#if ring && !sector && !inspection}<RingPanel panel={ring} />{/if}
@@ -703,9 +714,16 @@
     </div>
     <PrintSummary {view} {score} />
     {#if narrow.current && inspection}
-      <aside class="drawer" aria-label="Selected module" {@attach slideIn}>
+      <!-- Below 1024 the inspector is a modal drawer: a native dialog, so the page behind is
+           inert, focus moves in, and Escape closes it and returns focus (G7 round 16). -->
+      <dialog
+        class="drawer"
+        aria-label="Selected module"
+        {@attach slideIn}
+        onclose={() => choose(null, 'key')}
+      >
         {@render inspector()}
-      </aside>
+      </dialog>
     {/if}
   {/if}
 </div>
@@ -852,8 +870,8 @@
     font-weight: var(--weight-semibold);
   }
 
-  /* The phone (below 1024): the inspector as a drawer over the page, not modal;
-     its close button and Escape on the plot or list clear the selection. */
+  /* Below 1024: the inspector as a drawer over the page, modal: the page behind is inert and
+     under a scrim; its Clear button and Escape clear the selection. */
   .drawer {
     position: fixed;
     inset-block: 0;
@@ -866,6 +884,19 @@
     border-inline-start: var(--border-hairline) solid var(--border-strong-color);
     background: var(--surface);
     box-shadow: var(--shadow);
+    /* A dialog's own defaults, undone: it is a full-height sheet at the page's end edge. */
+    inset-inline-start: auto;
+    block-size: 100%;
+    max-block-size: 100%;
+    max-inline-size: 100%;
+    margin: 0;
+    border-block: 0;
+    border-inline-end: 0;
+    color: inherit;
+  }
+
+  .drawer::backdrop {
+    background: var(--scrim);
   }
 
   /* Print: the title block and the one-page summary only (PrintSummary). */

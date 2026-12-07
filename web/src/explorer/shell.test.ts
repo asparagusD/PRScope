@@ -349,7 +349,7 @@ describe('widths and print (C10.7b)', () => {
     const side = screen.getByRole('complementary', { name: 'Impact, findings and tests' });
     const panel = within(side).getByRole('region', { name: 'Selected module' });
     expect(panel).toHaveTextContent((row.dataset['id'] ?? '').slice(2));
-    expect(document.querySelector('aside.drawer')).toBeNull();
+    expect(document.querySelector('dialog.drawer')).toBeNull();
     expect(within(side).queryByRole('tablist', { name: 'Side panels' })).toBeNull();
     expect(within(side).getByRole('heading', { name: 'Limits of this analysis' })).toBeTruthy();
     await user.click(within(panel).getByRole('button', { name: 'Clear the selection' }));
@@ -361,13 +361,16 @@ describe('widths and print (C10.7b)', () => {
     const user = userEvent.setup();
     const view = buildView(read('prscope-c8.json'));
     render(Explorer, { view, fragment: false });
-    expect(document.querySelector('aside.drawer')).toBeNull();
+    expect(document.querySelector('dialog.drawer')).toBeNull();
     const row = within(screen.getByRole('grid')).getAllByRole('row')[1] as HTMLElement;
     await user.click(row);
-    const drawer = screen.getByRole('complementary', { name: 'Selected module' });
+    // A native modal dialog; jsdom has no showModal, so it is found among the hidden.
+    const drawer = document.querySelector('dialog.drawer') as HTMLDialogElement;
+    expect(drawer.getAttribute('aria-label')).toBe('Selected module');
     expect(drawer).toHaveTextContent((row.dataset['id'] ?? '').slice(2));
-    await user.click(within(drawer).getByRole('button', { name: 'Clear the selection' }));
-    expect(screen.queryByRole('complementary', { name: 'Selected module' })).toBeNull();
+    within(drawer).getByRole('button', { name: 'Clear the selection', hidden: true }).click();
+    await tick();
+    expect(document.querySelector('dialog.drawer')).toBeNull();
   });
 
   it('at 1440 a selection puts the inspector above the score (E02)', async () => {
@@ -500,10 +503,10 @@ describe('opening a sector (E09)', () => {
     const close = screen.getByRole('button', { name: 'Close sector' });
     close.focus();
     close.click();
-    await tick();
-    await tick();
-    expect(stopOf()).not.toBeNull();
-    expect(container.querySelector('.plot')?.contains(document.activeElement)).toBe(true);
+    // The hand-back runs a task after the click, once the panel has gone.
+    await vi.waitFor(() =>
+      expect(container.querySelector('.plot')?.contains(document.activeElement)).toBe(true),
+    );
   });
 
   it('an open sector names no module, keeps "1 changed" at the centre and a shorter caption', async () => {

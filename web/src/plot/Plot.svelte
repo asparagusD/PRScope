@@ -404,10 +404,6 @@
     <desc id="{id}-desc">{summary}</desc>
     <defs>
       <HatchPattern id="{id}-place" kind="place" />
-      <!-- The caption's ground patch never leaves the disc (a phone's disc is narrower). -->
-      <clipPath id="{id}-disc">
-        <circle cx={layout.centre} cy={layout.centre} r={layout.r0} />
-      </clipPath>
     </defs>
 
     <g class="bands" aria-hidden="true">
@@ -664,14 +660,17 @@
          out by a patch of the disc's own ground, so its count always reads (CRITIQUE-2 #3). -->
     {#if anchors.caption}
       <g data-sound="0" aria-hidden="true">
-        <rect
-          class="knockout"
-          clip-path="url(#{id}-disc)"
-          x={anchors.caption.box.x}
-          y={anchors.caption.box.y}
-          width={anchors.caption.box.width}
-          height={anchors.caption.box.height}
-        />
+        <!-- Only under a course line: at rest nothing passes under the caption, and a patch
+             wider than a phone's disc would cover ring-1 nodes (G7 round 12). -->
+        {#if legs.length}
+          <rect
+            class="knockout"
+            x={anchors.caption.box.x}
+            y={anchors.caption.box.y}
+            width={anchors.caption.box.width}
+            height={anchors.caption.box.height}
+          />
+        {/if}
         <text class="caption" x={anchors.caption.x} y={anchors.caption.y} text-anchor="middle">
           <tspan class={['caption-count', { large: anchors.caption.large }]}>{changedCount}</tspan>
           <tspan x={anchors.caption.x} dy={anchors.caption.large ? '2em' : '1.33em'}>changed</tspan>
