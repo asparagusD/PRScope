@@ -513,6 +513,27 @@ describe('the 2,000-module plot on a phone (G7 round 11)', () => {
   });
 });
 
+describe('a kept centre count and the names round it (G7 round 13 sweep)', () => {
+  it.each([358, 576, 720])('worked-example at %i: no drawn name touches "2 changed"', (size) => {
+    const layout = layoutPlot(viewOf('worked-example.json'), { size });
+    const anchors = anchorsFor(layout);
+    const box = anchors.caption?.box;
+    expect(box).toBeDefined();
+    if (!box) return;
+    for (const m of layout.marks) {
+      if (!m.label || anchors.shed.has(m.path)) continue;
+      const b = m.label.box;
+      expect(
+        b.right <= box.x ||
+          b.left >= box.x + box.width ||
+          b.bottom <= box.y ||
+          b.top >= box.y + box.height,
+        m.path,
+      ).toBe(true);
+    }
+  });
+});
+
 describe('the empty first ring says so (E10b)', () => {
   it('places "No other module imports the changed files." inside ring 1, under the change', () => {
     const layout = layoutPlot(viewOf('hostile-paths.json'), { size: 720 });

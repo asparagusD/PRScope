@@ -425,7 +425,8 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
       candidates[0])
     : candidates[0];
   const captionBox = at && boxAt(at);
-  if (required && captionBox) {
+  // The count of several changed marks is kept too, so a name in its way gives way as well.
+  if ((required || large) && captionBox) {
     for (const m of layout.marks)
       if (m.ring !== 0 && m.label && !apart(captionBox, m.label.box)) shed.add(m.path);
   }
