@@ -6037,6 +6037,19 @@
       ]
     },
     {
+      "id": "web/src/explorer/plot-tooltip.test.ts",
+      "layer": "web",
+      "purpose": "Tests: the plot tooltip is dismissed by Escape, focused or hovered, with focus kept (WCAG 1.4.13, issue #13), and a key that moves focus takes it off a resting pointer's mark",
+      "modules": [
+        "@testing-library/svelte",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "svelte",
+        "vitest"
+      ]
+    },
+    {
       "id": "web/src/explorer/plot.ssr.test.ts",
       "layer": "web",
       "purpose": "The plot renders on the server from real samples: snapshots for chain and fan-in, one mark per placed module, hostile names as text",
@@ -14602,6 +14615,26 @@
     {
       "from": "web/src/explorer/pagestate.test.ts",
       "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot-tooltip.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot-tooltip.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot-tooltip.test.ts",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot-tooltip.test.ts",
+      "to": "web/src/plot/layout.ts",
       "kind": "js"
     },
     {

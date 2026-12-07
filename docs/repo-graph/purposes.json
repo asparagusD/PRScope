@@ -642,6 +642,7 @@
   "web/src/plot/plot-boundary.test.ts": "Lint boundary: plot components use no Math and no arithmetic in geometry attributes, so positions come only from layout.ts and anchors.ts",
   "web/src/explorer/plot.ssr.test.ts": "The plot renders on the server from real samples: snapshots for chain and fan-in, one mark per placed module, hostile names as text",
   "web/src/explorer/plot.test.ts": "The plot in jsdom keeps mark elements across a filter (keyed by path); anchors stay inside the sheet on real samples",
+  "web/src/explorer/plot-tooltip.test.ts": "Tests: the plot tooltip is dismissed by Escape, focused or hovered, with focus kept (WCAG 1.4.13, issue #13), and a key that moves focus takes it off a resting pointer's mark",
   "web/src/explorer/__snapshots__/plot.ssr.test.ts.snap": "Pinned server-rendered SVG of the plot for the chain and fan-in samples",
   "web/lab/PlotSheet.svelte": "Lab sheet: the plot of a real sample, laid out at its container width, through the contract, view-model and layout",
   "web/src/plot/keyboard.ts": "The plot's keyboard model, pure: stops by ring and bearing, a ring's label first; Left and Right along a ring, Up and Down to the nearest bearing, Home to the change",
