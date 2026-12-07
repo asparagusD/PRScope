@@ -89,6 +89,9 @@ class Decision:
     reason: str  # fixed words, safe to print
     number: int | None = None
     report: Mapping[str, Any] | None = None  # the validated report, for kind "report"
+    # The pull request's updated_at when its files were judged unprotected (kind "report"):
+    # the write must find it unchanged, or the files judged again (ADR-0063).
+    updated_at: str | None = None
 
 
 def _text(value: object, limit: int = 1_024) -> str | None:
@@ -170,14 +173,37 @@ def _pr_matches(pr: object, run: WorkflowRun, settings: Settings) -> str | None:
     return None
 
 
+def _updated(pr: object) -> object:
+    return pr.get("updated_at") if isinstance(pr, dict) else None
+
+
 def still_head(
-    client: Client, repository: str, number: int, run: WorkflowRun, settings: Settings
+    client: Client,
+    repository: str,
+    number: int,
+    run: WorkflowRun,
+    settings: Settings,
+    judged: Decision | None = None,
+    policy: PublishPolicy = DEFAULT_PUBLISH,
 ) -> bool:
     """Read the pull request again right before the write: True only while checks 0, 2 and 3
     still hold. Two pushes seconds apart can both pass ``decide``; the older run must not
-    overwrite the newer one's comment, so a moved head means it writes nothing (C13.2)."""
-    pr = client.request("GET", f"/repos/{repository}/pulls/{number}").json()
-    return _pr_matches(pr, run, settings) is None
+    overwrite the newer one's comment, so a moved head means it writes nothing (C13.2).
+
+    For a report (``judged``), the files were read after the head was checked, so a head
+    moved away and back (A -> B -> A) during that read would pass the head check. Any push
+    moves ``updated_at`` (sandbox, C13.3): if it moved, the files are judged again, and a
+    third read must show the same head and the same ``updated_at`` (ADR-0063)."""
+    path = f"/repos/{repository}/pulls/{number}"
+    pr = client.request("GET", path).json()
+    if _pr_matches(pr, run, settings) is not None:
+        return False
+    if judged is None or judged.updated_at is None or _updated(pr) == judged.updated_at:
+        return True
+    if _changes_protected(client, repository, number, settings, policy):
+        return False
+    again = client.request("GET", path).json()
+    return _pr_matches(again, run, settings) is None and _updated(again) == _updated(pr)
 
 
 def _changes_protected(
@@ -249,11 +275,14 @@ def decide(
         # Failed, cancelled or timed out after its upload: the report is not used, as if there
         # were none, so an older head's comment still gets replaced by the notice (C13.2).
         return _lookup_by_head(client, repository, run, settings)
-    problem = _pr_matches(
-        client.request("GET", f"/repos/{repository}/pulls/{number}").json(), run, settings
-    )
+    pr = client.request("GET", f"/repos/{repository}/pulls/{number}").json()
+    problem = _pr_matches(pr, run, settings)
     if problem is not None:
         return Decision("nothing", problem)
     if _changes_protected(client, repository, number, settings, policy):
         return Decision("protected-notice", "the pull request changes protected paths", number)
-    return Decision("report", "every check holds", number, report)
+    updated = _updated(pr)
+    # No updated_at to bind to means the files cannot be bound to the head: notice only.
+    if not isinstance(updated, str):
+        return Decision("protected-notice", "the pull request has no updated_at", number)
+    return Decision("report", "every check holds", number, report, updated)

@@ -500,7 +500,14 @@ def _publish_run(args: argparse.Namespace) -> int:
             author=args.author,
             max_bytes=DEFAULT_COMMENT.comment_byte_budget,
             dry_run=args.dry_run,
-            current=lambda: still_head(client, context.repository, number, run, settings),
+            current=lambda: still_head(
+                client,
+                context.repository,
+                number,
+                run,
+                settings,
+                decision if decision.kind == "report" else None,
+            ),
         )
     except (GitHubError, publisher.BodyRefused) as error:
         sys.stderr.write(f"prscope: publish failed: {terminal(str(error))}\n")

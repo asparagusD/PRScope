@@ -73,6 +73,7 @@ def _pull(**changes: Any) -> dict[str, Any]:
             "repo": {"full_name": "fork/demo"},
         },
         "base": {"ref": "main"},
+        "updated_at": "2026-12-07T09:00:00Z",
     }
     for key, value in changes.items():
         if isinstance(value, dict):
@@ -570,3 +571,81 @@ def test_an_analyze_path_outside_the_workflows_folder_is_refused(
     assert code == ExitCode.USAGE
     assert "--analyze-path" in capsys.readouterr().err
 
+
+def _aba(server: FakeGitHub, after_files: list[str], moved: bool) -> dict[str, int]:
+    """The files read sees the pull request in another state (head B, nothing protected);
+    afterwards the head is A again, with ``after_files`` and, if ``moved``, a later
+    updated_at, as a push and a push back leave it (sandbox, C13.3)."""
+    route = server.route_actions_and_pulls
+    seen = {"files": 0, "pull": 0}
+    server.pulls[PR] = _pull(updated_at="2026-12-07T10:00:00Z")
+
+    def hook(
+        method: str, path: str, query: dict[str, list[str]]
+    ) -> tuple[int, object, dict[str, str]] | None:
+        if path.rstrip("/").endswith(f"/pulls/{PR}"):
+            seen["pull"] += 1
+        answer = route(method, path, query)
+        if path.split("?")[0].endswith(f"/pulls/{PR}/files"):
+            seen["files"] += 1
+            if seen["files"] == 1:
+                server.files[PR] = after_files
+                if moved:
+                    server.pulls[PR] = _pull(updated_at="2026-12-07T10:00:09Z")
+        return answer
+
+    server.route_actions_and_pulls = hook  # type: ignore[method-assign]
+    return seen
+
+
+def test_a_head_moved_away_and_back_during_the_files_read_writes_nothing(
+    api: tuple[FakeGitHub, FakeGitHub], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """ADR-0063: A -> B -> A while the files were read. The head check alone passes; the moved
+    updated_at makes publish read the files again, which now show the protected change."""
+    server, storage = api
+    _artifact(server, storage, _valid_zip())
+    server.files[PR] = ["src/auth.py"]
+    seen = _aba(server, ["src/auth.py", ".github/workflows/prscope-analyze.yml"], moved=True)
+    code, out = _run(tmp_path, capsys)
+    assert code == ExitCode.OK and out.startswith("report: every check holds\n")
+    assert "comment not written" in out
+    assert seen["files"] == 2
+    assert not any(r.method in ("POST", "PATCH") for r in server.requests)
+
+
+def test_an_unrelated_update_is_checked_once_more_and_the_write_goes_ahead(
+    api: tuple[FakeGitHub, FakeGitHub], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A comment moves updated_at too (sandbox, C13.3): the files are read again, a third read
+    shows nothing else moved, and the report is written."""
+    server, storage = api
+    _artifact(server, storage, _valid_zip())
+    seen = _aba(server, ["src/auth.py"], moved=True)
+    code, out = _run(tmp_path, capsys)
+    assert code == ExitCode.OK and "comment created" in out
+    assert seen == {"files": 2, "pull": 3}
+
+
+def test_an_unmoved_pull_request_is_read_once_before_the_write(
+    api: tuple[FakeGitHub, FakeGitHub], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    server, storage = api
+    _artifact(server, storage, _valid_zip())
+    seen = _aba(server, ["src/auth.py"], moved=False)
+    code, out = _run(tmp_path, capsys)
+    assert code == ExitCode.OK and "comment created" in out
+    assert seen == {"files": 1, "pull": 2}
+
+
+def test_a_pull_request_without_updated_at_gets_only_the_notice(
+    api: tuple[FakeGitHub, FakeGitHub], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Fail closed (ADR-0063): without updated_at the files cannot be bound to the head."""
+    server, storage = api
+    _artifact(server, storage, _valid_zip())
+    pull = _pull()
+    del pull["updated_at"]
+    server.pulls[PR] = pull
+    _, out = _run(tmp_path, capsys)
+    assert out.splitlines()[0] == "protected-notice: the pull request has no updated_at"

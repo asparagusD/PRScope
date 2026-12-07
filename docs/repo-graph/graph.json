@@ -1173,6 +1173,11 @@
       "purpose": "ADR-0062: .github/ is always a protected path for publish; --protected-path only adds prefixes, and the analyze path must be under .github/workflows/ (C13.3 review)"
     },
     {
+      "id": "docs/adr/ADR-0063-publish-queue-and-pr-snapshot.md",
+      "layer": "docs",
+      "purpose": "ADR-0063: the publish concurrency keeps the default queue (actionlint rejects queue: max; the author-triggered suppression is a recorded residual) and the write requires the pull request unchanged since its files were judged (updated_at, C13.3 review)"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
