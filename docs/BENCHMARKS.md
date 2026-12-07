@@ -98,9 +98,14 @@ The PRScope process's peak resident memory through one warm-up and five runs of 
 |---|---|---|---|---|---|
 | Small PR (sandbox cases a–h, 8 runs; median and range) | 9.5 (8–12) | 10.5 (9–12) | 27 (25–29) | private sandbox; analyze run 47252389097 (case a) | c6f19eb |
 | Re-run (case i, attempt 2) | 14 | 14 | not comparable (measured from the first attempt) | private sandbox; analyze run 47252429179 | c6f19eb |
+| Small PR, release candidate (case a, a hub modified) | 10 | 11 | 29 | private sandbox; PR 14, analyze run 47803223642 | c56619e |
+| Docs only, release candidate (case d) | 12 | 12 | 37 | private sandbox; PR 15, analyze run 47803246635 | c56619e |
+| Second push to PR 14, release candidate (case h) | 13 | 12 | 34 | private sandbox; analyze run 47803423532 | c56619e |
 | Large PR | not run | | | | |
 
 Job times are the jobs API's `started_at` to `completed_at` (whole seconds); "PR event to comment updated" is the analyze run's `created_at` to the comment's `updated_at`. GitHub-hosted ubuntu-latest, Python 3.15, 2026-12-04. Source: `python tools/sandbox.py` (`build/sandbox/evidence.json`).
+
+**Release candidate (C13.2, 2026-12-07):** `python tools/sandbox.py --cases adh` with both actions pinned to c56619e. Inside case a's analyze job (the composite action's log timestamps): checkout 1.2 s, `setup-python` 0.2 s, **install 1.5 s** (the pip-less venv and its `.pth`), **analysis 0.3 s** (12 modules), the two artifact uploads 0.9 s each; so install plus analysis is about 1.8 s of a 10 s job, the rest being job set-up and uploads. Artifacts: `prscope-report-1` 1,989 B and `prscope-explorer-1` 162,116 B (zipped, the runs API's `size_in_bytes`). The comment updated 29 s after the analyze run was created, most of it the two jobs' start-up and the `workflow_run` hand-off.
 
 ## Comment size
 
@@ -114,10 +119,20 @@ Rendered with `prscope render --markdown`; the budget is 60,000 UTF-8 bytes (ADR
 
 ## Explorer
 
-| Scenario | File size (KiB) | First render (ms) | Browser | Commit |
-|---|---|---|---|---|
-| Section 2 example | | | | |
-| 5,000-module repository | | | | |
+`prscope render --html` pages served on 127.0.0.1, measured with the chrome-devtools MCP server (headless Chrome, 1440×900, AMD Ryzen 5 5600X, a desktop processor), from a clean URL each time. "Free for input" is the end of the startup long task (ADR-0061's "usable"); "first plot stop" is when the plot's focusable stop is in the DOM; "select to paint" is Enter on a plot mark until it is pressed and two frames have drawn. Target: usable < 1 s at 4× CPU (TEST_STRATEGY §6).
+
+| Sample (modules plotted) | File | CPU | Runs | First plot stop | Free for input | Select to paint | Commit |
+|---|---:|---|---|---:|---:|---:|---|
+| large-synthetic-2000 (the cap) | 2,628,471 B | 4× | median of 5 | 1,051 ms | 1,453 ms | 162 ms | 3acd438 |
+| large-synthetic-2000, after 25c0da3 | 2,628,471 B | 4× | median of 5 | 1,010 ms | **1,384 ms (target missed, ADR-0061)** | 116 ms | 25c0da3 |
+| large-synthetic-2000 | | 1× | median of 5 | 207 ms | 290 ms | 28 ms | 25c0da3 |
+| large-synthetic-150 | | 4× | median of 3 | 326 ms | 417 ms | 77 ms | 25c0da3 |
+| prscope-3541022 (PRScope's own change) | 472,365 B | 4× | median of 3 | 282 ms | 354 ms | 64 ms | 25c0da3 |
+| spike: the plot one frame after the shell (not committed) | | 4× | median of 3 | 1,153 ms | about 900 ms, then the plot's task | 104 ms | spike |
+
+Where the cap's startup task goes (trace CPU samples, 4×): about 180 ms reading, validating and building the view; about 820 ms mounting the explorer, about 300 ms of it the plot layout (ADR-0057's double layout); about 175 ms of style and layout. The two speed-ups in 25c0da3 removed a per-string array copy in the length check (55 ms) and a formatter built per call in `plural` (75 ms).
+
+**Memory after use.** The 2,000-module page at 1× ran a scripted loop for 17.5 minutes (5,391 actions every 200 ms: plot selections, a basis filter off and on, a search typed and cleared, Plot · List, a row, a tab, Escape, the theme both ways, Show tests): no page error; the heap sampled every 30 s stayed between 13 and 74 MiB with no upward trend, and the DOM between 356 and 2,336 elements as the views changed. Heap snapshots (each forces a collection): 16.5 MiB live at the start, 20.8 MiB at the end, 0 detached DOM nodes; the end state is not the start state (a selection and another view), so the 4.3 MiB is not shown to be a leak, nor shown not to be one.
 
 ## Site home page
 

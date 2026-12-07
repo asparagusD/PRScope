@@ -865,6 +865,43 @@ Focus is visible on every stop: a 2 px solid ink ring (inset inside segmented co
 | How GitHub exposes the comment's Mermaid diagram to assistive technology, and the raw Markdown in plain-text notification e-mails (escaped names such as `cli&#46;py`) | GitHub's renderer and mailer cannot be run here | a sandbox comment read with a screen reader, and a notification e-mail |
 | Touch gestures on a phone | emulated viewports only; the plot is display-only on touch (ADR-0053) | a physical phone |
 
+## C13.2 performance and reliability (2026-12-07)
+
+### Benchmarks against the budgets
+
+| Budget (ARCHITECTURE §9, TEST_STRATEGY §6) | Measured | Verdict | Evidence |
+|---|---|---|---|
+| 5,000 modules analysed in < 10 s on `ubuntu-latest` | 4.273 s end to end (analysis 3.498 s, then report, comment and explorer), median of 5; 135.0 MiB peak | pass | CI job `bench` (run 47792533565, `bench.json`); it now fails any push or pull request over 10 s; BENCHMARKS "End to end by repository size" |
+| SPEC §11.16: 2,000 modules < 20 s, two byte-identical runs | | pass | `tests/integration/test_large.py` in `verify` (C8.G) |
+| Install plus analysis < 30 s | about 1.8 s (install 1.5 s, analysis 0.3 s) in a 10 s analyze job; comment 29 s after the PR event | pass | sandbox PR 14, run 47803223642 (BENCHMARKS) |
+| Comment ≤ 60,000 UTF-8 bytes | 59,960 B on the largest sample, lists cut with "… and N more" | pass | BENCHMARKS "Comment size"; drill below |
+| Explorer usable < 1 s after load at 4× CPU | 1,384 ms on the 2,000-module cap; 417 ms (150 modules); 354 ms (PRScope's own report) | **missed on the cap**, decided in ADR-0061; issue #22 | BENCHMARKS "Explorer" |
+| Memory | 102.5 MiB (Windows) and 135.0 MiB (`ubuntu-latest`) at 5,000 modules; the explorer's live heap 16.5 to 20.8 MiB over a 17.5-minute session, no detached nodes | recorded (no budget) | BENCHMARKS "Peak memory", "Explorer" |
+
+### Reliability drills
+
+| Drill | What happened | Result | Evidence |
+|---|---|---|---|
+| git missing | `prscope analyze` said "a commit id given is not a commit in --repo" (exit 2) | **fail, fixed** (e89145b): "git is not installed or not on PATH", exit 1; `analyze` still writes its incomplete report | `tests/test_cli_drills.py::test_git_missing_is_named_as_git_missing` |
+| A shallow checkout | no merge-base: an incomplete report with `shallow-history`, exit 0 | pass | `tests/test_cli_changes.py::test_no_merge_base_gives_an_incomplete_report_with_a_reason` |
+| A repository with no Python files | complete, "no Python source module changed", score 0 | pass | `test_cli_drills.py::test_a_repository_with_no_python_files` |
+| An empty diff (base equal to head) | complete, nothing changed, score 0 | pass | `test_cli_drills.py::test_an_empty_diff_base_equal_to_head` |
+| A base that is not an ancestor | unrelated histories: the report said "No merge-base was found in this clone" and the CLI advised a full fetch, which cannot help; a head that is an ancestor of the base: a complete report with no change (the merge-base is the head) | **fail, fixed** (698382b): the words name both causes (a shallow clone, or no shared history) | `test_cli_drills.py::test_unrelated_histories_name_both_causes` |
+| 50,000 files | 50,000 `.py` files: 20,000 analysed, `too-many-files`, the score marked a lower bound (30, the truncation floor), analysis 18.6 s; but the limitation read "…: 1" (a count of diagnostics). 50,000 non-Python files: listed, not capped, a normal report | **fail, fixed** (3acd438): "…: 50,001 Python files found, 20,000 analysed." in the comment and the explorer | scratch drill (80 s to build, not committed); `test_markdown.py::test_the_file_cap_says_how_many_files_were_found_and_how_many_analysed`, `words.test.ts` "the file cap" |
+| The API returns 500 three times | the first call and both retries fail: `publish-run` exits 1 with "publish failed: GitHub API 500", posts nothing, never prints the token | pass | `tests/publish/test_run.py::test_the_api_answering_500_three_times_fails_the_job_and_posts_nothing`; `test_publisher.py::test_persistent_5xx_gives_up_after_two_retries` |
+| A comment body at the size limit | exactly 60,000 UTF-8 bytes of two-byte characters is posted; one byte more is refused before any request | pass | `test_publisher.py::test_a_body_at_the_byte_budget_is_posted_and_one_byte_more_is_not`. GitHub's own limit (65,536 characters, not in its docs) is still not verified: no sandbox comment reached it |
+| Two pushes within seconds | rule decided (ADR-0060): the head is read again before every write attempt and a moved head writes nothing; no write waits over 10 s. Before: an older run past its checks could overwrite the newer comment | **fail, fixed** (c56619e); sandbox: two pushes 3 s apart on PR 16, the first analyze cancelled by the concurrency group, one comment naming the newest head `d54f10b` | `test_run.py::test_a_push_during_the_publish_run_means_no_write`, `test_publisher.py::test_the_head_is_checked_again_before_a_retried_write`; `build/sandbox-c13/drills.json` (not committed) |
+| The analyze job cancelled midway | sandbox PR 16: the cancel landed after both uploads (the analysis takes 0.3 s), so the run was `cancelled` with a valid report; publish posted nothing. No partial artifact was published, but an older head's comment would have stayed on show | **fail, fixed** (8b7c3ca): such a run gets the trusted "No analysis is available for head" notice, never its report. A cancel before the upload leaves no artifact and already got the notice | analyze run 47803878856, publish run 47803932182 (gh api); `test_run.py::test_the_conclusion_rule` |
+
+### Not verified here
+
+| What | Why | What would verify it |
+|---|---|---|
+| The explorer on a mid-range laptop | only 4× throttling on a desktop processor was measured (ADR-0061) | a laptop measurement |
+| A cancel landing during an artifact upload | the analysis took 0.3 s; the drill's cancel landed after both uploads. GitHub finalises an artifact only when its upload completes (not checked in GitHub's docs) | a sandbox run with a slower analysis, cancelled mid-upload |
+| git's own peak memory | Linux reports a forked child's peak from the parent's pages (C13.2c) | sampling git's RSS from /proc while it runs |
+| GitHub's comment size limit (65,536) | not documented; no comment reached it | a sandbox comment at and above it |
+
 ## SPEC §11 test cases
 
 | # | Case | Test file | Status |

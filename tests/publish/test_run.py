@@ -20,7 +20,7 @@ from prscope.github.client import Client, GitHubError
 from prscope.github.run import parse_event
 from prscope.model.policy import ExitCode, PublishPolicy
 from prscope.reporting.markdown import MARKER
-from publish.fake_github import FakeGitHub
+from publish.fake_github import FakeGitHub, Scripted
 
 SENTINEL = "prscope-test-token-7f3a9c41"
 REPO = "octo/demo"
@@ -508,3 +508,18 @@ def test_an_unchanged_head_is_read_again_and_the_write_goes_ahead(
     writes = [i for i, r in enumerate(server.requests) if r.method == "POST"]
     assert len(pulls) == 2
     assert server.requests.index(pulls[-1]) < writes[0]  # read again just before the write
+
+
+def test_the_api_answering_500_three_times_fails_the_job_and_posts_nothing(
+    api: tuple[FakeGitHub, FakeGitHub], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """C13.2 drill: GitHub's API returns 500 to the first call and both retries."""
+    server, storage = api
+    _artifact(server, storage, _valid_zip())
+    server.script += [Scripted("GET", 500, body=b'{"message": "Server Error"}')] * 3
+    code = cli.main(["publish-run", "--analyze-path", ANALYZE])
+    out, err = capsys.readouterr()
+    assert code == ExitCode.INTERNAL_ERROR
+    assert "prscope: publish failed: GitHub API 500" in err
+    assert len(server.requests) == 3 and server.bodies(PR) == []
+    assert SENTINEL not in out + err

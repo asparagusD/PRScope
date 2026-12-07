@@ -209,3 +209,11 @@ One entry per failure that needed the debug-protocol skill, newest first. Copy t
 - Cause: new code where the pages had 81 B of room.
 - Fix: no budget change. The capacity check became one loop, a redundant `Math.max` went, and the phone list's "Show all" noun is taken from the table caption instead of a second map: 80,998 B. The measured marks and radii are unchanged.
 - Recognize it next time: under 100 B of room on the demo pages; measure `build:site` before verify.
+
+## 2026-12-07 · C13.2 · the explorer misses "usable < 1 s" at 4x CPU on the 2,000-module cap
+- Reproduce: `prscope render --html` of web/samples/large-synthetic-2000.json, chrome-devtools at 1440x900 and 4x CPU, five loads from a clean URL; a PerformanceObserver records long tasks and a MutationObserver the plot's first stop. Expected: the main thread free for input before 1,000 ms (TEST_STRATEGY §6). Got: 1,453 ms (median), one startup long task of 1.2-1.35 s.
+- Layer: web (the explorer's first render); the analysis and the report are not involved.
+- Hypotheses: (1) parsing and validating the 2.2 MB embedded report dominates: refuted in part, the trace's CPU samples give about 180 ms to read, validate and build the view; (2) mounting the explorer and its DOM dominates: confirmed, about 820 ms, of which the plot layout about 300 ms (ADR-0057's double layout) and Svelte effects and DOM creation the rest, plus about 175 ms of style and layout; (3) avoidable overhead inside those stages: confirmed for two items, the length check spreading every string into an array (55 ms) and `toLocaleString` building a formatter per call (75 ms).
+- Fix: 25c0da3 removed both with identical results (1,453 to 1,384 ms). A spike that drew the plot one frame after the shell reached about 900 ms for the page but about 1,153 ms for the plot; not committed.
+- Cause left: the single first render of the explorer and its plot. Decision: ADR-0061 keeps the target and records the miss; issue #22 splits the first render.
+

@@ -355,3 +355,18 @@ def test_a_superseded_body_is_not_written(fake: FakeGitHub, waits: list[float]) 
     assert asked == [1]  # after the one listing request
     assert fake.bodies(PR) == [MARKER + "\nthe newer report\n"]
     assert [r.method for r in fake.requests] == ["GET"]
+
+
+def test_a_body_at_the_byte_budget_is_posted_and_one_byte_more_is_not(
+    fake: FakeGitHub, waits: list[float]
+) -> None:
+    """C13.2 drill "a comment body at the size limit": the budget counts UTF-8 bytes, so a
+    body of multi-byte characters is measured in bytes, not characters (ADR-0011)."""
+    head = MARKER + "\n"
+    filler = "·" * ((60_000 - len(head.encode())) // 2)  # two bytes each
+    body = head + filler + "x" * (60_000 - len((head + filler).encode()))
+    assert len(body.encode("utf-8")) == 60_000 and len(body) < 60_000
+    assert _publish(_client(fake, waits), body=body).action == "created"
+    assert fake.bodies(PR) == [body]
+    with pytest.raises(BodyRefused, match="over"):
+        _publish(_client(fake, waits), body=body + "x")
