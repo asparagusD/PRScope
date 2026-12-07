@@ -1168,6 +1168,11 @@
       "purpose": "ADR-0061: the explorer keeps its usable-under-1-s target at 4x CPU; v0.1.0 misses it on the 2,000-module cap (1,384 ms) and records it; the samples replace the never-built hub-900"
     },
     {
+      "id": "docs/adr/ADR-0062-github-is-always-protected.md",
+      "layer": "docs",
+      "purpose": "ADR-0062: .github/ is always a protected path for publish; --protected-path only adds prefixes, and the analyze path must be under .github/workflows/ (C13.3 review)"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"

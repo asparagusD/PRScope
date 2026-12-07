@@ -547,3 +547,26 @@ def test_a_report_that_cannot_be_rendered_gets_the_notice_and_fails_the_job(
     body = server.bodies(PR)[0]
     assert body.startswith(MARKER) and "No analysis is available for head" in body
     assert SENTINEL not in out
+
+
+def test_github_stays_protected_when_other_paths_are_given(
+    api: tuple[FakeGitHub, FakeGitHub], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """ADR-0062: --protected-path adds to .github/, never replaces it."""
+    server, storage = api
+    _artifact(server, storage, _valid_zip())
+    server.files[PR] = ["src/auth.py", ".github/workflows/prscope-analyze.yml"]
+    code, out = _run(tmp_path, capsys, "--protected-path", "src/vendor/")
+    assert code == ExitCode.OK
+    assert "protected paths: .github/ src/vendor/\n" in out
+    assert "protected-notice:" in out
+    assert "Potential change impact" not in server.bodies(PR)[0]
+
+
+def test_an_analyze_path_outside_the_workflows_folder_is_refused(
+    api: tuple[FakeGitHub, FakeGitHub], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    code = cli.main(["publish-run", "--analyze-path", "ci/prscope-analyze.yml"])
+    assert code == ExitCode.USAGE
+    assert "--analyze-path" in capsys.readouterr().err
+

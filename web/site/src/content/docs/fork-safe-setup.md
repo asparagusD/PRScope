@@ -42,7 +42,7 @@ The publish action takes these inputs:
 
 - `analyze-workflow-path`: the analyze workflow's file path. Keep it equal to where you put that file.
 - `base-branches`: the base branches to publish for, separated by spaces. By default, the default branch only.
-- `protected-paths`: path prefixes that make a pull request get only a notice. By default `.github/`.
+- `protected-paths`: more path prefixes that make a pull request get only a notice. `.github/` is always one of them; add the folder of any local action or script your analyze workflow runs.
 - `comment-author`: the login that owns the comment. By default `github-actions[bot]`.
 - `python-version`: the Python that runs PRScope.
 

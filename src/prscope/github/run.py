@@ -69,6 +69,11 @@ class WorkflowRun:
     default_branch: str
 
 
+# Always protected, whatever the workflow adds (ADR-0062): a pull request that changes it may
+# have replaced the analyze workflow, so its artifact proves nothing (THREAT_MODEL T8).
+ALWAYS_PROTECTED = ".github/"
+
+
 @dataclass(frozen=True, slots=True)
 class Settings:
     """From the publish workflow on the default branch: trusted."""

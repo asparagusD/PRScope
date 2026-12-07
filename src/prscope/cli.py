@@ -30,7 +30,13 @@ from prscope.github.context import (
     event_path,
     from_environment,
 )
-from prscope.github.run import Settings, decide, parse_event, still_head
+from prscope.github.run import (
+    ALWAYS_PROTECTED,
+    Settings,
+    decide,
+    parse_event,
+    still_head,
+)
 from prscope.model.paths import RepoPath
 from prscope.model.policy import (
     DEFAULT_COMMENT,
@@ -211,7 +217,8 @@ def _parser() -> _Parser:
     run.add_argument(
         "--protected-path",
         action="append",
-        help="a path prefix whose change gets only a notice (repeatable; default .github/)",
+        help="another path prefix whose change gets only a notice (repeatable; .github/ is "
+        "always one, ADR-0062)",
     )
     run.add_argument(
         "--author", type=_author, default=publisher.DEFAULT_AUTHOR, help="the bot login"
@@ -426,6 +433,10 @@ def _publish_run(args: argparse.Namespace) -> int:
     """The privileged job's one command (ADR-0012, ADR-0017): verify the triggering
     workflow_run through the API, then post the rendered report, a trusted notice, or
     nothing. Never runs or checks out pull-request code."""
+    if not args.analyze_path.startswith(".github/workflows/"):
+        # GitHub runs workflows only from there, and .github/ is always protected (ADR-0062).
+        sys.stderr.write("prscope: error: --analyze-path must be under .github/workflows/\n")
+        return EXIT_USAGE
     try:
         context = from_environment()
         event_file = Path(event_path())
@@ -448,7 +459,8 @@ def _publish_run(args: argparse.Namespace) -> int:
     settings = Settings(
         analyze_path=args.analyze_path,
         base_branches=tuple(args.base_branch or (run.default_branch,)),
-        protected_paths=tuple(args.protected_path or (".github/",)),
+        # ADR-0062: .github/ is always protected; the flag only adds prefixes.
+        protected_paths=tuple(sorted({ALWAYS_PROTECTED, *(args.protected_path or ())})),
     )
     client = _client(context)
     try:
@@ -456,6 +468,8 @@ def _publish_run(args: argparse.Namespace) -> int:
             client, context.repository, run, settings, lambda data: validate.check(data).report
         )
         sys.stdout.write(f"{decision.kind}: {decision.reason}\n")
+        if decision.kind == "protected-notice":
+            sys.stdout.write(f"protected paths: {terminal(' '.join(settings.protected_paths))}\n")
         if decision.kind == "nothing" or decision.number is None:
             return EXIT_OK
         number = decision.number
