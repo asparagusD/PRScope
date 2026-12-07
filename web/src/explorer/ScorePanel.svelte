@@ -20,9 +20,20 @@
     full?: boolean;
     /** The heading level the surrounding page needs. */
     level?: 2 | 3;
+    /** The summary's scale assembles on first sight (C12.4a); passed to ScoreScale. */
+    assemble?: boolean;
+    go?: boolean;
+    onassembled?: () => void;
   }
 
-  let { model, full = false, level = 2 }: Props = $props();
+  let {
+    model,
+    full = false,
+    level = 2,
+    assemble = false,
+    go = false,
+    onassembled,
+  }: Props = $props();
 
   let explaining = $state(false);
   const heading = $derived(`h${level}`);
@@ -51,7 +62,10 @@
     model
       ? model.segments.map((s) => ({
           key: s.id,
-          label: String(s.index),
+          // Beside the factor table (the full panel) a segment carries its factor's number, as
+          // E06; in the side column nothing in view decodes a number, so it carries its points,
+          // which add up to the score (C12.8, CRITIQUE-2 #4).
+          label: full ? String(s.index) : String(s.points),
           name: s.title,
           points: s.points,
           start: s.start,
@@ -73,11 +87,18 @@
       <LevelMark level={model.level} />
     </p>
     {#if !full}<p class="note">{IS_NOT}</p>{/if}
-    {#if !scored}
-      <p class="note">{NO_SOURCE_CHANGE}</p>
-    {:else}
-      <ScoreScale {segments} lift={model.lift} score={model.score} {bands} label={scaleLabel} />
-    {/if}
+    <!-- Unscored, the note says why the scale is empty (E10a draws the scale empty). -->
+    {#if !scored}<p class="note">{NO_SOURCE_CHANGE}</p>{/if}
+    <ScoreScale
+      {segments}
+      lift={model.lift}
+      score={model.score}
+      {bands}
+      label={scaleLabel}
+      assemble={assemble && !full && scored}
+      {go}
+      {onassembled}
+    />
 
     {#if full}
       <p class="statement">{SCORE_STATEMENT}</p>
@@ -152,7 +173,10 @@
       {/if}
     {:else if scored}
       <div class="more">
-        <Button variant="ghost" onclick={() => (explaining = true)}>Explain the score</Button>
+        <!-- E01: a 13 px underlined link that opens the score dialog. -->
+        <button type="button" class="explain" onclick={() => (explaining = true)}>
+          Explain the score
+        </button>
         <span class="count">{model.rows.length} factors</span>
       </div>
       {#if model.floors.length > 0}<p class="note">{model.floors.join(' ')}</p>{/if}
@@ -161,10 +185,11 @@
 </section>
 
 {#if model && !full}
-  <Dialog bind:open={explaining} title="Potential change impact, explained">
+  <Dialog bind:open={explaining} title="Potential change impact" reading>
     {#if explaining}<ScorePanel {model} full level={3} />{/if}
     {#snippet actions()}
-      <Button variant="secondary" onclick={() => (explaining = false)}>Close</Button>
+      <!-- E06: an icon button, named Close. -->
+      <Button variant="icon" icon="close" label="Close" onclick={() => (explaining = false)} />
     {/snippet}
   </Dialog>
 {/if}
@@ -191,6 +216,11 @@
     font-weight: var(--weight-semibold);
   }
 
+  /* In the dialog its title is the dialog's (E06), so the panel's own is not repeated. */
+  .full .title {
+    display: none;
+  }
+
   .figure {
     display: flex;
     align-items: baseline;
@@ -205,6 +235,12 @@
     line-height: var(--type-score-line);
     font-weight: var(--weight-soundings);
     font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  /* E06's numeral: the display size, beside a 20 px title. */
+  .full .number {
+    font-size: var(--type-display-size);
+    line-height: var(--type-display-line);
   }
 
   .out-of,
@@ -247,6 +283,33 @@
     gap: var(--space-8);
   }
 
+  .explain {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--type-small-size);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .explain:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* C03 "Text link": hover is a 2 px underline, active the body ink (G7 round 17). */
+  @media (hover: hover) and (pointer: fine) {
+    .explain:hover {
+      text-decoration-thickness: var(--space-2);
+    }
+  }
+
+  .explain:active {
+    color: var(--text-body);
+  }
+
   .factors {
     inline-size: 100%;
     border-collapse: collapse;
@@ -268,6 +331,15 @@
     color: var(--text-secondary);
     font-size: var(--type-micro-size);
     white-space: nowrap;
+  }
+
+  /* On a phone the headers may take two lines ("Raw / value"), so the four number columns fit
+     the dialog without a sideways scroll (C12.8, CRITIQUE-2 #6). */
+  @media (max-width: 599px) {
+    .factors thead th,
+    .factors thead .value {
+      white-space: normal;
+    }
   }
 
   .factors .value {
@@ -298,10 +370,13 @@
     color: var(--text);
   }
 
+  /* A path or an input list may break anywhere, so it never sets the table's width: the four
+     number columns stay in the dialog on a phone (C12.8, CRITIQUE-2 #6). */
   .reason,
   .inputs {
     display: block;
     color: var(--text-body);
+    overflow-wrap: anywhere;
   }
 
   .inputs {

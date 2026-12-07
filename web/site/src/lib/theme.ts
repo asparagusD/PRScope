@@ -3,6 +3,9 @@
 // THEME_BOOT is the head script that applies a stored choice before first paint; the
 // theme switch (wireThemeSwitch) reads and writes the same key.
 
+import { watchIntent } from '$web/motion/intent';
+import { changeTheme } from '$web/motion/theme';
+
 export type Theme = 'day' | 'night';
 
 export const THEME_KEY = 'prscope-theme';
@@ -57,8 +60,11 @@ export function wireThemeSwitch(
   const onclick = (event: Event) => {
     const hit = buttons.find((b) => b.button === event.currentTarget);
     if (!hit) return;
-    chooseTheme(root, hit.theme, storage);
-    show(hit.theme);
+    // One crossfade for a pointer's choice; at once for a key (C12.4d).
+    changeTheme(() => {
+      chooseTheme(root, hit.theme, storage);
+      show(hit.theme);
+    });
   };
   const follow = (event: MediaQueryListEvent) => {
     if (parseTheme(root.dataset['theme']) === null) show(event.matches ? 'night' : 'day');
@@ -67,9 +73,12 @@ export function wireThemeSwitch(
   system.addEventListener('change', follow);
   show(currentTheme(root, system.matches));
   // Shown only from here on (site.css): before this its pressed segment may not be the theme.
+  // Who pressed: only a pointer's choice crossfades (motion/theme.ts, C12.7).
+  const unwatch = watchIntent();
   group.dataset['wired'] = '';
   return () => {
     for (const b of buttons) b.button.removeEventListener('click', onclick);
     system.removeEventListener('change', follow);
+    unwatch();
   };
 }

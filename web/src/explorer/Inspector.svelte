@@ -7,22 +7,26 @@
   import HopNumeral from '$web/ui/marks/HopNumeral.svelte';
   import PathLabel from '$web/ui/marks/PathLabel.svelte';
   import { cssPx } from '$web/ui/position';
-  import { visible } from '$web/ui/text';
+  import { plural, visible } from '$web/ui/text';
   import type { Inspection } from './inspect';
 
   interface Props {
     inspection: Inspection | null;
-    /** Clears the selection (the plot's Escape does the same). */
-    onclose: () => void;
+    /** Clears the selection (the plot's Escape does the same); gets the close button's click,
+     *  so the explorer can tell a pointer from a key (motion/intent.ts). */
+    onclose: (event?: MouseEvent) => void;
+    /** Shows "Each leg is one import." over the steps: the first course line of a load only. */
+    hint?: boolean;
+    /** Opens the list on the table that holds this module (E02 "Show in list"). */
+    onlist?: () => void;
   }
 
-  let { inspection, onclose }: Props = $props();
+  let { inspection, onclose, hint = false, onlist }: Props = $props();
 
   const id = $props.id();
   let copied = $state(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
 
-  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   const signed = (added: number | null, removed: number | null) =>
     added === null || removed === null ? 'line counts unknown' : `+${added} −${removed}`;
 
@@ -66,9 +70,13 @@
 
     {#if inspection.legs.length}
       <h3>Why it is here</h3>
+      {#if hint}<p class="leg-hint">Each leg is one import.</p>{/if}
       <ol class="legs">
         {#each inspection.legs as leg, i (i)}
-          <li class={{ elided: leg.elided > 0 }}>
+          <li
+            class={{ elided: leg.elided > 0 }}
+            data-leg-row={leg.elided > 0 ? undefined : leg.importer}
+          >
             {#if leg.elided > 0}
               <span class="gap">
                 {plural(leg.elided, 'step', 'steps')} not listed in the report
@@ -77,7 +85,7 @@
               {#if leg.hop !== null}<HopNumeral hops={leg.hop} variant="badge" />{/if}
               <span class="step">
                 <span class="where">
-                  <PathLabel path={leg.importer} />{#if leg.line !== null}<span class="line">
+                  <PathLabel path={leg.importer} fit />{#if leg.line !== null}<span class="line">
                       :{leg.line}
                     </span>{/if}
                 </span>
@@ -94,7 +102,7 @@
         {#if inspection.origin}
           <li class="origin">
             <span class="dot" aria-hidden="true"></span>
-            <PathLabel path={inspection.origin.path} />
+            <PathLabel path={inspection.origin.path} fit />
             <span class="changed">changed</span>
             <span class="kind">
               {inspection.origin.kind}
@@ -152,8 +160,14 @@
     {/each}
 
     <div class="actions">
-      <Button icon={copied ? 'check' : 'copy'} onclick={() => copy(inspection.path)}>
-        {copied ? 'Copied' : 'Copy path'}
+      {#if onlist}<Button icon="list" onclick={onlist}>Show in list</Button>{/if}
+      <Button
+        icon="copy"
+        confirmLabel="Copied"
+        confirmed={copied}
+        onclick={() => copy(inspection.path)}
+      >
+        Copy path
       </Button>
       {#if inspection.link && inspection.repository}
         <a
@@ -279,6 +293,16 @@
     color: var(--text);
   }
 
+  /* The path gives way, middle first, and the line number stays whole (C12.8, CRITIQUE-2 #5). */
+  .where :global(.path-label) {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+  }
+
+  .line {
+    flex: none;
+  }
+
   .what,
   .kind,
   .gap,
@@ -298,6 +322,12 @@
 
   .reason {
     color: var(--text);
+  }
+
+  .leg-hint {
+    color: var(--text-secondary);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
   }
 
   .diagnostics {
@@ -331,6 +361,17 @@
   .github:focus-visible {
     outline: var(--focus-width) var(--focus-style) var(--focus);
     outline-offset: var(--focus-offset);
+  }
+
+  /* C03 "Text link": hover is a 2 px underline, active the body ink (G7 round 17). */
+  @media (hover: hover) and (pointer: fine) {
+    .github:hover {
+      text-decoration-thickness: var(--space-2);
+    }
+  }
+
+  .github:active {
+    color: var(--text-body);
   }
 
   .hint {

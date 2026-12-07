@@ -36,8 +36,10 @@
       edgeGap(),
     );
     side = spot.side;
-    tip.style.top = `${spot.top}px`;
-    tip.style.left = `${spot.left}px`;
+    // In the page's coordinates (the popover is absolute in the top layer), so the tooltip
+    // stays beside a focused stop when the page scrolls, with no listener.
+    tip.style.top = `${spot.top + scrollY}px`;
+    tip.style.left = `${spot.left + scrollX}px`;
     tip.style.setProperty('--aim', `${box.left + box.width / 2 - spot.left}px`);
   };
 </script>
@@ -59,7 +61,7 @@
 
 <style>
   .tooltip {
-    position: fixed;
+    position: absolute;
     inset: auto;
     margin: 0;
     overflow: visible;

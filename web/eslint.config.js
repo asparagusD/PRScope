@@ -37,7 +37,16 @@ const NO_REACT = {
 const restrictImports = (...patterns) => ({ 'no-restricted-imports': ['error', { patterns }] });
 
 export default defineConfig(
-  { ignores: ['dist/', 'node_modules/', 'site/.astro/'] },
+  // The vendored Stageshow kit and filming scripts are checked upstream (ADR-0050).
+  {
+    ignores: [
+      'dist/',
+      'node_modules/',
+      'site/.astro/',
+      'site/src/demos/kit/',
+      'site/src/demos/scripts/',
+    ],
+  },
   js.configs.recommended,
   ts.configs.strict,
   svelte.configs.recommended,

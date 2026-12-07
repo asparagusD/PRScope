@@ -2,15 +2,20 @@
 // The home page (handoff S01). It explains PRScope the way PRScope explains a pull request:
 // one real report (data/home.ts), its plot in three states, its own limitations, then how to
 // install it. Every number comes from the sample report; scripts/site-facts.mjs checks that.
-// Islands: the shell's theme switch, and Copy on each snippet (client:visible). The plots
-// are rendered at build time and ship no JavaScript. No scroll effects here: the page is
-// complete as it stands (the scroll narrative is cut, PROGRESS "Cuts", C8 close).
+// Islands: the shell's theme switch, Copy on each snippet (client:visible) and the narrative
+// (client:visible, C12.5, ADR-0051). The plots are rendered at build time and ship no
+// JavaScript, and the page is complete as it stands: the narrative only enhances the three steps
+// (a pinned plot tied to scroll), and without JavaScript, with reduced motion or on a narrow
+// screen the reader gets these static steps unchanged.
 import analyzeRaw from '../../../../examples/fork-safe/prscope-analyze.yml?raw';
 import publishRaw from '../../../../examples/fork-safe/prscope-publish.yml?raw';
 import simpleRaw from '../../../../examples/simple/prscope.yml?raw';
 import CautionsBox from '$web/ui/CautionsBox.svelte';
+import NodeMark from '$web/ui/marks/NodeMark.svelte';
 import CodeBlock from '../components/CodeBlock.astro';
 import PlotFigure from '../components/PlotFigure.astro';
+import ReviewFilm from '../components/ReviewFilm.astro';
+import Narrative from '../components/Narrative.svelte';
 import { home } from '../data/home';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { href, repositoryFile } from '../lib/paths';
@@ -28,6 +33,11 @@ const plotProps = { changedCount: changedPython, notAnalysed: home.notAnalysed }
 const analyzeLines = analyzeFile.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n');
 const jobsLine = analyzeLines.findIndex((line) => line === 'jobs:') + 1;
 const selectedName = splitPath(selected.path);
+/** Step 1's files, sources first, then tests in the test lettering (CRITIQUE-2 #23). */
+const tests = new Set(home.changedTests);
+const changedSources = home.changedFiles.filter((path) => !tests.has(path));
+/** Step 3's legs by hop from the change, so the list's numbers are the plot's badges. */
+const legsByHop = [...legs].sort((a, b) => (a.hop ?? 0) - (b.hop ?? 0));
 ---
 
 <SiteLayout
@@ -44,7 +54,7 @@ const selectedName = splitPath(selected.path);
         date. It reads code as text and never runs it.
       </p>
       <div class="snippet">
-        <CodeBlock name="prscope-analyze.yml" file={analyzeFile} from={jobsLine} key="hero" />
+        <CodeBlock name="prscope-analyze.yml" file={analyzeFile} from={jobsLine} key="hero" wrap />
         <p class="snippet-note">
           The analysis half of the recommended set.{' '}
           <a class="text-link" href="#install">
@@ -71,86 +81,108 @@ const selectedName = splitPath(selected.path);
     </div>
   </section>
 
-  <section class="step" aria-labelledby="step-1">
-    <div class="step-text">
-      <p class="numeral" aria-hidden="true">
-        1
-      </p>
-      <h2 id="step-1">What changed</h2>
-      <p>
-        The changed Python files sit at the centre, filled magenta. Magenta marks this pull request
-        and nothing else.
-      </p>
-      <p>This change touches {changedPython} Python files:</p>
-      <ul class="changed-files">
-        {home.changedFiles.map((path) => {
-          const { dir, name } = splitPath(path);
-          return (
-            <li>
-              <span class="dir">{dir}</span>
-              <span class="file">{name}</span>
+  <div class="narrative">
+    <section class="step" aria-labelledby="step-1">
+      <div class="step-text">
+        <p class="numeral" aria-hidden="true">
+          1
+        </p>
+        <h2 id="step-1">What changed</h2>
+        <p>
+          The changed Python files sit at the centre, filled magenta. Magenta marks this pull
+          request and nothing else.
+        </p>
+        <p>
+          This change touches {changedPython} Python files: {changedSources.length} source modules
+          and {tests.size} tests.
+        </p>
+        <ul class="changed-files">
+          {changedSources.map((path) => {
+            const { dir, name } = splitPath(path);
+            return (
+              <li>
+                <span class="path">
+                  <span class="dir">{dir}</span>
+                  <span class="file">{name}</span>
+                </span>
+              </li>
+            );
+          })}
+          {home.changedTests.map((path) => {
+            const { dir, name } = splitPath(path);
+            return (
+              <li class="test">
+                <NodeMark kind="test" basis={null} changed size={8} box={12} />
+                <span class="path">
+                  <span class="dir">{dir}</span>
+                  <span class="file">{name}</span>
+                </span>
+                <span class="word">test</span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <PlotFigure
+        state={plots.rings}
+        {...plotProps}
+        show="centre"
+        summary={`Only the change is drawn: ${changedPython} changed Python files at the centre. The rings are drawn in the next step.`}
+      />
+    </section>
+
+    <section class="step" aria-labelledby="step-2">
+      <div class="step-text">
+        <p class="numeral" aria-hidden="true">
+          2
+        </p>
+        <h2 id="step-2">What it might reach</h2>
+        <p>
+          Every module that imports a changed file sits on the first ring. Modules that import those
+          sit on the second, and so on. Each ring is a hop.
+        </p>
+        <p>
+          {reached} modules here: {hopCounts(home.byHop)}. Every one is named in the list view of
+          the{' '}
+          <a class="text-link" href={href('demo/')}>
+            demo
+          </a>
+          .
+        </p>
+      </div>
+      <PlotFigure state={plots.rings} {...plotProps} />
+    </section>
+
+    <section class="step" aria-labelledby="step-3">
+      <div class="step-text">
+        <p class="numeral" aria-hidden="true">
+          3
+        </p>
+        <h2 id="step-3">Why look there</h2>
+        <p>
+          Select a module and its import path is drawn back to the change, one import per leg, each
+          with its file and line. A solid line is a confirmed import, a dashed line an import that
+          runs only under a condition, and a dotted line a link by file name that is not an import.
+        </p>
+        <p>
+          Here, <code>{selectedName.name}</code> is {hopWord(selected.hops)} hops from the change:
+        </p>
+        <ol class="legs">
+          {legsByHop.map((leg) => (
+            <li value={leg.hop ?? undefined}>
+              <code>
+                {leg.importer}
+                {leg.line !== null && `:${leg.line}`}
+              </code>{' '}
+              imports <code>{leg.module ?? leg.imported}</code>
             </li>
-          );
-        })}
-      </ul>
-    </div>
-    <PlotFigure
-      state={plots.rings}
-      {...plotProps}
-      show="centre"
-      summary={`Only the change is drawn: ${changedPython} changed Python files at the centre. The rings are drawn in the next step.`}
-    />
-  </section>
-
-  <section class="step" aria-labelledby="step-2">
-    <div class="step-text">
-      <p class="numeral" aria-hidden="true">
-        2
-      </p>
-      <h2 id="step-2">What it might reach</h2>
-      <p>
-        Every module that imports a changed file sits on the first ring. Modules that import those
-        sit on the second, and so on. Each ring is a hop.
-      </p>
-      <p>
-        {reached} modules here: {hopCounts(home.byHop)}. Every one is named in the list view of the{' '}
-        <a class="text-link" href={href('demo/')}>
-          demo
-        </a>
-        .
-      </p>
-    </div>
-    <PlotFigure state={plots.rings} {...plotProps} />
-  </section>
-
-  <section class="step" aria-labelledby="step-3">
-    <div class="step-text">
-      <p class="numeral" aria-hidden="true">
-        3
-      </p>
-      <h2 id="step-3">Why look there</h2>
-      <p>
-        Select a module and its import path is drawn back to the change, one import per leg, each
-        with its file and line. A solid line is a confirmed import, a dashed line an import that
-        runs only under a condition, and a dotted line a link by file name that is not an import.
-      </p>
-      <p>
-        Here, <code>{selectedName.name}</code> is {hopWord(selected.hops)} hops from the change:
-      </p>
-      <ol class="legs">
-        {legs.map((leg) => (
-          <li>
-            <code>
-              {leg.importer}
-              {leg.line !== null && `:${leg.line}`}
-            </code>{' '}
-            imports <code>{leg.module ?? leg.imported}</code>
-          </li>
-        ))}
-      </ol>
-    </div>
-    <PlotFigure state={plots.course} {...plotProps} />
-  </section>
+          ))}
+        </ol>
+      </div>
+      <PlotFigure state={plots.course} {...plotProps} />
+    </section>
+    <Narrative client:visible={{ rootMargin: '50% 0px' }} />
+  </div>
 
   <section class="limits" aria-label="What it cannot see">
     <CautionsBox title="What it cannot see" level={2} items={[...home.limitations]} />
@@ -158,6 +190,13 @@ const selectedName = splitPath(selected.path);
       These are this report's own limits. Every report prints its own, in the comment and in the
       explorer.
     </p>
+  </section>
+
+  <!-- The review film is its own section, after what the report cannot see and before the
+       install steps, so it never parts those steps from their files (CRITIQUE-2 #26). -->
+  <section class="film" aria-labelledby="film-title">
+    <h2 id="film-title">What a reviewer sees</h2>
+    <ReviewFilm />
   </section>
 
   <section class="install" id="install" aria-labelledby="install-title">
@@ -256,7 +295,7 @@ const selectedName = splitPath(selected.path);
     margin: 0 0 var(--space-24);
     font-size: var(--type-read-size);
     line-height: var(--type-read-line);
-    color: var(--text-secondary);
+    color: var(--text-body);
   }
 
   .snippet {
@@ -296,7 +335,7 @@ const selectedName = splitPath(selected.path);
       transform var(--duration-press-release) var(--easing-press);
   }
 
-  .button-link:active {
+  .button-link:active:not(:focus-visible) {
     transform: scale(var(--press-scale));
     transition-duration: var(--duration-press);
   }
@@ -322,8 +361,26 @@ const selectedName = splitPath(selected.path);
   }
 
   /* ---- The three steps ---- */
+  /* The narrative (ADR-0051): the stage copies the plots over their column, so the static drawings
+     are hidden only while it shows them. Their boxes stay, so nothing moves; their text
+     alternatives stay too (the drawings are aria-hidden already). */
+  .narrative {
+    position: relative;
+  }
+
+  .narrative:global(.scrubbing) .step :global(.drawing) {
+    opacity: 0;
+  }
+
+  @media print {
+    .narrative:global(.scrubbing) .step :global(.drawing) {
+      opacity: 1;
+    }
+  }
+
   .step,
   .limits,
+  .film,
   .install {
     margin-inline: calc(var(--site-sheet-pad) * -1);
     padding: var(--space-64) var(--site-sheet-pad);
@@ -359,10 +416,10 @@ const selectedName = splitPath(selected.path);
 
   .step-text p {
     margin: 0 0 var(--space-16);
-    color: var(--text-secondary);
+    color: var(--text-body);
   }
 
-  .numeral {
+  .step-text .numeral {
     margin: 0 0 var(--space-8);
     font-family: var(--font-soundings);
     font-size: var(--type-display-size);
@@ -402,13 +459,39 @@ const selectedName = splitPath(selected.path);
     overflow-wrap: anywhere;
   }
 
+  /* A test: slanted mono, its square mark and the word "test" (design-language lettering). */
+  .changed-files .test {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+  }
+
+  .changed-files .test :global(.node-mark) {
+    flex: none;
+    align-self: center;
+  }
+
+  .changed-files .test .path {
+    font-style: italic;
+  }
+
+  .changed-files .word {
+    flex: none;
+    font-family: var(--font-lettering);
+    font-size: var(--type-micro-size);
+    color: var(--text-secondary);
+  }
+
   .dir {
     color: var(--text-secondary);
   }
 
-  /* A changed file's name: magenta marks this pull request (design-language). */
+  /* A changed file's name: magenta marks this pull request (design-language). A name never
+     breaks inside itself; the line breaks after its directory. */
   .file {
     color: var(--pull-request);
+    white-space: nowrap;
   }
 
   .legs {
@@ -438,7 +521,7 @@ const selectedName = splitPath(selected.path);
   .install > p {
     max-inline-size: var(--site-measure);
     margin: 0 0 var(--space-16);
-    color: var(--text-secondary);
+    color: var(--text-body);
   }
 
   .install > .file-note {
@@ -472,13 +555,16 @@ const selectedName = splitPath(selected.path);
       padding: var(--space-24) var(--space-16);
     }
 
-    h1 {
+    /* S01 390 sets the step numerals smaller (44 px); display-s, 40 px, is the scale's step. */
+    h1,
+    .step-text .numeral {
       font-size: var(--type-display-s-size);
       line-height: var(--type-display-s-line);
     }
 
     .step,
     .limits,
+    .film,
     .install {
       padding-block: var(--space-48);
     }

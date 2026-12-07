@@ -1,6 +1,6 @@
 # ADR-0045 Explorer size budgets, measured on the built explorer
 
-Status: accepted · Date: 2026-12-05 · Chunk: C10.7 · Supersedes ADR-0013's size budgets
+Status: accepted · Date: 2026-12-05 · Chunk: C10.7 · Supersedes ADR-0013's size budgets · CSS figure amended by ADR-0056 (73,000 B)
 
 ## Context
 ADR-0013 set the one-file explorer's budgets in C1.6, before any explorer code existed: JS ≤ 150 KB minified, CSS ≤ 30 KB, fonts ≤ 100 KB as base64, shell without data ≤ 350 KB. Until C10.7 the built page mounted a stub (25 KB, C9.1), so the gate never measured the real UI. When C10.7 wired the real page (App, Explorer and every panel the handoff draws), `check-explorer` failed: JS 195,486 B, CSS 67,134 B, file 354,818 B. The explorer is opened locally from the workflow artifact (HC6, no network), so parse and style cost follow raw bytes. CLAUDE.md: never cut a gate; debug-protocol: never loosen a limit to make a failure go away. A budget set on an estimate is rebased only by a recorded decision on measurements, which this is.

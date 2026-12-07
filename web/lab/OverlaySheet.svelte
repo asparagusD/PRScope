@@ -43,7 +43,10 @@
       <div class="slot tooltip">
         <Tooltip text="reporting/graph.py · 3 hops">
           {#snippet children(trigger)}
-            <Button {...trigger} data-tooltip-trigger>Tooltip trigger</Button>
+            <!-- A plain button: the system Button takes named attributes only (no spread). -->
+            <button type="button" class="lab-trigger" {...trigger} data-tooltip-trigger>
+              Tooltip trigger
+            </button>
           {/snippet}
         </Tooltip>
       </div>
@@ -70,6 +73,16 @@
     border-block-start: var(--border-strong) solid var(--border-strong-color);
     font-size: var(--type-h2-size);
     line-height: var(--type-h2-line);
+  }
+
+  .lab-trigger {
+    block-size: var(--control-height);
+    padding: 0 var(--space-12);
+    border: var(--border-hairline) solid var(--border-strong-color);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
   }
 
   /* Room above the tooltip's trigger and below the popover's, so neither has to flip. */

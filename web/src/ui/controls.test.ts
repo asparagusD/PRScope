@@ -43,6 +43,31 @@ describe('Button', () => {
     expect(() => render(Button, { variant: 'icon', icon: 'close' })).toThrow(/label/);
   });
 
+  test('loading keeps the width: the spinner covers the content, which stays in place', () => {
+    const { rerender, container } = render(Button, { children: text('Show in list') });
+    const content = container.querySelector('.content');
+    expect(content?.textContent?.trim()).toBe('Show in list');
+    rerender({ loading: true, children: text('Show in list') });
+    // The same content box, still holding the label, so the button cannot change width.
+    expect(container.querySelector('.content')).toBe(content);
+    expect(content?.textContent?.trim()).toBe('Show in list');
+    const busy = container.querySelector('.busy');
+    expect(busy?.querySelector('.spinner')).not.toBeNull();
+    expect(content?.contains(busy ?? null)).toBe(false);
+  });
+
+  test('a confirmation stacks both labels, so the width holds; only one is named', async () => {
+    const props = { icon: 'copy' as const, confirmLabel: 'Copied', children: text('Copy path') };
+    const { rerender, container } = render(Button, props);
+    expect(screen.getByRole('button', { name: 'Copy path' })).toBeInTheDocument();
+    const layers = container.querySelectorAll('.layer');
+    expect(layers).toHaveLength(2);
+    await rerender({ ...props, confirmed: true });
+    expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
+    expect(container.querySelectorAll('.layer')).toHaveLength(2);
+    expect(container.querySelector('.layer [data-icon="check"]')).not.toBeNull();
+  });
+
   test('Enter and Space press it from the keyboard', async () => {
     const user = userEvent.setup();
     const onclick = vi.fn();

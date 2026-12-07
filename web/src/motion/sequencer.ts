@@ -15,18 +15,36 @@ export interface Frame {
   /** px */
   y?: number;
   scale?: number;
+  /** Along the inline axis only: a bar extending from its start (the score, C12.4a). */
+  scaleX?: number;
   /** Share of the stroke drawn; the engine sets stroke-dasharray once and moves the offset. */
   draw?: number;
 }
 
 export interface Step {
-  targets: readonly Element[];
+  /** An element, or a group of elements that start together. */
+  targets: readonly (Element | readonly Element[])[];
   from: Frame;
   to: Frame;
   duration: DurationName;
   easing: EasingName;
   /** Each target after the first starts this much later than the one before. */
   stagger?: DurationName;
+  /** Instead of a stagger: the targets' starts are spread evenly over this span, so the step
+   *  lasts the same however many targets it has (the sounding, ADR-0048). */
+  spread?: DurationName;
+  /** The longest the step may run: past it, its stagger and durations shrink together
+   *  (the course line: 90 ms a leg, never more than 500 ms). */
+  cap?: DurationName;
+  /** The targets are one stroke in parts of these relative lengths, one per entry (the course
+   *  line's legs). The step lasts as its stagger would, and its easing runs over the whole
+   *  stroke: each part draws its own stretch of the one curve, so the pen keeps one speed at a
+   *  joint instead of stopping at every leg (C12.7 review). */
+  stroke?: readonly number[];
+  /** Each entry starts with the matching part of the last `stroke` step (a leg's badge, row). */
+  alongStroke?: boolean;
+  /** A target's own start frame, where it differs from `from` (a line already part drawn). */
+  fromOf?: (target: Element) => Frame | undefined;
   /** Starts with the previous step instead of after it. */
   with?: boolean;
 }
@@ -74,6 +92,8 @@ export interface Sequencer {
   skip(): void;
   /** Stops where it is; a later play or reverse continues from there. */
   interrupt(): void;
+  /** Jumps to one end without completing, so a reverse can play back a finished sequence. */
+  jump(end: 'start' | 'end'): void;
   destroy(): void;
 }
 
@@ -82,26 +102,104 @@ export function place(steps: readonly Step[], root?: Element): { placed: Placed[
   const placed: Placed[] = [];
   let previous = 0;
   let cursor = 0;
+  let strokeStarts: number[] | null = null;
   for (const step of steps) {
     const start = step.with ? previous : cursor;
-    const length = duration(step.duration, root);
-    const gap = step.stagger ? duration(step.stagger, root) : 0;
+    let length = duration(step.duration, root);
+    const count = step.targets.length;
+    let gap = step.spread
+      ? count > 1
+        ? duration(step.spread, root) / (count - 1)
+        : 0
+      : step.stagger
+        ? duration(step.stagger, root)
+        : 0;
+    const natural = Math.max(0, count - 1) * gap + length;
+    const limit = step.cap ? duration(step.cap, root) : Infinity;
+    if (natural > limit) {
+      gap *= limit / natural;
+      length *= limit / natural;
+    }
     const ease = easing(step.easing, root);
-    step.targets.forEach((target, i) => {
-      const at = start + i * gap;
-      placed.push({
-        target,
-        from: step.from,
-        to: step.to,
-        start: at,
-        duration: length,
-        easing: ease,
-      });
+    const parts = step.stroke
+      ? strokeParts(step.stroke, count, Math.max(0, count - 1) * gap + length, ease)
+      : null;
+    if (parts) strokeStarts = parts.map((part) => start + part.at);
+    step.targets.forEach((entry, i) => {
+      const part = parts?.[i];
+      const at = part
+        ? start + part.at
+        : step.alongStroke && strokeStarts?.[i] !== undefined
+          ? strokeStarts[i]
+          : start + i * gap;
+      const members: readonly Element[] = entry instanceof Element ? [entry] : entry;
+      for (const target of members) {
+        placed.push({
+          target,
+          from: step.fromOf?.(target) ?? step.from,
+          to: step.to,
+          start: at,
+          duration: part ? part.duration : length,
+          easing: part ? part.easing : ease,
+        });
+      }
     });
     previous = start;
     cursor = Math.max(cursor, start + Math.max(0, step.targets.length - 1) * gap + length);
   }
   return { placed, total: cursor };
+}
+
+/** Samples in each part's `linear()` easing: enough that the CSS curve and `fn` agree to well
+ *  under a pixel on a leg. */
+const STROKE_SAMPLES = 16;
+
+/** One stroke of `total` ms split into parts by length: where each part starts, how long it
+ *  draws, and its stretch of the whole curve, rescaled to run 0 to 1 over the part. */
+function strokeParts(
+  lengths: readonly number[],
+  count: number,
+  total: number,
+  whole: Easing,
+): { at: number; duration: number; easing: Easing }[] {
+  const weights = Array.from({ length: count }, (_, i) => Math.max(0, lengths[i] ?? 0));
+  const sum = weights.reduce((a, b) => a + b, 0);
+  const shares = sum > 0 ? weights.map((w) => w / sum) : weights.map(() => 1 / count);
+  // The time at which the whole curve reaches a given share of the path (the curve rises).
+  const timeAt = (progress: number) => {
+    if (progress <= 0) return 0;
+    if (progress >= 1) return 1;
+    let lo = 0;
+    let hi = 1;
+    for (let k = 0; k < 40; k++) {
+      const mid = (lo + hi) / 2;
+      if (whole.fn(mid) < progress) lo = mid;
+      else hi = mid;
+    }
+    return (lo + hi) / 2;
+  };
+  let reached = 0;
+  return shares.map((share) => {
+    const p0 = reached;
+    const p1 = Math.min(1, reached + share);
+    reached = p1;
+    const t0 = timeAt(p0);
+    const t1 = timeAt(p1);
+    const fn =
+      p1 > p0 && t1 > t0 ? (t: number) => (whole.fn(t0 + t * (t1 - t0)) - p0) / (p1 - p0) : () => 1;
+    const stops = Array.from({ length: STROKE_SAMPLES + 1 }, (_, k) => {
+      const t = k / STROKE_SAMPLES;
+      return `${fn(t).toFixed(4)} ${(t * 100).toFixed(2)}%`;
+    });
+    return {
+      at: t0 * total,
+      duration: (t1 - t0) * total,
+      easing: {
+        css: `linear(${stops.join(', ')})`,
+        fn: (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : fn(t)),
+      },
+    };
+  });
 }
 
 /** The steps, or a function giving them on the first play, when the elements exist. */
@@ -158,6 +256,12 @@ export function createSequencer(steps: Steps, options: SequencerOptions = {}): S
       generation++;
       track?.pause();
     },
+    jump(end) {
+      if (destroyed) return;
+      generation++;
+      direction = end === 'end' ? 'forward' : 'reverse';
+      ready().seek(end);
+    },
     destroy() {
       if (destroyed) return;
       destroyed = true;
@@ -176,7 +280,17 @@ export function useSequencer(steps: Steps, options: SequencerOptions = {}): Sequ
 
 /** Fills a frame's missing values with the element's resting state. */
 export function full(frame: Frame): Required<Frame> {
-  return { opacity: 1, x: 0, y: 0, scale: 1, draw: 1, ...frame };
+  return { opacity: 1, x: 0, y: 0, scale: 1, scaleX: 1, draw: 1, ...frame };
+}
+
+/** Every drawn target's stroke length, all read before any engine writes a dash: a read after
+ *  a write would force a style and layout flush once per leg (C12.7). */
+export function drawLengths(placed: readonly Placed[]): Map<Element, number> {
+  const lengths = new Map<Element, number>();
+  for (const p of placed)
+    if (('draw' in p.from || 'draw' in p.to) && !lengths.has(p.target))
+      lengths.set(p.target, strokeLength(p.target));
+  return lengths;
 }
 
 /** The stroke length to dash by, whole pixels so no hairline gap remains at the end. */
@@ -189,8 +303,9 @@ function keyframe(frame: Frame, keys: Set<keyof Frame>, length: number): Keyfram
   const f = full(frame);
   const k: Keyframe = {};
   if (keys.has('opacity')) k['opacity'] = f.opacity;
-  if (keys.has('x') || keys.has('y') || keys.has('scale')) {
-    k['transform'] = `translate(${f.x}px, ${f.y}px) scale(${f.scale})`;
+  if (keys.has('x') || keys.has('y') || keys.has('scale') || keys.has('scaleX')) {
+    const along = keys.has('scaleX') ? ` scaleX(${f.scaleX})` : '';
+    k['transform'] = `translate(${f.x}px, ${f.y}px) scale(${f.scale})${along}`;
   }
   if (keys.has('draw')) k['strokeDashoffset'] = `${length * (1 - f.draw)}`;
   return k;
@@ -202,10 +317,18 @@ function keyframe(frame: Frame, keys: Set<keyof Frame>, length: number): Keyfram
  * compositor (transform and opacity).
  */
 export const waapi: Engine = (placed, total) => {
+  const owner = {};
+  const dashed: SVGElement[] = [];
+  const lengths = drawLengths(placed);
   const animations = placed.map((p) => {
     const keys = new Set([...Object.keys(p.from), ...Object.keys(p.to)] as (keyof Frame)[]);
-    const length = keys.has('draw') ? strokeLength(p.target) : 0;
-    if (keys.has('draw')) (p.target as SVGElement).style.strokeDasharray = `${length} ${length}`;
+    const length = lengths.get(p.target) ?? 0;
+    if (keys.has('draw')) {
+      const target = p.target as SVGElement;
+      target.style.strokeDasharray = `${length} ${length}`;
+      dashOwner.set(target, owner);
+      dashed.push(target);
+    }
     const animation = p.target.animate(
       [keyframe(p.from, keys, length), keyframe(p.to, keys, length)],
       {
@@ -253,6 +376,17 @@ export const waapi: Engine = (placed, total) => {
     },
     kill() {
       for (const a of animations) a.cancel();
+      // The dash goes with the sequence that set it, unless a newer one has set its own since
+      // (a selection that takes over mid-draw): a stale dash would cut a leg short once the
+      // plot is laid out again at another size (C12.7).
+      for (const target of dashed) {
+        if (dashOwner.get(target) !== owner) continue;
+        target.style.removeProperty('stroke-dasharray');
+        dashOwner.delete(target);
+      }
     },
   };
 };
+
+/** Which sequence last dashed an element for drawing. */
+const dashOwner = new WeakMap<Element, object>();

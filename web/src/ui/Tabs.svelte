@@ -103,6 +103,18 @@
     border-block-end: var(--border-hairline) solid var(--rule);
     overflow-x: auto;
     scrollbar-width: none;
+    /* A scroll cue, as the lab's States table (CRITIQUE-1 #24): an ink shade at an edge with
+       more tabs beyond it; the ground-coloured covers scroll with the tabs and hide the shade at
+       either end, so a strip that fits shows none (C12.8, CRITIQUE-2 #10). */
+    background:
+      linear-gradient(to right, var(--surface), var(--surface)) left / var(--space-24) 100%
+        no-repeat local,
+      linear-gradient(to left, var(--surface), var(--surface)) right / var(--space-24) 100%
+        no-repeat local,
+      linear-gradient(to right, var(--mark-dimmed), transparent) left / var(--space-8) 100%
+        no-repeat scroll,
+      linear-gradient(to left, var(--mark-dimmed), transparent) right / var(--space-8) 100%
+        no-repeat scroll;
     /* Gives back the tabs' ring padding below, so the first label keeps the column edge. */
     margin-inline: calc(-1 * (var(--focus-width) + var(--focus-offset)));
   }
@@ -131,7 +143,7 @@
     white-space: nowrap;
     cursor: pointer;
     transition:
-      transform var(--duration-press) var(--easing-press),
+      transform var(--duration-press-release) var(--easing-press),
       border-color var(--duration-hover) var(--easing-hover),
       color var(--duration-hover) var(--easing-hover);
   }
@@ -156,7 +168,8 @@
     }
   }
 
-  .tab:active:enabled:not([aria-busy]) {
+  .tab:active:enabled:not([aria-busy], :focus-visible) {
+    transition-duration: var(--duration-press), var(--duration-hover), var(--duration-hover);
     transform: scale(var(--press-scale));
   }
 

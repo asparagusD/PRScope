@@ -17,13 +17,20 @@
 {/if}
 
 <style>
+  /* E01: the title bar runs the page's full width at the top, its ink rule edge to edge; the
+     rest keeps the page's gutter. */
   .page {
-    padding: var(--space-16) var(--space-24) var(--space-48);
+    --page-pad: var(--banner-pad-inline);
+    padding: 0 var(--page-pad) var(--space-48);
+  }
+
+  .page :global(.title-block) {
+    margin-inline: calc(var(--page-pad) * -1);
   }
 
   @media (max-width: 480px) {
     .page {
-      padding-inline: var(--space-16);
+      --page-pad: var(--space-16);
     }
   }
 </style>

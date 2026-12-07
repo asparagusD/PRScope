@@ -112,3 +112,26 @@ describe('the floor and the configuration', () => {
     expect(screen.getByText('This report has no score.')).toBeInTheDocument();
   });
 });
+
+describe('segment labels say what is in view (CRITIQUE-2 #4)', () => {
+  const model = scoreModel(read('prscope-c8.json'));
+  const labels = (container: HTMLElement) =>
+    [...container.querySelectorAll<HTMLElement>('.segment')].map((el) => ({
+      text: el.querySelector('.label')?.textContent?.trim() ?? '',
+      points: el.dataset['points'] ?? '',
+    }));
+
+  it('the side column labels each segment wide enough for one with its points', () => {
+    const { container } = render(ScorePanel, { model });
+    const shown = labels(container).filter((l) => l.text !== '');
+    expect(shown.length).toBeGreaterThan(0);
+    for (const l of shown) expect(l.text).toBe(l.points);
+  });
+
+  it('the full panel, beside the factor table, labels them with factor numbers', () => {
+    const { container } = render(ScorePanel, { model, full: true });
+    const numbers = new Set(model?.rows.map((r) => String(r.index)));
+    for (const l of labels(container).filter((x) => x.text !== ''))
+      expect(numbers.has(l.text)).toBe(true);
+  });
+});

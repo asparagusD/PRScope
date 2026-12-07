@@ -11,7 +11,37 @@
     <title>PRScope explorer</title>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <!-- The loading state (handoff E10g): painted while the page and its report are read, then replaced by main.ts with the explorer or a page state. -->
+      <div class="boot" role="status">
+        <header class="boot-title">
+          <svg class="boot-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="0.75" y="0.75" width="22.5" height="22.5" />
+            <path d="M7 17L11.5 11.5L17.5 7" />
+            <circle class="boot-stop" cx="11.5" cy="11.5" r="1.9" />
+            <circle class="boot-stop" cx="17.5" cy="7" r="1.9" />
+            <circle class="boot-origin" cx="7" cy="17" r="2.6" />
+          </svg>
+          <p class="boot-name">PRScope explorer</p>
+        </header>
+        <main class="boot-message">
+          <svg class="boot-sheet" viewBox="0 0 72 72" aria-hidden="true" focusable="false">
+            <rect class="boot-outer" x="0.75" y="0.75" width="70.5" height="70.5" />
+            <rect class="boot-inner" x="5" y="5" width="62" height="62" />
+          </svg>
+          <h1 class="boot-heading">Reading the report</h1>
+          <p class="boot-body">
+            Nothing is drawn until the whole of report.json has been read and checked against its
+            schema, so no half-plotted change is ever shown. There is no progress bar: the page
+            cannot know how far it has got.
+          </p>
+          <noscript
+            ><p class="boot-body">The explorer needs JavaScript to draw the report.</p></noscript
+          >
+          <p class="boot-format">report.json · format 1.x</p>
+        </main>
+      </div>
+    </div>
     <!-- prscope.reporting.html writes the escaped report.json between these tags; nothing else in this file changes. -->
     <script type="application/json" id="prscope-report"></script>
     <script type="module" src="/src/explorer/main.ts"></script>

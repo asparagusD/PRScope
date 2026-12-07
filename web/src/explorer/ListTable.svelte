@@ -31,6 +31,9 @@
   /** Drawn before the first measurement (and in jsdom, which measures nothing). */
   const FIRST_WINDOW = 40;
   const FALLBACK_ROW = 36;
+  /** Up to this many rows every row is drawn, so a row may wrap (E05's whole chain); a longer
+   *  table is windowed by a fixed row height, and its rows keep to one line (G7). */
+  const WINDOW_FROM = 200;
 
   let scroller = $state<HTMLElement | null>(null);
   let scrollTop = $state(0);
@@ -41,8 +44,9 @@
   const visibleCount = $derived(
     viewport > 0 ? Math.ceil(viewport / rowHeight) + 2 * OVERSCAN : FIRST_WINDOW,
   );
-  const first = $derived(Math.max(0, Math.floor(scrollTop / rowHeight) - OVERSCAN));
-  const last = $derived(Math.min(rows.length, first + visibleCount));
+  const windowed = $derived(rows.length > WINDOW_FROM);
+  const first = $derived(windowed ? Math.max(0, Math.floor(scrollTop / rowHeight) - OVERSCAN) : 0);
+  const last = $derived(windowed ? Math.min(rows.length, first + visibleCount) : rows.length);
   const shown = $derived(rows.slice(first, last));
   const indexOf = $derived(new Map(rows.map((row, i) => [row.id, i])));
   /** The row that holds the tab stop: the active one, else the selected one, else the first. */
@@ -74,6 +78,15 @@
     if (!row) return;
     active = row.id;
     const node = scroller;
+    if (!windowed) {
+      // Every row is drawn and may wrap: the row itself says where it is.
+      void tick().then(() => {
+        const tr = node?.querySelector<HTMLElement>(`tr[data-row="${i}"]`);
+        tr?.scrollIntoView?.({ block: 'nearest' });
+        if (focus) tr?.focus({ preventScroll: true });
+      });
+      return;
+    }
     if (node) {
       const header = node.querySelector('thead')?.getBoundingClientRect().height ?? 0;
       const top = i * rowHeight;
@@ -144,6 +157,7 @@
     aria-label={label}
     aria-rowcount={rows.length + 1}
     aria-colcount={columns.length}
+    class={{ windowed }}
     {onkeydown}
     data-columns={columns.map((c) => c.key).join(' ')}
   >
@@ -246,10 +260,11 @@
     overflow: auto;
     overscroll-behavior: contain;
     border-block-start: var(--border-hairline) solid var(--rule);
+    container-type: inline-size;
   }
 
   /* Below this the columns would cut paths to their floor: the table scrolls inside its own
-     frame instead, so the page never scrolls sideways (the phone layout is C10.7). */
+     frame instead, so the page never scrolls sideways. */
   table {
     inline-size: 100%;
     min-inline-size: var(--list-min-width);
@@ -306,7 +321,19 @@
 
   /* Column widths: the path and the why share what the fixed columns leave. */
   .col.path {
-    inline-size: 34%;
+    inline-size: 40%;
+  }
+
+  /* Tests: a whole test path, and the relation's path on one line under "imports" (E07). */
+  @container (min-width: 600px) {
+    [aria-label='Tests'] .col.path {
+      inline-size: 46%;
+    }
+  }
+
+  /* Changed files: two columns, and the file's is the wide one. */
+  [data-columns='path change'] .col.path {
+    inline-size: 60%;
   }
 
   .col.hops {
@@ -330,8 +357,42 @@
     inline-size: var(--table-basis-width);
   }
 
+  /* Under 600 px of list the table drops its 600 px floor, so it fits without scrolling
+     sideways (the 1024 column is about 576 px, G7). */
+  @container (max-width: 599px) {
+    table {
+      min-inline-size: 0;
+    }
+
+    .col.path {
+      inline-size: auto;
+    }
+
+    /* The 1024 column (576 px): the path and the chain share it evenly, so a chain's
+       "file.py:23" stays whole; the tests' relation goes, as on a phone (the Related tests
+       panel groups by it), so a test's name is whole. */
+    [aria-label='Tests'] .col.via,
+    [aria-label='Tests'] .cell.via {
+      display: none;
+    }
+  }
+
+  /* A phone-wide list (handoff E10f: one line per module): the path, its hops and its basis
+     fit the screen; Via and Origin go, and the inspector gives the why on selection
+     (C12.8, CRITIQUE-2 #10). Under 480 px, so the 1024 column keeps E05's four columns (G7). */
+  @container (max-width: 479px) {
+    .col.via,
+    .cell.via,
+    .col.origin,
+    .cell.origin {
+      display: none;
+    }
+  }
+
   .row {
     block-size: var(--list-row-height);
+    /* Under the sticky header when scrolled to. */
+    scroll-margin-block-start: var(--list-row-height);
     background: transparent;
     cursor: pointer;
     transition: background-color var(--duration-hover) var(--easing-hover);
@@ -376,6 +437,12 @@
     color: var(--pull-request);
   }
 
+  /* The Tests table (told by its name, list.ts TAB_LABEL): its column's heading is the word
+     every test carries elsewhere, so the rows do not repeat it (E07). */
+  [aria-label='Tests'] .word:not(.changed-word) {
+    display: none;
+  }
+
   .text {
     display: block;
     overflow: hidden;
@@ -383,6 +450,22 @@
     font-family: var(--font-data);
     font-size: var(--type-micro-size);
     color: var(--text-secondary);
+  }
+
+  /* The chain and the test relation wrap whole, as E05's "Why it is here" (G7); a windowed table
+     keeps one line per row and the whole chain in the title. */
+  table:not(.windowed) .cell.via {
+    white-space: normal;
+  }
+
+  table:not(.windowed) .cell.via .text {
+    padding-block: var(--space-4);
+    overflow-wrap: break-word;
+  }
+
+  /* A finding's title wraps rather than end in an ellipsis (G7 round 13, the phone). */
+  table:not(.windowed) .cell.change {
+    white-space: normal;
   }
 
   .text.plain {

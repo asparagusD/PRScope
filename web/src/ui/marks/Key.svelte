@@ -80,7 +80,11 @@
 
   ul {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-96) * 2)), 1fr));
+    /* Two columns from about 300 px, as the side column (E01) and the popover (E08a) draw. */
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, calc(var(--space-96) + var(--space-48))), 1fr)
+    );
     gap: var(--space-8) var(--space-12);
     margin: 0;
     padding: 0;
@@ -108,7 +112,9 @@
     line-height: var(--type-micro-line);
   }
 
+  /* The slant is Plex Mono italic, as every test path; the sans has no italic (CRITIQUE-2 #21). */
   .test {
+    font-family: var(--font-data);
     font-style: italic;
   }
 </style>

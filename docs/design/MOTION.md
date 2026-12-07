@@ -1,6 +1,6 @@
 # Motion
 
-The motion language of the explorer and the site. Values come from the CD1.3 storyboards (handoff §5) and live in `web/src/styles/tokens.css`; the code is in `web/src/motion/`. ADR-0013 and ADR-0040 settle the tools.
+The motion language of the explorer and the site. Values come from the CD1.3 storyboards (handoff §5), as amended by ADR-0048, and live in `web/src/styles/tokens.css`; the code is in `web/src/motion/`. ADR-0013, ADR-0040 and ADR-0048 settle the tools. What moves in C12, row by row, is in [MOTION_PLAN.md](MOTION_PLAN.md).
 
 ## What motion is for
 
@@ -16,14 +16,15 @@ Motion shows **order, cause and connection**: which module the change reaches fi
 | `popover`, `dialog`, `panel` | 180, 220, 220 | ease-out; panel `--ease-drawer` | surfaces entering |
 | `exit` | 140 | ease-out | any surface leaving |
 | `toast` / `toast-exit` / `toast-hold` | 240 / 180 / 4000 | ease-out | toast in and out at the same edge; hold paused on hover, focus or a hidden page |
-| `course-dim`, `course-leg`, `course-detail` (`course-cap` 500) | 160, 90 a leg, 120 | `--ease-in-out` | storyboard 2 |
+| `sounding-ring`, `sounding-spread` | 120, 360 (480 in all, whatever the number of rings) | ease-out | the sounding, ADR-0048 |
+| `course-dim`, `course-leg`, `course-detail` (`course-cap` 500) | 160, 90 a leg, 120 | `--ease-in-out` as one stroke over the whole path, each leg timed by its length (ADR-0052); badges and rows ease-out | storyboard 2 |
 | `score-segment`, `score-stagger` | 120, 50 apart | ease-out | storyboard 3 |
 | `ring-focus` / `ring-release`, `filter`, `count-swap` | 180 / 120, 140, 80 | ease-out | storyboard 4 |
 | `sector-open` / `sector-close` | 280 / 200 | in-out | storyboard 5 |
 | `theme`, `tab`, `tab-panel`, `copy`, `sort`, `scroll-step` | 160, 180, 120, 160, 200, 280 | as listed in §5 | storyboards 6–8 |
 | `reduced-fade`, `reduced-crossfade` | 100, 120 | ease-out | what replaces movement under reduced motion |
 
-Curves: **ease-out** for anything entering, leaving or answering the user; **in-out** for something already on screen moving from A to B; **ease** for colour. Never ease-in. Exits are faster than entrances. UI motion stays under 300 ms; the toast and the 500 ms course-line cap are the only longer ones.
+Curves: **ease-out** for anything entering, leaving or answering the user; **in-out** for something already on screen moving from A to B; **ease** for colour. Never ease-in. Exits are faster than entrances. UI motion stays under 300 ms; the toast, the 480 ms sounding (fixed for every report, ADR-0048) and the 500 ms course-line cap are the only longer ones.
 
 ## What moves
 
@@ -33,7 +34,7 @@ Curves: **ease-out** for anything entering, leaving or answering the user; **in-
 
 ## Never animated
 
-Roving focus; the Plot · List switch; typing in search; hover over nodes and rows (colour only); scrolling the list; the theme toggle by shortcut; the Markdown comment; **any number shown as text** (nothing counts up or rolls). The number stepper is for geometry (a radius, an angle, a segment length), never for text.
+Anything a keyboard starts: Enter, Space, arrows, Escape, "/", and a screen reader's synthetic click. Only a `pointerdown` on the same target before its `click` animates; otherwise the end state shows at once (ADR-0048). Roving focus; the Plot · List switch; tab underlines and panels; sort reorders; filter changes; typing in search; hover over nodes and rows (colour only); scrolling the list; the theme toggle by shortcut; the Markdown comment; **any number shown as text** (nothing counts up or rolls). The number stepper is for geometry (a radius, an angle, a segment length), never for text.
 
 ## Enter and exit
 
@@ -63,4 +64,4 @@ Nothing else: no keyframe libraries, no JavaScript per-frame loops of our own, n
 
 ## Cost
 
-GSAP core with its timeline is 91,772 B minified (30,274 B gzip) in a Vite 8 build, 61 % of the explorer's 150,000 B JS budget (ADR-0013); it stays on the site. The motion module is 5,552 B minified with Svelte external. Measured 2026-12-05.
+GSAP core with its timeline is 91,674 B minified (29,894 B gzip) in a Vite 8.3.8 build of gsap 3.15.1. It would take the explorer's JS from 192,606 to 284,280 B against ADR-0045's 222,000 B budget, so it stays on the site, loaded by the home page only. ScrollTrigger (+56,303 B, +18,700 B gzip) and Flip (+30,908 B, +9,267 B gzip) load nowhere (ADR-0048). The motion module is 5,552 B minified with Svelte external. Measured 2026-12-06.

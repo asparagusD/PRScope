@@ -4,10 +4,15 @@
   // limits on the left, the score and the inspector on the right at 1440; at 1024 one side
   // column with Impact, Findings and Tests tabs and the limits under them. One state drives
   // every view, kept in the URL fragment so a link can be shared. Nothing goes to storage.
-  import { tick } from 'svelte';
+  import { flushSync, tick, untrack } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import { MediaQuery } from 'svelte/reactivity';
-  import { layoutPlot } from '$web/plot/layout';
+  import { watchIntent, byPointer } from '$web/motion/intent';
+  import { createSequencer, type Sequencer } from '$web/motion/sequencer';
+  import { changeTheme } from '$web/motion/theme';
+  import { isReduced } from '$web/motion/reduced';
+  import { duration, easing } from '$web/motion/tokens';
+  import { layoutPlot, type Leg } from '$web/plot/layout';
   import Plot from '$web/plot/Plot.svelte';
   import CautionsBox from '$web/ui/CautionsBox.svelte';
   import Checkbox from '$web/ui/Checkbox.svelte';
@@ -29,14 +34,23 @@
   import Banner from '$web/ui/Banner.svelte';
   import EmptyState from '$web/ui/EmptyState.svelte';
   import PathLabel from '$web/ui/marks/PathLabel.svelte';
-  import { visible } from '$web/ui/text';
+  import { plural, visible } from '$web/ui/text';
   import LargeGuide from './LargeGuide.svelte';
   import PrintSummary from './PrintSummary.svelte';
   import SectorPanel from './SectorPanel.svelte';
-  import { contentState, largeGuide, openSector, plotCaption } from './states';
+  import {
+    contentState,
+    largeGuide,
+    notReached,
+    openSector,
+    plotCaptionParts,
+    ringPanel,
+  } from './states';
+  import RingPanel from './RingPanel.svelte';
   import { limitationLines } from './words';
   import type { View } from './data/view';
   import { courseFor, inspect } from './inspect';
+  import { courseParts, courseSteps, framesOf } from './courseMotion';
   import Inspector from './Inspector.svelte';
   import {
     basisCounts,
@@ -71,6 +85,8 @@
   const shape = $derived(wide.current ? 'wide' : narrow.current ? 'narrow' : 'medium');
   let side = $state<'impact' | 'findings' | 'tests'>('impact');
   let keyOpen = $state(false);
+  /** The view the Key page was opened from: Back returns to it (E08b). */
+  let keyFrom: ExplorerView = 'plot';
   let theme = $state<'day' | 'night'>(
     typeof document !== 'undefined' &&
       (document.documentElement.dataset['theme'] === 'night' ||
@@ -93,6 +109,163 @@
   let tests = $state(start.tests);
   let query = $state(start.query);
   let selected = $state<string | null>(start.selected);
+  /** The sounding plays once per load (ADR-0048): not again after a view switch remounts the
+   *  plot, and never for a page opened with a selection already in its fragment or in another
+   *  view (the score would wait for a sounding that no plot plays). */
+  let sounded = $state(start.selected !== null || start.view !== 'plot');
+  /** The score assembles once per load, after the sounding (C12.4a). */
+  let assembled = $state(false);
+
+  // The course line's motion (C12.3, ADR-0048). A pointer selection draws it; a pointer
+  // deselect plays it back at double speed while `retract` keeps its legs drawn; a key, a list
+  // row, a finding or a fragment changes it at once. One sequence at a time.
+  let root: HTMLElement | null = null;
+  let courseMotion = $state(false);
+  let retract = $state<readonly Leg[]>([]);
+  let sequence: Sequencer | null = null;
+  let sequenceKind: 'draw' | 'retract' | null = null;
+  /** The selection a running draw belongs to; any other selection stops it. */
+  let drawingFor: string | null = null;
+  let hintFor = $state<string | null>(null);
+  let hintSpent = false;
+
+  /** The first course line of the load carries the hint; once the selection moves on, never
+   *  again. Every selection change passes through here. */
+  function noteHint(id: string | null) {
+    if (hintSpent) {
+      if (id !== hintFor) hintFor = null;
+      return;
+    }
+    if (id === null || courseFor(view, layout, id).length === 0) return;
+    hintSpent = true;
+    hintFor = id;
+  }
+
+  /** Every selection change that is not a pointer's on the plot or the inspector: no motion. */
+  function setSelection(id: string | null) {
+    stopCourse();
+    retract = [];
+    courseMotion = false;
+    noteHint(id);
+    selected = id;
+  }
+
+  /** Ends the running sequence. The dimming's cross-fade ends with it: a search, filter or key
+   *  that changes the marks afterwards changes them at once (C12.7). */
+  function stopCourse() {
+    sequence?.destroy();
+    sequence = null;
+    sequenceKind = null;
+    drawingFor = null;
+    courseMotion = false;
+  }
+
+  async function draw(id: string) {
+    const before = root ? framesOf(courseParts(root)) : new Map();
+    sequence?.interrupt();
+    retract = [];
+    courseMotion = true;
+    drawingFor = id;
+    noteHint(id);
+    selected = id;
+    await tick();
+    if (!root || drawingFor !== id) return;
+    const next = createSequencer(courseSteps(courseParts(root), before), {
+      oncomplete: (direction) => {
+        if (direction === 'forward' && sequence === next) stopCourse();
+      },
+    });
+    const previous = sequence;
+    sequence = next;
+    sequenceKind = 'draw';
+    drawingFor = id;
+    void next.play();
+    // The new animations hold every shared leg where it was, so dropping the old ones is seamless.
+    if (previous !== next) previous?.destroy();
+  }
+
+  function retractCourse() {
+    const legs = course;
+    if (!root || legs.length === 0) {
+      setSelection(null);
+      return;
+    }
+    let back = sequenceKind === 'draw' ? sequence : null;
+    if (!back) {
+      stopCourse();
+      back = createSequencer(courseSteps(courseParts(root), new Map()));
+      back.jump('end');
+    }
+    sequence = back;
+    sequenceKind = 'retract';
+    drawingFor = null;
+    courseMotion = true;
+    retract = legs;
+    noteHint(null);
+    selected = null;
+    const running = back;
+    void running.reverse(2).then((arrived) => {
+      if (!arrived || sequence !== running) return;
+      retract = [];
+      stopCourse();
+    });
+  }
+
+  /** The plot's and the inspector's selection changes, by pointer (motion) or key (at once). */
+  function choose(id: string | null, how: 'pointer' | 'key') {
+    if (how === 'pointer' && id !== null) {
+      void draw(id);
+      return;
+    }
+    if (how === 'pointer') {
+      retractCourse();
+      return;
+    }
+    setSelection(id);
+  }
+
+  /** The drawer (below 1024) slides in from its edge after a pointer selection, by one Web
+   *  Animation on the panel token and curve; a key, or reduced motion, shows it at once. It leaves
+   *  at once: Svelte's transition runtime for an exit cost the demo pages 1.35 KB gzip (ADR-0049). */
+  const slideIn: Attachment<HTMLDialogElement> = (drawer) =>
+    untrack(() => {
+      drawer.showModal?.();
+      if (!courseMotion || isReduced()) return;
+      const slide = drawer.animate(
+        [
+          { opacity: 0, transform: 'translateX(100%)' },
+          { opacity: 1, transform: 'translateX(0%)' },
+        ],
+        { duration: duration('panel'), easing: easing('drawer').css },
+      );
+      return () => slide.cancel();
+    });
+
+  const motionRoot: Attachment<HTMLElement> = (element) => {
+    root = element;
+    const unwatch = watchIntent();
+    // Focus never falls to the page (WCAG 2.4.3). A control pressed by key (a click with no
+    // pointer has detail 0) that goes with what it changed (Back, Clear the selection, Show in
+    // list, Show all, Close sector) hands focus to the plot's stop or the List's tab.
+    element.addEventListener('click', (event) => {
+      // After the click's own handlers and the update they cause (they run later, delegated).
+      if (!event.detail)
+        setTimeout(() => {
+          if (document.activeElement === document.body)
+            // In the open drawer, its Clear button: the page behind a modal takes no focus.
+            (
+              element.querySelector<HTMLElement>('.drawer button') ??
+              element.querySelector<HTMLElement>('.plot [tabindex="0"],[role=tab][tabindex="0"]')
+            )?.focus();
+        });
+    });
+    return () => {
+      unwatch();
+      stopCourse();
+      root = null;
+    };
+  };
+
   let width = $state(0);
 
   const filters = $derived<Filters>({ hidden, tests, query });
@@ -106,11 +279,56 @@
     selected,
   });
   const size = $derived(width > 0 ? Math.min(width, LARGEST) : LARGEST);
-  const layout = $derived(layoutPlot(plotInputFor(view, filters), { size, includeTests: tests }));
+  // The input depends on the report and the filters that change the plotted set, never on size
+  // or search, so the band rule chosen for it is reused across a resize (ADR-0057 D).
+  const plotInput = $derived(plotInputFor(view, { hidden, tests, query: '' }));
+  /** The plot with no sector opened. */
+  const closed = $derived(layoutPlot(plotInput, { size, includeTests: tests }));
+  /** The opened sector (E09): a selected group opens its sector, and so does a selected module
+   *  the plot draws only inside a group (from the list or a link); it stays open while one of
+   *  its source modules is selected. Any other selection closes it. */
+  let lastOpen: string | null = null;
+  const openKey = $derived.by(() => {
+    const s = selected ?? '';
+    const path = s.slice(2);
+    return (lastOpen = s.startsWith('a:')
+      ? s.slice(s.indexOf(':', 2) + 1)
+      : s.startsWith('m:') && `source:${view.byPath.get(path)?.sector}` === lastOpen
+        ? lastOpen
+        : s.startsWith('m:')
+          ? (closed.aggregates.find((a) => a.ring > 0 && a.members.includes(path))?.sector ?? null)
+          : null);
+  });
+  const layout = $derived(
+    openKey ? layoutPlot(plotInput, { size, includeTests: tests, open: openKey }) : closed,
+  );
   const states = $derived(contentState(view));
   const guide = $derived(largeGuide(view, layout));
   const sector = $derived(openSector(view, layout, selected));
-  const caption = $derived(plotCaption(layout, view.counts.changedPython));
+  /** The ring the plot has pinned (E03); its panel leads the right column at 1440. */
+  let pinnedRing = $state<number | null>(null);
+  const ring = $derived(ringPanel(view, layout, pinnedRing));
+  /** Below 1024 the score sits above the list, so the Impact tab is offered only when it holds
+   *  something: an open sector, a note or the large-report guide (C12.8, CRITIQUE-2 #9). */
+  const impactShown = $derived(
+    !narrow.current ||
+      sector !== null ||
+      Boolean(guide) ||
+      Boolean(states.testsOnly) ||
+      Boolean(states.nothingAffected),
+  );
+  const sideTab = $derived(side === 'impact' && !impactShown ? 'findings' : side);
+  const caption = $derived(
+    plotCaptionParts(
+      layout,
+      view.counts.changedPython,
+      notReached(view.report),
+      states.unparsed.length,
+      openKey?.slice(openKey.indexOf(':') + 1),
+    ),
+  );
+  /** Between the caption's counts: the spaces are where a line may break. */
+  const SEP = ' · ';
   const inspection = $derived(selected ? inspect(view, selected) : null);
   const course = $derived(selected ? courseFor(view, layout, selected) : []);
   const chips = $derived(basisCounts(view, filters));
@@ -128,7 +346,7 @@
     ...(report.pull_request.repository ? [report.pull_request.repository] : []),
     `merge-base ${short(report.pull_request.merge_base)}`,
     `head ${short(report.pull_request.head)}`,
-    `${report.stats.modules} modules`,
+    `${report.stats.modules.toLocaleString('en-US')} modules`,
     `PRScope ${report.tool.version}`,
     `Python ${report.tool.python}`,
   ]);
@@ -152,7 +370,7 @@
     hidden = next.hidden;
     tests = next.tests;
     query = next.query;
-    selected = next.selected;
+    if (next.selected !== selected) setSelection(next.selected);
   }
 
   /** A filter that hides the selected row clears the selection rather than keep a hidden one. */
@@ -162,7 +380,7 @@
     const still = LIST_TABS.some((t) =>
       rows[t].some((row) => row.target === selected && passes(row, t, next)),
     );
-    if (!still) selected = null;
+    if (!still) setSelection(null);
   }
 
   function toggleBasis(basis: Basis, shown: boolean) {
@@ -181,12 +399,16 @@
 
   /** Theme for this page only: the root's data-theme, never stored. */
   function setTheme(next: string) {
-    theme = next === 'night' ? 'night' : 'day';
-    document.documentElement.dataset['theme'] = theme;
+    // One crossfade for a pointer's choice; at once for a key (C12.4d, motion/theme.ts).
+    changeTheme(() => {
+      theme = next === 'night' ? 'night' : 'day';
+      document.documentElement.dataset['theme'] = theme;
+      flushSync();
+    });
   }
 
   function select(target: string | null) {
-    selected = target;
+    setSelection(target);
     if (target !== null) side = 'impact';
   }
 
@@ -195,6 +417,17 @@
     side = 'findings';
     await tick();
     document.getElementById('explorer-findings')?.focus();
+  }
+
+  /** The inspector's "Show in list": the first table that shows the selected row (E02). */
+  function showInList() {
+    const rows = allRows(view);
+    const shown = LIST_TABS.filter((t) =>
+      rows[t].some((row) => row.target === selected && passes(row, t, filters)),
+    );
+    tab = shown[0] ?? tab;
+    sort = null;
+    mode = 'list';
   }
 
   function clearFilters() {
@@ -228,11 +461,14 @@
         mode = 'list';
         tab = 'transitive';
         sort = null;
-        selected = null;
+        setSelection(null);
       }}
-      onclose={() => (selected = null)}
+      onclose={() => setSelection(null)}
     />
   {/if}
+  {#if ring && !sector && !inspection}<RingPanel panel={ring} />{/if}
+  <!-- E02: a selection's inspector leads the right column, above the score. -->
+  {#if wide.current && !sector && inspection}{@render inspector()}{/if}
   {#each [states.testsOnly, states.nothingAffected] as note, i (i)}
     {#if note}
       <section class="note" aria-labelledby="note-{i}">
@@ -241,12 +477,31 @@
       </section>
     {/if}
   {/each}
-  {#if !narrow.current}<ScorePanel model={score} />{/if}
+  {#if !narrow.current}<ScorePanel
+      model={score}
+      assemble={!assembled}
+      go={sounded}
+      onassembled={() => (assembled = true)}
+    />{/if}
   {#if guide && !wide.current}<LargeGuide {guide} />{/if}
-  {#if wide.current && !sector}<Inspector {inspection} onclose={() => (selected = null)} />{/if}
+  {#if wide.current && !sector && !inspection && !ring && !states.noPython}{@render inspector()}{/if}
+  <!-- E01 1440: with nothing selected, the right column ends with the Key. -->
+  {#if wide.current && !sector && !inspection && !ring}<Key level={2} />{/if}
+{/snippet}
+
+{#snippet inspector()}
+  <Inspector
+    {inspection}
+    hint={selected !== null && selected === hintFor}
+    onclose={(event) => choose(null, event && byPointer(event.currentTarget) ? 'pointer' : 'key')}
+    onlist={mode === 'list' ? undefined : showInList}
+  />
 {/snippet}
 
 {#snippet noPythonView()}
+  <p class="caption">
+    0 modules plotted · {plural(states.otherFiles.length, 'other file', 'other files')} changed
+  </p>
   <div class="no-python">
     <EmptyState
       title="No Python source changed"
@@ -264,16 +519,26 @@
 {/snippet}
 
 {#snippet plotView()}
-  <p class="caption">{caption}</p>
+  <!-- Each count stays on one line: "24 at 7 hops" never breaks (C12.8, CRITIQUE-2 #19). -->
+  <!-- With a sector open the line is shorter (E09). On a large report it keeps two lines' height
+       (`held`), so the plot does not move under the pointer when a sector opens at 1440. -->
+  <p class={['caption', { held: guide }]}>
+    {#each caption as part, i (i)}{#if i > 0}{SEP}{/if}<span class="part">{part}</span>{/each}
+  </p>
   <Plot
-    openSector={sector?.key ?? null}
+    openSector={openKey}
     {layout}
     notAnalysed={view.report.stats.not_analysed}
     changedCount={view.counts.changedPython}
     {course}
+    {retract}
+    {courseMotion}
     {query}
     {selected}
-    onselect={(id) => (selected = id)}
+    onselect={choose}
+    sound={!sounded}
+    onsounded={() => (sounded = true)}
+    onring={(ring) => (pinnedRing = ring)}
   />
 {/snippet}
 
@@ -289,8 +554,9 @@
       sort = null;
     }}
     onsort={(next) => (sort = next)}
-    onselect={(target) => (selected = target)}
+    onselect={(target) => setSelection(target)}
     onclearfilters={clearFilters}
+    preview={narrow.current ? 9 : undefined}
   />
 {/snippet}
 
@@ -306,9 +572,17 @@
   />
 {/snippet}
 
-<div class={['explorer', shape]} {@attach syncFragment}>
+<div class={['explorer', shape]} {@attach syncFragment} {@attach motionRoot}>
   <TitleBlock {title} {meta} level={titleLevel} actions={themeToggle ? themeSwitch : undefined} />
 
+  {#each states.unparsed as u (u.path)}
+    <Banner tone="warning">
+      {visible(u.sentence)}
+      {#snippet action()}
+        <Button variant="secondary" onclick={showFindings}>Show the finding</Button>
+      {/snippet}
+    </Banner>
+  {/each}
   <div class="toolbar" role="group" aria-label="View and filters">
     {#if !narrow.current}
       <SegmentedControl
@@ -325,10 +599,14 @@
     {#if wide.current}
       {@render chipSet()}
     {:else}
-      <Popover label="Filters" title="Show by basis">
+      <Popover label="Filters" icon="filter" title="Show by basis">
         {@render chipSet()}
       </Popover>
-      <span class="bases-on">{basesOn} {basesOn === 1 ? 'basis' : 'bases'} on</span>
+      <span class="bases-on">
+        {basesOn === BASES.length
+          ? `All ${BASES.length} bases shown`
+          : `${basesOn} of ${BASES.length} bases shown`}
+      </span>
     {/if}
     <Checkbox checked={tests} onchange={setTests}>
       Show tests <span class="count">
@@ -338,36 +616,35 @@
       </span>
     </Checkbox>
     <div class="key-trigger">
-      <Popover label="Key" title="Key" bind:open={keyOpen}>
+      <Popover label="Key" icon="key" title="Key" wide bind:open={keyOpen}>
         <Key titled={false} level={3} />
-        <p class="key-note">Rings are hops, compressed so deep rings fit. Counts are linear.</p>
-        <Button
-          variant="ghost"
-          onclick={() => {
-            keyOpen = false;
-            mode = 'key';
-          }}
-        >
-          Full key
-        </Button>
+        <!-- E08a: "Full key" ends the note, an inline link to the Key page. -->
+        <p class="key-note">
+          Rings are hops, compressed so deep rings fit. Counts are linear.
+          <button
+            type="button"
+            class="key-link"
+            onclick={(event) => {
+              // Close the popover itself: it stays in the top layer over the Key page
+              // otherwise (G7, E08b); its toggle event sets keyOpen.
+              event.currentTarget.closest<HTMLElement>('[popover]')?.hidePopover?.();
+              keyFrom = mode;
+              mode = 'key';
+            }}
+          >
+            Full key
+          </button>
+        </p>
       </Popover>
     </div>
   </div>
 
-  {#each states.unparsed as u (u.path)}
-    <Banner tone="warning">
-      {visible(u.sentence)}
-      {#snippet action()}
-        <Button variant="secondary" onclick={showFindings}>Show the finding</Button>
-      {/snippet}
-    </Banner>
-  {/each}
   {#if states.truncated}
     <Banner tone="info">{states.truncated}</Banner>
   {/if}
 
   {#if mode === 'key'}
-    <KeyPage limitations={limits} onback={() => (mode = 'plot')} />
+    <KeyPage limitations={limits} onback={() => (mode = keyFrom)} />
   {:else}
     <div class="body">
       {#if wide.current}
@@ -381,13 +658,17 @@
       <div class="main" bind:clientWidth={width}>
         <FindingsStrip {view} onshow={showFindings} />
         {#if narrow.current}
-          <ScorePanel model={score} />
+          <ScorePanel
+            model={score}
+            assemble={!assembled}
+            go={sounded}
+            onassembled={() => (assembled = true)}
+          />
           {@render listView()}
           <section class="plot-section" aria-labelledby="plot-section-title">
             <h2 id="plot-section-title">Plot</h2>
-            <p class="caption">
-              The same modules, by hops from the change. Select a mark to see why it is here.
-            </p>
+            <!-- No "select a mark": on a touch screen the plot only shows (ADR-0053). -->
+            <p class="lede">The same modules, by hops from the change.</p>
             {#if states.noPython}{@render noPythonView()}{:else}{@render plotView()}{/if}
           </section>
         {:else if mode === 'plot' && states.noPython}
@@ -401,15 +682,19 @@
       <aside class="side" aria-label="Impact, findings and tests">
         {#if wide.current}
           {@render impact()}
+        {:else if inspection && !narrow.current}
+          <!-- E02 1024: the selection takes the side column; the tabs come back when it clears. -->
+          {@render inspector()}
+          <CautionsBox items={limits} level={2} />
         {:else}
           <Tabs
             label="Side panels"
             tabs={[
-              { id: 'impact', label: 'Impact' },
+              ...(impactShown ? [{ id: 'impact', label: 'Impact' }] : []),
               { id: 'findings', label: 'Findings', count: view.report.findings.length },
               { id: 'tests', label: 'Tests', count: view.counts.relatedTests },
             ]}
-            value={side}
+            value={sideTab}
             onchange={(id) =>
               (side = id === 'findings' ? 'findings' : id === 'tests' ? 'tests' : 'impact')}
           >
@@ -428,10 +713,17 @@
       </aside>
     </div>
     <PrintSummary {view} {score} />
-    {#if !wide.current && inspection}
-      <aside class="drawer" aria-label="Selected module">
-        <Inspector {inspection} onclose={() => (selected = null)} />
-      </aside>
+    {#if narrow.current && inspection}
+      <!-- Below 1024 the inspector is a modal drawer: a native dialog, so the page behind is
+           inert, focus moves in, and Escape closes it and returns focus (G7 round 16). -->
+      <dialog
+        class="drawer"
+        aria-label="Selected module"
+        {@attach slideIn}
+        onclose={() => choose(null, 'key')}
+      >
+        {@render inspector()}
+      </dialog>
     {/if}
   {/if}
 </div>
@@ -471,11 +763,36 @@
   }
 
   .key-note {
-    max-inline-size: calc(var(--space-96) * 3.5);
     margin: var(--space-8) 0 0;
     font-size: var(--type-micro-size);
     line-height: var(--type-micro-line);
     color: var(--text-secondary);
+  }
+
+  .key-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .key-link:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* C03 "Text link": hover is a 2 px underline, active the body ink (G7 round 17). */
+  @media (hover: hover) and (pointer: fine) {
+    .key-link:hover {
+      text-decoration-thickness: var(--space-2);
+    }
+  }
+
+  .key-link:active {
+    color: var(--text-body);
   }
 
   .body {
@@ -491,13 +808,22 @@
       grid-template-columns: minmax(0, 1fr) calc(var(--space-96) * 4);
     }
 
+    /* E01 1024 draws no counts line over the plot: it goes under it, so the plot starts under
+       the toolbar and fits the window (G7). */
+    .medium .main > .caption {
+      order: 1;
+    }
+
     .medium .side {
       position: sticky;
       inset-block-start: var(--space-16);
       max-block-size: calc(100vh - var(--space-32));
       overflow-y: auto;
       overscroll-behavior: contain;
-      padding-inline-end: var(--space-4);
+      /* Room on the start side, given back by the margin: a scroller clips what hangs past its
+         edge, so a hanging ghost button and a focus ring there stay whole (C12.8). */
+      margin-inline-start: calc(var(--space-12) * -1);
+      padding-inline: var(--space-12) var(--space-4);
     }
   }
 
@@ -506,6 +832,24 @@
     grid-template-columns:
       calc(var(--space-96) * 3.125) minmax(0, 1fr)
       calc(var(--space-96) * 3.5);
+  }
+
+  /* The plot and the score stay in view while the long left column (findings, tests, limits)
+     scrolls, as the 1024 side column does (C12.8, CRITIQUE-2 #48). The right column scrolls on
+     its own when a selection makes it taller than the window. */
+  .wide .main,
+  .wide .side {
+    position: sticky;
+    inset-block-start: var(--space-16);
+  }
+
+  .wide .side {
+    max-block-size: calc(100vh - var(--space-32));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* Room on the start side, given back by the margin, for hanging buttons and focus rings. */
+    margin-inline-start: calc(var(--space-12) * -1);
+    padding-inline: var(--space-12) var(--space-4);
   }
 
   .main,
@@ -537,8 +881,8 @@
     font-weight: var(--weight-semibold);
   }
 
-  /* E02 at 1024 and the phone: the inspector as a drawer over the side column, not modal;
-     its close button and Escape on the plot or list clear the selection. */
+  /* Below 1024: the inspector as a drawer over the page, modal: the page behind is inert and
+     under a scrim; its Clear button and Escape clear the selection. */
   .drawer {
     position: fixed;
     inset-block: 0;
@@ -551,6 +895,19 @@
     border-inline-start: var(--border-hairline) solid var(--border-strong-color);
     background: var(--surface);
     box-shadow: var(--shadow);
+    /* A dialog's own defaults, undone: it is a full-height sheet at the page's end edge. */
+    inset-inline-start: auto;
+    block-size: 100%;
+    max-block-size: 100%;
+    max-inline-size: 100%;
+    margin: 0;
+    border-block: 0;
+    border-inline-end: 0;
+    color: inherit;
+  }
+
+  .drawer::backdrop {
+    background: var(--scrim);
   }
 
   /* Print: the title block and the one-page summary only (PrintSummary). */
@@ -572,10 +929,30 @@
     color: var(--text-secondary);
   }
 
+  .caption .part {
+    white-space: nowrap;
+  }
+
+  .caption.held {
+    min-block-size: calc(2 * var(--type-micro-line));
+  }
+
+  /* A sentence, so the lettering face; mono is for data such as the counts line above
+     (C12.8, CRITIQUE-2 #17). */
+  .lede {
+    margin: 0;
+    font-family: var(--font-lettering);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    color: var(--text-secondary);
+  }
+
+  /* A square frame, as the plot's sheet (E10a). */
   .no-python {
     display: grid;
     place-items: center;
-    min-block-size: calc(var(--space-96) * 5);
+    aspect-ratio: 1;
+    max-block-size: calc(var(--space-96) * 7.5);
     padding: var(--space-24);
     border: var(--border-hairline) solid var(--rule);
   }

@@ -12,6 +12,10 @@
     'chevron-right': ['M6.5 3.5l4.5 4.5-4.5 4.5'],
     info: ['M8.5 7.5v4M8.5 5.5v.5'],
     warning: ['M8 2.5l6 11H2z', 'M8.5 6.5v3.5M8.5 11.5v.5'],
+    // From E01's toolbar (handoff prototype): up and down arrows for Filters, a ruled sheet
+    // for the Key. 16 px grid, 1 px strokes on the half pixel (D01).
+    filter: ['M5.5 2.5v11M3 11l2.5 2.5L8 11M10.5 13.5v-11M8 5l2.5-2.5L13 5'],
+    key: ['M2.5 13.5h11v-11h-11zM5.5 5.5h1M5.5 8.5h5M5.5 10.5h3'],
   } as const;
 
   export type IconName = keyof typeof PATHS;

@@ -2,6 +2,7 @@
 // row is a report record; filters only hide rows, and every count is a count of rows, so a
 // filtered number is always "shown of total" from the same records (honest-impact). Sorting is
 // total and deterministic: ties fall back to the path in code-point order, then the row id.
+import { byCodePoint, shortPath } from '$web/ui/text';
 import type { PlotInput } from '$web/plot/layout';
 import { BASES, type Basis } from '$web/ui/marks/basis';
 import type { Report } from './data/report.gen';
@@ -12,7 +13,7 @@ export const LIST_TABS = ['changed', 'direct', 'transitive', 'tests', 'findings'
 export type ListTab = (typeof LIST_TABS)[number];
 
 export const TAB_LABEL: Readonly<Record<ListTab, string>> = {
-  changed: 'Changed',
+  changed: 'Changed files',
   direct: 'Direct',
   transitive: 'Transitive',
   tests: 'Tests',
@@ -51,8 +52,8 @@ export const COLUMNS: Readonly<Record<ListTab, readonly Column[]>> = {
     { key: 'path', label: 'Test' },
     { key: 'hops', label: 'Hops', numeric: true },
     { key: 'basis', label: 'Basis' },
+    // E07: no Origin column; a selected test's inspector gives its chain to the change.
     { key: 'via', label: 'Related by' },
-    { key: 'origin', label: 'Origin' },
   ],
   findings: [
     { key: 'path', label: 'Subject' },
@@ -66,8 +67,8 @@ function dependentColumns(): readonly Column[] {
     { key: 'path', label: 'Module' },
     { key: 'hops', label: 'Hops', numeric: true },
     { key: 'basis', label: 'Basis' },
-    { key: 'via', label: 'Via' },
-    { key: 'origin', label: 'Origin' },
+    // E05: the chain ends at the changed file, so it needs no Origin column beside it.
+    { key: 'via', label: 'Why it is here' },
   ];
 }
 
@@ -103,7 +104,6 @@ export interface Filters {
 
 export const NO_FILTERS: Filters = { hidden: new Set(), tests: true, query: '' };
 
-const byCodePoint = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 const ARROW = ' → ';
 const MINUS = '−';
 
@@ -119,6 +119,9 @@ export const FINDING_TITLE: Readonly<Record<Report['findings'][number]['code'], 
 
 /** "line 16 → model/report.py:21 → model/report_schema.py:23": the row's own import line,
  *  then each step before the changed file with its import line; "…" marks a cut path. */
+/** E05's "Why it is here": "line 21 → model/report.py:21 → model/policy.py", from the module's
+ *  own import line to the changed file it reaches, in short names (the Module column and the
+ *  inspector give the whole paths). */
 function viaOf(report: Report, why: readonly string[], hops: number): string {
   const legs = legsFor(report, why, hops);
   if (legs.length === 0) return '';
@@ -126,8 +129,10 @@ function viaOf(report: Report, why: readonly string[], hops: number): string {
   const parts = [own === null || own === undefined ? 'line ?' : `line ${own}`];
   for (const leg of legs.slice(1)) {
     if (leg.elided) parts.push(`… ${leg.elided} more`);
-    else parts.push(leg.line === null ? leg.importer : `${leg.importer}:${leg.line}`);
+    else parts.push(shortPath(leg.importer) + (leg.line === null ? '' : `:${leg.line}`));
   }
+  const origin = why.at(-1);
+  if (origin !== undefined) parts.push(shortPath(origin));
   return parts.join(ARROW);
 }
 
@@ -204,7 +209,8 @@ export function allRows(view: View): Readonly<Record<ListTab, readonly ListRow[]
     changed: false,
     hops: test.hops,
     basis: test.basis,
-    via: `${RELATION[test.relation]} ${test.subject}`,
+    // A short path, as the dependents' chains name theirs; the inspector has the whole one.
+    via: `${RELATION[test.relation]} ${shortPath(test.subject)}`,
     origin: test.relation === 'name-match' ? null : (test.why.at(-1) ?? null),
     change: '',
     severity: null,
@@ -248,7 +254,8 @@ export function passes(row: ListRow, tab: ListTab, filters: Filters): boolean {
   if (query !== '' && !row.path.toLowerCase().includes(query)) return false;
   if (tab === 'changed' || tab === 'findings') return true;
   if (row.basis !== null && filters.hidden.has(row.basis)) return false;
-  return filters.tests || !row.test;
+  // The Tests table lists its test files whatever Show tests says (E05).
+  return tab === 'tests' || filters.tests || !row.test;
 }
 
 export function rowsFor(view: View, tab: ListTab, filters: Filters, sort: Sort): ListRow[] {

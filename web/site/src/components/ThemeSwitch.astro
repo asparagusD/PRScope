@@ -33,4 +33,12 @@ import SegmentedControl from '$web/ui/SegmentedControl.svelte';
   for (const group of document.querySelectorAll<HTMLElement>('[data-theme-switch]')) {
     wireThemeSwitch(group, document.documentElement, system, storageOrNull());
   }
+
+  // The phone menu (Header.astro) is a popover over the page: it closes when keyboard focus
+  // leaves it, so focus is never under it (G7 round 12). Wired here, in the header's one script.
+  const menu = document.getElementById('site-menu');
+  menu?.addEventListener('focusout', (event) => {
+    // hidePopover() does nothing when the menu is not open (wide screens).
+    if (!menu.contains(event.relatedTarget as Node | null)) menu.hidePopover();
+  });
 </script>

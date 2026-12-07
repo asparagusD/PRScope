@@ -31,6 +31,20 @@
   scroll-margin-block-start: var(--space-24);
 }
 
+/* The comment preview on the demo page reaches h4 ("####" in the renderer's Markdown): the
+   reading size in semibold, as GitHub sets it, never smaller than the text under it. */
+.prose h4 {
+  margin: var(--space-24) 0 var(--space-8);
+  font-size: var(--type-read-size);
+  line-height: var(--type-read-line);
+  font-weight: var(--weight-semibold);
+}
+
+/* 12 px is the smallest text (design-language); a browser's sub and sup go under it. */
+.prose :is(sub, sup) {
+  font-size: var(--type-micro-size);
+}
+
 .prose :is(ul, ol) {
   padding-inline-start: var(--space-24);
 }
@@ -119,6 +133,17 @@
   overflow-wrap: anywhere;
 }
 
+/* A default breaks at its separators (the <wbr> after "_", "," and "="), and inside a word
+   only if one part is wider than the column. */
+.config-table code.breakable {
+  overflow-wrap: break-word;
+}
+
+.config-table .key-head th {
+  padding-block-end: var(--space-2);
+  border-block-end: 0;
+}
+
 .fixed-list {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
@@ -140,18 +165,35 @@
 }
 
 /* ---- Callouts ---- */
+/* S02: a 1.5 px ink frame, the 18 px icon hanging in its own column, 12 px before the words. */
 .prose .callout {
+  display: flex;
+  gap: var(--space-12);
   padding: var(--space-12) var(--space-16);
-  border: var(--border-ink) solid var(--border-strong-color);
+  border: var(--border-strong) solid var(--border-strong-color);
   background: var(--surface);
 }
 
-.prose .callout[data-kind='warning'] {
-  border-width: var(--border-strong);
+.prose .callout-icon {
+  flex: none;
+  margin-block-start: var(--space-4);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke);
+  stroke-linecap: square;
+  stroke-linejoin: miter;
 }
 
-.prose .callout > :first-child {
+.prose .callout > div {
+  min-inline-size: 0;
+}
+
+.prose .callout > div > :first-child {
   margin-block-start: 0;
+}
+
+.prose .callout > div > :last-child {
+  margin-block-end: 0;
 }
 
 .prose blockquote {
@@ -211,7 +253,7 @@
   display: none;
 }
 
-.copy-code:active {
+.copy-code:active:not(:focus-visible) {
   background: var(--control-press-fill);
   transform: scale(var(--press-scale));
   transition-duration: var(--duration-press);

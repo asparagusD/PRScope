@@ -42,4 +42,16 @@ describe('place', () => {
     expect(spot.left).toBe(1440 - 8 - 300);
     expect(spot.top).toBe(850 - 8 - 160);
   });
+
+  test("an end-aligned popover shares its trigger's right edge (E08a's Key)", () => {
+    const spot = place(
+      rect(1352, 64, 68, 32),
+      { width: 380, height: 200 },
+      viewport,
+      'bottom',
+      'end',
+      8,
+    );
+    expect(spot).toEqual({ top: 104, left: 1420 - 380, side: 'bottom' });
+  });
 });

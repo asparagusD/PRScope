@@ -40,6 +40,13 @@ describe('the plot on the server', () => {
     expect(text).toContain('Not analysed 0');
   });
 
+  it('draws every name after every mark, so no mark is painted over a name (G7 round 11)', () => {
+    const { body } = plotOf('fan-in.json');
+    const lastMark = body.lastIndexOf(' data-path="');
+    const firstName = body.indexOf(' data-name-of="');
+    expect(firstName).toBeGreaterThan(lastMark);
+  });
+
   it('prints hostile file names as text, never as markup', () => {
     const { body } = plotOf('hostile-paths.json');
     expect(body).not.toMatch(/<b>|<script|<img/i);

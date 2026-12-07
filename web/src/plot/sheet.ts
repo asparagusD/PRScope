@@ -8,15 +8,22 @@ export const NORTH_GAP = { start: TURN - 112, end: 112 } as const;
 export const MIN_SECTOR = 48;
 
 /** The centre disc (r0, where the change sits) and the outer ring's radius (rH) on a sheet of
- * `size` px: r0 = 0.105 × size; rH = size/2 − 10 − 0.075 × size (handoff §1). */
-export function sheetRadii(size: number): {
+ * `size` px: r0 = 0.105 × size, at least 58 for several changed marks; rH = size/2 − 10 − 0.075 × size (handoff §1). */
+export function sheetRadii(
+  size: number,
+  /** Changed marks at the centre: several need E10f's 58 px disc on a small sheet. */
+  changed = 1,
+): {
   readonly centre: number;
   readonly r0: number;
   readonly rH: number;
 } {
   return {
     centre: Math.floor(size / 2),
-    r0: Math.round(size * 0.105),
+    // E10f's phone disc is 58 px where 0.105 of 358 is 38: room for a ring of twelve changed
+    // marks around the 34 px count. Every larger artboard is 0.105 of its sheet, and a single
+    // change keeps the rings their room (G7).
+    r0: Math.max(changed > 1 ? 58 : 0, Math.round(size * 0.105)),
     rH: Math.round(size / 2 - 10 - size * 0.075),
   };
 }
@@ -42,43 +49,70 @@ export function apportion(total: number, weights: readonly number[]): number[] {
   return shares;
 }
 
-/** Ring bands: every band at least the spacing wide, the rest shared by the √ rule of the
- * handoff, weighted by each ring's population (ADR-0014). Integer radii throughout. */
+/** The least width, in whole rows of `d`, that holds `n` marks from `inner` outward with a
+ *  third to spare (sectors share a ring unevenly): each row holds about 0.96 of its
+ *  circumference, since the north gap is 14° of 360. A band that cannot hold its modules
+ *  across the whole span aggregates anyway, so it asks only the spacing (ADR-0057 B). */
+function widthFor(n: number, inner: number, d: number, most: number): number {
+  let width = 0;
+  let held = 0;
+  for (; width < most && held * 3 < n * 4; width += d)
+    held += Math.floor(((2 * (inner + width) + d) * 302) / (100 * d));
+  return held * 3 < n * 4 ? d : Math.max(d, Math.min(width, most));
+}
+
+/** Ring bands by the handoff's √ rule, rk = r0 + (rH − r0)·√(k/H) (ADR-0055). With `floor`,
+ *  a band whose modules would not fit at the spacing `d` is widened to hold them, and every
+ *  other band shares what is left in proportion to its √ width; no band is under `d`. Without
+ *  it, the pure √ rule (E09, ADR-0057). Integer radii. */
 export function ringBands(
   counts: readonly number[],
   r0: number,
   rH: number,
   d: number,
+  floor = true,
 ): { inner: number; outer: number }[] {
   const h = counts.length;
   if (h === 0) return [];
   const span = rH - r0;
-  const total = counts.reduce((a, b) => a + b, 0);
-  const weights = counts.map((n) => (total === 0 ? 1 : total + h * n));
-  const all = weights.reduce((a, b) => a + b, 0);
-  let cumulative = 0;
   let previous = 0;
-  const ideal = weights.map((w) => {
-    cumulative += w;
-    const offset = isqrt(Math.floor((span * span * cumulative) / all));
+  const ideal = counts.map((_, k) => {
+    const offset = isqrt(Math.floor((span * span * (k + 1)) / h));
     const width = offset - previous;
     previous = offset;
     return width;
   });
-  // Keep the √ widths; a band below the least width is lifted to it, and the others share
-  // what is left in proportion to their √ widths. Repeat until no free band falls short.
-  const least = Math.min(d, Math.floor(span / h));
-  const widths: number[] = ideal.map(() => least);
+  // Each band's floor: the width its modules need where the √ rule puts it, never under the
+  // spacing (widthFor's least), which is never under `base`.
+  const base = Math.min(d, Math.floor(span / h));
+  let inner = r0;
+  const wanted = counts.map((n, k) => {
+    const need = floor ? widthFor(n, inner, d, span) : base;
+    inner += ideal[k] as number;
+    return need;
+  });
+  // Floors that cannot all fit: every band keeps the spacing, and what is left is shared by
+  // how much more each one wanted.
+  const sum = wanted.reduce((a, b) => a + b, 0);
+  const floors =
+    sum > span
+      ? apportion(
+          span - h * base,
+          wanted.map((w) => w - base),
+        ).map((extra) => base + extra)
+      : wanted;
+  const widths: number[] = [...floors];
   const lifted = new Set<number>();
   for (let round = 0; round <= h; round += 1) {
     const free = ideal.map((_, k) => k).filter((k) => !lifted.has(k));
+    const room = span - [...lifted].reduce((a, k) => a + (floors[k] as number), 0);
     const shares = apportion(
-      span - lifted.size * least,
+      room,
       free.map((k) => ideal[k] as number),
     );
-    const short = free.filter((_, j) => (shares[j] as number) < least);
+    const short = free.filter((k, j) => (shares[j] as number) < (floors[k] as number));
     if (short.length === 0 || short.length === free.length) {
-      free.forEach((k, j) => (widths[k] = Math.max(least, shares[j] as number)));
+      free.forEach((k, j) => (widths[k] = Math.max(floors[k] as number, shares[j] as number)));
       break;
     }
     for (const k of short) lifted.add(k);
@@ -88,27 +122,35 @@ export function ringBands(
   const over = widths.reduce((a, b) => a + b, 0) - span;
   const widest = widths.indexOf(Math.max(...widths));
   widths[widest] = (widths[widest] as number) - over;
-  let inner = r0;
+  let at = r0;
   return widths.map((width) => {
-    const band = { inner, outer: inner + width };
-    inner = band.outer;
+    const band = { inner: at, outer: at + width };
+    at = band.outer;
     return band;
   });
 }
 
+/** An opened sector's span: 64° of the turn (E09 widens pkg7 to 26.9°-91°). */
+export const OPEN_SECTOR = 1024;
+
 /** Sector spans in turn units, in the order given: each at least MIN_SECTOR (or an equal share
  * when that cannot fit), the rest proportional to `weights` (apportion's shares sum exactly,
- * so the spans tile the sheet outside the north gap). */
+ * so the spans tile the sheet outside the north gap). The sector at `open` takes OPEN_SECTOR,
+ * or all of it when alone, and the others share the rest (E09). */
 export function sectorSpans(
   weights: readonly number[],
+  open = -1,
 ): { readonly start: number; readonly end: number }[] {
   const usable = NORTH_GAP.start - NORTH_GAP.end;
-  const least = Math.min(MIN_SECTOR, Math.floor(usable / Math.max(1, weights.length)));
-  const extra = apportion(usable - weights.length * least, weights);
+  const others = weights.filter((_, i) => i !== open);
+  const held = open < 0 ? 0 : others.length ? OPEN_SECTOR : usable;
+  const least = Math.min(MIN_SECTOR, Math.floor((usable - held) / Math.max(1, others.length)));
+  const extra = apportion(usable - held - others.length * least, others);
   let at: number = NORTH_GAP.end;
-  return extra.map((e) => {
+  let k = 0;
+  return weights.map((_, i) => {
     const start = at;
-    at += least + e;
+    at += i === open ? held : least + (extra[k++] as number);
     return { start, end: at };
   });
 }

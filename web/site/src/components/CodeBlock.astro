@@ -17,8 +17,12 @@ interface Props {
   to?: number;
   /** Makes the block's id unique when one file is shown twice on a page. */
   key?: string;
+  /** Wrap long lines instead of scrolling them, each continuation hung deeper than any YAML
+   *  indent: for a short excerpt whose longest line is the one that matters (the hero's pin,
+   *  CRITIQUE-2 #22). */
+  wrap?: boolean;
 }
-const { name, file, from, to, key = '' } = Astro.props;
+const { name, file, from, to, key = '', wrap = false } = Astro.props;
 // A Windows checkout may give CRLF; the site shows and copies LF either way.
 const text = file.replace(/\r\n?/g, '\n');
 const lines = text.replace(/\n$/, '').split('\n');
@@ -38,7 +42,7 @@ const id = `code-${key ? `${key}-` : ''}${name.replace(/[^a-z0-9]+/gi, '-')}`;
       <CopyButton client:visible {text} what={name} />
     </span>
   </div>
-  <div class="lines" role="region" aria-labelledby={id} tabindex="0">
+  <div class:list={['lines', { wrap }]} role="region" aria-labelledby={id} tabindex="0">
     {shown.map(({ line, code }) => (
       <CodeLine {line} {code} />
     ))}
@@ -72,5 +76,15 @@ const id = `code-${key ? `${key}-` : ''}${name.replace(/[^a-z0-9]+/gi, '-')}`;
   .lines {
     padding-block: var(--space-12);
     overflow-x: auto;
+  }
+
+  /* A wrapped line's continuation hangs 8 characters in, past the excerpt's deepest indent, so
+     it never reads as a key of its own. */
+  .wrap :global(code) {
+    min-inline-size: 0;
+    padding-inline-start: calc(var(--space-12) + 8ch);
+    text-indent: -8ch;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 </style>

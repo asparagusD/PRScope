@@ -21,7 +21,7 @@ Analyse the change between two commits and write the report. It writes report.js
 
 ## prscope why
 
-Explain why one file is, or is not, in the blast radius: the import chain, one import per line, with each step's file, line and basis.
+Explain why one file is, or is not, potentially affected: the import chain, one import per line, with each step's file, line and basis.
 
 [[figure:cli:why]]
 

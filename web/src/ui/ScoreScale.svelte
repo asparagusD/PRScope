@@ -25,6 +25,17 @@
   // lengths are their points, a floor's lift drawn hollow, the score as an ink marker, ticks
   // at the band edges below. A linear scale beside its factors, never a dial (DESIGN.md).
   // Positions are percentages of the data; the component computes no layout of its own.
+  //
+  // Assembly (C12.4a, storyboard 3 as ADR-0048 amends it): with `assemble`, the fills are held
+  // empty until `go` and the scale is on screen, then each factor's fill extends from its start
+  // in order of contribution (score-segment each, score-stagger apart), its number fading in with
+  // it; a floor's hollow lift and the marker come last. The numbers never count: every printed
+  // value is final from the first frame. Once; any input skips it; reduced motion shows it all.
+  import { untrack } from 'svelte';
+  import type { Attachment } from 'svelte/attachments';
+  import { isReduced } from '$web/motion/reduced';
+  import { createSequencer, type Sequencer, type Step } from '$web/motion/sequencer';
+
   interface Props {
     segments: readonly ScaleSegment[];
     /** A floor that raised the score above the factors' sum. */
@@ -33,9 +44,122 @@
     bands: readonly ScaleBand[];
     /** The whole scale's text alternative: "Score 68 of 100, level High; ...". */
     label: string;
+    /** Assemble on first sight (the explorer's side column, once per load). */
+    assemble?: boolean;
+    /** The cue: the plot's sounding has ended. */
+    go?: boolean;
+    /** Called once when it has assembled, been skipped, or reduced motion showed it whole. */
+    onassembled?: () => void;
   }
 
-  let { segments, lift = null, score, bands, label }: Props = $props();
+  let {
+    segments,
+    lift = null,
+    score,
+    bands,
+    label,
+    assemble = false,
+    go = false,
+    onassembled,
+  }: Props = $props();
+
+  let sequence: Sequencer | null = null;
+  let target: HTMLElement | null = null;
+  let ended = false;
+  const skip = () => sequence?.skip();
+
+  function end() {
+    if (ended) return;
+    ended = true;
+    window.removeEventListener('pointerdown', skip, true);
+    window.removeEventListener('keydown', skip, true);
+    sequence?.destroy();
+    sequence = null;
+    onassembled?.();
+  }
+
+  function steps(bar: HTMLElement): Step[] {
+    const list: Step[] = [
+      {
+        targets: [...bar.querySelectorAll('.segment .fill')],
+        from: { scaleX: 0 },
+        to: { scaleX: 1 },
+        duration: 'score-segment',
+        easing: 'out',
+        stagger: 'score-stagger',
+      },
+      {
+        targets: [...bar.querySelectorAll('.segment .label')],
+        from: { opacity: 0 },
+        to: { opacity: 1 },
+        duration: 'score-segment',
+        easing: 'out',
+        stagger: 'score-stagger',
+        with: true,
+      },
+    ];
+    const floor = bar.querySelector('.lift .fill');
+    if (floor) {
+      list.push({
+        targets: [floor],
+        from: { scaleX: 0 },
+        to: { scaleX: 1 },
+        duration: 'score-segment',
+        easing: 'out',
+      });
+    }
+    list.push({
+      targets: [...bar.querySelectorAll('.lift .label, .marker')],
+      from: { opacity: 0 },
+      to: { opacity: 1 },
+      duration: 'score-segment',
+      easing: 'out',
+      with: floor !== null,
+    });
+    return list;
+  }
+
+  /** Builds the sequence held at its start, once, when the bar mounts with `assemble`. */
+  const held: Attachment<HTMLElement> = (bar) =>
+    untrack(() => {
+      if (!assemble) return;
+      if (isReduced()) {
+        queueMicrotask(end);
+        return;
+      }
+      target = bar;
+      sequence = createSequencer(steps(bar), { oncomplete: end });
+      sequence.jump('start');
+      window.addEventListener('pointerdown', skip, true);
+      window.addEventListener('keydown', skip, true);
+      return () => {
+        window.removeEventListener('pointerdown', skip, true);
+        window.removeEventListener('keydown', skip, true);
+        sequence?.destroy();
+        sequence = null;
+      };
+    });
+
+  /** Plays it when the cue has come and the scale is on screen. */
+  const cue: Attachment<HTMLElement> = () => {
+    if (!go) return;
+    return untrack(() => {
+      const running = sequence;
+      const bar = target;
+      if (!running || !bar) return;
+      if (typeof IntersectionObserver === 'undefined') {
+        void running.play();
+        return;
+      }
+      const seen = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        seen.disconnect();
+        void running.play();
+      });
+      seen.observe(bar);
+      return () => seen.disconnect();
+    });
+  };
 
   /** A number needs about four points of width at the narrowest panel (D01: 12 px type). */
   const LABEL_MIN_POINTS = 4;
@@ -55,7 +179,7 @@
       </span>
     {/each}
   </div>
-  <div class="bar" aria-hidden="true">
+  <div class="bar" aria-hidden="true" {@attach held} {@attach cue}>
     {#each segments as segment, i (segment.key)}
       <span
         class={['segment', i % 2 === 0 ? 'a' : 'b']}
@@ -64,7 +188,9 @@
         style:inset-inline-start={pct(segment.start)}
         style:inline-size={pct(segment.points)}
       >
-        {segment.points >= LABEL_MIN_POINTS ? segment.label : ''}
+        <span class="fill"></span><span class="label">
+          {segment.points >= LABEL_MIN_POINTS ? segment.label : ''}
+        </span>
       </span>
     {/each}
     {#if lift}
@@ -74,7 +200,9 @@
         style:inset-inline-start={pct(lift.from)}
         style:inline-size={pct(lift.to - lift.from)}
       >
-        {lift.to - lift.from >= 2 * LABEL_MIN_POINTS ? 'floor' : ''}
+        <span class="fill"></span><span class="label">
+          {lift.to - lift.from >= 2 * LABEL_MIN_POINTS ? 'floor' : ''}
+        </span>
       </span>
     {/if}
     <span class="marker" style:inset-inline-start={pct(score)}></span>
@@ -150,27 +278,43 @@
     white-space: nowrap;
   }
 
-  .segment {
+  /* The fill carries the segment's ground and rule, so it can extend from its start while the
+     number above it only fades (C12.4a). */
+  .fill {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    transform-origin: left center;
+  }
+
+  .label {
+    position: relative;
+  }
+
+  .segment .fill {
     border: var(--border-hairline) solid var(--score-segment-border);
   }
 
-  .segment + .segment {
+  .segment + .segment .fill {
     border-inline-start-width: 0;
   }
 
-  .segment.a {
+  .segment.a .fill {
     background: var(--score-segment-a);
   }
 
-  .segment.b {
+  .segment.b .fill {
     background: var(--score-segment-b);
   }
 
   /* A floor's lift: hollow, drawn as an outline only, and named. Never dashed (the grammar
      reserves dashes for conditional imports). */
-  .lift {
+  .lift .fill {
     border: var(--border-hairline) solid var(--score-segment-border);
     background: transparent;
+  }
+
+  .lift {
     color: var(--text-secondary);
     font-family: var(--font-lettering);
     font-weight: var(--weight-regular);

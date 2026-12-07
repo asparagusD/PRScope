@@ -22,6 +22,21 @@
         "4321"
       ],
       "port": 4321
+    },
+    {
+      "name": "demo-film",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--prefix",
+        "web",
+        "vite",
+        "--config",
+        "web/site/src/demos/vite.config.ts",
+        "--port",
+        "5180",
+        "--strictPort"
+      ],
+      "port": 5180
     }
   ]
 }

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
+  import { byPointer, watchIntent } from '$web/motion/intent';
   import Button from './Button.svelte';
   import type { IconName } from './Icon.svelte';
   import { edgeGap, place } from './position';
@@ -13,6 +14,8 @@
     /** The surface's heading, e.g. "Filter by basis". */
     title: string;
     open?: boolean;
+    /** The Key's popover: wide enough for its two columns (E08a, 380 px). */
+    wide?: boolean;
     children: Snippet;
   }
 
@@ -22,6 +25,7 @@
     icon,
     title,
     open = $bindable(false),
+    wide = false,
     children,
   }: Props = $props();
 
@@ -39,15 +43,25 @@
         { width: node.offsetWidth, height: node.offsetHeight }, // unscaled by the entry
         { width: innerWidth, height: innerHeight },
         'bottom',
-        'start',
+        // E08a: the Key's wide popover shares the Key button's right edge.
+        wide ? 'end' : 'start',
         edgeGap(),
       );
       node.style.top = `${spot.top}px`;
       node.style.left = `${spot.left}px`;
       node.dataset['side'] = spot.side;
     };
+    // Only a pointer animates (ADR-0048): the trigger by Enter or Space, and Escape, open and
+    // close it at once; a pointer on the trigger or outside it lets it grow and fade (C12.7).
+    const onbeforetoggle = () => node.toggleAttribute('data-instant', !byPointer(document.body));
+    const unwatch = watchIntent();
+    node.addEventListener('beforetoggle', onbeforetoggle);
     node.addEventListener('toggle', ontoggle);
-    return () => node.removeEventListener('toggle', ontoggle);
+    return () => {
+      unwatch();
+      node.removeEventListener('beforetoggle', onbeforetoggle);
+      node.removeEventListener('toggle', ontoggle);
+    };
   };
 </script>
 
@@ -63,7 +77,7 @@
 </Button>
 <div
   {id}
-  class="popover"
+  class={['popover', { wide }]}
   popover="auto"
   role="dialog"
   data-motion="fade"
@@ -112,6 +126,12 @@
     }
   }
 
+  /* Opened or closed by a key: the end state at once (the reduced-motion fade still applies). */
+  .popover:global([data-instant]),
+  .popover:global([data-instant]):popover-open {
+    transition-duration: var(--duration-none);
+  }
+
   /* data-side is set by the placement script, so Svelte cannot see it in the markup. */
   .popover:global([data-side='top']) {
     transform-origin: 0 100%;
@@ -128,5 +148,22 @@
     .popover {
       border-color: CanvasText;
     }
+  }
+
+  /* E08a: the Key's popover pads 14 by 16 and rules its title, as the Key block does. */
+  .popover.wide {
+    inline-size: min(var(--popover-wide-width), calc(100vw - 2 * var(--space-8)));
+    padding: var(--popover-pad-inline) var(--space-16);
+    /* It grows from the Key button's corner, its right edge (E08a). */
+    transform-origin: 100% 0;
+  }
+
+  .popover.wide:global([data-side='top']) {
+    transform-origin: 100% 100%;
+  }
+
+  .wide .title {
+    padding-block-start: var(--control-gap);
+    border-block-start: var(--border-ink) solid var(--border-strong-color);
   }
 </style>

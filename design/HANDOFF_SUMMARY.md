@@ -147,7 +147,7 @@ States are default · hover · active · focus-visible · disabled · loading. W
 | Hop numeral | badge (outlined), plain | static |
 | Path label | upright, slanted (test), middle-truncated | static |
 | Course-line leg | confirmed with label and hop badge, conditional | static; motion in D02 §2 |
-| Score scale | segments ordered by contribution, hollow floor, marker | static |
+| Score scale | segments ordered by contribution, hollow floor, marker; a segment is labelled with its points in the side column and on the phone, and with its factor's number only beside the factor table (E06), where the numbers are decoded (C12.8, CRITIQUE-2 #4: the prototype's E01–E04 and E11 artboards are updated; their PNGs in design/screens still show numbers) | static |
 | Aggregate count mark | — | static |
 | Factor table row, cautions box, empty-state block, title block, the key, tooltip, toast, banner (info, warning), popover, dialog, code line | as drawn | one state each; their controls carry the states |
 

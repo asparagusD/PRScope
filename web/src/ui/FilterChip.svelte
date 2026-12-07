@@ -63,7 +63,7 @@
     white-space: nowrap;
     cursor: pointer;
     transition:
-      transform var(--duration-press) var(--easing-press),
+      transform var(--duration-press-release) var(--easing-press),
       background-color var(--duration-hover) var(--easing-hover),
       border-color var(--duration-hover) var(--easing-hover);
   }
@@ -95,7 +95,8 @@
     }
   }
 
-  .chip:active:enabled:not([aria-busy]) {
+  .chip:active:enabled:not([aria-busy], :focus-visible) {
+    transition-duration: var(--duration-press), var(--duration-hover), var(--duration-hover);
     transform: scale(var(--press-scale));
   }
 

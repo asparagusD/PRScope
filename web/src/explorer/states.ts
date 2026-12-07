@@ -1,11 +1,9 @@
 // The explorer's content states (handoff E09, E10a-c): what is unusual about this report and
 // what the page says about it. Every sentence is built from report records; each says what
 // was found and what was not analysed, never more (honest-impact 5, 8).
+import { byCodePoint, plural } from '$web/ui/text';
 import { DEFAULTS, type Layout } from '$web/plot/layout';
 import type { View } from './data/view';
-
-const plural = (n: number, one: string, many: string) =>
-  `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
 
 export interface Note {
   readonly title: string;
@@ -88,20 +86,58 @@ export function contentState(view: View): ContentState {
 }
 
 /** "49 modules plotted · 12 changed · 29 at 1 hop · 5 at 2 hops" (E01's line over the plot). */
-export function plotCaption(layout: Layout, changed: number): string {
+export function plotCaption(layout: Layout, changed: number, unreached = 0, unparsed = 0): string {
+  return plotCaptionParts(layout, changed, unreached, unparsed).join(' · ');
+}
+
+/** Modules the change does not reach by any import: the report's module count less the
+ *  changed Python files, the affected modules and the tests that import the change or an
+ *  affected module (E01's "not reached"). A test matched by file name only is not reached:
+ *  a name is not an import. Never below 0. */
+export function notReached(report: View['report']): number {
+  const reached = new Set<string>([
+    ...report.changed.filter((c) => c.is_python).map((c) => c.path),
+    ...report.affected.map((a) => a.path),
+    ...report.tests.filter((t) => t.relation !== 'name-match').map((t) => t.path),
+  ]);
+  return Math.max(0, report.stats.modules - reached.size);
+}
+
+/** The changed phrase; changed files that could not be parsed are named as such (E10c). */
+function changedPhrase(changed: number, unparsed: number): string {
+  const n = changed.toLocaleString('en-US');
+  if (unparsed <= 0) return `${n} changed`;
+  if (unparsed >= changed) return `${n} changed, not parsed`;
+  return `${n} changed, ${unparsed.toLocaleString('en-US')} not parsed`;
+}
+
+/** The caption's counts, each one phrase that is never broken across lines. */
+export function plotCaptionParts(
+  layout: Layout,
+  changed: number,
+  unreached = 0,
+  unparsed = 0,
+  /** An opened sector's name: "sector pkg7 opened" (E09). */
+  open = '',
+): string[] {
   const plotted =
     layout.marks.filter((m) => !m.changed).length +
     layout.aggregates.filter((a) => a.ring > 0).reduce((sum, a) => sum + a.count, 0);
   const parts = [
     `${plural(plotted + changed, 'module', 'modules')} plotted`,
-    `${changed.toLocaleString('en-US')} changed`,
-    ...layout.rings.map(
-      (r) => `${r.count.toLocaleString('en-US')} at ${r.label} ${r.label === '1' ? 'hop' : 'hops'}`,
-    ),
+    changedPhrase(changed, unparsed),
+    // E09's line: an opened sector takes the place of the counts by hop (the rings keep them).
+    ...(open
+      ? [`sector ${open} opened`]
+      : layout.rings.map(
+          (r) =>
+            `${r.count.toLocaleString('en-US')} at ${r.label} ${r.label === '1' ? 'hop' : 'hops'}`,
+        )),
   ];
+  if (unreached > 0) parts.push(`${unreached.toLocaleString('en-US')} not reached`);
   if (layout.unplotted.length > 0)
     parts.push(`${layout.unplotted.length.toLocaleString('en-US')} listed, not plotted`);
-  return parts.join(' · ');
+  return parts;
 }
 
 export interface LargeGuide {
@@ -150,4 +186,56 @@ export function openSector(view: View, layout: Layout, selected: string | null):
     .map((path) => ({ path, hops: view.byPath.get(path)?.hops ?? 0 }))
     .sort((a, b) => a.hops - b.hops || (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
   return { key, name: sector.name, modules };
+}
+
+export interface RingPanel {
+  readonly ring: number;
+  /** "Ring 2: two hops from the change". */
+  readonly title: string;
+  /** What every module on the ring has in common, from the report's hops. */
+  readonly sentence: string;
+  /** Each module on the ring and its path back to the change (the report's own `why`). */
+  readonly modules: readonly {
+    readonly path: string;
+    readonly test: boolean;
+    readonly via: readonly string[];
+  }[];
+}
+
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+
+/** A pinned ring (E03): its modules by path, with the report's import path to the change. */
+export function ringPanel(view: View, layout: Layout, ring: number | null): RingPanel | null {
+  const band = ring === null ? undefined : layout.rings.find((r) => r.ring === ring);
+  if (!band) return null;
+  const deeper = band.label.endsWith('+');
+  const hops = WORDS[band.ring] ?? String(band.ring);
+  const paths = new Set([
+    ...layout.marks.filter((m) => m.ring === band.ring && !m.changed).map((m) => m.path),
+    ...layout.aggregates.filter((a) => a.ring === band.ring).flatMap((a) => a.members),
+  ]);
+  const why = new Map(view.report.affected.map((a) => [a.path, a.why]));
+  // A test's path is its test record's (it is related, not affected): the shortest one, then
+  // the first by subject, so one test shows one path.
+  const tests = view.report.tests
+    .filter((t) => t.relation !== 'name-match')
+    .sort((a, b) => a.why.length - b.why.length || byCodePoint(a.subject, b.subject));
+  for (const t of tests) if (!why.has(t.path)) why.set(t.path, t.why);
+  const modules = [...paths].sort(byCodePoint).map((path) => ({
+    path,
+    test: tests.some((t) => t.path === path),
+    via: (why.get(path) ?? []).slice(1),
+  }));
+  const title = `Ring ${band.label}: ${hops}${deeper ? ' or more' : ''} ${
+    band.ring === 1 && !deeper ? 'hop' : 'hops'
+  } from the change`;
+  // E03's words for rings 1 and 2; further out, the count of imports.
+  const sentence = `Each ${
+    band.ring === 1 && !deeper
+      ? 'imports a changed file'
+      : band.ring === 2 && !deeper
+        ? 'imports a module that imports a changed file'
+        : `is ${hops}${deeper ? ' or more' : ''} imports from a changed file`
+  }. Esc returns to the whole plot.`;
+  return { ring: band.ring, title, sentence, modules };
 }

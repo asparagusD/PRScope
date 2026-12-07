@@ -17,6 +17,10 @@ html {
   accent-color: var(--mark);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Only the six embedded faces are drawn: no faux bold or faux slant. Slant is Plex Mono
+     italic for tests and nothing else (design-language), so the sans has no italic, and mono
+     stops at 500 (C12.8, CRITIQUE-2 #21). */
+  font-synthesis: none;
 }
 
 body {
@@ -38,6 +42,11 @@ b,
 strong,
 th {
   font-weight: var(--weight-semibold);
+}
+
+/* Mono stops at 500: code inside a heading, a bold run or a table header takes the medium. */
+:is(h1, h2, h3, h4, h5, h6, b, strong, th) :is(code, kbd, samp) {
+  font-weight: var(--weight-medium);
 }
 
 /* Scrollbars (C01 "Scrollbar / rest and hover"): thin, an ink4 thumb at rest and ink3 under
@@ -83,7 +92,20 @@ textarea {
 /* Reduced motion (handoff C01, docs/design/MOTION.md): state changes are instant and nothing
    moves. Surfaces marked data-motion="fade" keep a short fade, without their scale. Nothing
    carries information by motion alone, so nothing is lost. */
+/* The theme change (storyboard 6): one page crossfade, started by motion/theme.ts only for a
+   pointer and never under reduced motion. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--duration-theme);
+  animation-timing-function: var(--easing-hover);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  /* A press is colour only (MOTION_PLAN row 7): the scale would jump with no transition. */
+  :root {
+    --press-scale: 1;
+  }
+
   *,
   *::before,
   *::after {
@@ -94,5 +116,112 @@ textarea {
   [data-motion='fade']::backdrop {
     transform: none !important;
     transition-duration: var(--duration-reduced-fade) !important;
+  }
+}
+
+/* The explorer's loading state (handoff E10g), static in explorer.html so it paints while the
+   page and its report are still being read; main.ts replaces it. It is drawn like the page
+   states: App's page padding, TitleBlock's bar and EmptyState's sheet. */
+.boot {
+  display: grid;
+  gap: var(--space-16);
+  padding: var(--space-16) var(--space-24) var(--space-48);
+}
+
+.boot-title {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--title-block-gap);
+  min-block-size: var(--title-block-height);
+  padding: var(--space-8) var(--banner-pad-inline);
+  border-block-end: var(--border-ink) solid var(--border-strong-color);
+}
+
+.boot-mark {
+  flex: none;
+  margin-block-start: var(--space-2);
+  inline-size: var(--title-block-mark);
+  block-size: var(--title-block-mark);
+  fill: none;
+  stroke: var(--mark);
+  stroke-width: var(--border-strong);
+}
+
+.boot-stop {
+  fill: var(--surface);
+  stroke-width: var(--icon-stroke);
+}
+
+.boot-origin {
+  fill: var(--mark);
+  stroke: none;
+}
+
+.boot-name {
+  margin: 0;
+  font-size: var(--title-size);
+  line-height: var(--title-line);
+  font-weight: var(--weight-semibold);
+}
+
+.boot-message {
+  display: grid;
+  place-content: center;
+  gap: var(--space-12);
+  /* Centred in the window under the title bar, as E10g draws it. */
+  min-block-size: calc(100vh - var(--title-block-height) - var(--space-16) * 2 - var(--space-48));
+  padding: var(--space-24) var(--space-16);
+}
+
+.boot-message > *,
+.boot-message p {
+  /* E10g's measure: about 520 px. */
+  max-inline-size: calc(var(--space-96) * 5 + var(--space-48));
+  margin: 0;
+}
+
+.boot-sheet {
+  inline-size: var(--empty-mark);
+  block-size: var(--empty-mark);
+  fill: none;
+  stroke: var(--mark);
+}
+
+.boot-outer {
+  stroke-width: var(--border-strong);
+}
+
+.boot-inner {
+  stroke-width: var(--border-neatline-inner);
+}
+
+.boot-heading {
+  font-size: var(--type-h2-size);
+  line-height: var(--type-h2-line);
+  font-weight: var(--weight-semibold);
+}
+
+.boot-body {
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  color: var(--text-body);
+}
+
+.boot-format {
+  font-family: var(--font-data);
+  font-size: var(--type-micro-size);
+  line-height: var(--type-micro-line);
+  color: var(--text-secondary);
+}
+
+@media (max-width: 480px) {
+  .boot {
+    padding-inline: var(--space-16);
+  }
+}
+
+@media (max-width: 767px) {
+  .boot-title {
+    padding-inline: var(--space-16);
   }
 }

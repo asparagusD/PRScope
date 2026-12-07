@@ -11,6 +11,7 @@
     COLUMNS,
     DEFAULT_SORT,
     LIST_TABS,
+    passes,
     rowsFor,
     TAB_LABEL,
     tabCounts,
@@ -18,6 +19,7 @@
     type ListTab,
     type Sort,
   } from './list';
+  import { NO_FINDINGS } from './words';
 
   interface Props {
     view: View;
@@ -31,14 +33,36 @@
     onselect: (target: string | null) => void;
     /** Turns every chip back on and clears the search. */
     onclearfilters: () => void;
+    /** The phone (E10f): show this many rows, then "Show all"; the page scrolls, not a box. */
+    preview?: number;
   }
 
-  let { view, filters, tab, sort, selected, ontab, onsort, onselect, onclearfilters }: Props =
-    $props();
+  let {
+    view,
+    filters,
+    tab,
+    sort,
+    selected,
+    ontab,
+    onsort,
+    onselect,
+    onclearfilters,
+    preview,
+  }: Props = $props();
+
+  /** The table "Show all" opened; another tab starts short again. */
+  let opened = $state<ListTab | null>(null);
 
   const counts = $derived(tabCounts(view, filters));
   const order = $derived(sort ?? DEFAULT_SORT[tab]);
   const rows = $derived(rowsFor(view, tab, filters, order));
+  // Short only while the selection is among the first rows, so a selection is never hidden.
+  const short = $derived(
+    preview !== undefined &&
+      opened !== tab &&
+      rows.length > preview &&
+      !rows.slice(preview).some((row) => row.target !== null && row.target === selected),
+  );
   const tabs = $derived(
     LIST_TABS.map((id) => ({
       id,
@@ -71,7 +95,7 @@
     },
     findings: {
       title: 'No findings',
-      body: 'Findings flag unusual things, such as an import that no longer resolves; this change has none.',
+      body: NO_FINDINGS,
     },
   };
 
@@ -93,7 +117,10 @@
     const total = allRows(view)[tab].length;
     const rowsWord = `${total} ${total === 1 ? 'row' : 'rows'}`;
     const query = filters.query.trim();
-    const filtered = filters.hidden.size > 0 || !filters.tests;
+    // The filters share the blame only when some row matches the search and they hide it: Show
+    // tests off hides nothing in the Changed or Tests table (E05).
+    const open: Filters = { ...filters, hidden: new Set(), tests: true };
+    const filtered = allRows(view)[tab].some((row) => passes(row, tab, open));
     const quoted = `“${query}”`;
     const body =
       query !== '' && filtered
@@ -105,7 +132,7 @@
   });
 </script>
 
-<section class="list" aria-label="List">
+<section class={['list', { phone: preview !== undefined }]} aria-label="List">
   <p class="lede">The same data as the plot, as tables. Every module is named.</p>
   <Tabs label="Tables" {tabs} value={tab} onchange={(id) => ontab(id as ListTab)}>
     {#snippet panel()}
@@ -114,12 +141,18 @@
         <ListTable
           label={TAB_LABEL[tab]}
           columns={COLUMNS[tab]}
-          {rows}
+          rows={short ? rows.slice(0, preview) : rows}
           sort={order}
           {onsort}
           {selected}
           {onselect}
         />
+        {#if short}
+          <Button variant="ghost" onclick={() => (opened = tab)}>
+            Show all {rows.length}
+            {WHAT[tab].replace(/:.*/, '').toLowerCase()}
+          </Button>
+        {/if}
       {:else if hiddenBy.total === 0}
         <EmptyState title={NONE[tab].title} body={NONE[tab].body} level={3} />
       {:else}
@@ -134,6 +167,11 @@
 </section>
 
 <style>
+  /* The phone scrolls the page, not a box inside it (E10f); a windowed table keeps its box. */
+  .phone :global(.scroller:has(> table:not(.windowed))) {
+    max-block-size: none;
+  }
+
   .list {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -141,10 +179,12 @@
     min-inline-size: 0;
   }
 
+  /* A sentence, so the lettering face; mono is for data (C12.8, CRITIQUE-2 #17). */
   .lede {
     margin: 0;
-    font-family: var(--font-data);
-    font-size: var(--type-micro-size);
+    font-family: var(--font-lettering);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
     color: var(--text-secondary);
   }
 

@@ -97,6 +97,15 @@ describe('sectorSpans', () => {
   });
 });
 
+describe('sheetRadii', () => {
+  it("matches every artboard's disc: 0.105 of the sheet, never under E10f's 58 px for several changes", () => {
+    expect(sheetRadii(720, 12)).toMatchObject({ r0: 76, rH: 296 }); // E01 75.6, 296
+    expect(sheetRadii(560, 12).r0).toBe(59); // E01 1024, 58.8
+    expect(sheetRadii(358, 12)).toMatchObject({ r0: 58, rH: 142 }); // E10f 58, 142.2
+    expect(sheetRadii(358, 1).r0).toBe(38); // one change keeps the rings their room
+  });
+});
+
 describe('ringBands', () => {
   const countsArb = fc.array(fc.integer({ min: 0, max: 900 }), { minLength: 1, maxLength: 8 });
 
@@ -127,6 +136,22 @@ describe('ringBands', () => {
     offsets.forEach((offset, k) =>
       expect(Math.abs(offset - (rH - r0) * Math.sqrt((k + 1) / 4))).toBeLessThanOrEqual(12),
     );
+  });
+
+  it("is the handoff's √ rule where every ring's modules fit (E01, E10f; ADR-0055)", () => {
+    const outers = (bands: { outer: number }[]) => bands.map((b) => b.outer);
+    expect(outers(ringBands([29, 5, 3], 76, 296, 14))).toEqual([203, 255, 296]); // E01
+    expect(outers(ringBands([29, 5, 3], 59, 228, 14))).toEqual([156, 196, 228]); // E01 1024
+    expect(outers(ringBands([29, 5, 3], 58, 142, 14))).toEqual([106, 126, 142]); // E10f
+  });
+
+  it('widens a ring whose modules would not fit, and only that far', () => {
+    const plain = ringBands([3, 8, 40, 30, 12], 59, 228, 14);
+    const heavy = ringBands([3, 8, 40, 300, 12], 59, 228, 14);
+    const width = (b: { inner: number; outer: number } | undefined) =>
+      (b?.outer ?? 0) - (b?.inner ?? 0);
+    expect(width(heavy[3])).toBeGreaterThan(width(plain[3]));
+    expect(width(heavy[0])).toBeLessThan(width(plain[0]));
   });
 
   it('widens a more populated ring', () => {

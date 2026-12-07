@@ -1,10 +1,17 @@
 // The web workspace makes no network request (CLAUDE.md HC6) and keeps GSAP and React where
 // ADR-0013 allows them. These rules live in eslint.config.js; this test proves they fire.
 import { ESLint } from 'eslint';
-import { describe, expect, test } from 'vitest';
+import { beforeAll, describe, expect, test } from 'vitest';
 import probes from './fixtures/import-probes.json';
 
 const eslint = new ESLint();
+
+// The first lint loads the config and its parsers, which took over 5 s under the full parallel
+// run (DEBUG_LOG, C11.1a and C12.7): it is paid here, once, with its own timeout, so no probe
+// carries it.
+beforeAll(async () => {
+  await eslint.lintText('export {};', { filePath: 'src/ui/warm.ts' });
+}, 60_000);
 
 async function rulesHit(code: string, filePath: string): Promise<string[]> {
   const [result] = await eslint.lintText(code, { filePath });

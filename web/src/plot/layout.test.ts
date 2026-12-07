@@ -8,6 +8,7 @@ import { TURN } from './trig';
 import {
   NORTH_GAP,
   courseLine,
+  placeLabels,
   layoutPlot,
   type Layout,
   type PlotInput,
@@ -317,13 +318,23 @@ describe('layoutPlot', () => {
     expect(angles).toEqual([...angles].sort((x, y) => x - y));
   });
 
-  it('labels outside the mark, toward the outside on each half, and drops a label that would collide', () => {
+  it('labels outside the mark, toward the outside on each half, or centred a line off it, and drops a label that would collide', () => {
     run(
       fc.property(inputArb, (input) => {
         const layout = layoutPlot(input, options(false));
         const labels = layout.marks.flatMap((m) => (m.label ? [{ m, l: m.label }] : []));
         for (const { m, l } of labels) {
-          expect(l.anchor, m.path).toBe(l.x >= layout.centre ? 'start' : 'end');
+          // A centred name sits a line under or over its mark (E01, E02).
+          if (l.anchor === 'middle') {
+            expect(Math.abs(l.y - m.y), m.path).toBe(16);
+            continue;
+          }
+          // Outward, or on the inner side when outward has no room (E01's reporting/graph.py).
+          const outward = l.anchor === (l.x >= layout.centre ? 'start' : 'end');
+          if (!outward) {
+            expect(l.y, m.path).toBe(m.y);
+            continue;
+          }
           if (m.ring > 0)
             expect(Math.hypot(l.x - layout.centre, l.y - layout.centre)).toBeGreaterThan(
               Math.hypot(m.x - layout.centre, m.y - layout.centre),
@@ -380,6 +391,46 @@ describe('layoutPlot, C10.7 states', () => {
     expect(alone.marks).toHaveLength(1);
   });
 
+  it('names a changed file that could not be parsed in words beside its hatched mark (E10c)', () => {
+    const unparsed: PlotModuleInput = { ...change, status: 'not-analysed' };
+    const plot = layoutPlot({ rings: [{ modules: [unparsed] }], tests: big.tests }, { size: SIZE });
+    expect(plot.marks[0]?.label?.text).toBe('core/changed.py · not parsed');
+    const parsed = layoutPlot({ rings: [{ modules: [change] }], tests: big.tests }, { size: SIZE });
+    expect(parsed.marks[0]?.label?.text).toBe('core/changed.py');
+  });
+
+  it('with tests off, draws no sector for test files that are only the change (E01)', () => {
+    const changedTest: PlotModuleInput = {
+      ...change,
+      path: 'tests/test_core.py',
+      role: 'test',
+      sector: 'tests',
+    };
+    const input: PlotInput = {
+      rings: [{ modules: [change, changedTest, ...many(3, 'aa', 1)] }],
+      tests: big.tests,
+    };
+    const off = layoutPlot(input, { size: SIZE });
+    expect(off.sectors.map((s) => s.key)).toEqual(['source:aa', 'source:core']);
+    expect(off.marks.filter((m) => m.changed).map((m) => m.path)).toContain('tests/test_core.py');
+    const on = layoutPlot(input, { size: SIZE, includeTests: true });
+    expect(on.sectors.map((s) => s.key)).toContain('test:tests');
+  });
+
+  it('at the phone sheet, draws twelve changed files as twelve marks, as E10f', () => {
+    const modules: PlotModuleInput[] = Array.from({ length: 12 }, (_, i) => ({
+      ...change,
+      path: `core/c${String(i).padStart(2, '0')}.py`,
+    }));
+    const phone = layoutPlot(
+      { rings: [{ modules: [...modules, ...many(30, 'aa', 1)] }], tests: big.tests },
+      { size: 358 },
+    );
+    expect(phone.r0).toBe(58);
+    expect(phone.marks.filter((m) => m.changed)).toHaveLength(12);
+    expect(phone.aggregates.filter((a) => a.ring === 0)).toHaveLength(0);
+  });
+
   it('draws no ring at all when nothing changed in Python', () => {
     const none = layoutPlot({ rings: [], tests: big.tests }, { size: SIZE });
     expect(none.rings).toEqual([]);
@@ -416,5 +467,77 @@ describe('courseLine', () => {
     const why = Array.from({ length: 32 }, (_, i) => `m${i}.py`);
     const legs = courseLine(layout, why, 40, () => null);
     expect(legs.filter((leg) => leg.elided)).toHaveLength(1);
+  });
+});
+
+describe('placeLabels', () => {
+  it('names a ring whole or not at all in the calm view, as E01', () => {
+    run(
+      fc.property(inputArb, (input) => {
+        const layout = layoutPlot(input, options(false));
+        const several = layout.marks.filter((m) => m.ring === 0).length > 1;
+        for (const ring of new Set(layout.marks.map((m) => m.ring))) {
+          const on = layout.marks.filter((m) => m.ring === ring);
+          const named = on.filter((m) => m.label).length;
+          if (ring === 0 && several) expect(named).toBe(0);
+          else expect([0, on.length], `ring ${ring}`).toContain(named);
+        }
+      }),
+    );
+  });
+
+  it('names only the focus and the changed files, never two labels on one spot, nothing on keep', () => {
+    run(
+      fc.property(inputArb, (input) => {
+        const layout = layoutPlot(input, options(false));
+        const focus = new Set(layout.marks.filter((m, i) => i % 3 === 0).map((m) => m.path));
+        const corner = { left: 0, top: 0, right: layout.size / 4, bottom: layout.size / 4 };
+        const keep = [corner];
+        const marks = placeLabels(layout.marks, layout.aggregates, layout, focus, (b) =>
+          keep.some(
+            (k) => b.left < k.right && k.left < b.right && b.top < k.bottom && k.top < b.bottom,
+          ),
+        );
+        const labels = marks.flatMap((m) => (m.label ? [{ m, l: m.label }] : []));
+        for (const { m, l } of labels) {
+          const calm = layout.marks.find((o) => o.path === m.path)?.label;
+          if (m.changed && calm) expect(l).toEqual(calm);
+          else {
+            expect(focus.has(m.path), m.path).toBe(true);
+            expect(l.box.left >= corner.right || l.box.top >= corner.bottom, m.path).toBe(true);
+          }
+        }
+        for (const [i, { l: first }] of labels.entries())
+          for (const { l: second } of labels.slice(i + 1)) {
+            const a = first.box;
+            const b = second.box;
+            expect(
+              a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top,
+            ).toBe(true);
+          }
+      }),
+    );
+  });
+
+  it('names a lone focused module wherever its label fits, though the calm view had no room', () => {
+    // Forty modules on ring 1 crowd one another's names; focusing each in turn names it.
+    const modules = Array.from({ length: 40 }, (_, i) => ({
+      pkg: 'p',
+      name: `m${String(i).padStart(2, '0')}`,
+      hops: 1,
+      basis: 'confirmed' as Basis,
+    }));
+    const layout = layoutPlot(
+      toInput([...modules, { pkg: 'p', name: 'c', hops: 0, basis: 'confirmed' }], []),
+      options(false),
+    );
+    const unnamed = layout.marks.filter((m) => !m.changed && !m.label);
+    expect(unnamed.length).toBeGreaterThan(0);
+    for (const m of unnamed) {
+      const named = placeLabels(layout.marks, layout.aggregates, layout, new Set([m.path])).find(
+        (o) => o.path === m.path,
+      );
+      expect(named?.label?.text, m.path).toBe(`p/${m.path.split('/').at(-1)}`);
+    }
   });
 });

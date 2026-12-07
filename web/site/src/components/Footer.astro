@@ -53,7 +53,7 @@ import Mark from './Mark.astro';
     align-items: center;
     gap: var(--space-12);
     margin: 0;
-    color: var(--text-secondary);
+    color: var(--text-body);
   }
 
   ul {
@@ -77,8 +77,13 @@ import Mark from './Mark.astro';
 
   @media (hover: hover) and (pointer: fine) {
     a:hover {
-      text-decoration-thickness: var(--border-ink);
+      text-decoration-thickness: var(--space-2);
     }
+  }
+
+  /* C03 "Text link", active: the body ink. */
+  a:active {
+    color: var(--text-body);
   }
 
   @media (max-width: 767px) {

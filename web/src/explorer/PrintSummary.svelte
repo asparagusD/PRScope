@@ -3,7 +3,7 @@
   // is not, the counts, the factors, the findings and the limitations. Never shown on
   // screen; the interactive page is not printed (the plot and the list need a screen).
   import { LEVEL_WORD } from '$web/ui/marks/basis';
-  import { visible } from '$web/ui/text';
+  import { plural, visible } from '$web/ui/text';
   import type { View } from './data/view';
   import { SCORE_STATEMENT, type ScoreModel } from './score';
   import { findingSentence, limitationLines } from './words';
@@ -19,8 +19,6 @@
   const FINDINGS = 8;
   const report = $derived(view.report);
   const findings = $derived(report.findings.slice(0, FINDINGS));
-  const plural = (n: number, one: string, many: string) =>
-    `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
   const counts = $derived(
     [
       plural(view.counts.changedPython, 'Python file changed', 'Python files changed'),

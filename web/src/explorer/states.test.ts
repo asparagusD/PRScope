@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { layoutPlot } from '$web/plot/layout';
 import { parseReport } from './data/read';
 import { buildView } from './data/view';
-import { contentState, largeGuide, openSector, plotCaption } from './states';
+import { contentState, largeGuide, notReached, openSector, plotCaption, ringPanel } from './states';
 
 const SAMPLES = resolve(dirname(fileURLToPath(import.meta.url)), '../../samples');
 const viewOf = (name: string) => {
@@ -46,6 +46,17 @@ describe('content states', () => {
       'src/hub.py changed and could not be parsed (syntax-error). Its 3 dependents are still found from their own imports; what src/hub.py itself imports is not known.',
     );
     expect(view.byPath.get('src/hub.py')?.status).toBe('not-analysed');
+    // E10c's line over the plot says the change was not parsed, in words.
+    expect(plotCaption(layoutPlot(view, { size: 720 }), 1, 0, 1)).toBe(
+      '4 modules plotted · 1 changed, not parsed · 2 at 1 hop · 1 at 2 hops',
+    );
+  });
+
+  it('counts the unparsed part of a larger change in its caption phrase', () => {
+    const view = viewOf('syntax-error-hub');
+    const layout = layoutPlot(view, { size: 720 });
+    expect(plotCaption(layout, 12, 0, 1)).toContain(' · 12 changed, 1 not parsed · ');
+    expect(plotCaption(layout, 12, 0, 0)).toContain(' · 12 changed · ');
   });
 
   it('only tests changed: nothing scored, the tests at the centre', () => {
@@ -99,9 +110,52 @@ describe('a plot drawn in groups', () => {
     expect(openSector(view, layout, 'm:pkg7/mod7.py')).toBeNull();
   });
 
+  it('counts the modules the change does not reach by any import (E01)', () => {
+    const self = viewOf('prscope-3541022');
+    const n = notReached(self.report);
+    // 160 modules: 12 changed, 37 affected and the tests that import either are reached.
+    const importing = new Set(
+      self.report.tests.filter((t) => t.relation !== 'name-match').map((t) => t.path),
+    );
+    expect(n).toBe(160 - 12 - 37 - importing.size);
+    expect(n).toBeGreaterThan(0);
+    expect(plotCaption(layoutPlot(self, { size: 720 }), 12, n)).toMatch(/ · \d+ not reached$/);
+  });
+
   it('captions the plot with what it holds', () => {
     expect(plotCaption(layout, view.counts.changedPython)).toMatch(
       /^2,000 modules plotted · 1 changed · 16 at 1 hop · 113 at 2 hops/,
     );
+  });
+});
+
+describe('a pinned ring (E03)', () => {
+  const view = viewOf('prscope-3541022');
+  const layout = layoutPlot(view, { size: 720 });
+
+  it('names ring 2 and lists its modules with their path to the change, from the report', () => {
+    const panel = ringPanel(view, layout, 2);
+    expect(panel?.title).toBe('Ring 2: two hops from the change');
+    expect(panel?.sentence).toMatch(/^Each imports a module that imports a changed file\./);
+    const two = view.report.affected.filter((a) => a.hops === 2).map((a) => a.path);
+    expect(panel?.modules.map((m) => m.path)).toEqual([...two].sort());
+    for (const m of panel?.modules ?? []) {
+      const why = view.report.affected.find((a) => a.path === m.path)?.why ?? [];
+      expect(m.via).toEqual(why.slice(1));
+      expect(m.via).toHaveLength(2);
+    }
+  });
+
+  it('gives a test on the ring its own test record path, set slanted', () => {
+    const shown = layoutPlot(view, { size: 720, includeTests: true });
+    const panel = ringPanel(view, shown, 2);
+    const tests = panel?.modules.filter((m) => m.test) ?? [];
+    expect(tests.length).toBeGreaterThan(0);
+    for (const t of tests) expect(t.via.length).toBeGreaterThan(0);
+  });
+
+  it('is nothing when no ring is pinned or the ring is not drawn', () => {
+    expect(ringPanel(view, layout, null)).toBeNull();
+    expect(ringPanel(view, layout, 9)).toBeNull();
   });
 });

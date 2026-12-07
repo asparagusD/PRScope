@@ -72,13 +72,15 @@ const { state, changedCount, notAnalysed, caption, show = 'all', summary } = Ast
     }
   }
 
-  /* Only the change: hidden by Plot.svelte's own classes (tints, ticks, sector and
-     ring labels, aggregates, course lines, and every mark off ring 0; the neutral ring rules
-     stay, unlabelled). site-facts.mjs checks
+  /* Only the change, as S01's step 1: the disc and its marks. Hidden by Plot.svelte's own
+     classes (tints, ticks, sector and ring labels, aggregates, course lines, every mark off
+     ring 0, the ring rules beyond the disc and the "Not analysed" place). site-facts.mjs checks
      these classes are still in the rendered plot. */
   .centre :global(:is(.band, .tick, .sectors, .aggregates, .ring-labels)),
   .centre :global(:is(.course-lines, .course-labels)),
-  .centre :global(.marks .mark:not([data-ring='0'])) {
+  .centre :global(.marks .mark:not([data-ring='0'])),
+  .centre :global(.mark-names > g:not([data-sound='0'])),
+  .centre :global(:is(.rule:not([data-sound='0']), .place)) {
     visibility: hidden;
   }
 

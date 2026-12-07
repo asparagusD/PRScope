@@ -1,13 +1,12 @@
 // The report's words for findings, test relations and limitations, as the Python reporter
 // prints them (reporting/markdown.py). words.test.ts holds them equal to the goldens, so the
 // explorer, the comment and the CLI say the same thing about the same record.
+import { plural } from '$web/ui/text';
 import type { Report } from './data/report.gen';
 
 type Finding = Report['findings'][number];
 type Test = Report['tests'][number];
 type Basis = Test['basis'];
-
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 /** markdown.py BASIS_WORDS. */
 export const BASIS_PHRASE: Readonly<Record<Basis, string>> = {
@@ -20,6 +19,10 @@ export const BASIS_PHRASE: Readonly<Record<Basis, string>> = {
 /** SPEC §5 F4, verbatim: what "related" means, under every test list. */
 export const RELATED_MEANS =
   'Related means connected by imports or naming. It does not mean these tests exercise the changed code.';
+
+/** What a finding is, when a change has none (the Findings panel and the List's tab). */
+export const NO_FINDINGS =
+  'Findings flag unusual things, such as an import that no longer resolves; this change has none.';
 
 export const FINDING_SEVERITY: Readonly<Record<Finding['severity'], string>> = {
   notice: 'Notice',

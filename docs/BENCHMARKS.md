@@ -105,6 +105,20 @@ The production build (`npm --prefix web run build:site`) served by `astro previe
 
 ## Animation frame times
 
-| Animation | Median frame (ms) | p95 frame (ms) | Long frames | Device / throttling | Commit |
-|---|---|---|---|---|---|
-| | | | | | |
+| Scenario | Frames | Median frame (ms) | p95 frame (ms) | Frames over 50 ms | Caused by animation | Forced layout in long frames (ms) | CPU | Commit |
+|---|---|---|---|---|---|---|---|---|
+| Sounding, 2,000 modules (first paint) | 125 | 13.3 | 13.5 | 1 (210 ms) | no: the mount, before the sounding's first frame | 0 | 1x | 3d9b122 |
+| Sounding, 2,000 modules | 222 | 13.3 | 13.5 | 1 (960 ms) | no: the mount, before the sounding's first frame | 0 | 4x | 3d9b122 |
+| Opening a sector, 2,000 | 52 | 13.3 | 13.4 | 0 | | 0 | 1x | 3d9b122 |
+| Opening a sector, 2,000 | 63 | 13.3 | 13.5 | 1 (83 ms) | no: the static sector panel (nothing animates) | 22 | 4x | 3d9b122 |
+| Each filter toggled off and on, 2,000 (5 chips) | 87–90 each | 13.3 | 13.5 | 1 (79 ms, Confirmed back on) | no: the plot laid out again for 1,999 modules | 0 | 1x | 3d9b122 |
+| Each filter toggled off and on, 2,000 (5 chips) | 117–120 each | 13.3 | 13.5 | 1–2 per chip (120–250 ms) | no: the same re-layout | 0 | 4x | 3d9b122 |
+| Ten selections in a row, 2,000 (List rows; the plot draws every module as a sector) | 226 | 13.3 | 13.5 | 0 | | 0 | 1x | 3d9b122 |
+| Ten selections in a row, 2,000 | 271 | 13.3 | 13.5 | 0 | | 0 | 4x | 3d9b122 |
+| Ten course lines in a row, 150-module sample (67 module marks; each interrupts the last at 300 ms) | 278 | 13.3 | 13.5 | 0 | | 0 | 1x | 3d9b122 |
+| A scroll through the list, 2,000 | 32 | 13.4 | 13.5 | 0 | | 0 | 1x and 4x | 3d9b122 |
+| Full scroll of the home page, down then up | 205 + 106 | 13.3 | 13.5 | 1 (83 ms, down) | the review film's first decode: one 94 ms GPU-process task, cold cache only; not seen again warm | 0 | 1x | 3d9b122 |
+| Full scroll of the home page, before C12.7c | 228 | 13.3 | 13.5 | 1 (96 ms) | yes: the narrative's idle build (78 ms script) in the first scroll frame | 24 | 4x | 3d9b122 |
+| Full scroll of the home page, after C12.7c | 205 + 106 | 13.3 | 13.5 | 0 | | 0 | 4x | a0801f3 |
+
+Built explorer pages written by `prscope render` (web/samples/large-synthetic-2000.json, large-synthetic-150.json) and the built site under `astro preview`, HeadlessChrome 158, 1440 x 900 at 1x, 75 Hz vsync (13.3 ms a frame), 2026-12-06, through the chrome-devtools MCP server: one performance trace per row group (not committed) plus, in the same run, a recorder injected before the page's scripts that logs every requestAnimationFrame time and every Long Animation Frame entry with its scripts and their forced style and layout time. "Frames" counts animation frames in the scenario's window; the frame columns are the intervals between them. Input was dispatched pointer events (a `pointerdown` before each click, so every animation that answers a pointer ran). This machine's Chrome reports `prefers-reduced-motion: reduce` by default, so every motion row emulates `no-preference`; the first trace, taken without it, measured the reduced-motion path instead (all end states at once). The trace's own frame events are sparse for main-thread SVG opacity in headless Chrome, so frames are counted from requestAnimationFrame; sampled ring opacities confirmed the sounding plays each 120 ms ring in full after the mount task. After C12.7c the narrative's idle work is 9 ms (copies) and 53 ms (timeline) at 4x, each in its own idle callback before any input (a 68 ms long frame while the page is idle; PROGRESS C12.7 follow-up).

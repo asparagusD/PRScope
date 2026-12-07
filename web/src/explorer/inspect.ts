@@ -3,7 +3,7 @@
 // why-path, each leg's basis and line come from the report's graph (never guessed), and a gap
 // in the report is said, not filled (honest-impact).
 import type { Basis } from '$web/ui/marks/basis';
-import { courseLine, type Layout, type Leg } from '$web/plot/layout';
+import { chainCut, courseLine, type Layout, type Leg } from '$web/plot/layout';
 import type { Report } from './data/report.gen';
 import type { View } from './data/view';
 import { githubFileUrl } from './link';
@@ -129,8 +129,7 @@ function modulesOf(report: Report): ReadonlyMap<string, string | null> {
 export function legsFor(report: Report, why: readonly string[], hops: number): LegRow[] {
   const edges = edgesOf(report);
   const modules = modulesOf(report);
-  const cut = why.length < hops + 1 ? Math.floor(why.length / 2) : -1;
-  const trueIndex = (i: number) => (cut >= 0 && i >= cut ? i + hops + 1 - why.length : i);
+  const [cut, trueIndex] = chainCut(why, hops);
   return why.slice(0, -1).map((importer, i) => {
     const imported = why[i + 1] as string;
     const elided = i + 1 === cut ? hops + 1 - why.length : 0;

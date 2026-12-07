@@ -29,10 +29,11 @@
     }
   }
 
-  /* Still, the arc and aria-busy still say "loading"; nothing depends on the turn. */
+  /* Gentler, not gone: a still arc reads as a frozen icon, and aria-busy speaks only to screen
+     readers, so the arc keeps turning at a slower pace (C12.7 review). */
   @media (prefers-reduced-motion: reduce) {
     .spinner {
-      animation: none;
+      animation-duration: calc(var(--duration-spinner) * 2.5);
     }
   }
 </style>

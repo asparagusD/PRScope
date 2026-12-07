@@ -8,6 +8,7 @@ import { render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { tick } from 'svelte';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { layoutPlot } from '$web/plot/layout';
 import { setMedia } from '../../tests/support/browser';
 import { parseReport } from './data/read';
 import type { Report } from './data/report.gen';
@@ -49,35 +50,34 @@ describe.each(NAMES)('test impact for %s', (name) => {
   const view = buildView(read(name));
   const { report } = view;
 
-  it('has three groups whose entries are the report records, or only their empty line', () => {
+  it("draws E01's relation rows with their test-file counts, the untested modules and the means line", () => {
     const { container } = render(TestsPanel, { view });
-    const group = (id: string) => container.querySelector(`[data-group="${id}"]`) as HTMLElement;
-    const byImport = report.tests.filter((t) => t.relation !== 'name-match').length;
-    const heuristic =
-      report.tests.filter((t) => t.relation === 'name-match').length +
-      report.ambiguous_name_matches.length +
-      report.conftest_scopes.length;
-    const cases: [string, number, string][] = [
-      ['import', byImport, 'No test file imports a changed or affected module.'],
-      ['heuristic', heuristic, 'No test is related by its file name or directory alone.'],
-      [
-        'untested',
-        report.no_importing_test.length,
-        'No changed module is without a test file that imports it.',
-      ],
-    ];
-    for (const [id, count, empty] of cases) {
-      const g = group(id);
-      expect(within(g).getByRole('heading')).toHaveTextContent(String(count));
-      if (count === 0) {
-        expect(g.querySelector('ul')).toBeNull();
-        expect(g.querySelector('.empty')?.textContent).toBe(empty);
-      } else {
-        expect(g.querySelector('.empty')).toBeNull();
-        expect(g.querySelectorAll('li').length).toBe(
-          Math.min(count, id === 'heuristic' ? count : 8),
-        );
-      }
+    for (const relation of ['imports-changed', 'imports-affected', 'name-match']) {
+      const row = container.querySelector(`[data-relation="${relation}"]`) as HTMLElement;
+      const files = new Set(report.tests.filter((t) => t.relation === relation).map((t) => t.path));
+      expect(row.querySelector('.n')?.textContent, relation).toBe(String(files.size));
+    }
+    expect(container.querySelectorAll('[data-relation="other"]')).toHaveLength(
+      report.ambiguous_name_matches.length + report.conftest_scopes.length,
+    );
+    const untested = container.querySelector('.untested')?.textContent ?? '';
+    const n = report.no_importing_test.length;
+    if (n === 0)
+      expect(untested.trim()).toBe(
+        view.counts.changedPython > 0
+          ? 'Every changed module has a test that imports it.'
+          : 'No Python module changed.',
+      );
+    else {
+      expect(untested).toContain(
+        n === 1
+          ? '1 changed module has no importing test:'
+          : `${n} changed modules have no importing test:`,
+      );
+      expect(container.querySelectorAll('.untested .path-label')).toHaveLength(Math.min(n, 8));
+      // Names are set apart by a comma and a space, so two never read as one path.
+      expect(untested.split(', ').length).toBeGreaterThanOrEqual(Math.min(n, 8));
+      if (n > 8) expect(untested).toContain(`and ${n - 8} more`);
     }
     expect(container.textContent).toContain('Related means connected by imports or naming.');
   });
@@ -96,19 +96,6 @@ describe.each(NAMES)('test impact for %s', (name) => {
   });
 });
 
-describe('every entry of a long group can be read', () => {
-  it('shows the first eight, then all on request', async () => {
-    const user = userEvent.setup();
-    const view = buildView(read('prscope-c8.json'));
-    const { container } = render(TestsPanel, { view });
-    const group = container.querySelector('[data-group="import"]') as HTMLElement;
-    const total = view.report.tests.filter((t) => t.relation !== 'name-match').length;
-    expect(group.querySelectorAll('li')).toHaveLength(8);
-    await user.click(within(group).getByRole('button', { name: `Show all ${total}` }));
-    expect(group.querySelectorAll('li')).toHaveLength(total);
-  });
-});
-
 describe('the shell at 1440', () => {
   it('has the title block, findings, tests and limits on the left, score and inspector right', () => {
     setMedia(WIDE, true);
@@ -118,10 +105,12 @@ describe('the shell at 1440', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       `Change ${r.pull_request.merge_base?.slice(0, 7)} … ${r.pull_request.head.slice(0, 7)}`,
     );
-    expect(screen.getByText(`${r.stats.modules} modules`)).toBeInTheDocument();
+    expect(
+      screen.getByText(`${r.stats.modules.toLocaleString('en-US')} modules`),
+    ).toBeInTheDocument();
     const left = screen.getByRole('complementary', { name: 'Findings, tests and limits' });
     expect(within(left).getByRole('region', { name: 'Findings' })).toBeInTheDocument();
-    expect(within(left).getByRole('region', { name: 'Test impact' })).toBeInTheDocument();
+    expect(within(left).getByRole('region', { name: 'Related tests' })).toBeInTheDocument();
     const limits = within(left)
       .getAllByRole('listitem')
       .map((li) => li.textContent?.trim());
@@ -153,7 +142,7 @@ describe('the shell at 1024', () => {
     const view = buildView(read('prscope-c8.json'));
     render(Explorer, { view, fragment: false });
     expect(screen.getByRole('button', { name: 'Filters' })).toBeInTheDocument();
-    expect(screen.getByText('4 bases on')).toBeInTheDocument();
+    expect(screen.getByText('All 4 bases shown')).toBeInTheDocument();
     const tabs = screen.getByRole('tablist', { name: 'Side panels' });
     expect(
       within(tabs)
@@ -180,6 +169,23 @@ describe('the shell at 1024', () => {
 });
 
 describe('the Key', () => {
+  it('goes back to the view it was opened from, the List included (G7 round 15)', async () => {
+    history.replaceState(null, '', '#view=list&tab=transitive');
+    render(Explorer, { view: buildView(read('prscope-c8.json')) });
+    const trigger = screen.getByRole('button', { name: 'Key' });
+    const surface = document.getElementById(trigger.getAttribute('popovertarget') ?? '');
+    within(surface as HTMLElement)
+      .getByRole('button', { name: 'Full key', hidden: true })
+      .click();
+    await tick();
+    const page = screen.getByRole('article', { name: 'Key' });
+    within(page).getByRole('button', { name: /Back/ }).click();
+    await tick();
+    expect(location.hash).toBe('#view=list&tab=transitive');
+    expect(screen.getByRole('grid')).toBeInTheDocument();
+    history.replaceState(null, '', location.pathname);
+  });
+
   it('opens as a page from the popover, with the limits, and goes back', async () => {
     const user = userEvent.setup();
     const view = buildView(read('prscope-c8.json'));
@@ -292,8 +298,9 @@ describe('content states in the shell (E09, E10a-c)', () => {
     group?.focus();
     await user.keyboard('{Enter}');
     const panel = screen.getByRole('region', { name: /^Sector pkg7/ });
+    // E09: five modules (and the header row), then how many more the list holds.
     expect(within(panel).getAllByRole('row')).toHaveLength(6);
-    await user.click(within(panel).getByRole('button', { name: /more in the list/ }));
+    await user.click(within(panel).getByRole('button', { name: 'and 15 more in the list' }));
     expect(screen.getByRole('searchbox', { name: 'Search paths' })).toHaveValue('pkg7/');
     expect(screen.getByRole('tab', { name: /^Transitive/ })).toHaveAttribute(
       'aria-selected',
@@ -302,22 +309,95 @@ describe('content states in the shell (E09, E10a-c)', () => {
   });
 });
 
+describe('the state pages (E10a, E10c)', () => {
+  it('E10a: a caption line, the empty score scale under its note, and no hint about rings', () => {
+    setMedia(WIDE, true);
+    const { container } = render(Explorer, {
+      view: buildView(read('no-python-change.json')),
+      fragment: false,
+    });
+    expect(container.querySelector('.no-python')?.previousElementSibling?.textContent).toBe(
+      '0 modules plotted · 1 other file changed',
+    );
+    expect(screen.getByText(/no impact was scored/)).toBeInTheDocument();
+    expect(container.querySelector('.scale[role="img"]')).not.toBeNull();
+    expect(screen.queryByText(/Select a ring number/)).toBeNull();
+  });
+
+  it('E10c: the parse-failure banner sits above the toolbar', () => {
+    const { container } = render(Explorer, {
+      view: buildView(read('syntax-error-hub.json')),
+      fragment: false,
+    });
+    const banner = container.querySelector('.banner') as HTMLElement;
+    const toolbar = container.querySelector('.toolbar') as HTMLElement;
+    expect(banner.compareDocumentPosition(toolbar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
 describe('widths and print (C10.7b)', () => {
   const NARROW = '(max-width: 1023px)';
   afterEach(() => setMedia(NARROW, false));
 
-  it('at 1024 the inspector is a drawer that opens with a selection and closes with it', async () => {
+  it('at 1024 the inspector takes the side column in place of the tabs (E02 1024)', async () => {
     const user = userEvent.setup();
     const view = buildView(read('prscope-c8.json'));
     render(Explorer, { view, fragment: false });
-    expect(document.querySelector('aside.drawer')).toBeNull();
     await user.click(screen.getByRole('button', { name: 'List' }));
     const row = within(screen.getByRole('grid')).getAllByRole('row')[1] as HTMLElement;
     await user.click(row);
-    const drawer = screen.getByRole('complementary', { name: 'Selected module' });
+    const side = screen.getByRole('complementary', { name: 'Impact, findings and tests' });
+    const panel = within(side).getByRole('region', { name: 'Selected module' });
+    expect(panel).toHaveTextContent((row.dataset['id'] ?? '').slice(2));
+    expect(document.querySelector('dialog.drawer')).toBeNull();
+    expect(within(side).queryByRole('tablist', { name: 'Side panels' })).toBeNull();
+    expect(within(side).getByRole('heading', { name: 'Limits of this analysis' })).toBeTruthy();
+    await user.click(within(panel).getByRole('button', { name: 'Clear the selection' }));
+    expect(within(side).getByRole('tablist', { name: 'Side panels' })).toBeInTheDocument();
+  });
+
+  it('below 1024 the inspector is a drawer that opens with a selection and closes with it', async () => {
+    setMedia(NARROW, true);
+    const user = userEvent.setup();
+    const view = buildView(read('prscope-c8.json'));
+    render(Explorer, { view, fragment: false });
+    expect(document.querySelector('dialog.drawer')).toBeNull();
+    const row = within(screen.getByRole('grid')).getAllByRole('row')[1] as HTMLElement;
+    await user.click(row);
+    // A native modal dialog; jsdom has no showModal, so it is found among the hidden.
+    const drawer = document.querySelector('dialog.drawer') as HTMLDialogElement;
+    expect(drawer.getAttribute('aria-label')).toBe('Selected module');
     expect(drawer).toHaveTextContent((row.dataset['id'] ?? '').slice(2));
-    await user.click(within(drawer).getByRole('button', { name: 'Clear the selection' }));
-    expect(screen.queryByRole('complementary', { name: 'Selected module' })).toBeNull();
+    within(drawer).getByRole('button', { name: 'Clear the selection', hidden: true }).click();
+    await tick();
+    expect(document.querySelector('dialog.drawer')).toBeNull();
+  });
+
+  it('at 1440 a selection puts the inspector above the score (E02)', async () => {
+    setMedia(WIDE, true);
+    const user = userEvent.setup();
+    render(Explorer, { view: buildView(read('prscope-c8.json')), fragment: false });
+    await user.click(screen.getByRole('button', { name: 'List' }));
+    await user.click(within(screen.getByRole('grid')).getAllByRole('row')[1] as HTMLElement);
+    const panel = screen.getByRole('region', { name: 'Selected module' });
+    const score = screen.getByRole('heading', { name: 'Potential change impact' });
+    expect(panel.compareDocumentPosition(score) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('"Show in list" opens the table that holds the selected module, still selected (E02)', async () => {
+    setMedia(WIDE, true);
+    const user = userEvent.setup();
+    const view = buildView(read('prscope-c8.json'));
+    const { container } = render(Explorer, { view, fragment: false });
+    const deep = view.report.affected.find((a) => a.hops > 1) ?? view.report.affected[0];
+    const mark = container.querySelector<SVGGElement>(`svg.plot [data-path="${deep?.path}"]`);
+    mark?.focus();
+    await user.keyboard('{Enter}');
+    await user.click(screen.getByRole('button', { name: 'Show in list' }));
+    const tab = (deep?.hops ?? 1) > 1 ? /^Transitive/ : /^Direct/;
+    expect(screen.getByRole('tab', { name: tab })).toHaveAttribute('aria-selected', 'true');
+    const row = container.querySelector(`[data-id="m:${deep?.path}"]`);
+    expect(row).toHaveAttribute('aria-selected', 'true');
   });
 
   it('below 1024 the list comes first and the plot below it, with no view switch', () => {
@@ -334,6 +414,21 @@ describe('widths and print (C10.7b)', () => {
     expect(within(main).getByRole('grid')).toBeInTheDocument();
   });
 
+  it('below 1024 the side tabs offer Impact only when it holds something (CRITIQUE-2 #9)', () => {
+    setMedia(NARROW, true);
+    render(Explorer, { view: buildView(read('prscope-c8.json')), fragment: false });
+    const tabs = within(screen.getByRole('tablist', { name: 'Side panels' }));
+    expect(tabs.queryByRole('tab', { name: /^Impact/ })).toBeNull();
+    expect(tabs.getByRole('tab', { name: /^Findings/ })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('below 1024 a large report keeps the Impact tab for its guide', () => {
+    setMedia(NARROW, true);
+    render(Explorer, { view: buildView(read('large-synthetic-2000.json')), fragment: false });
+    const tabs = within(screen.getByRole('tablist', { name: 'Side panels' }));
+    expect(tabs.getByRole('tab', { name: /^Impact/ })).toHaveAttribute('aria-selected', 'true');
+  });
+
   it('prints a one-page summary in the report words, with the limits', () => {
     const view = buildView(read('prscope-c8.json'));
     const { container } = render(Explorer, { view, fragment: false });
@@ -342,5 +437,115 @@ describe('widths and print (C10.7b)', () => {
     expect(summary.textContent).toContain('57 Python files changed · 24 direct dependents');
     expect(summary.textContent).toContain('It is not the chance that the change contains a defect');
     for (const line of limitationLines(view.report)) expect(summary.textContent).toContain(line);
+  });
+});
+
+describe('opening a sector (E09)', () => {
+  it('a group opens its sector wide, a module of it keeps it open, and Escape closes it', async () => {
+    const { container } = render(Explorer, {
+      view: buildView(read('large-synthetic-2000.json')),
+      fragment: false,
+    });
+    const marks = () => container.querySelectorAll('[data-stop^="m:pkg7/"]').length;
+    const groups = () => container.querySelectorAll('[data-stop$=":source:pkg7"]').length;
+    const open = () => container.querySelector('.sector-label.open')?.textContent?.trim();
+    expect(groups()).toBeGreaterThan(0);
+    (container.querySelector('[data-stop="a:4:source:pkg7"]') as SVGGElement).dispatchEvent(
+      new MouseEvent('click', { bubbles: true }),
+    );
+    await tick();
+    expect(marks()).toBe(20);
+    expect(groups()).toBe(0);
+    expect(open()).toBe('pkg7 20 (open)');
+    expect(screen.getByRole('heading', { name: /^Sector pkg7/ })).toBeInTheDocument();
+    expect(container.textContent).toContain('sector pkg7 opened');
+    (container.querySelector('[data-stop^="m:pkg7/"]') as SVGGElement).dispatchEvent(
+      new MouseEvent('click', { bubbles: true }),
+    );
+    await tick();
+    expect(marks()).toBe(20);
+    expect(open()).toBe('pkg7 20 (open)');
+    const plot = container.querySelector('[data-stop^="m:pkg7/"]') as SVGGElement;
+    plot.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await tick();
+    expect(groups()).toBeGreaterThan(0);
+    expect(open()).toBeUndefined();
+  });
+  const big = () =>
+    render(Explorer, { view: buildView(read('large-synthetic-2000.json')), fragment: false });
+  const stopOf = () => document.activeElement?.getAttribute('data-stop') ?? null;
+
+  it('keeps keyboard focus in the plot when a sector opens and when it closes (G7 round 10)', async () => {
+    const { container } = big();
+    const group = container.querySelector('[data-stop="a:4:source:pkg7"]') as SVGGElement;
+    group.focus();
+    group.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await tick();
+    await tick();
+    // The group is gone: focus is on the first of its modules, now a mark.
+    expect(stopOf()).toMatch(/^m:pkg7\//);
+    const mark = document.activeElement as SVGGElement;
+    expect(mark.getAttribute('data-ring')).toBe('4');
+    mark.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await tick();
+    mark.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await tick();
+    await tick();
+    expect(stopOf()).toBe('a:4:source:pkg7');
+  });
+
+  it('"Close sector" hands focus back to the plot', async () => {
+    const { container } = big();
+    (container.querySelector('[data-stop="a:4:source:pkg7"]') as SVGGElement).dispatchEvent(
+      new MouseEvent('click', { bubbles: true }),
+    );
+    await tick();
+    const close = screen.getByRole('button', { name: 'Close sector' });
+    close.focus();
+    close.click();
+    // The hand-back runs a task after the click, once the panel has gone.
+    await vi.waitFor(() =>
+      expect(container.querySelector('.plot')?.contains(document.activeElement)).toBe(true),
+    );
+  });
+
+  it('an open sector names no module, keeps "1 changed" at the centre and a shorter caption', async () => {
+    const { container } = big();
+    const line = () => [...container.querySelectorAll('.caption .part')].map((p) => p.textContent);
+    const rest = line();
+    expect(rest).toContain('761 at 4 hops');
+    (container.querySelector('[data-stop="a:4:source:pkg7"]') as SVGGElement).dispatchEvent(
+      new MouseEvent('click', { bubbles: true }),
+    );
+    await tick();
+    expect(container.querySelectorAll('.plot .mark-label')).toHaveLength(0);
+    expect(container.querySelector('.plot text.caption')?.textContent?.replace(/\s+/g, ' ')).toBe(
+      '1 changed',
+    );
+    // E09's line: the sector in place of the counts by hop, which the rings and the panel keep.
+    expect(line()).toEqual([
+      '2,000 modules plotted',
+      '1 changed',
+      'sector pkg7 opened',
+      '100 not reached',
+    ]);
+    // The caption keeps two lines' height on a large report, so the plot does not move.
+    expect(container.querySelector('.caption')?.classList.contains('held')).toBe(true);
+  });
+
+  it('a link to a module drawn only inside a group opens its sector', () => {
+    const view = buildView(read('large-synthetic-2000.json'));
+    const closed = layoutPlot(view, { size: 720 });
+    const path = closed.aggregates.find((a) => a.sector === 'source:pkg7' && a.count > 1)
+      ?.members[0] as string;
+    history.replaceState(null, '', `#sel=${encodeURIComponent(`m:${path}`)}`);
+    const { container } = render(Explorer, { view });
+    expect(container.querySelector('.sector-label.open')?.textContent?.trim()).toBe(
+      'pkg7 20 (open)',
+    );
+    expect(container.querySelector(`[data-path="${path}"]`)?.getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    history.replaceState(null, '', location.pathname);
   });
 });

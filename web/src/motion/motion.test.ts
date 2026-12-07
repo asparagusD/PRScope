@@ -6,11 +6,13 @@ import { flushSync } from 'svelte';
 import { Tween } from 'svelte/motion';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import SequencedRows from '../../tests/fixtures/SequencedRows.svelte';
+import { recordAnimations } from '../../tests/support/animations';
 import { REDUCED, setMedia } from '../../tests/support/browser';
+import { measureOrder } from '../../tests/support/measure-order';
 import { loadMotionTokens } from '../../tests/support/motion-tokens';
 import { interpolateNumber, stepNumber } from './number';
 import { isReduced } from './reduced';
-import { createSequencer, place, type Engine, type Step } from './sequencer';
+import { createSequencer, place, waapi, type Engine, type Step } from './sequencer';
 import { DURATIONS, EASINGS, cubicBezier, duration, easing, easingFunction } from './tokens';
 import { drawStroke, fade, grow, rise } from './transitions';
 
@@ -125,6 +127,127 @@ describe('sequencer', () => {
     expect(total).toBe(220);
   });
 
+  test('one stroke in parts: legs timed by length, one curve over the whole path (C12.7 review)', () => {
+    const legs = [0, 1, 2].map(() => document.createElement('div'));
+    const rows = [0, 1, 2].map(() => document.createElement('div'));
+    const { placed, total } = place([
+      {
+        targets: legs,
+        from: { draw: 0 },
+        to: { draw: 1 },
+        duration: 'course-leg',
+        easing: 'in-out',
+        stagger: 'course-leg',
+        cap: 'course-cap',
+        stroke: [10, 30, 10],
+      },
+      {
+        targets: rows,
+        from: { opacity: 0 },
+        to: { opacity: 1 },
+        duration: 'course-leg',
+        easing: 'out',
+        stagger: 'course-leg',
+        cap: 'course-cap',
+        with: true,
+        alongStroke: true,
+      },
+    ]);
+    // The same length as three chained legs: 3 x 90 ms.
+    expect(total).toBe(270);
+    const [a, b, c] = placed.slice(0, 3);
+    if (!a || !b || !c) throw new Error('three legs');
+    expect(a.start).toBe(0);
+    expect(b.start).toBeCloseTo(a.start + a.duration, 9);
+    expect(c.start).toBeCloseTo(b.start + b.duration, 9);
+    expect(c.start + c.duration).toBeCloseTo(270, 9);
+    // One in-out over the whole path: where a leg ends, the path is that leg's share of the length.
+    const whole = easing('in-out').fn;
+    expect(whole(b.start / 270)).toBeCloseTo(10 / 50, 3);
+    expect(whole(c.start / 270)).toBeCloseTo(40 / 50, 3);
+    // No stall at a joint: the pen's speed just before and just after a joint is the same.
+    const speed = (p: typeof a, t: number, share: number) =>
+      ((p.easing.fn(t + 1e-4) - p.easing.fn(t)) / 1e-4) * (share / p.duration);
+    expect(speed(a, 1 - 1e-4, 10)).toBeCloseTo(speed(b, 0, 30), 2);
+    for (const p of [a, b, c]) {
+      expect(p.easing.fn(0)).toBeCloseTo(0, 9);
+      expect(p.easing.fn(1)).toBeCloseTo(1, 9);
+      expect(p.easing.css).toMatch(/^linear\(/);
+    }
+    // Each row starts with its leg.
+    expect(placed.slice(3).map((p) => p.start)).toEqual([a.start, b.start, c.start]);
+  });
+
+  test('spreads groups over a span: a group starts together, the span is fixed', () => {
+    const group = () => [document.createElement('div'), document.createElement('div')];
+    const spread = (n: number) =>
+      place([
+        {
+          targets: Array.from({ length: n }, group),
+          from: { opacity: 0 },
+          to: { opacity: 1 },
+          duration: 'sounding-ring',
+          easing: 'out',
+          spread: 'sounding-spread',
+        },
+      ]);
+    const three = spread(3);
+    expect(three.placed.map((p) => p.start)).toEqual([0, 0, 180, 180, 360, 360]);
+    expect(three.total).toBe(480);
+    // However many groups, the last starts at the end of the span: the length never grows.
+    expect(spread(9).total).toBe(480);
+    expect(spread(1).placed.map((p) => p.start)).toEqual([0, 0]);
+  });
+
+  test('a cap shortens a long staggered step to its token; a short one keeps its pace', () => {
+    const legs = (n: number) =>
+      place([
+        {
+          targets: Array.from({ length: n }, () => document.createElement('div')),
+          from: { draw: 0 },
+          to: { draw: 1 },
+          duration: 'course-leg',
+          easing: 'in-out',
+          stagger: 'course-leg',
+          cap: 'course-cap',
+        },
+      ]);
+    expect(legs(3).total).toBe(270); // 90 a leg
+    expect(legs(8).total).toBe(500); // 720 at 90 a leg, held to the cap
+    expect(legs(8).placed.map((p) => p.start)).toEqual(
+      [0, 1, 2, 3, 4, 5, 6, 7].map((i) => i * 62.5),
+    );
+  });
+
+  test('a target may start from its own frame (a selection that takes over mid-draw)', () => {
+    const [a, b] = [document.createElement('div'), document.createElement('div')];
+    const { placed } = place([
+      {
+        targets: [a, b],
+        from: { draw: 0 },
+        fromOf: (t) => (t === a ? { draw: 0.4 } : undefined),
+        to: { draw: 1 },
+        duration: 'course-leg',
+        easing: 'in-out',
+      },
+    ]);
+    expect(placed.map((p) => p.from)).toEqual([{ draw: 0.4 }, { draw: 0 }]);
+  });
+
+  test('the Web Animations engine writes only opacity, transform and stroke-dashoffset', () => {
+    const written: string[] = [];
+    const target = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    Object.defineProperty(target, 'animate', {
+      value: (frames: Keyframe[]) => {
+        for (const f of frames) written.push(...Object.keys(f));
+        return { pause() {}, cancel() {}, currentTime: 0 };
+      },
+    });
+    const every = { opacity: 0, x: 1, y: 1, scale: 0.9, draw: 0 };
+    waapi([{ target, from: every, to: {}, start: 0, duration: 10, easing: easing('out') }], 10);
+    expect(new Set(written)).toEqual(new Set(['opacity', 'transform', 'strokeDashoffset']));
+  });
+
   test('with reduced motion it jumps to the end and still completes', async () => {
     setMedia(REDUCED, true);
     expect(isReduced()).toBe(true);
@@ -175,6 +298,25 @@ describe('sequencer', () => {
     expect(rec.calls.slice(1)).toEqual(['run -2', 'run 1', 'pause']);
   });
 
+  test('jump moves to an end without completing, so a reverse can play it back', async () => {
+    const rec = recorder();
+    const done: string[] = [];
+    const seq = createSequencer(steps(), {
+      engine: rec.engine,
+      reduced: () => false,
+      oncomplete: (d) => done.push(d),
+    });
+    seq.jump('end');
+    await flush();
+    expect(done).toEqual([]);
+    const back = seq.reverse(2);
+    rec.arrive();
+    expect(await back).toBe(true);
+    await flush();
+    expect(done).toEqual(['reverse']);
+    expect(rec.calls.slice(1)).toEqual(['seek end', 'run -2']);
+  });
+
   test('is destroyed with its component, and never completes afterwards', () => {
     const rec = recorder();
     const view = render(SequencedRows, { engine: rec.engine });
@@ -182,6 +324,16 @@ describe('sequencer', () => {
     view.unmount();
     flushSync();
     expect(rec.calls.at(-1)).toBe('kill');
+  });
+});
+
+describe('the Web Animations engine', () => {
+  test('measures every stroke before it writes any dash (C12.7)', () => {
+    const restore = recordAnimations();
+    const log = measureOrder(waapi, document.body);
+    restore();
+    expect(log.slice(0, 3)).toEqual(['read 0', 'read 1', 'read 2']);
+    expect(log.slice(3, 6)).toEqual(['write 0', 'write 1', 'write 2']);
   });
 });
 

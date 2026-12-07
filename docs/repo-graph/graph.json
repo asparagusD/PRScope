@@ -1098,6 +1098,61 @@
       "purpose": "ADR: the comment footer names the analyze run's explorer artifact only with --run-id equal to the triggering run, on github.com, and when that attempt uploaded exactly one prscope-explorer-<attempt>; link from the slug and numeric id"
     },
     {
+      "id": "docs/adr/ADR-0048-c12-motion-plan.md",
+      "layer": "docs",
+      "purpose": "ADR: C12 motion plan; a fixed 480 ms ring-by-ring sounding at first paint (supersedes ADR-0036 on first paint), only pointer actions animate (amends storyboards 2 and 4), no GSAP in the explorer, the home narrative on a GSAP timeline started by IntersectionObserver, ScrollTrigger and Flip loaded nowhere, three storyboard rows cut"
+    },
+    {
+      "id": "docs/adr/ADR-0049-demo-page-budget-tied-to-the-explorer.md",
+      "layer": "docs",
+      "purpose": "ADR: the demo pages' JavaScript cap follows the explorer's ADR-0045 budget (80,000 B gzip after the drawer's Svelte transitions became one Web Animation); the tour page is not a demo page and carries React only; over-budget pages are listed chunk by chunk"
+    },
+    {
+      "id": "docs/adr/ADR-0050-review-demo-ships-as-film.md",
+      "layer": "docs",
+      "purpose": "ADR: the home page's review demo ships as a filmed VP9 loop with a still per theme and width, not a React island; React and demo code ship nowhere; media budgets and a stale-film check"
+    },
+    {
+      "id": "docs/adr/ADR-0051-home-narrative-scrubbed-without-scrolltrigger.md",
+      "layer": "docs",
+      "purpose": "ADR: the home narrative is a GSAP core timeline scrubbed by scroll position and pinned by CSS sticky, without ScrollTrigger (budget, no pin spacer); supersedes ADR-0048's home-narrative line"
+    },
+    {
+      "id": "docs/adr/ADR-0052-course-line-one-stroke.md",
+      "layer": "docs",
+      "purpose": "ADR: the course line draws as one in-out stroke over the whole path, each leg timed by its length, in the explorer and on the home page (C12.7 review)"
+    },
+    {
+      "id": "docs/adr/ADR-0053-mark-pitch-from-the-handoff.md",
+      "layer": "docs",
+      "purpose": "ADR-0053: plot marks at the handoff's 12 px pitch, hit circles that never overlap, view-only plot on coarse pointers, north gutter kept by row clipping"
+    },
+    {
+      "id": "docs/adr/ADR-0054-demo-page-cap-rederived.md",
+      "layer": "docs",
+      "purpose": "ADR-0054: the demo pages' gzip JavaScript cap derived again by ADR-0049's rule, 81,000 B, with the growth attributed"
+    },
+    {
+      "id": "docs/adr/ADR-0055-ring-bands-sqrt-rule-with-capacity-floor.md",
+      "layer": "docs",
+      "purpose": "ADR-0055: ring bands by the handoff's √ rule, widened only where a ring's modules would not fit at the pitch; supersedes ADR-0014's population-scaled rings"
+    },
+    {
+      "id": "docs/adr/ADR-0056-explorer-css-budget-measured-for-g7.md",
+      "layer": "docs",
+      "purpose": "ADR-0056: the explorer CSS budget set to 73,000 B, the build with G7's named fixes rounded up to 500; the demo cap unchanged; a stop rule on re-deriving it"
+    },
+    {
+      "id": "docs/adr/ADR-0057-ring-bands-and-labels-on-large-reports.md",
+      "layer": "docs",
+      "purpose": "ADR-0057 (accepted): ring bands chosen at 720 px per report with a ring-1 guard, buried ring labels shown as numerals and revealed on hover, focus and pin"
+    },
+    {
+      "id": "docs/adr/ADR-0058-centre-disc-keeps-the-written-rule.md",
+      "layer": "docs",
+      "purpose": "ADR-0058: the centre disc stays 0.105 of the sheet on every report; E09's 40 px disc stands, measured to show no module more and to narrow ring 1 through the band rule"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -1148,6 +1203,11 @@
       "purpose": "Critique round 1 of the design system (C9.6): method, critique and audit scores, and 26 findings with severity and the fix commit (C9.6b–p) or the reason each stands"
     },
     {
+      "id": "docs/design/CRITIQUE-2.md",
+      "layer": "docs",
+      "purpose": "Critique round 2 of the shipped explorer and site (C12.8): method, critique and audit scores, the sameness test, and 48 findings with severity and the fix or the reason each stands"
+    },
+    {
       "id": "docs/design/DIRECTION.md",
       "layer": "docs",
       "purpose": "CD1.1 design direction: the three directions drawn from real reports, palettes with measured contrast, type pairings with measured sizes, scores, the choice, what A borrows, defects carried to CD1.2"
@@ -1158,6 +1218,11 @@
       "purpose": "The motion language in one page: purpose, duration and easing tokens, what moves and what never animates, enter and exit, interruption, reduced motion, which tool does which job and GSAP's measured cost"
     },
     {
+      "id": "docs/design/MOTION_PLAN.md",
+      "layer": "docs",
+      "purpose": "The C12 motion plan: every element that moves with its trigger, job, frequency, tool, tokens, interruption, reduced-motion version and subchunk; GSAP core and plugin costs and where each loads; the list of what is never animated and why"
+    },
+    {
       "id": "docs/design/REFERENCES.md",
       "layer": "docs",
       "purpose": "Researched design references in five groups (link, maker, principle taken, what is not copied), the category's cliches and ten traced design principles (CD1.0)"
@@ -1166,6 +1231,16 @@
       "id": "docs/design/SKILL_NOTES.md",
       "layer": "docs",
       "purpose": "How each installed design and motion skill is typed, what it runs, where it came from and which were skipped"
+    },
+    {
+      "id": "docs/media/explorer-day.png",
+      "layer": "docs",
+      "purpose": "README still of the explorer, Day: PRScope's own change with one course line drawn (generated by web/scripts/readme-media.mjs)"
+    },
+    {
+      "id": "docs/media/explorer-night.png",
+      "layer": "docs",
+      "purpose": "README still of the explorer, Night, for readers in the dark scheme (generated by web/scripts/readme-media.mjs)"
     },
     {
       "id": "docs/repo-graph/REPO_MAP.md",
@@ -5037,6 +5112,19 @@
       "purpose": "Declares the part of jsdom site-facts.mjs uses (the JSDOM constructor and its window), since jsdom ships no types; avoids adding @types/jsdom"
     },
     {
+      "id": "web/scripts/readme-media.mjs",
+      "layer": "web",
+      "purpose": "Makes the README's explorer stills from the lab explorer on PRScope's own report; development only, never bundled",
+      "modules": [
+        "node:fs",
+        "node:http",
+        "node:path",
+        "node:url",
+        "playwright-core",
+        "vite"
+      ]
+    },
+    {
       "id": "web/scripts/report-types.mjs",
       "layer": "web",
       "purpose": "Generates web/src/explorer/data/report.gen.ts (Report types and SCHEMA as data) from report.schema.json; refuses unchecked keywords",
@@ -5082,6 +5170,51 @@
       ]
     },
     {
+      "id": "web/site/public/demos/manifest.json",
+      "layer": "web",
+      "purpose": "The review film's source hash, frame rate and file sizes, written by film-review.mjs and read by check-site"
+    },
+    {
+      "id": "web/site/public/demos/review-day-compact.jpg",
+      "layer": "web",
+      "purpose": "Review demo still, Day, compact: the scene's poster (generated by film-review.mjs)"
+    },
+    {
+      "id": "web/site/public/demos/review-day-compact.webm",
+      "layer": "web",
+      "purpose": "Filmed review demo, Day, compact (generated by film-review.mjs)"
+    },
+    {
+      "id": "web/site/public/demos/review-day-wide.jpg",
+      "layer": "web",
+      "purpose": "Review demo still, Day, wide: the scene's poster (generated by film-review.mjs)"
+    },
+    {
+      "id": "web/site/public/demos/review-day-wide.webm",
+      "layer": "web",
+      "purpose": "Filmed review demo, Day, wide (generated by film-review.mjs)"
+    },
+    {
+      "id": "web/site/public/demos/review-night-compact.jpg",
+      "layer": "web",
+      "purpose": "Review demo still, Night, compact: the scene's poster (generated by film-review.mjs)"
+    },
+    {
+      "id": "web/site/public/demos/review-night-compact.webm",
+      "layer": "web",
+      "purpose": "Filmed review demo, Night, compact (generated by film-review.mjs)"
+    },
+    {
+      "id": "web/site/public/demos/review-night-wide.jpg",
+      "layer": "web",
+      "purpose": "Review demo still, Night, wide: the scene's poster (generated by film-review.mjs)"
+    },
+    {
+      "id": "web/site/public/demos/review-night-wide.webm",
+      "layer": "web",
+      "purpose": "Filmed review demo, Night, wide (generated by film-review.mjs)"
+    },
+    {
       "id": "web/site/public/favicon.svg",
       "layer": "web",
       "purpose": "The site's favicon: the PRScope mark in the Day and Night ink colours, switched by prefers-color-scheme"
@@ -5120,9 +5253,22 @@
       "purpose": "The PRScope mark (a course line in the double neatline, ink only) as an inline SVG for the site, the same geometry as the title block's"
     },
     {
+      "id": "web/site/src/components/Narrative.svelte",
+      "layer": "web",
+      "purpose": "The home narrative island (client:visible): an empty track beside the three steps; loads the narrative and GSAP only when the effect can run and cleans up on destroy",
+      "modules": [
+        "svelte"
+      ]
+    },
+    {
       "id": "web/site/src/components/PlotFigure.astro",
       "layer": "web",
       "purpose": "A plot of the home page sample rendered to SVG at build time by Plot.svelte (no JavaScript), at two sizes chosen by a container query, inert, with the plot's summary as its text alternative; show=centre hides all but the change"
+    },
+    {
+      "id": "web/site/src/components/ReviewFilm.astro",
+      "layer": "web",
+      "purpose": "The review demo on the home page: the stills per theme and width with their sizes, the caption, and the film script"
     },
     {
       "id": "web/site/src/components/ThemeSwitch.astro",
@@ -5289,6 +5435,14 @@
       "purpose": "The demo's samples read through the explorer's contract: switcher meta, the embedded data block (escaped JSON) and the numbers a look line may state"
     },
     {
+      "id": "web/site/src/data/home.test.ts",
+      "layer": "web",
+      "purpose": "Tests: the home plot draws each of the sample's 12 changed files at the centre at 600 (18 px centre pitch), the same layout the explorer draws",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
       "id": "web/site/src/data/home.ts",
       "layer": "web",
       "purpose": "The home page's figures from the sample report (data/sample.ts): counts, changed files, the selected module's legs, the limitations, and each plot state laid out at its two sizes"
@@ -5297,6 +5451,96 @@
       "id": "web/site/src/data/sample.ts",
       "layer": "web",
       "purpose": "The site's one sample report (web/samples/prscope-3541022.json) read through the explorer's contract and view, with its short commit names; the home page and the docs' figures read it"
+    },
+    {
+      "id": "web/site/src/demos/REHEARSAL.md",
+      "layer": "web",
+      "purpose": "Stageshow hand-over note for the review demo: the gold copied, what changed, what was filmed, what was not checked"
+    },
+    {
+      "id": "web/site/src/demos/film-review.mjs",
+      "layer": "web",
+      "purpose": "Films the review demo: steps the virtual clock, pipes 2x/3x JPEG frames into Playwright's ffmpeg for VP9 WebM, writes stills and the manifest",
+      "modules": [
+        "node:child_process",
+        "node:fs",
+        "node:http",
+        "node:os",
+        "node:path",
+        "node:url",
+        "playwright-core",
+        "vite"
+      ]
+    },
+    {
+      "id": "web/site/src/demos/kit/**",
+      "layer": "web",
+      "purpose": "Vendored subset of the Stageshow 1.1.1 kit (MIT, LICENSE kept): stage, windows, motion and small parts the review demo is built with; filmed, never shipped",
+      "files": 56
+    },
+    {
+      "id": "web/site/src/demos/review/ReviewDemo.tsx",
+      "layer": "web",
+      "purpose": "The review demo scene (React, dev only): a made-up pull request, a commit, PRScope's comment, the explorer and one course line; compact design at 358"
+    },
+    {
+      "id": "web/site/src/demos/review/index.html",
+      "layer": "web",
+      "purpose": "The review demo's film page (dev only)"
+    },
+    {
+      "id": "web/site/src/demos/review/look.css",
+      "layer": "web",
+      "purpose": "Maps every Stageshow --ss-* token to the site's semantic tokens, so the demo is drawn in the explorer's inks, type and radii, Day and Night"
+    },
+    {
+      "id": "web/site/src/demos/review/main.tsx",
+      "layer": "web",
+      "purpose": "Film page entry: picks the theme and installs Stageshow's virtual clock under ?film before the scene loads"
+    },
+    {
+      "id": "web/site/src/demos/review/mount.tsx",
+      "layer": "web",
+      "purpose": "Mounts the review demo with React (dev only)",
+      "modules": [
+        "react-dom"
+      ]
+    },
+    {
+      "id": "web/site/src/demos/review/review.css",
+      "layer": "web",
+      "purpose": "The review demo's layout (design pixels of the stage) and plot styles on the site's tokens, wide and compact"
+    },
+    {
+      "id": "web/site/src/demos/scripts/**",
+      "layer": "web",
+      "purpose": "Vendored Stageshow filming scripts (MIT): film.mjs contact sheets and the rehearsal gate, used to check the review demo",
+      "files": 12
+    },
+    {
+      "id": "web/site/src/demos/source-hash.mjs",
+      "layer": "web",
+      "purpose": "Hash of the review film's sources; check-site compares it with the manifest so a stale film fails",
+      "modules": [
+        "node:crypto",
+        "node:fs",
+        "node:path",
+        "node:url"
+      ]
+    },
+    {
+      "id": "web/site/src/demos/tsconfig.json",
+      "layer": "web",
+      "purpose": "TypeScript for the React demos (react-jsx), kept apart from the Svelte and Astro configs"
+    },
+    {
+      "id": "web/site/src/demos/vite.config.ts",
+      "layer": "web",
+      "purpose": "Builds the demos' film pages with Vite's own JSX transform (dev only)",
+      "modules": [
+        "node:url",
+        "vite"
+      ]
     },
     {
       "id": "web/site/src/generated/cli.json",
@@ -5386,6 +5630,29 @@
       ]
     },
     {
+      "id": "web/site/src/motion/narrative.test.ts",
+      "layer": "web",
+      "purpose": "Narrative tests on the real home sample: progress and holds, state 0 hides exactly what static step 1 hides, 0/50/100 % states, rewind, leg order, copied ids, island clean-up",
+      "modules": [
+        "@testing-library/svelte",
+        "node:fs",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/site/src/motion/narrative.ts",
+      "layer": "web",
+      "purpose": "The home page's narrative: a stage copied from the static plots of steps 2 and 3, sticky beside the steps, and a GSAP timeline set from the scroll position (rings hop by hop, then the course line); the static steps return on any fallback",
+      "modules": [
+        "gsap"
+      ]
+    },
+    {
+      "id": "web/site/src/motion/scrub-media.ts",
+      "layer": "web",
+      "purpose": "The media query the home narrative needs (at least 1024 px wide, no reduced motion), kept apart so the island tests it before loading GSAP"
+    },
+    {
       "id": "web/site/src/pages/404.astro",
       "layer": "web",
       "purpose": "The site's not-found page (handoff S04), served by GitHub Pages for any missing address"
@@ -5425,6 +5692,19 @@
       "purpose": "The docs' Copy script: shows each code sample's Copy button, copies its text and says so in its status for the copy hold"
     },
     {
+      "id": "web/site/src/scripts/review-film.test.ts",
+      "layer": "web",
+      "purpose": "Review film tests: the still alone under reduced motion, plays and pauses with visibility, theme and width sources, no VP9, clean-up",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/site/src/scripts/review-film.ts",
+      "layer": "web",
+      "purpose": "Adds the review film only with motion allowed, VP9 playable and the figure on screen; pauses off screen and in a hidden tab; follows theme and width"
+    },
+    {
       "id": "web/site/src/styles/prose.css",
       "layer": "web",
       "purpose": "The docs' prose from semantic tokens: headings, lists, tables, the configuration table, callouts, code samples and Copy, and Prism's token classes in ink weights only"
@@ -5443,6 +5723,32 @@
       "id": "web/site/tsconfig.json",
       "layer": "web",
       "purpose": "Astro strictest TypeScript for the site, with the $web alias to the shared code"
+    },
+    {
+      "id": "web/src/buildtime/css-hash.test.ts",
+      "layer": "web",
+      "purpose": "Tests for the short scoped-class hash: prefix and length, repeat builds, the collision guard",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/buildtime/css-hash.ts",
+      "layer": "web",
+      "purpose": "Build-time Svelte cssHash (ADR-0045): \"s\" and n characters of Svelte's hash, failing the build on a collision"
+    },
+    {
+      "id": "web/src/buildtime/tokens.test.ts",
+      "layer": "web",
+      "purpose": "Tests for the explorer build's unused-token strip: script reads, chains to a fixed point, kept families, nested values",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/buildtime/tokens.ts",
+      "layer": "web",
+      "purpose": "Explorer build step: drops custom-property declarations nothing in the finished page reads (var() or a script string), keeping the families read by built names"
     },
     {
       "id": "web/src/explorer/App.svelte",
@@ -5506,6 +5812,11 @@
       "purpose": "The printed page: a one-page summary in the report's words (score and what it is not, counts, factors, findings, limitations); never shown on screen"
     },
     {
+      "id": "web/src/explorer/RingPanel.svelte",
+      "layer": "web",
+      "purpose": "E03 pinned-ring panel: the ring's modules, each with the report's own import path back to the change (tests from their test record), set slanted for tests"
+    },
+    {
       "id": "web/src/explorer/ScorePanel.svelte",
       "layer": "web",
       "purpose": "Potential change impact (E01, E06): number, level cells and word, the scale, what the score is not; in full the six-factor table, floors, configuration and method note"
@@ -5518,7 +5829,10 @@
     {
       "id": "web/src/explorer/TestsPanel.svelte",
       "layer": "web",
-      "purpose": "Test impact in three groups (by import, by heuristic, changed modules no test imports), each entry with relation and basis, designed empty lines"
+      "purpose": "Related tests as E01 draws them: one row per relation with its line and test-file count, other heuristic links in words, the changed modules no test imports",
+      "modules": [
+        ", "
+      ]
     },
     {
       "id": "web/src/explorer/__snapshots__/layout.test.ts.snap",
@@ -5529,6 +5843,24 @@
       "id": "web/src/explorer/__snapshots__/plot.ssr.test.ts.snap",
       "layer": "web",
       "purpose": "Pinned server-rendered SVG of the plot for the chain and fan-in samples"
+    },
+    {
+      "id": "web/src/explorer/course-motion.test.ts",
+      "layer": "web",
+      "purpose": "Tests: the course line on real samples; path order from the report, rows in step, a dashed leg keeps its pattern, take-over and pointer deselect leave nothing behind, keys and a screen reader's click never animate, reduced motion, the hint once per load",
+      "modules": [
+        "@testing-library/svelte",
+        "@testing-library/user-event",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/courseMotion.ts",
+      "layer": "web",
+      "purpose": "The course line's sequence (C12.3): leg masks from the change outward at course-leg each under course-cap, each leg's badge, label and inspector row with it, the selection ring; frames of the current state by leg so a new selection takes over mid-draw"
     },
     {
       "id": "web/src/explorer/data/check.ts",
@@ -5725,6 +6057,33 @@
       ]
     },
     {
+      "id": "web/src/explorer/ring-focus.test.ts",
+      "layer": "web",
+      "purpose": "Tests: ring bands as annuli that tile the rings exactly; a pointer on a ring label pins it with a cross-fade and unchanged counts, a key pins it at once; the bands recede by opacity, timed by ring-focus and ring-release",
+      "modules": [
+        "@testing-library/svelte",
+        "@testing-library/user-event",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "svelte",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/ringpanel.test.ts",
+      "layer": "web",
+      "purpose": "Tests: RingPanel wording (imports / via ... to ...) on the 3541022 sample, and the plot reporting its pinned ring on Enter and Escape",
+      "modules": [
+        "@testing-library/svelte",
+        "@testing-library/user-event",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
       "id": "web/src/explorer/score.test.ts",
       "layer": "web",
       "purpose": "Tests: segment lengths equal factor points and sum to the score on every sample and golden; floor lift; thresholds and words equal policy.py and the goldens",
@@ -5762,10 +6121,22 @@
       "modules": [
         ")).toBeInTheDocument();\n    expect(\n      within(page).getByRole(",
         ")).toBeInTheDocument();\n    full.click();\n    await tick();\n    const page = screen.getByRole(",
-        ", byImport, ",
         "@testing-library/svelte",
         "@testing-library/user-event",
-        "]",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "svelte",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/explorer/sounding.test.ts",
+      "layer": "web",
+      "purpose": "Tests: the sounding on real samples; ring k holds exactly the report's modules and tests k hops away with their real count, opacity-only keyframes, skip by key or pointer and a click on a module end on the calm plot, reduced motion, no replay on a new layout or a view switch",
+      "modules": [
+        "@testing-library/svelte",
+        "@testing-library/user-event",
         "node:fs",
         "node:path",
         "node:url",
@@ -5836,6 +6207,11 @@
       "purpose": "The sequencer contract run on a real engine (finish, reduced motion, skip, reverse, interrupt, destroy), shared by the GSAP Vitest test and the lab's browser run"
     },
     {
+      "id": "web/src/motion/intent.ts",
+      "layer": "web",
+      "purpose": "Who made a click (ADR-0048): a shared window watch of pointerdown and keydown; a click is the pointer's only when its pointerdown landed inside the clicked element, so Enter, Space and a screen reader's click get the end state at once"
+    },
+    {
       "id": "web/src/motion/motion.test.ts",
       "layer": "web",
       "purpose": "Tests for the motion tokens, the number stepper, the sequencer on a recording engine, destroy with its component and the Svelte transitions under reduced motion",
@@ -5865,6 +6241,19 @@
       "modules": [
         "svelte"
       ]
+    },
+    {
+      "id": "web/src/motion/theme.test.ts",
+      "layer": "web",
+      "purpose": "Tests: the theme change crossfades for a pointer, changes at once for a key, under reduced motion and without view transitions, and always changes",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/src/motion/theme.ts",
+      "layer": "web",
+      "purpose": "changeTheme (C12.4d): one page crossfade by a view transition when a pointer chose Day or Night; at once for a key (a :focus-visible control), under reduced motion or without view transitions"
     },
     {
       "id": "web/src/motion/tokens.ts",
@@ -5903,7 +6292,15 @@
     {
       "id": "web/src/plot/anchors.ts",
       "layer": "web",
-      "purpose": "Drawing anchors for the plot as data: double neatline, ring labels in the north gap, sector ticks and labels (dropped on collision), aggregate bars as linear counts, the not-analysed place, the centre caption"
+      "purpose": "Drawing anchors for the plot as data: double neatline, ring labels in the north gap, sector ticks and labels (dropped on collision), aggregate bars as linear counts, the not-analysed place, the centre caption; each ring band as an annulus (middle radius and width) so one band can come forward while the others recede (C12.4c)"
+    },
+    {
+      "id": "web/src/plot/course.test.ts",
+      "layer": "web",
+      "purpose": "Unit tests for the course line's words: leg labels never overprint each other or a badge, and module labels give way to a drawn course (CRITIQUE-2 #1)",
+      "modules": [
+        "vitest"
+      ]
     },
     {
       "id": "web/src/plot/course.ts",
@@ -5974,6 +6371,11 @@
       "id": "web/src/plot/sheet.ts",
       "layer": "web",
       "purpose": "The plotting sheet frame: centre disc and outer radius, ring bands by the √ rule weighted by population, sector spans outside the 14° north gap"
+    },
+    {
+      "id": "web/src/plot/sounding.ts",
+      "layer": "web",
+      "purpose": "The sounding's order and its one step: ring 0 then every ring band outward (hop order, the engine's own), each ring's data-sound layers as one group, starts spread over a fixed span (ADR-0048)"
     },
     {
       "id": "web/src/plot/trig.ts",
@@ -6116,7 +6518,10 @@
     {
       "id": "web/src/ui/ScoreScale.svelte",
       "layer": "web",
-      "purpose": "The ruled 0-100 score scale: bands, factor segments sized by points, a hollow floor lift, the ink marker and ticks; a linear scale, never a dial"
+      "purpose": "The ruled 0-100 score scale: bands, factor segments sized by points, a hollow floor lift, the ink marker and ticks; a linear scale, never a dial",
+      "modules": [
+        "svelte"
+      ]
     },
     {
       "id": "web/src/ui/SearchField.svelte",
@@ -6235,6 +6640,16 @@
       ]
     },
     {
+      "id": "web/src/ui/critique2.test.ts",
+      "layer": "web",
+      "purpose": "Regression tests for the CRITIQUE-2 fixes (C12.8), read from component source where jsdom cannot render the state",
+      "modules": [
+        "node:fs",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
       "id": "web/src/ui/marks/BasisChip.svelte",
       "layer": "web",
       "purpose": "Static chip with a basis swatch and its word, 22 px or 20 px in tables"
@@ -6341,6 +6756,16 @@
       "purpose": "Places a floating surface beside its trigger inside the viewport (flip and clamp), and reads px and ms tokens for JS"
     },
     {
+      "id": "web/src/ui/score-assembly.test.ts",
+      "layer": "web",
+      "purpose": "Tests: the score assembling (C12.4a); fills held empty until the cue, then in order of contribution 50 ms apart with each number, the floor last, under 700 ms, opacity and transform only, numbers final from the first frame, skipped by any input, nothing under reduced motion",
+      "modules": [
+        "@testing-library/svelte",
+        "svelte",
+        "vitest"
+      ]
+    },
+    {
       "id": "web/src/ui/states.test.ts",
       "layer": "web",
       "purpose": "Source scan: every control styles hover (fine pointers), press, disabled, loading and a 44 px touch size; rows style hover, press, selected and an inset focus ring; base.css draws focus and reduced motion",
@@ -6404,7 +6829,7 @@
     {
       "id": "web/tests/hardcoded-values.test.ts",
       "layer": "web",
-      "purpose": "Scans web/src, web/lab and web/site/src: no hex or rgb() colour, px radius or ms duration outside tokens.css, and no primitive --p-* token outside web/src/styles",
+      "purpose": "Scans web/src, web/lab and web/site/src: no hex or rgb() colour, px radius, ms duration or px/rem/em size (tokens, queries and the 1px clip excepted) outside tokens.css, and no primitive --p-* token outside web/src/styles",
       "modules": [
         "node:fs",
         "node:path",
@@ -6444,6 +6869,27 @@
       ]
     },
     {
+      "id": "web/tests/loading-state.test.ts",
+      "layer": "web",
+      "purpose": "Tests: the explorer's static loading state (E10g) in explorer.html before the report data, cleared by main.ts before mount, its format matching SCHEMA_VERSION",
+      "modules": [
+        "node:fs",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
+      "id": "web/tests/mark-grammar.test.ts",
+      "layer": "web",
+      "purpose": "Mark grammar (G7): dashed, dotted and hatched patterns and the magenta tokens only in src/ui/marks/ and a named list of sites that draw a mark or a changed file's label, with probes",
+      "modules": [
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
       "id": "web/tests/motion-rules.test.ts",
       "layer": "web",
       "purpose": "Scans every stylesheet: only transform, opacity, stroke-dashoffset (and colours, discrete overlay and display) transition, and every hover effect is gated to fine pointers",
@@ -6470,9 +6916,22 @@
       ]
     },
     {
+      "id": "web/tests/support/animations.ts",
+      "layer": "web",
+      "purpose": "Test support: Recorded, a Web Animation that moves nothing and records its target, keyframes, timing and playback rate, and recordAnimations() to put it in place of Element.animate",
+      "modules": [
+        "vitest"
+      ]
+    },
+    {
       "id": "web/tests/support/browser.ts",
       "layer": "web",
       "purpose": "Test support: a settable matchMedia (setMedia, REDUCED) and an Element.animate stand-in that finishes at once, for jsdom"
+    },
+    {
+      "id": "web/tests/support/measure-order.ts",
+      "layer": "web",
+      "purpose": "Test support: measureOrder(), three logged legs that show whether a motion engine reads every stroke length before it writes any dash"
     },
     {
       "id": "web/tests/support/motion-tokens.ts",
@@ -12466,6 +12925,16 @@
       "kind": "js"
     },
     {
+      "from": "web/scripts/check-site.mjs",
+      "to": "web/site/src/demos/source-hash.mjs",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/astro.config.mjs",
+      "to": "web/src/buildtime/css-hash.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/site/src/components/CodeBlock.astro",
       "to": "web/site/src/components/CopyButton.svelte",
       "kind": "js"
@@ -12511,6 +12980,16 @@
       "kind": "js"
     },
     {
+      "from": "web/site/src/components/Narrative.svelte",
+      "to": "web/site/src/motion/narrative.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/Narrative.svelte",
+      "to": "web/site/src/motion/scrub-media.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/site/src/components/PlotFigure.astro",
       "to": "web/site/src/data/home.ts",
       "kind": "js"
@@ -12518,6 +12997,16 @@
     {
       "from": "web/site/src/components/PlotFigure.astro",
       "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/ReviewFilm.astro",
+      "to": "web/site/src/lib/paths.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/ReviewFilm.astro",
+      "to": "web/site/src/scripts/review-film.ts",
       "kind": "js"
     },
     {
@@ -12612,6 +13101,11 @@
     },
     {
       "from": "web/site/src/components/docs/StatementFigure.astro",
+      "to": "web/site/src/lib/docs.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/components/docs/StatementFigure.astro",
       "to": "web/src/explorer/score.ts",
       "kind": "js"
     },
@@ -12696,6 +13190,26 @@
       "kind": "js"
     },
     {
+      "from": "web/site/src/data/home.test.ts",
+      "to": "web/site/src/data/home.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/home.test.ts",
+      "to": "web/site/src/data/sample.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/home.test.ts",
+      "to": "web/src/plot/anchors.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/data/home.test.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/site/src/data/home.ts",
       "to": "web/site/src/data/sample.ts",
       "kind": "js"
@@ -12738,6 +13252,41 @@
     {
       "from": "web/site/src/data/sample.ts",
       "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/demos/film-review.mjs",
+      "to": "web/site/src/demos/source-hash.mjs",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/demos/review/ReviewDemo.tsx",
+      "to": "web/site/src/demos/kit/**",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/demos/review/ReviewDemo.tsx",
+      "to": "web/site/src/demos/review/look.css",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/demos/review/ReviewDemo.tsx",
+      "to": "web/site/src/demos/review/review.css",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/demos/review/main.tsx",
+      "to": "web/site/src/demos/kit/**",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/demos/review/main.tsx",
+      "to": "web/site/src/demos/review/mount.tsx",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/demos/review/mount.tsx",
+      "to": "web/site/src/demos/review/ReviewDemo.tsx",
       "kind": "js"
     },
     {
@@ -12836,6 +13385,16 @@
       "kind": "js"
     },
     {
+      "from": "web/site/src/lib/theme.ts",
+      "to": "web/src/motion/intent.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/lib/theme.ts",
+      "to": "web/src/motion/theme.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/site/src/motion/gsap-engine.test.ts",
       "to": "web/site/src/motion/gsap-engine.ts",
       "kind": "js"
@@ -12847,11 +13406,66 @@
     },
     {
       "from": "web/site/src/motion/gsap-engine.test.ts",
+      "to": "web/tests/support/measure-order.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/gsap-engine.test.ts",
       "to": "web/tests/support/motion-tokens.ts",
       "kind": "js"
     },
     {
       "from": "web/site/src/motion/gsap-engine.ts",
+      "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/narrative.test.ts",
+      "to": "web/site/src/data/home.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/narrative.test.ts",
+      "to": "web/site/src/motion/narrative.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/narrative.test.ts",
+      "to": "web/site/src/motion/scrub-media.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/narrative.test.ts",
+      "to": "web/src/motion/tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/narrative.test.ts",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/narrative.test.ts",
+      "to": "web/tests/support/browser.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/narrative.test.ts",
+      "to": "web/tests/support/motion-tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/narrative.ts",
+      "to": "web/site/src/motion/gsap-engine.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/narrative.ts",
+      "to": "web/site/src/motion/scrub-media.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/motion/narrative.ts",
       "to": "web/src/motion/sequencer.ts",
       "kind": "js"
     },
@@ -12883,6 +13497,11 @@
     {
       "from": "web/site/src/pages/demo/[...sample].astro",
       "to": "web/site/src/lib/paths.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/demo/[...sample].astro",
+      "to": "web/site/src/styles/prose.css",
       "kind": "js"
     },
     {
@@ -12987,7 +13606,17 @@
     },
     {
       "from": "web/site/src/pages/index.astro",
+      "to": "web/site/src/components/Narrative.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
       "to": "web/site/src/components/PlotFigure.astro",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/pages/index.astro",
+      "to": "web/site/src/components/ReviewFilm.astro",
       "kind": "js"
     },
     {
@@ -13021,8 +13650,33 @@
       "kind": "js"
     },
     {
+      "from": "web/site/src/pages/index.astro",
+      "to": "web/src/ui/marks/NodeMark.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/scripts/review-film.test.ts",
+      "to": "web/site/src/scripts/review-film.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/site/src/scripts/review-film.test.ts",
+      "to": "web/tests/support/browser.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/site/svelte.config.js",
       "to": "web/svelte.config.js",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/buildtime/css-hash.test.ts",
+      "to": "web/src/buildtime/css-hash.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/buildtime/tokens.test.ts",
+      "to": "web/src/buildtime/tokens.ts",
       "kind": "js"
     },
     {
@@ -13082,6 +13736,11 @@
     },
     {
       "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/RingPanel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
       "to": "web/src/explorer/ScorePanel.svelte",
       "kind": "js"
     },
@@ -13093,6 +13752,11 @@
     {
       "from": "web/src/explorer/Explorer.svelte",
       "to": "web/src/explorer/TestsPanel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/explorer/courseMotion.ts",
       "kind": "js"
     },
     {
@@ -13128,6 +13792,31 @@
     {
       "from": "web/src/explorer/Explorer.svelte",
       "to": "web/src/explorer/words.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/motion/intent.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/motion/reduced.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/motion/theme.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/motion/tokens.ts",
       "kind": "js"
     },
     {
@@ -13402,6 +14091,11 @@
     },
     {
       "from": "web/src/explorer/ListView.svelte",
+      "to": "web/src/explorer/words.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ListView.svelte",
       "to": "web/src/ui/Button.svelte",
       "kind": "js"
     },
@@ -13472,6 +14166,21 @@
     },
     {
       "from": "web/src/explorer/PrintSummary.svelte",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/RingPanel.svelte",
+      "to": "web/src/explorer/states.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/RingPanel.svelte",
+      "to": "web/src/ui/marks/PathLabel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/RingPanel.svelte",
       "to": "web/src/ui/text.ts",
       "kind": "js"
     },
@@ -13552,17 +14261,7 @@
     },
     {
       "from": "web/src/explorer/TestsPanel.svelte",
-      "to": "web/src/ui/Button.svelte",
-      "kind": "js"
-    },
-    {
-      "from": "web/src/explorer/TestsPanel.svelte",
-      "to": "web/src/ui/marks/BasisChip.svelte",
-      "kind": "js"
-    },
-    {
-      "from": "web/src/explorer/TestsPanel.svelte",
-      "to": "web/src/ui/marks/NodeMark.svelte",
+      "to": "web/src/ui/marks/LineStyle.svelte",
       "kind": "js"
     },
     {
@@ -13573,6 +14272,46 @@
     {
       "from": "web/src/explorer/TestsPanel.svelte",
       "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/course-motion.test.ts",
+      "to": "web/src/explorer/Explorer.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/course-motion.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/course-motion.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/course-motion.test.ts",
+      "to": "web/src/ui/marks/geometry.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/course-motion.test.ts",
+      "to": "web/tests/support/animations.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/course-motion.test.ts",
+      "to": "web/tests/support/browser.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/course-motion.test.ts",
+      "to": "web/tests/support/motion-tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/courseMotion.ts",
+      "to": "web/src/motion/sequencer.ts",
       "kind": "js"
     },
     {
@@ -13623,6 +14362,11 @@
     {
       "from": "web/src/explorer/data/view.ts",
       "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/data/view.ts",
+      "to": "web/src/ui/text.ts",
       "kind": "js"
     },
     {
@@ -13707,6 +14451,16 @@
     },
     {
       "from": "web/src/explorer/inspector.test.ts",
+      "to": "web/src/plot/anchors.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspector.test.ts",
+      "to": "web/src/plot/course.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/inspector.test.ts",
       "to": "web/src/plot/layout.ts",
       "kind": "js"
     },
@@ -13783,6 +14537,11 @@
     {
       "from": "web/src/explorer/list.ts",
       "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/list.ts",
+      "to": "web/src/ui/text.ts",
       "kind": "js"
     },
     {
@@ -13872,6 +14631,11 @@
     },
     {
       "from": "web/src/explorer/plot.test.ts",
+      "to": "web/src/explorer/inspect.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot.test.ts",
       "to": "web/src/plot/Plot.svelte",
       "kind": "js"
     },
@@ -13882,6 +14646,66 @@
     },
     {
       "from": "web/src/explorer/plot.test.ts",
+      "to": "web/src/plot/course.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot.test.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ring-focus.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ring-focus.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ring-focus.test.ts",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ring-focus.test.ts",
+      "to": "web/src/plot/anchors.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ring-focus.test.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ringpanel.test.ts",
+      "to": "web/src/explorer/RingPanel.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ringpanel.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ringpanel.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ringpanel.test.ts",
+      "to": "web/src/explorer/states.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ringpanel.test.ts",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/ringpanel.test.ts",
       "to": "web/src/plot/layout.ts",
       "kind": "js"
     },
@@ -13962,7 +14786,57 @@
     },
     {
       "from": "web/src/explorer/shell.test.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/shell.test.ts",
       "to": "web/tests/support/browser.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/sounding.test.ts",
+      "to": "web/src/explorer/Explorer.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/sounding.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/sounding.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/sounding.test.ts",
+      "to": "web/src/plot/Plot.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/sounding.test.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/sounding.test.ts",
+      "to": "web/src/plot/sounding.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/sounding.test.ts",
+      "to": "web/tests/support/animations.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/sounding.test.ts",
+      "to": "web/tests/support/browser.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/sounding.test.ts",
+      "to": "web/tests/support/motion-tokens.ts",
       "kind": "js"
     },
     {
@@ -14002,6 +14876,11 @@
     },
     {
       "from": "web/src/explorer/state.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/state.ts",
       "to": "web/src/ui/marks/basis.ts",
       "kind": "js"
     },
@@ -14036,6 +14915,11 @@
       "kind": "js"
     },
     {
+      "from": "web/src/explorer/states.ts",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/explorer/words.test.ts",
       "to": "web/src/explorer/data/read.ts",
       "kind": "js"
@@ -14048,6 +14932,11 @@
     {
       "from": "web/src/explorer/words.ts",
       "to": "web/src/explorer/data/report.gen.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/words.ts",
+      "to": "web/src/ui/text.ts",
       "kind": "js"
     },
     {
@@ -14087,7 +14976,17 @@
     },
     {
       "from": "web/src/motion/motion.test.ts",
+      "to": "web/tests/support/animations.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/motion.test.ts",
       "to": "web/tests/support/browser.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/motion.test.ts",
+      "to": "web/tests/support/measure-order.ts",
       "kind": "js"
     },
     {
@@ -14106,6 +15005,26 @@
       "kind": "js"
     },
     {
+      "from": "web/src/motion/theme.test.ts",
+      "to": "web/src/motion/intent.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/theme.test.ts",
+      "to": "web/src/motion/theme.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/theme.test.ts",
+      "to": "web/tests/support/browser.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/motion/theme.ts",
+      "to": "web/src/motion/intent.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/motion/transitions.ts",
       "to": "web/src/motion/reduced.ts",
       "kind": "js"
@@ -14117,6 +15036,21 @@
     },
     {
       "from": "web/src/motion/transitions.ts",
+      "to": "web/src/motion/tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/motion/intent.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
       "to": "web/src/motion/tokens.ts",
       "kind": "js"
     },
@@ -14148,6 +15082,11 @@
     {
       "from": "web/src/plot/Plot.svelte",
       "to": "web/src/plot/names.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/Plot.svelte",
+      "to": "web/src/plot/sounding.ts",
       "kind": "js"
     },
     {
@@ -14196,6 +15135,16 @@
       "kind": "js"
     },
     {
+      "from": "web/src/plot/course.test.ts",
+      "to": "web/src/plot/course.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/course.test.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/plot/course.ts",
       "to": "web/src/plot/layout.ts",
       "kind": "js"
@@ -14241,6 +15190,11 @@
       "kind": "js"
     },
     {
+      "from": "web/src/plot/layout.ts",
+      "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/plot/names.test.ts",
       "to": "web/src/plot/names.ts",
       "kind": "js"
@@ -14268,6 +15222,16 @@
     {
       "from": "web/src/plot/sheet.ts",
       "to": "web/src/plot/trig.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/sounding.ts",
+      "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/plot/sounding.ts",
+      "to": "web/src/plot/layout.ts",
       "kind": "js"
     },
     {
@@ -14311,6 +15275,11 @@
       "kind": "js"
     },
     {
+      "from": "web/src/ui/Dialog.svelte",
+      "to": "web/src/motion/intent.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/ui/EmptyState.svelte",
       "to": "web/src/ui/text.ts",
       "kind": "js"
@@ -14332,6 +15301,11 @@
     },
     {
       "from": "web/src/ui/Popover.svelte",
+      "to": "web/src/motion/intent.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/Popover.svelte",
       "to": "web/src/ui/Button.svelte",
       "kind": "js"
     },
@@ -14343,6 +15317,16 @@
     {
       "from": "web/src/ui/Popover.svelte",
       "to": "web/src/ui/position.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/ScoreScale.svelte",
+      "to": "web/src/motion/reduced.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/ScoreScale.svelte",
+      "to": "web/src/motion/sequencer.ts",
       "kind": "js"
     },
     {
@@ -14537,6 +15521,11 @@
     },
     {
       "from": "web/src/ui/critique1.test.ts",
+      "to": "web/tests/support/tokens.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/critique2.test.ts",
       "to": "web/tests/support/tokens.ts",
       "kind": "js"
     },
@@ -14756,6 +15745,26 @@
       "kind": "js"
     },
     {
+      "from": "web/src/ui/score-assembly.test.ts",
+      "to": "web/src/ui/ScoreScale.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/score-assembly.test.ts",
+      "to": "web/tests/support/animations.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/score-assembly.test.ts",
+      "to": "web/tests/support/browser.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/ui/score-assembly.test.ts",
+      "to": "web/tests/support/motion-tokens.ts",
+      "kind": "js"
+    },
+    {
       "from": "web/src/ui/surfaces.ssr.test.ts",
       "to": "web/src/ui/Banner.svelte",
       "kind": "js"
@@ -14883,6 +15892,21 @@
     {
       "from": "web/tests/setup-browser.ts",
       "to": "web/tests/support/browser.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/tests/support/measure-order.ts",
+      "to": "web/src/motion/sequencer.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/vite.explorer.config.ts",
+      "to": "web/src/buildtime/css-hash.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/vite.explorer.config.ts",
+      "to": "web/src/buildtime/tokens.ts",
       "kind": "js"
     }
   ]

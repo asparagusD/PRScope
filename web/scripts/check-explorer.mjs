@@ -1,7 +1,7 @@
 // Checks the built explorer (ADR-0013, ADR-0046): one self-contained file, no GSAP, the CSP,
 // the empty report placeholder, inside the budgets.
 // Budgets in bytes (ADR-0045, superseding ADR-0013's pre-code estimates): JS <= 222,000
-// minified, CSS <= 72,500 without the fonts, fonts <= 100,000 as inlined base64 (all six faces,
+// minified, CSS <= 73,000 without the fonts (ADR-0056, measured with G7's named fixes), fonts <= 100,000 as inlined base64 (all six faces,
 // ADR-0039), and the shell without report data <= 400,000. Gzip sizes are printed for
 // information only: the file is opened locally, so parse and style cost follow raw bytes.
 // Run directly, it checks dist/explorer/explorer.html and exits 1 on failure;
@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
-const BUDGET = { js: 222_000, css: 72_500, fonts: 100_000, shell: 400_000 };
+const BUDGET = { js: 222_000, css: 73_000, fonts: 100_000, shell: 400_000 };
 /** The embedded report; the shell is the file without it. */
 const DATA_BLOCK = /<script\b[^>]*\bid=["']prscope-report["'][^>]*>[\s\S]*?<\/script>/i;
 const FACES = 6;
@@ -84,6 +84,13 @@ export function checkExplorer(html) {
   if (/gsap|greensock/i.test(html)) {
     problems.push('GSAP is in the explorer (ADR-0013 allows it on the site only)');
   }
+  // ADR-0050: React and the Stageshow demo code live in web/site/src/demos and ship nowhere.
+  if (/Symbol\.for\(\s*["'`]react\.|react-dom/.test(html))
+    problems.push('React is in the explorer');
+  if (/\bss-stage\b|__stageshow/.test(html)) problems.push('demo code is in the explorer');
+  // C12.6b: the README's media are for the repository page only.
+  if (/docs\/media|explorer-(?:day|night)\.png/.test(html))
+    problems.push('README media are in the explorer');
 
   const styles = inline(html, 'style');
   const fontData = [...styles.matchAll(FONT_DATA)].map((m) => m[1] ?? '');

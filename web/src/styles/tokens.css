@@ -111,8 +111,13 @@
   --type-h1-line: 34px;
   --type-read-size: 17px;
   --type-read-line: 28px;
-  --type-read-measure: 72ch;
+  /* About 75 characters of running text (DESIGN.md): the condensed face averages 0.404 em a
+     character at the reading size, so 72ch (the width of a zero) set 90 to 97 (C12.8,
+     CRITIQUE-2 #15). Absolute, so a grid track on a 14 px container gets the same width. */
+  --type-read-measure: calc(var(--type-read-size) * 30);
   --type-score-size: 32px;
+  /* The change's count at the plot's centre: the largest figure on the plot (CRITIQUE-0 1, E01). */
+  --type-centre-count-size: 34px;
   --type-score-line: 36px;
   --type-display-s-size: 40px;
   --type-display-s-line: 42px;
@@ -140,7 +145,7 @@
   --neatline-inner-inset: 7px;
   --label-halo: 3.5px;
   /* An aggregate's radial bar on a large plot (E09): its length is the count, linear. */
-  --aggregate-bar-width: 3px;
+  --aggregate-bar-width: 2px;
   --hop-badge-size: 20px;
   --hop-badge-ring: 1.5px;
   --level-cell: 10px;
@@ -184,6 +189,10 @@
   --duration-course-detail: 120ms;
   --easing-course: var(--ease-in-out);
   --duration-first-paint: 200ms;
+  /* The sounding (ADR-0048): each ring fades in over sounding-ring; the rings' starts spread
+     over sounding-spread whatever their number, so it lasts 480 ms for every report. */
+  --duration-sounding-ring: 120ms;
+  --duration-sounding-spread: 360ms;
   --duration-score-segment: 120ms;
   --duration-score-stagger: 50ms;
   --duration-ring-focus: 180ms;
@@ -197,6 +206,8 @@
   --duration-tab-panel: 120ms;
   --duration-copy: 160ms;
   --duration-copy-hold: 1600ms;
+  /* A busy button's content giving way to the arc (C12.4b). */
+  --duration-busy: 160ms;
   --duration-sort: 200ms;
   --duration-scroll-step: 280ms;
   --duration-reduced-fade: 100ms;
@@ -281,7 +292,8 @@
   --control-chip-fill: var(--p-raised);
   --control-disabled-fill: var(--p-state-1);
   --control-disabled-border: var(--p-rule);
-  --control-disabled-text: var(--p-ink3);
+  /* The handoff's token table: ink4, text only when disabled (C12.8, CRITIQUE-2 #13). */
+  --control-disabled-text: var(--p-ink4);
   --control-hint-border: var(--p-ink4);
   --row-hover-fill: var(--p-state-1);
   --row-press-fill: var(--p-state-2);
@@ -342,6 +354,8 @@
   --tooltip-pad-block: 5px;
   --tooltip-arrow: 8px;
   --popover-width: 300px;
+  /* The Key's popover, two columns of marks (E08a). */
+  --popover-wide-width: 380px;
   --popover-pad-inline: 14px;
   --dialog-width: 340px;
   --toast-gap: 10px;

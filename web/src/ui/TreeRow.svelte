@@ -71,7 +71,9 @@
   <span class="chevron">
     {#if branch}<Icon name={expanded ? 'chevron-down' : 'chevron-right'} size={14} />{/if}
   </span>
-  <span class="label"><PathLabel path={label} {test} strong={branch} fit /></span>
+  <!-- A flex child itself, so the fitted label measures the row's free space, not its own
+       shrunken width (G7 round 11: "prs…/" in a 382 px row). -->
+  <PathLabel path={label} {test} strong={branch} fit />
   <!-- Slant never travels alone. The list has no basis to draw a square with, so the word. -->
   {#if test}<span class="kind">test</span>{/if}
   <!-- "4 · 1 changed", never "4 1 changed" (read as 41); the unit is spoken, not shown. -->
@@ -103,7 +105,7 @@
     color: var(--text-secondary);
   }
 
-  .label {
+  .tree-row :global(.path-label) {
     flex: 0 1 auto;
     min-inline-size: 0;
   }

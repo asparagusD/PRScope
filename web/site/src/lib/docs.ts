@@ -124,11 +124,25 @@ export function wrapCode(html: string): string {
 
 /** A quote whose first words are "Note:" or "Warning:" (bold), as a callout. Other quotes
  *  stay quotes. Quotes in the docs are never nested. */
+// The callout icons, S02's 1 px family (web/src/ui/Icon.svelte's info and warning paths):
+// the icon hangs in its own column and the words follow it.
+const CALLOUT_ICONS = {
+  note: '<circle cx="8" cy="8" r="5.5"/><path d="M8.5 7.5v4M8.5 5.5v.5"/>',
+  warning: '<path d="M8 2.5l6 11H2z"/><path d="M8.5 6.5v3.5M8.5 11.5v.5"/>',
+} as const;
+
+/** The callout's icon, as S02 draws it beside a note. */
+export function calloutIcon(kind: keyof typeof CALLOUT_ICONS): string {
+  return `<svg class="callout-icon" width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${CALLOUT_ICONS[kind]}</svg>`;
+}
+
 export function callouts(html: string): string {
   return html.replace(
     /<blockquote>\s*<p><strong>(Note|Warning):<\/strong>([\s\S]*?)<\/blockquote>/g,
-    (_all, kind: string, rest: string) =>
-      `<aside class="callout" data-kind="${kind.toLowerCase()}"><p><strong>${kind}:</strong>${rest}</aside>`,
+    (_all, kind: string, rest: string) => {
+      const name = kind.toLowerCase() as keyof typeof CALLOUT_ICONS;
+      return `<aside class="callout" data-kind="${name}">${calloutIcon(name)}<div><p><strong>${kind}:</strong>${rest}</div></aside>`;
+    },
   );
 }
 
