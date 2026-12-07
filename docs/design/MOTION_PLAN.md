@@ -43,7 +43,7 @@ What moves in C12, what never does, and which subchunk builds each. The rules ar
 Verify column:
 - **contract**: a sequence check in Chrome, both with and without reduced motion.
 - **frames**: deterministic frame captures (pinned animation time, C12.2 harness).
-- **trace**: a chrome-devtools trace with no task over 50 ms on `hub-900` and on the 2,000-module sample.
+- **trace**: a chrome-devtools trace with no task over 50 ms on the 150-module and the 2,000-module samples (ADR-0061 replaced the never-built `hub-900`).
 - **css**: the stylesheet rules test.
 
 | # | Element | Trigger | Job | How often | Animate? | Tool | Tokens | Interruption | Reduced motion | Verify | Sub |

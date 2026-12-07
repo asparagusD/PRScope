@@ -112,7 +112,7 @@ Generated fixtures take `(seed, size, shape)`. Every fixture builds in both obje
 | `symlink-and-submodule` | a symlink to `../../etc/passwd`; a symlinked `.py`; a gitlink entry | add them | `unit/git/test_snapshots.py` |
 | `git-hostile` | `.gitattributes` with `*.py -diff` and `*.py diff=x`; a 1,200-file rename; a criss-cross merge history (two merge bases); a head 3 commits behind base | as described (ADR-0002, ADR-0003) | `unit/git/test_changes.py`, `test_runner.py` |
 | `tripwire` | module-level code that writes a file and sets a variable; `setup.py`, `conftest.py`, `sitecustomize.py` and `prscope/__init__.py` at the root; a `.pth` file | modify one of them | `security/test_tripwire.py` |
-| `large-synthetic` | generated from `(seed, n_modules, layers, fan_in, cycle_ratio)`. Shapes: `layered-2k` (SPEC §11.16), `layered-5k`, `cap-20k`, `tree-100k-entries` (T15), `hub-900` (explorer), `dilution` (960 added empty files) | modify a low-layer module | `integration/test_large.py` (marker `slow`), `tools/dev.py bench`, browser smoke |
+| `large-synthetic` | generated from `(seed, n_modules, layers, fan_in, cycle_ratio)`. Shapes: `layered-2k` (SPEC §11.16), `layered-5k`, `cap-20k`, `tree-100k-entries` (T15), `dilution` (960 added empty files) | modify a low-layer module | `integration/test_large.py` (marker `slow`), `tools/dev.py bench`, browser smoke |
 
 **Hand-built inputs (no repository).** These are kept as data files:
 - RISK_MODEL R0–R7 as `Counts` (`unit/analysis/test_risk.py`);
@@ -212,7 +212,7 @@ A gate passes only when **every** condition holds on a clean checkout. `python t
   - No CSP violation and no network request in any Playwright run.
   - The keyboard path completes the core tasks.
   - The approved screenshots match.
-  - chrome-devtools traces show no task over 50 ms during transitions on the `hub-900` fixture.
+  - chrome-devtools traces show no task over 50 ms during transitions on the 2,000-module sample (`web/samples/large-synthetic-2000.json`; ADR-0061 replaced the never-built `hub-900`).
   - The size budgets of ADR-0013 are met.
 - **G8 (C13), release.**
   - SPEC §10 is reviewed point by point, with evidence.
@@ -235,7 +235,7 @@ Targets come from ARCHITECTURE §9. They are measured, never estimated (HC8), an
 | Fetch time on a large repository | C8.6 against a large public repository (read only) | full history (`fetch-depth: 0`) against an incremental deepen until the merge-base appears; C8.5 adopts the faster one that always finds the merge-base (pre-mortem 6) |
 | Memory | bench on Linux | peak RSS from `resource.getrusage` (Linux only, so Windows reports "not measured") |
 | Comment ≤ 60,000 UTF-8 bytes | golden worst-case render at every cap | the test asserts the size |
-| Explorer usable < 1 s after load | chrome-devtools trace on `hub-900` and the 2,000-node cap | time to first interaction with 4× CPU throttling; median of 5 |
+| Explorer usable < 1 s after load | chrome-devtools on the 2,000-module sample (the cap) and the 150-module sample (ADR-0061) | the end of the startup long task (the main thread free for input) at 4× CPU throttling; median of 5. v0.1.0 misses it on the cap: 1,384 ms (ADR-0061) |
 | Explorer JS ≤ 222,000 B, CSS ≤ 72,500 B, fonts ≤ 100,000 B base64, shell ≤ 400,000 B without data (ADR-0045) | the explorer build script | byte counts of the inlined sections; the build fails over budget |
 
 If a target is missed, the bench output is recorded, the debug-protocol skill runs, and either the code changes or an ADR changes the target. A target is never quietly relaxed.

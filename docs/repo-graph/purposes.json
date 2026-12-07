@@ -803,6 +803,7 @@
   "docs/adr/ADR-0058-centre-disc-keeps-the-written-rule.md": "ADR-0058: the centre disc stays 0.105 of the sheet on every report; E09's 40 px disc stands, measured to show no module more and to narrow ring 1 through the band rule",
   "docs/adr/ADR-0059-demo-cap-rounding-and-terminal-rule.md": "ADR-0059: the demo pages' JavaScript cap is ADR-0049's derivation rounded down to the 100 B (81,600 B), frozen once the explorer reaches its budget",
   "docs/adr/ADR-0060-no-write-after-the-head-moves.md": "ADR-0060: publish reads the pull request again before each write attempt and writes nothing once its head has moved; the write is retried by the publisher, never late (over 10 s)",
+  "docs/adr/ADR-0061-explorer-load-target-missed-on-the-cap.md": "ADR-0061: the explorer keeps its usable-under-1-s target at 4x CPU; v0.1.0 misses it on the 2,000-module cap (1,384 ms) and records it; the samples replace the never-built hub-900",
   "docs/adr/ADR-0056-explorer-css-budget-measured-for-g7.md": "ADR-0056: the explorer CSS budget set to 73,000 B, the build with G7's named fixes rounded up to 500; the demo cap unchanged; a stop rule on re-deriving it",
   "docs/adr/ADR-0055-ring-bands-sqrt-rule-with-capacity-floor.md": "ADR-0055: ring bands by the handoff's √ rule, widened only where a ring's modules would not fit at the pitch; supersedes ADR-0014's population-scaled rings"
 }
