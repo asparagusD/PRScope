@@ -612,25 +612,36 @@
                 cx={mark.x}
                 cy={mark.y}
               />
-              {#if mark.label && !yielded.has(mark.path) && ((focus && !mark.changed) || !anchors.shed.has(mark.path))}
-                <text
-                  class={[
-                    'mark-label',
-                    {
-                      test: mark.kind === 'test',
-                      changed: mark.changed,
-                      faded: faded(mark.path, mark.ring),
-                    },
-                  ]}
-                  x={mark.label.x}
-                  y={mark.label.y}
-                  text-anchor={mark.label.anchor}
-                  aria-hidden="true"
-                >
-                  {visible(mark.label.text)}
-                </text>
-              {/if}
             </g>
+          {/each}
+        </g>
+      {/each}
+    </g>
+
+    <!-- Names are drawn after every mark: a focus's name may cross a dimmed mark, on its halo
+         (E02), and no mark is ever painted over a name (G7 round 11). -->
+    <g class="mark-names" aria-hidden="true">
+      {#each marksByRing as group (group.ring)}
+        <g data-sound={group.ring}>
+          {#each group.list as mark (mark.path)}
+            {#if mark.label && !yielded.has(mark.path) && ((focus && !mark.changed) || !anchors.shed.has(mark.path))}
+              <text
+                class={[
+                  'mark-label',
+                  {
+                    test: mark.kind === 'test',
+                    changed: mark.changed,
+                    faded: faded(mark.path, mark.ring),
+                  },
+                ]}
+                data-name-of={mark.path}
+                x={mark.label.x}
+                y={mark.label.y}
+                text-anchor={mark.label.anchor}
+              >
+                {visible(mark.label.text)}
+              </text>
+            {/if}
           {/each}
         </g>
       {/each}
@@ -915,6 +926,8 @@
 
   .mark-label {
     font-family: var(--font-data);
+    /* The mark is the target (its hit circle); its name never takes a neighbour's pointer. */
+    pointer-events: none;
   }
 
   .mark-label.test {

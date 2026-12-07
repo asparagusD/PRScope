@@ -477,6 +477,42 @@ describe('a two-line sector label at north (G7 round 9, "8 hops 6" beside "1 cha
   });
 });
 
+describe('the 2,000-module plot on a phone (G7 round 11)', () => {
+  const big = viewOf('large-synthetic-2000.json');
+  const cases = [
+    [358, undefined],
+    [358, 'source:pkg7'],
+    [720, 'source:pkg7'],
+  ] as const;
+
+  it.each(cases)('at %i (open: %s) the centre caption stays inside the disc', (size, open) => {
+    const layout = layoutPlot(big, { size, open });
+    const box = anchorsFor(layout, open ?? null).caption?.box;
+    expect(box).toBeDefined();
+    if (box) expect(box.y + box.height).toBeLessThanOrEqual(layout.centre + layout.r0);
+  });
+
+  it.each(cases)('at %i (open: %s) no sector label lies on a one-module node', (size, open) => {
+    const layout = layoutPlot(big, { size, open });
+    const anchors = anchorsFor(layout, open ?? null);
+    const singles = layout.aggregates.filter((a) => a.ring > 0 && a.count === 1);
+    expect(singles.length).toBeGreaterThan(0);
+    for (const a of singles) {
+      const at = anchors.aggregateFocus.find((f) => f.key === `${a.ring}:${a.sector}`);
+      expect(at).toBeDefined();
+      if (!at) continue;
+      for (const label of anchors.sectorLabels)
+        expect(
+          at.x + 4 <= label.box.left ||
+            at.x - 4 >= label.box.right ||
+            at.y + 4 <= label.box.top ||
+            at.y - 4 >= label.box.bottom,
+          `${label.key} over ${a.sector} ring ${a.ring}`,
+        ).toBe(true);
+    }
+  });
+});
+
 describe('the empty first ring says so (E10b)', () => {
   it('places "No other module imports the changed files." inside ring 1, under the change', () => {
     const layout = layoutPlot(viewOf('hostile-paths.json'), { size: 720 });

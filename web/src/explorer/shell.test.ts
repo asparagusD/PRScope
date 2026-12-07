@@ -75,6 +75,8 @@ describe.each(NAMES)('test impact for %s', (name) => {
           : `${n} changed modules have no importing test:`,
       );
       expect(container.querySelectorAll('.untested .path-label')).toHaveLength(Math.min(n, 8));
+      // Names are set apart by a comma and a space, so two never read as one path.
+      expect(untested.split(', ').length).toBeGreaterThanOrEqual(Math.min(n, 8));
       if (n > 8) expect(untested).toContain(`and ${n - 8} more`);
     }
     expect(container.textContent).toContain('Related means connected by imports or naming.');

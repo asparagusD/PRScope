@@ -45,6 +45,8 @@
     viewport > 0 ? Math.ceil(viewport / rowHeight) + 2 * OVERSCAN : FIRST_WINDOW,
   );
   const windowed = $derived(rows.length > WINDOW_FROM);
+  /** The Tests table: its first column's heading is the word every test carries elsewhere. */
+  const ofTests = $derived(columns[0]?.label === 'Test');
   const first = $derived(windowed ? Math.max(0, Math.floor(scrollTop / rowHeight) - OVERSCAN) : 0);
   const last = $derived(windowed ? Math.min(rows.length, first + visibleCount) : rows.length);
   const shown = $derived(rows.slice(first, last));
@@ -157,7 +159,7 @@
     aria-label={label}
     aria-rowcount={rows.length + 1}
     aria-colcount={columns.length}
-    class={{ windowed }}
+    class={{ windowed, 'of-tests': ofTests }}
     {onkeydown}
     data-columns={columns.map((c) => c.key).join(' ')}
   >
@@ -212,7 +214,8 @@
                       box={12}
                     />{/if}
                   <PathLabel path={row.path} test={row.test} strong fit />
-                  {#if row.test}<span class="word">test</span>{/if}
+                  <!-- In the Tests table the column's heading is the word (E07). -->
+                  {#if row.test && !ofTests}<span class="word">test</span>{/if}
                   {#if row.changed}<span class="word changed-word">changed</span>{/if}
                 </span>
               {:else if column.key === 'hops'}
@@ -321,7 +324,19 @@
 
   /* Column widths: the path and the why share what the fixed columns leave. */
   .col.path {
-    inline-size: 34%;
+    inline-size: 40%;
+  }
+
+  /* Tests: a whole test path, and the relation's path on one line under "imports" (E07). */
+  @container (min-width: 600px) {
+    .of-tests .col.path {
+      inline-size: 46%;
+    }
+  }
+
+  /* Changed files: two columns, and the file's is the wide one. */
+  [data-columns='path change'] .col.path {
+    inline-size: 60%;
   }
 
   .col.hops {
@@ -434,7 +449,7 @@
 
   table:not(.windowed) .cell.via .text {
     padding-block: var(--space-4);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   .text.plain {

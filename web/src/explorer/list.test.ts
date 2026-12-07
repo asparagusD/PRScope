@@ -167,6 +167,10 @@ describe('the tables', () => {
       ]);
   });
 
+  it("gives tests E07's columns and no Origin: the inspector has the chain", () => {
+    expect(COLUMNS.tests.map((c) => c.label)).toEqual(['Test', 'Hops', 'Basis', 'Related by']);
+  });
+
   it('count the tests chip as test files shown of all test files', () => {
     expect(testCount(view, NO_FILTERS)).toEqual({
       shown: view.counts.relatedTests,

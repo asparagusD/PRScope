@@ -205,9 +205,36 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
     right: m.x + MARK_HALF,
     bottom: m.y + MARK_HALF,
   }));
+  // A group of one is drawn as its node at its group's place, unless a ring label is there
+  // (a sector at north sits under the ring labels' column): then it moves along its radius to
+  // the first place in its band clear of every ring label (CRITIQUE-2 #8).
+  const singleAt = (a: (typeof layout.aggregates)[number]) => {
+    const mid = (a.start + a.end) / 2;
+    const clear = (p: { x: number; y: number }) =>
+      ringBoxes.every((b) => apart(grown(around(p.x, p.y, MARK_HALF)), b));
+    const at = { x: a.x, y: a.y };
+    if (clear(at)) return at;
+    // Nearest bearing to the middle first, inside its own sector only, at every radius.
+    const span = Math.floor((a.end - a.start) / 2);
+    for (let k = 0; k <= span; k += 1) {
+      for (const units of k === 0 ? [mid] : [mid + k, mid - k]) {
+        for (let r = a.inner + MARK_HALF + 1; r <= a.outer - MARK_HALF - 1; r += 1) {
+          const p = point(centre, r, units);
+          if (clear(p)) return { x: p.x, y: p.y };
+        }
+      }
+    }
+    return at;
+  };
+  // A one-module group's node is an obstacle to a sector label, as a mark is (G7 round 11).
+  const singleBoxes: Box[] = layout.aggregates.flatMap((a) => {
+    if (a.ring === 0 || a.count > 1) return [];
+    const p = singleAt(a);
+    return [around(p.x, p.y, MARK_HALF)];
+  });
   // Module labels are not obstacles here: a sector label (a count) is placed first and a
   // module label (a name) that would touch it gives way, below (CRITIQUE-2 #2).
-  const placed: Box[] = [placeBox, ...ringBoxes, ...markBoxes];
+  const placed: Box[] = [placeBox, ...ringBoxes, ...markBoxes, ...singleBoxes];
   const sectorBoxes: Box[] = [];
   // A sector holding part of the change is placed first: its magenta "n changed" is the
   // change's own label and is never the one shed (CRITIQUE-2 #7).
@@ -309,27 +336,6 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
     }),
   );
 
-  // A group of one is drawn as its node at its group's place, unless a ring label is there
-  // (a sector at north sits under the ring labels' column): then it moves along its radius to
-  // the first place in its band clear of every ring label (CRITIQUE-2 #8).
-  const singleAt = (a: (typeof layout.aggregates)[number]) => {
-    const mid = (a.start + a.end) / 2;
-    const clear = (p: { x: number; y: number }) =>
-      ringBoxes.every((b) => apart(grown(around(p.x, p.y, MARK_HALF)), b));
-    const at = { x: a.x, y: a.y };
-    if (clear(at)) return at;
-    // Nearest bearing to the middle first, inside its own sector only, at every radius.
-    const span = Math.floor((a.end - a.start) / 2);
-    for (let k = 0; k <= span; k += 1) {
-      for (const units of k === 0 ? [mid] : [mid + k, mid - k]) {
-        for (let r = a.inner + MARK_HALF + 1; r <= a.outer - MARK_HALF - 1; r += 1) {
-          const p = point(centre, r, units);
-          if (clear(p)) return { x: p.x, y: p.y };
-        }
-      }
-    }
-    return at;
-  };
   const most = layout.aggregates.reduce((m, a) => (a.ring > 0 ? Math.max(m, a.count) : m), 0);
   // A group of one is drawn as its node, never as a bar: a long stroke for the smallest count
   // reads as a sweep arm (CRITIQUE-2 #8).
@@ -401,10 +407,13 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
         };
   const others = markBoxes.filter((_, i) => layout.marks[i]?.ring !== 0);
   const changeY = layout.aggregates.find((a) => a.ring === 0)?.y ?? centre;
+  // Under the mark, and inside the disc: on a phone's 38 px disc the two lines sit closer to
+  // the mark, so their ground patch never covers a ring-1 mark (G7 round 11).
+  const below = Math.min(CAPTION_BELOW, Math.floor(layout.r0 - LINE_HEIGHT * 1.5));
   const candidates = required
     ? [
-        { x: centre, y: changeY + CAPTION_BELOW },
-        { x: centre, y: centre + CAPTION_BELOW },
+        { x: centre, y: changeY + below },
+        { x: centre, y: centre + below },
         { x: centre, y: centre - CAPTION_BELOW - LINE_HEIGHT * 2 },
       ]
     : changedMarks > 1

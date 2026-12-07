@@ -39,10 +39,10 @@ describe('labels follow their marks (E02, E03)', () => {
     const course = courseFor(self, selfLayout, `m:${far.path}`);
     const { container, rerender } = render(Plot, selfProps(course));
     const onPath = new Set(course.flatMap((l) => [l.from, l.to]));
-    const labels = [...container.querySelectorAll<SVGTextElement>('g.mark text.mark-label')];
+    const labels = [...container.querySelectorAll<SVGTextElement>('g.mark-names text.mark-label')];
     expect(labels.length).toBeGreaterThan(0);
     for (const label of labels) {
-      const path = label.closest('g.mark')?.getAttribute('data-path') ?? '';
+      const path = label.getAttribute('data-name-of') ?? '';
       expect(label.classList.contains('faded'), path).toBe(!onPath.has(path));
     }
     await rerender(selfProps([]));
@@ -65,19 +65,19 @@ describe('labels follow their marks (E02, E03)', () => {
     const ring = container.querySelector<SVGGElement>('[data-stop="r:2"]');
     expect(ring).not.toBeNull();
     await user.click(ring as SVGGElement);
-    const named = [...container.querySelectorAll('g.mark text.mark-label')];
+    const named = [...container.querySelectorAll('g.mark-names text.mark-label')];
     expect(named.length).toBeGreaterThan(0);
     // A pinned ring names its own modules afresh; another ring's names are faded or not drawn.
     for (const label of named) {
-      const path = label.closest('g.mark')?.getAttribute('data-path') ?? '';
+      const path = label.getAttribute('data-name-of') ?? '';
       const mark = selfLayout.marks.find((m) => m.path === path);
       expect(label.classList.contains('faded'), path).toBe(mark?.ring !== 2);
     }
     await user.click(ring as SVGGElement);
     await rerender({ ...selfProps([]), query: 'analysis' });
     expect(container.querySelectorAll('text.mark-label.faded').length).toBeGreaterThan(0);
-    for (const label of container.querySelectorAll('g.mark text.mark-label')) {
-      const path = label.closest('g.mark')?.getAttribute('data-path') ?? '';
+    for (const label of container.querySelectorAll('g.mark-names text.mark-label')) {
+      const path = label.getAttribute('data-name-of') ?? '';
       expect(label.classList.contains('faded'), path).toBe(
         !path.toLowerCase().includes('analysis'),
       );

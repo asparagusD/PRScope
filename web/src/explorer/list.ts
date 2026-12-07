@@ -52,8 +52,8 @@ export const COLUMNS: Readonly<Record<ListTab, readonly Column[]>> = {
     { key: 'path', label: 'Test' },
     { key: 'hops', label: 'Hops', numeric: true },
     { key: 'basis', label: 'Basis' },
+    // E07: no Origin column; a selected test's inspector gives its chain to the change.
     { key: 'via', label: 'Related by' },
-    { key: 'origin', label: 'Origin' },
   ],
   findings: [
     { key: 'path', label: 'Subject' },
@@ -209,7 +209,8 @@ export function allRows(view: View): Readonly<Record<ListTab, readonly ListRow[]
     changed: false,
     hops: test.hops,
     basis: test.basis,
-    via: `${RELATION[test.relation]} ${test.subject}`,
+    // A short path, as the dependents' chains name theirs; the inspector has the whole one.
+    via: `${RELATION[test.relation]} ${shortPath(test.subject)}`,
     origin: test.relation === 'name-match' ? null : (test.why.at(-1) ?? null),
     change: '',
     severity: null,

@@ -64,9 +64,9 @@
         : 'No Python module changed.'}
     {:else}
       {plural(untested.length, 'changed module has', 'changed modules have')} no importing test:
-      {#each untested.slice(0, FIRST) as entry, i (entry.path)}{#if i > 0},
-        {/if}<PathLabel path={shortPath(entry.path)} />{/each}{#if untested.length > FIRST}, and {untested.length -
-          FIRST} more{/if}
+      {#each untested.slice(0, FIRST) as entry, i (entry.path)}{i > 0 ? ', ' : ''}<PathLabel
+          path={shortPath(entry.path)}
+        />{/each}{#if untested.length > FIRST}, and {untested.length - FIRST} more{/if}
     {/if}
   </p>
 
