@@ -27,4 +27,4 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: asparagusD/PRScope/actions/analyze@4c172bb4ce3be77d808233e62472c12126ce495c # merge(C11), pre-release
+      - uses: asparagusD/PRScope/actions/analyze@deca55ab5c03697ffc313cdecc82d9a109757a70 # merge(C12), pre-release
