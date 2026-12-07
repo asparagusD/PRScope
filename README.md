@@ -67,7 +67,8 @@ jobs:
           analyze-workflow-path: .github/workflows/prscope-analyze.yml
 ```
 
-- **Pins.** Keep each action pinned by its full commit SHA, never a tag or a branch. The release replaces the pre-release pins above.
+- **Pins.** Pin each action by the full commit SHA of a release, with the version in a comment: `@<40-hex sha> # v0.1.0`. The pins above are a pre-release commit until v0.1.0 is tagged.
+- **The `v0` tag.** `@v0` also works and follows every 0.x release, which is convenient but weaker. A tag can be moved, so whoever controls this repository decides what runs in your workflow. A full SHA cannot change. Never pin by branch.
 - **When comments start.** GitHub runs `workflow_run` workflows only from the default branch, so comments start once both files are there. Until then, every run's job summary holds the report.
 
 **A simpler set, with less protection.** For a repository that never takes pull requests from forks, one workflow can analyse and post: [examples/simple/prscope.yml](examples/simple/prscope.yml). One job then holds the pull request's files and a write token at the same time, and fork pull requests get no comment. Prefer the fork-safe set.
@@ -154,6 +155,8 @@ uv tool install git+https://github.com/asparagusD/PRScope@17f49f94d272097acfae6c
 prscope --version
 # prscope 0.1.0.dev0
 ```
+
+Each release also carries the wheel, the sdist and a `SHA256SUMS` file. Run the installed `prscope` command, or `python -I -m prscope`; never plain `python -m prscope` from inside a repository you are analysing, because that puts its files on the import path.
 
 Commits are given as full ids. For example, in a clone of PRScope, on one of its own changes:
 

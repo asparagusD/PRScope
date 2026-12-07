@@ -253,6 +253,11 @@
       "purpose": "Builds and checks the site on every pull request and push to main (build:site); only a push to main uploads it and deploys to GitHub Pages (pages: write, id-token: write, github-pages environment), official Pages actions pinned by SHA"
     },
     {
+      "id": ".github/workflows/release.yml",
+      "layer": "actions",
+      "purpose": "Release on a vX.Y.Z tag (ADR-0066): verify with read-only token, build and wheel-check with read-only token, then a contents: write job that publishes a draft-then-public release with the wheel, sdist and SHA256SUMS and moves the major tag; SHA-pinned actions"
+    },
+    {
       "id": ".gitignore",
       "layer": "meta",
       "purpose": "Git ignore rules: Python and Node build output, env files, editor/OS files, local-only third-party skill files and tool state"
@@ -1213,6 +1218,11 @@
       "purpose": "ADR-0065: the comment footer links its short commit ids to github.com only from the publishing job's own checked repository (never a report field), superseding ADR-0064's bare ids, which GitHub did not autolink in a posted comment (C13.5)"
     },
     {
+      "id": "docs/adr/ADR-0066-actions-run-their-own-directory-releases-carry-wheels.md",
+      "layer": "docs",
+      "purpose": "ADR-0066: the actions keep running PRScope from their own pinned directory; release.yml builds a reproducible wheel and sdist, checks them (clean install, no dependency, template, byte-equal to src/prscope) and publishes them with transport checksums, then moves v0; the version is one literal in pyproject.toml read from the running code (C13.6)"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -1355,7 +1365,17 @@
     {
       "id": "src/prscope/__init__.py",
       "layer": "package",
-      "purpose": "Package root: the __version__ string"
+      "purpose": "Package root: the __version__ string",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "functools",
+        "functools.cache",
+        "importlib.metadata",
+        "importlib.metadata.distribution",
+        "pathlib",
+        "tomllib"
+      ]
     },
     {
       "id": "src/prscope/__main__.py",
@@ -3628,6 +3648,7 @@
         "importlib.metadata",
         "pathlib",
         "prscope",
+        "pytest",
         "tomllib"
       ]
     },
@@ -4756,7 +4777,7 @@
     {
       "id": "tools/dev.py",
       "layer": "tools",
-      "purpose": "Standard-library task runner: graph, graph-query, graph-check, static-only, workflows, shots (node web/scripts/shots.mjs), explorer-browser (tools/explorer_pages.py, then web/scripts/explorer-browser.mjs) and verify (ruff, format, mypy, pytest, static-only, graph-check, workflows, then the web workspace verify and explorer-browser unless PRSCOPE_SKIP_WEB=1); goldens --update, samples and docs-data through uv run",
+      "purpose": "Standard-library task runner: graph, graph-query, graph-check, static-only, workflows, package (uv build, then tools/wheel_check.py), shots (node web/scripts/shots.mjs), explorer-browser (tools/explorer_pages.py, then web/scripts/explorer-browser.mjs) and verify (ruff, format, mypy, pytest, static-only, graph-check, workflows, then the web workspace verify and explorer-browser unless PRSCOPE_SKIP_WEB=1); goldens --update, samples and docs-data through uv run",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -4980,6 +5001,24 @@
         "sys",
         "tarfile",
         "urllib.request"
+      ]
+    },
+    {
+      "id": "tools/wheel_check.py",
+      "layer": "tools",
+      "purpose": "Release check (C13.6, ADR-0066): one wheel and one sdist of the pyproject version; no runtime requirement; the explorer template; wheel files byte-equal to tracked src/prscope; a clean venv outside the repository installs it with pip --no-index and runs --version, analyze (--json, --markdown, --html) on worked-example and validate",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "pathlib",
+        "subprocess",
+        "support.catalogue",
+        "support.repo_builder",
+        "support.repo_builder.build",
+        "sys",
+        "tempfile",
+        "tomllib",
+        "zipfile"
       ]
     },
     {
@@ -7224,6 +7263,16 @@
       "kind": "command"
     },
     {
+      "from": ".github/workflows/release.yml",
+      "to": "tools/dev.py",
+      "kind": "command"
+    },
+    {
+      "from": ".github/workflows/release.yml",
+      "to": "tools/wheel_check.py",
+      "kind": "command"
+    },
+    {
       "from": ".mcp.json",
       "to": "tools/mcp/github-headers.mjs",
       "kind": "command"
@@ -7247,6 +7296,11 @@
       "from": "pyproject.toml",
       "to": "tools/subset_fonts.py",
       "kind": "command"
+    },
+    {
+      "from": "src/prscope/__init__.py",
+      "to": "pyproject.toml",
+      "kind": "path-ref"
     },
     {
       "from": "src/prscope/__main__.py",
@@ -12682,6 +12736,11 @@
       "from": "tools/site_docs.py",
       "to": "src/prscope/model/policy.py",
       "kind": "python"
+    },
+    {
+      "from": "tools/wheel_check.py",
+      "to": "pyproject.toml",
+      "kind": "path-ref"
     },
     {
       "from": "tools/workflow_rules.py",

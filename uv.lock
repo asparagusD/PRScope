@@ -8,7 +8,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-11-20T19:08:26.4827926Z"
+exclude-newer = "2026-11-23T20:49:50.6532873Z"
 exclude-newer-span = "P14D"
 
 [[package]]
@@ -689,7 +689,7 @@ wheels = [
 
 [[package]]
 name = "prscope"
-version = "0.1.0.dev0"
+version = "0.1.0"
 source = { editable = "." }
 
 [package.dev-dependencies]

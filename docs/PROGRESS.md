@@ -461,7 +461,19 @@ Gate: G8
   - **Docs (c):** CHANGELOG.md (0.1.0, unreleased), CONTRIBUTING.md (verify, commit format, repo graph, adding a fixture), `.github/ISSUE_TEMPLATE/result-looks-wrong.md` asking for `prscope why` or `prscope graph --explain` output.
   - **Not verified:** the signed-in comment page. The sandbox is private, and neither browser is signed in, so Mermaid inside `<details open>` was seen only as GitHub's marked block, not drawn.
   - **Follow-ups:** the README and examples pin 17f49f9, which renders the older comment layout (C13.7 moves the pins); `prscope analyze` prints the level in capitals ("HIGH") while the comment says "High"; the sandbox is private while an old note asks for a public one (decide before release); the dogfood pin moves after the merge (ADR-0033).
-- [ ] C13.6 packaging
+- [x] C13.6 packaging (ADR-0066).
+  - **Version:** 0.1.0 is one literal, in pyproject.toml; uv_build refuses a dynamic version. `prscope.__version__` is read lazily from the running code: the pyproject beside `src/`, else metadata the distribution owns, else `0+unknown`.
+  - **Build:** `uv build` gives a byte-identical wheel and sdist on two runs; `uv_build==0.11.7` is pinned exactly.
+  - **Check:** `python tools/dev.py package` builds and runs `tools/wheel_check.py`. A clean venv in the system temp directory installs the wheel with pip --no-index and runs --version, analyze on worked-example (--json, --markdown, --html) and validate. The wheel declares no Requires-Dist, holds the explorer template, and its files equal tracked src/prscope byte for byte.
+  - **Release workflow:** `.github/workflows/release.yml`, on a `vX.Y.Z` tag. verify (read), build and check (read), then a `contents: write` job with no build tool: a draft release with the wheel, sdist and SHA256SUMS, published, then `v0` moved.
+  - **Install source:** the actions still run their own pinned directory (option C over a checksum-verified release wheel); second opinion agree with changes, five of six adopted.
+  - **Pins:** the examples and README now say to pin a release's full SHA with `# v0.1.0` and explain `@v0` as convenient but weaker.
+  - **Not verified:** release.yml has not run; the first tag is C13.7. `contents: write` for creating releases and refs is from GitHub's docs summary, not read verbatim. download-artifact v8 has not been tried with upload-artifact v7 here.
+  - **C13.7 steps:**
+    - the owner turns on immutable releases before tagging;
+    - tag v0.1.0, then move the examples', README's and site's pins to its SHA with `# v0.1.0`;
+    - bump to 0.1.1.dev0;
+    - re-run the README's laptop commands at the release pin (they print 0.1.0.dev0 at 17f49f9 today).
 - [ ] C13.G gate G8
 - [ ] C13.7 release
 

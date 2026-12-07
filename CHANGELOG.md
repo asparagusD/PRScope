@@ -31,6 +31,10 @@ The first release. The tag, its commit SHA and the release notes are made in C13
 - The publish half checks out nothing, verifies the analyze run through the API (workflow path, head commit, repository, branch, an unchanged pull request), validates the artifact, and posts a notice instead of a report when a pull request changes `.github/` or the run left no usable report.
 - An optional gate example that fails a check when the impact level reaches one the repository chooses. The analyze and publish workflows never fail on the score.
 
+### Release
+
+- Each `vX.Y.Z` tag runs the standard checks, builds a reproducible wheel and sdist, and checks them. The check installs the wheel into a clean environment, runs it, and confirms it holds `src/prscope` byte for byte with no runtime dependency. The release then publishes the wheel, the sdist and `SHA256SUMS`, and moves the `v0` tag to the release commit. Pin the actions by the release's full commit SHA; `@v0` is convenient but can be moved.
+
 ### Command line
 
 `prscope analyze`, `changes`, `imports`, `graph`, `why`, `explain-risk`, `render`, `validate`, `gate`, `publish` and `publish-run`, with no runtime dependency beyond Python 3.11 or newer and git.

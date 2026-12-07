@@ -68,6 +68,7 @@ Four residuals are recorded as issues #23 to #26.
     - `getattr` reads only our own AST and policy objects;
     - `open` reads only CLI-given files and the step summary;
     - `importlib.resources` reads only our template.
+    - Since C13.6, `importlib.metadata` in `prscope/__init__.py` reads only PRScope's own distribution, and only when it owns the running `__init__.py` (ADR-0066).
 - **zizmor and actionlint.** `python tools/dev.py workflows`: "workflows OK: zizmor audited 10 files, then 2 more checks". The one zizmor ignore is ADR-0032's.
 - **Pins.** Every `uses:` is pinned by a full SHA. Each third-party SHA was re-resolved through `gh api repos/<repo>/git/ref/tags/<tag>`, and all seven match their tags:
   - actions/checkout v7.0.1 `3d3c42e`;
