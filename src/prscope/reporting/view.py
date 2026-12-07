@@ -151,6 +151,8 @@ class ReportView:
     limitations: tuple[tuple[str, int], ...]
     truncation: tuple[tuple[str, int], ...]
     diagnostic_codes: tuple[Code, ...]
+    # Python files found when the file cap was hit (too-many-files' detail), else None.
+    files_found: int | None = None
 
 
 def _risk(data: Mapping[str, Any] | None) -> RiskView | None:
@@ -257,6 +259,14 @@ def from_json(data: Mapping[str, Any]) -> ReportView:
         limitations=tuple((e["code"], e["count"]) for e in data["limitations"]),
         truncation=tuple(sorted(data["truncation"].items())),
         diagnostic_codes=tuple(Code(code) for code in sorted(data["stats"]["diagnostics_by_code"])),
+        files_found=max(
+            (
+                int(d["detail"])
+                for d in data["diagnostics"]
+                if d["code"] == Code.TOO_MANY_FILES.value and d["detail"].isdigit()
+            ),
+            default=None,
+        ),
     )
 
 

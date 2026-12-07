@@ -271,6 +271,15 @@ class _Writer:
                 lines.append(f"- {text}")
             else:
                 text = DIAGNOSTIC_TEXT.get(Code(name), "Other analysis problems")
+                found = self.r.files_found
+                if name == Code.TOO_MANY_FILES.value and found is not None:
+                    # The files the cap left out, not the count of diagnostics (C13.2).
+                    analysed = self.s["python_files"]
+                    lines.append(
+                        f"- {text} (`{name}`): {found:,} Python {'file' if found == 1 else 'files'}"
+                        f" found, {analysed:,} analysed."
+                    )
+                    continue
                 lines.append(f"- {text} (`{name}`): {count}.")
         missing = self.s["not_analysed"]
         if missing:

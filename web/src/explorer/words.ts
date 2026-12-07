@@ -126,7 +126,16 @@ export function limitationLines(report: Report): string[] {
       const behind = count ? ` (${plural(count, 'commit', 'commits')} behind)` : '';
       return `${fixed}${behind}.`;
     }
-    return `${DIAGNOSTIC_TEXT[code] ?? 'Other analysis problems'} (${code}): ${count}.`;
+    const text = DIAGNOSTIC_TEXT[code] ?? 'Other analysis problems';
+    // The file cap names the files it left out, not its count of diagnostics (C13.2).
+    const found = Math.max(
+      ...report.diagnostics.map((d) =>
+        d.code === 'too-many-files' && /^\d+$/.test(d.detail) ? Number(d.detail) : -1,
+      ),
+    );
+    if (code === 'too-many-files' && found >= 0)
+      return `${text} (${code}): ${plural(found, 'Python file', 'Python files')} found, ${report.stats.python_files.toLocaleString('en-US')} analysed.`;
+    return `${text} (${code}): ${count}.`;
   });
   const missing = report.stats.not_analysed;
   if (missing)

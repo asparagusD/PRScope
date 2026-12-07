@@ -157,3 +157,27 @@ def test_an_explorer_link_needs_a_slug_and_positive_ids(
 ) -> None:
     with pytest.raises(ValueError):
         ExplorerLink(repository, run_id, attempt)
+
+
+def test_the_file_cap_says_how_many_files_were_found_and_how_many_analysed() -> None:
+    """C13.2 drill: a repository over max_files. The limitation names the files found (the
+    diagnostic's detail) and the files analysed, not the count of diagnostics ("1")."""
+    data = json.loads((GOLDEN_DIR / "pair" / "report.json").read_bytes())
+    data["diagnostics"].append(
+        {
+            "code": "too-many-files",
+            "detail": "50001",
+            "line": None,
+            "path": None,
+            "severity": "warning",
+        }
+    )
+    data["limitations"] = sorted(
+        [*data["limitations"], {"code": "too-many-files", "count": 1}], key=lambda e: e["code"]
+    )
+    data["stats"]["python_files"] = 20_000
+    comment = markdown.render(from_json(data))
+    assert (
+        "- The Python file count passed the limit; the rest were not analysed "
+        "(`too-many-files`): 50,001 Python files found, 20,000 analysed."
+    ) in comment.splitlines()
