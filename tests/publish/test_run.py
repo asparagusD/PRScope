@@ -19,6 +19,7 @@ from prscope.github.artifacts import ArtifactRefused, has_explorer, report_from_
 from prscope.github.client import Client, GitHubError
 from prscope.github.run import parse_event
 from prscope.model.policy import ExitCode, PublishPolicy
+from prscope.reporting import markdown
 from prscope.reporting.markdown import MARKER
 from publish.fake_github import FakeGitHub, Scripted
 
@@ -523,3 +524,26 @@ def test_the_api_answering_500_three_times_fails_the_job_and_posts_nothing(
     assert "prscope: publish failed: GitHub API 500" in err
     assert len(server.requests) == 3 and server.bodies(PR) == []
     assert SENTINEL not in out + err
+
+
+def test_a_report_that_cannot_be_rendered_gets_the_notice_and_fails_the_job(
+    api: tuple[FakeGitHub, FakeGitHub],
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A renderer defect on a validated report must not leave an older head's comment on show
+    (C13.3b): the trusted notice replaces it, and the job still fails so someone looks."""
+    server, storage = api
+    _artifact(server, storage, _valid_zip())
+
+    def broken(*_: object, **__: object) -> str:
+        raise KeyError("population")
+
+    monkeypatch.setattr(markdown, "render", broken)
+    code, out = _run(tmp_path, capsys)
+    assert code == ExitCode.INTERNAL_ERROR
+    assert "the report could not be rendered" in out
+    body = server.bodies(PR)[0]
+    assert body.startswith(MARKER) and "No analysis is available for head" in body
+    assert SENTINEL not in out

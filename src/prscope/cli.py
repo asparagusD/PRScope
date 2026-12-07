@@ -459,11 +459,20 @@ def _publish_run(args: argparse.Namespace) -> int:
         if decision.kind == "nothing" or decision.number is None:
             return EXIT_OK
         number = decision.number
+        unrendered = False
         if decision.kind == "report" and decision.report is not None:
-            body = markdown.render(
-                from_json(decision.report),
-                explorer=_explorer_link(client, context, run.id, run.attempt, args.run_id),
-            )
+            try:
+                body = markdown.render(
+                    from_json(decision.report),
+                    explorer=_explorer_link(client, context, run.id, run.attempt, args.run_id),
+                )
+            except (ValueError, KeyError, IndexError, TypeError):
+                # A renderer defect on a validated report: the trusted notice replaces an
+                # older head's comment, and the job still fails (C13.3b). No detail is
+                # printed: the exception may quote report text.
+                sys.stdout.write("no-analysis-notice: the report could not be rendered\n")
+                body = notices.no_analysis(run.head_sha, run.id, run.conclusion)
+                unrendered = True
         elif decision.kind == "protected-notice":
             body = notices.protected_paths(run.head_sha)
         else:
@@ -483,7 +492,7 @@ def _publish_run(args: argparse.Namespace) -> int:
         sys.stderr.write(f"prscope: publish failed: {terminal(str(error))}\n")
         return EXIT_INTERNAL_ERROR
     sys.stdout.write(_outcome_line(outcome) + "\n")
-    return EXIT_OK
+    return EXIT_INTERNAL_ERROR if unrendered else EXIT_OK
 
 
 def _explorer_link(
