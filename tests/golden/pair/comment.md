@@ -64,6 +64,6 @@ Arrows point from the importing file; dotted arrows are conditional imports; thi
 - The pull request is compared with its merge-base, not the latest base.
 - Files using syntax newer than the analysing Python are not parsed.
 - Static analysis only. No code was executed.
-- Some import forms are not supported.
+- Not supported: `sys.path` or `sys.modules` changes; `.pth` files, import hooks, editable installs, `PYTHONPATH`; `pkgutil` and `pkg_resources` namespace declarations; computed `importlib` or `__import__` names, `getattr` indirection, `exec`, `eval`; plugin entry points; lazy imports switched on outside the source; framework string references (`INSTALLED_APPS`, `"app.models.User"`, task names); stub files (`.pyi`) and compiled extensions.
 
 <sub>PRScope <code>normalised</code> · base <code>e7e550c</code> · head <code>d867ac3</code> · configuration: defaults, roots <code>&#46;</code></sub>

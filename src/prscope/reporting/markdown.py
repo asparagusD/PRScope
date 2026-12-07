@@ -28,6 +28,7 @@ from prscope.model.impact import FindingCode, Relation
 from prscope.model.policy import DEFAULT_COMMENT, CommentPolicy
 from prscope.model.report import Report
 from prscope.reporting.escape import code, mermaid_label, middle
+from prscope.reporting.limitations import LIMITATION_TEXT
 from prscope.reporting.risk import (
     FACTOR_TITLES,
     NO_SOURCE_CHANGE,
@@ -94,13 +95,6 @@ class ExplorerLink:
         return EXPLORER_LINE.format(run=self.run_id, url=url, name=name)
 
 
-LIMITATION_TEXT = {
-    "dynamic-not-traced": "Dynamic imports, plugins and framework registration are not traced.",
-    "merge-base-only": "The pull request is compared with its merge-base, not the latest base",
-    "python-version": "Files using syntax newer than the analysing Python are not parsed.",
-    "static-only": "Static analysis only. No code was executed.",
-    "unsupported-imports": "Some import forms are not supported.",
-}
 DIAGNOSTIC_TEXT = {
     Code.SHALLOW_HISTORY: (
         "No merge-base was found: the clone is shallow, or the two commits share no history"

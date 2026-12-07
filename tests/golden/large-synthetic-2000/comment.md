@@ -50,7 +50,7 @@
 - <code>pkg14/mod714&#46;py</code> · 2 hops via <code>pkg6/mod6&#46;py</code> to <code>pkg0/mod0&#46;py</code> · confirmed
 
 <details>
-<summary>Show 428 more modules</summary>
+<summary>Show 425 more modules</summary>
 
 - <code>pkg15/mod15&#46;py</code> · 2 hops via <code>pkg1/mod1&#46;py</code> to <code>pkg0/mod0&#46;py</code> · confirmed
 - <code>pkg15/mod215&#46;py</code> · 2 hops via <code>pkg0/mod200&#46;py</code> to <code>pkg0/mod0&#46;py</code> · confirmed
@@ -477,13 +477,10 @@
 - <code>pkg78/mod878&#46;py</code> · 3 hops via <code>pkg30/mod330&#46;py</code> to <code>pkg0/mod0&#46;py</code> · confirmed
 - <code>pkg79/mod1179&#46;py</code> · 3 hops via <code>pkg22/mod22&#46;py</code> to <code>pkg0/mod0&#46;py</code> · confirmed
 - <code>pkg79/mod279&#46;py</code> · 3 hops via <code>pkg26/mod26&#46;py</code> to <code>pkg0/mod0&#46;py</code> · confirmed
-- <code>pkg79/mod379&#46;py</code> · 3 hops via <code>pkg22/mod22&#46;py</code> to <code>pkg0/mod0&#46;py</code> · confirmed
-- <code>pkg79/mod479&#46;py</code> · 3 hops via <code>pkg21/mod21&#46;py</code> to <code>pkg0/mod0&#46;py</code> · confirmed
-- <code>pkg79/mod679&#46;py</code> · 3 hops via <code>pkg31/mod231&#46;py</code> to <code>pkg0/mod0&#46;py</code> · confirmed
 
 </details>
 
-… and 1545 more (see the full report)
+… and 1548 more (see the full report)
 
 ### Test impact
 
@@ -517,6 +514,6 @@ Related means connected by imports or naming. It does not mean these tests exerc
 - The pull request is compared with its merge-base, not the latest base.
 - Files using syntax newer than the analysing Python are not parsed.
 - Static analysis only. No code was executed.
-- Some import forms are not supported.
+- Not supported: `sys.path` or `sys.modules` changes; `.pth` files, import hooks, editable installs, `PYTHONPATH`; `pkgutil` and `pkg_resources` namespace declarations; computed `importlib` or `__import__` names, `getattr` indirection, `exec`, `eval`; plugin entry points; lazy imports switched on outside the source; framework string references (`INSTALLED_APPS`, `"app.models.User"`, task names); stub files (`.pyi`) and compiled extensions.
 
 <sub>PRScope <code>normalised</code> · base <code>34fde43</code> · head <code>869fe97</code> · configuration: defaults, roots <code>&#46;</code></sub>

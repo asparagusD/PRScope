@@ -35,7 +35,7 @@
     {
       "id": ".claude/hooks-disabled/impeccable.hooks.json",
       "layer": "claude",
-      "purpose": "Inert copy of the three hooks Impeccable's installer tried to enable; parked until C9.1 decides"
+      "purpose": "Inert copy of the three hooks Impeccable's installer tried to enable; ADR-0038 keeps them off and the detector runs by hand in design-review"
     },
     {
       "id": ".claude/launch.json",
@@ -285,7 +285,7 @@
     {
       "id": "README.md",
       "layer": "meta",
-      "purpose": "Project front page: one-sentence description, pre-release warning, what exists so far (design, scaffold, verify, walking skeleton), and links to the spec, progress and licence"
+      "purpose": "Project front page: one-sentence description, pre-release notice, site link and explorer picture, links to the spec, progress and licence; its 'what exists so far' still describes the C2 scaffold and is rewritten in C13.5"
     },
     {
       "id": "SECURITY.md",
@@ -2023,7 +2023,7 @@
     {
       "id": "src/prscope/model/report.py",
       "layer": "model",
-      "purpose": "Skeleton report (schema 0.6): tool, refs, stats (parse, graph, blast-radius and test-mapping counts), changed files, affected records, changed dependencies, findings, the capped report graph with index edges, the test mapping lists, the full potential change impact record, diagnostics and permanent limitations; canonical JSON",
+      "purpose": "The report (schema 1.1): tool, refs, configuration, stats, changed files, affected records, changed dependencies, findings, the capped report graph, the test mapping lists, the potential change impact record, diagnostics, truncation and permanent limitations, with per-record path lists bounded (ADR-0028); canonical JSON",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -2097,7 +2097,7 @@
     {
       "id": "src/prscope/pipeline.py",
       "layer": "pipeline",
-      "purpose": "Wires the stages git -> analysis -> report: resolves commits, lists changed files from the merge-base, parses the head snapshot in ADR-0007 order and the merge-base's changed Python files through a blob-keyed cache with the byte budget, builds the head graph with ghosts, finds the blast radius, imports that no longer resolve and structural findings (blast_at), why_at for prscope why, and the report with its capped graph, and inspects one file for prscope imports and graph; tests and score are stubs",
+      "purpose": "Wires the stages git -> analysis -> report: resolves commits, lists changed files from the merge-base, reads configuration from the merge-base, parses the head snapshot in ADR-0007 order and the merge-base's changed Python files through a blob-keyed cache, builds the head graph with ghosts, finds the blast radius, findings, related tests and potential change impact, writes the report or an incomplete one; blast_at, risk_at, why_at, graph_at, explain_file and inspect_file for the other subcommands",
       "modules": [
         "__future__",
         "__future__.annotations",
@@ -2274,6 +2274,15 @@
       ]
     },
     {
+      "id": "src/prscope/reporting/limitations.py",
+      "layer": "reporting",
+      "purpose": "One source for the limitations every report prints: the fixed limitation sentences and the import forms PRScope does not support (IMPORT_RESOLUTION §10), copied to the explorer and the doc by tools/limitations.py",
+      "modules": [
+        "__future__",
+        "__future__.annotations"
+      ]
+    },
+    {
       "id": "src/prscope/reporting/markdown.py",
       "layer": "reporting",
       "purpose": "Markdown comment (pre-C8.2): marker, honesty sentences, commit ids, changed Python files, potential change impact with the verbatim statement, factor table and floors, findings, affected modules with basis, related tests with the Related-means sentence and untested lists, limitations; every path escaped; an optional footer line linking the analyze run that holds the explorer artifact, built from a checked slug and numeric ids (ADR-0047)",
@@ -2293,6 +2302,7 @@
         "prscope.reporting.escape.code",
         "prscope.reporting.escape.mermaid_label",
         "prscope.reporting.escape.middle",
+        "prscope.reporting.limitations",
         "prscope.reporting.risk",
         "prscope.reporting.risk.floor_sentences",
         "prscope.reporting.risk.reason_sentence",
@@ -3660,6 +3670,21 @@
       ]
     },
     {
+      "id": "tests/tools/test_limitations.py",
+      "layer": "tests",
+      "purpose": "The explorer's and IMPORT_RESOLUTION.md's copies of the limitations match reporting/limitations.py; every permanent limitation has words and names every unsupported form",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "limitations",
+        "pathlib",
+        "prscope.model.report_schema",
+        "prscope.reporting.limitations",
+        "prscope.reporting.limitations.plain",
+        "pytest"
+      ]
+    },
+    {
       "id": "tests/tools/test_repo_graph_check.py",
       "layer": "tests",
       "purpose": "Tests for the repo-graph check: a rule is reported dead only once its top-level directory has files",
@@ -4743,6 +4768,20 @@
         "support.goldens.produce",
         "sys",
         "tempfile"
+      ]
+    },
+    {
+      "id": "tools/limitations.py",
+      "layer": "tools",
+      "purpose": "Writes the explorer's limitations.gen.ts and the generated unsupported-imports list in IMPORT_RESOLUTION.md §10 and the site's import-resolution page from reporting/limitations.py; --check reports drift",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "json",
+        "pathlib",
+        "prscope.reporting.limitations",
+        "prscope.reporting.limitations.plain",
+        "sys"
       ]
     },
     {
@@ -5999,6 +6038,11 @@
         "node:fs",
         "vitest"
       ]
+    },
+    {
+      "id": "web/src/explorer/data/limitations.gen.ts",
+      "layer": "web",
+      "purpose": "Generated by tools/limitations.py: the fixed limitation sentences, the unsupported import forms among them, without code marks, for words.ts"
     },
     {
       "id": "web/src/explorer/data/read.test.ts",
@@ -8911,6 +8955,11 @@
     },
     {
       "from": "src/prscope/reporting/markdown.py",
+      "to": "src/prscope/reporting/limitations.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/reporting/markdown.py",
       "to": "src/prscope/reporting/risk.py",
       "kind": "python"
     },
@@ -10572,6 +10621,31 @@
     {
       "from": "tests/test_package.py",
       "to": "src/prscope/__init__.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/tools/test_limitations.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/tools/test_limitations.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/tools/test_limitations.py",
+      "to": "src/prscope/model/report_schema.py",
+      "kind": "python"
+    },
+    {
+      "from": "tests/tools/test_limitations.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tests/tools/test_limitations.py",
+      "to": "src/prscope/reporting/limitations.py",
       "kind": "python"
     },
     {
@@ -12462,6 +12536,21 @@
     {
       "from": "tools/explorer_pages.py",
       "to": "src/prscope/reporting/validate.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/limitations.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/limitations.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/limitations.py",
+      "to": "src/prscope/reporting/limitations.py",
       "kind": "python"
     },
     {
@@ -15232,6 +15321,11 @@
     {
       "from": "web/src/explorer/words.test.ts",
       "to": "web/src/explorer/words.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/words.ts",
+      "to": "web/src/explorer/data/limitations.gen.ts",
       "kind": "js"
     },
     {

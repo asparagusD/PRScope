@@ -3,6 +3,7 @@
 // explorer, the comment and the CLI say the same thing about the same record.
 import { plural } from '$web/ui/text';
 import type { Report } from './data/report.gen';
+import { LIMITATION_TEXT } from './data/limitations.gen';
 
 type Finding = Report['findings'][number];
 type Test = Report['tests'][number];
@@ -68,13 +69,8 @@ export function relationSentence(t: Test): string {
   return `${t.path}: its file name matches ${t.subject}; no import found`;
 }
 
-export const LIMITATION_TEXT: Readonly<Record<string, string>> = {
-  'dynamic-not-traced': 'Dynamic imports, plugins and framework registration are not traced.',
-  'merge-base-only': 'The pull request is compared with its merge-base, not the latest base',
-  'python-version': 'Files using syntax newer than the analysing Python are not parsed.',
-  'static-only': 'Static analysis only. No code was executed.',
-  'unsupported-imports': 'Some import forms are not supported.',
-};
+/** The fixed limitations, from reporting/limitations.py through tools/limitations.py. */
+export { LIMITATION_TEXT } from './data/limitations.gen';
 
 export const DIAGNOSTIC_TEXT: Readonly<Record<string, string>> = {
   'shallow-history':
