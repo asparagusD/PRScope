@@ -965,6 +965,61 @@ Checked bullet by bullet in C13.4 (2026-12-08) against the code and SPEC_AMENDME
 
 None was deleted. The differential self-check (`tests/integration/test_self_graph.py`) passes.
 
+## G8 evidence: final acceptance (2026-12-08)
+
+Release candidate: **a743b73** (`chunk/C13-release`, PR 21). Every check below was re-run today; none is quoted from an earlier gate.
+
+| # | Check | Evidence (today) | Result |
+|---|---|---|---|
+| 1 | `verify` on a fresh clone | A fresh `git clone` of the public repository into the system temp directory, then `uv sync --locked`, `npm ci --prefix web --ignore-scripts` and `python tools/dev.py verify` on Windows: "verify OK: 9 steps" (pytest 2122 passed, 2 skipped; web 2333 tests passed; explorer-browser OK). CI run 47920525199 at a743b73: verify on ubuntu-latest and windows-latest, each with Python 3.11 and 3.15, pass; web, bench and the dogfood analyze pass | pass |
+| 2 | Gates G0–G7 PASS in this report | G0 to G6: PASS. **G7: not passed; skipped by the maintainer's decision** (2026-12-07, "G7 re-run, round 17, and the gate skipped"); issue #16 lists what a pass needs | **fail** |
+| 2a | Their key checks today | Tripwire: `test_gate_g2.py::test_tripwire_code_is_never_imported_or_run`, 1 passed. Differential self-check: `test_self_graph.py::test_prscope_agrees_with_the_repo_graph_on_this_repository`, 1 passed. Traversal oracles: `test_gate_g4.py::test_traversal_equals_the_relaxation_oracle` and `tests/property/test_traversal.py`, both pass. Score properties: `tests/property/test_score.py`, 6 passed. Reports byte-identical across runs and hash seeds: `test_gate_g5.py::test_every_fixture_gives_byte_identical_reports_across_runs_and_hash_seeds`, 1 passed. All of `test_gate_g1`–`g5`, `test_self_graph`, both property files and `test_large`: 334 passed. Forged-artifact drill: sandbox PR 34 (below). Byte-identical re-run: sandbox PR 27 (below). Design fidelity: `python tools/dev.py shots`, "shots OK: 270 shots, smoke 19 samples on 114 pages, contract {"reduce":"pass","no-preference":"pass"}"; the visual review itself is G7's, not passed | pass (G7's review: not passed) |
+| 3 | SPEC §14, all fourteen | Table "SPEC §14 at G8" below | pass |
+| 4 | The four invariants | Below | pass |
+| 5 | Final sandbox run at a743b73 | `tools/sandbox.py --cases abcdefghi`: cases a–i on PRs 27–33 (h is a second push to 27, i a re-run of 30), every publish decision "report: every check holds". Read back through the API: exactly one comment by `github-actions[bot]` on each PR, naming the PR's current head; its score and summary row equal the run's report.json; the explorer artifact embeds that same report.json, opens in Chrome with 0 console errors and 0 requests off the file, and shows the same score and head. Per PR (head, score, direct, transitive, related tests): 27 7c33f34 37 3 3 4; 28 653d099 30 1 0 0; 29 ec5c9cc 15 0 0 0; 30 5cb3a2e 0 0 0 0; 31 1c6e6b8 42 3 3 4; 32 4db92b9 7 0 0 0; 33 e9ffd22 41 3 3 4 | pass |
+| 5a | Forged artifact | PR 34 replaced the analyze workflow (same name and path) with a job uploading Markdown with a mention, a link and a heading as `prscope-report-1`. Publish run 47926256585: `Actions: read`, `PullRequests: write`, no checkout, "no-analysis-notice: no valid artifact", "comment created". The comment is the trusted "No analysis is available for head `278e922`" notice; none of the forged text is in it | pass |
+| 5b | Byte-identical re-run | PR 27's analyze run 47925376697 re-run (attempt 2): `prscope-report-1` and `prscope-report-2` both SHA-256 `89431f78…695225`; publish run 47926235468 edited the same comment | pass |
+| 5c | One workflow file | PR 35's head holds only `examples/simple/prscope.yml`, its analyze action pinned to a743b73; the fork-safe pair is deleted in that head. Only the workflow `PRScope` ran (run 47930712966, `Contents: read, Metadata: read, PullRequests: write`), and it logged "comment created (id 7497665012)": 37/100 Medium for head 07ce0f2, by `github-actions[bot]` | pass |
+| 6 | PRScope's comment on PR 21 | Comment 7477988513 by `github-actions[bot]` is the protected-paths notice for head a743b73: the PR changes `.github/` (release.yml, the issue template), which is always protected (ADR-0062), so that notice is the correct output. The dogfood run 47920525289's report.json for 1eee005..a743b73 equals a local `prscope analyze` of the same commits in every count (35 changed Python and 95 other files, 35 direct, 0 transitive, 56 related tests, 167 modules), score 77 High, and the same affected and test paths | pass |
+| 7 | No open high or medium finding | Security review: no high or medium finding open; four residuals (#23–#26) carry no severity and are mitigated as SECURITY_REVIEW §2 says. Accessibility: one AA item open, target size 2.5.8 for ring labels at 390 (issue #15). CRITIQUE-2: mediums #27 (docs disclosures at 390), #28 ("Reading the report" without the plot or comment), #29 (home without the real score) and #32 (the film's generic browser mock) were deferred "for C13" and are not done; #30 and #31 stand on the handoff's own design (HANDOFF §7 item 8 keeps the codes) | **fail** |
+| 8 | "Not verified" complete and honest | The table "Not verified" was completed today with the C13.1, C13.2, C13.3, C13.5, C13.6 and G7 items; the real-fork test is in it | pass |
+| 9 | No secret or personal detail | 363 commits (`git rev-list --all`), every patch, searched for GitHub, OpenAI and AWS tokens, private keys and Slack tokens: 0 matches; for Windows, macOS and Linux home paths, the local user name and the user's private e-mail domain: 0 matches. Authors: only the owner's GitHub noreply address and GitHub's. `secret_scanning` and push protection enabled; `GET /secret-scanning/alerts`: 0 | pass |
+| 10 | Others' issues and pull requests | `GET /issues?state=all` and every issue comment: no issue, pull request or comment by anyone but the owner and `github-actions[bot]`, ever. Issue #13 was fixed in 260f7c8 (C13.1) and closed today with that reference | pass |
+
+### SPEC §14 at G8
+
+| # | Criterion | Evidence (today) |
+|---|---|---|
+| 1 | Installable with one workflow file and a pinned version | `uv tool install git+https://github.com/asparagusD/PRScope@17f49f9…` then analyze in a fresh clone (C13.5b, run today); the 0.1.0 wheel installed with `pip --no-index` into a clean venv runs --version, analyze and validate (`python tools/dev.py package`); one workflow file: row 5c |
+| 2 | Runs on opened, synchronize, reopened | all four examples carry `types: [opened, synchronize, reopened]`; sandbox opened (PRs 27–35), synchronize (case h on PR 27) |
+| 3 | Detects changed Python files | cases a (modified), b (deleted), c (renamed), d (docs only: 0 changed Python, score 0), f (added); `test_gate_g1.py` in the 334 |
+| 4 | Parses internal imports with `ast` | `test_gate_g2.py`, `test_gate_g3.py` in the 334; static-only scan "64 files, 0 offenders" in verify |
+| 5 | Builds the directed graph | `test_self_graph.py` and `test_gate_g3.py`, pass |
+| 6 | Direct and transitive dependents, the auth.py example exactly | `test_gate_g4.py` (`test_spec_f3_example`, the relaxation oracle), pass; case a: 3 direct, 3 transitive, matching the fixture |
+| 7 | Related tests by documented heuristics, never "covers" | `test_gate_g5.py` (including `test_rendered_outputs_never_say_covers_or_exercises`), pass; every sandbox comment carries "It does not mean these tests exercise the changed code" |
+| 8 | Deterministic, explainable, configurable score | `tests/property/test_score.py` 6 passed; byte-identical reports (row 2a, row 5b); case g changes `[tool.prscope]` weights; each comment's factor table and "Why each factor scored" list |
+| 9 | Readable Markdown report | the golden comments in `tests/test_goldens.py` (verify); collapsed `<details>` in the large-synthetic golden; the sandbox comments' sections |
+| 10 | One comment, updated | rows 5 and 5b: one bot comment per PR, edited on case h's push and on the re-run |
+| 11 | Edge cases without crashing | case b (deleted, still imported), c (renamed), e (syntax error), f (hostile path); the SPEC §11 tests in verify |
+| 12 | Never executes repository code | tripwire (row 2a); static-only scan; publish logs show no checkout; analyze runs `python -I` from `$RUNNER_TEMP` |
+| 13 | Tests cover the main analysis, all sixteen SPEC §11 cases | 2122 tests pass; "SPEC §11 test cases" table (C13.4) |
+| 14 | No paid service or backend | `dependencies = []` and no Requires-Dist in the wheel (`tools/wheel_check.py`); the network only in `github/` (graph-check rules); the sandbox ran on GitHub-hosted runners with the workflow token |
+
+### The four invariants
+
+- **Static only.** The tripwire fixture's code was never imported or run, the AST scan finds no forbidden call in `src/` (64 files, 0 offenders), and the forged-artifact and sandbox runs show analyze reading git objects with `python -I` from `$RUNNER_TEMP`.
+- **Honest impact.** Every test entry in every fixture's comment ends with its basis and the untested list follows the "related" sentence (`test_every_test_entry_shows_its_relation_and_basis`, now live since C13.5a), no output says "covers" or "exercises", and every sandbox comment prints its limitations.
+- **Determinism.** Byte-identical reports across runs and hash seeds on every fixture, and across two GitHub runs of the same commits (PR 27, `89431f78…`).
+- **Least privilege.** Every analyze run today logged `Contents: read, Metadata: read`, every publish run `Actions: read, PullRequests: write` with no checkout, and the forged artifact reached the pull request only as the trusted notice.
+
+Verdict: **G8: FAIL**:
+- **G7 is not passed.** The maintainer skipped it on 2026-12-07. A pass needs an independent explorer review of one commit, Firefox and WebKit, a real touch device and the sweeps as a repository check (issue #16).
+- **Medium design findings are still open:**
+  - CRITIQUE-2 #27, #28, #29 and #32, deferred to C13 and not done;
+  - the 2.5.8 target-size item at 390 (issue #15).
+
+Everything else holds.
+
 ## SPEC §14 acceptance criteria
 
 | # | Criterion | Evidence | Status |
@@ -988,7 +1043,7 @@ None was deleted. The differential self-check (`tests/integration/test_self_grap
 
 | What | Why it could not be verified | What would verify it |
 |---|---|---|
-| Whether `python -I` processes a venv `.pth` file | not run yet | C8.5 spike: create the venv, run `python -I -c "import prscope"` (ADR-0012) |
+| Whether `python -I` processes a venv `.pth` file | not run yet | done (C8.5): `tests/test_install.py::test_isolated_mode_imports_prscope_through_a_venv_pth`, run in every verify |
 | Whether `GET /pulls/{n}` and `/pulls/{n}/files` need Contents read | the REST pages do not state it | done (C8.6): not needed; publish ran with `actions: read, pull-requests: write` only and published in all 9 sandbox cases (private repository; a public one not run) |
 | GitHub's comment body limit (65,536) and its unit | not in GitHub's docs; the C8.6 sandbox comments were all under 5 KB | a sandbox case with a report at and above the budget |
 | The exact `workflow_run.path` format | not documented in the pages read | done (C8.6): the runs API gives `.github/workflows/prscope-analyze.yml` |
@@ -1000,3 +1055,10 @@ None was deleted. The differential self-check (`tests/integration/test_self_grap
 | Whether `actions/checkout` needs `fetch-depth: 0` for the merge-base | asserted by SPEC §4 only; not measured in C8.6 (the sandbox history is 1–3 commits) | a sandbox run with `fetch-depth: 1` on a longer history (pre-mortem 6) |
 | The runner's `safe.directory` retry after "dubious ownership" | cannot be reproduced on the development machine | a container job, or a repository owned by another user (ADR-0018) |
 | Whether killing Git for Windows' `cmd\git.exe` launcher leaves the real git running | the development machine resolves `mingw64\bin\git.exe` first | a run with only `cmd` on PATH (ADR-0019) |
+| A real screen reader, Windows High Contrast itself, touch on a phone, GitHub's Mermaid to assistive technology | listed with reasons under "C13.1 accessibility audit", "Not verified here" | as listed there |
+| The explorer on a mid-range laptop, a cancel during an upload, git's peak memory, GitHub's comment size limit | listed with reasons under "C13.2 performance and reliability", "Not verified here" | as listed there |
+| The compare API's permission, concurrency-group limits, `escape.plain`'s mention claim, the job summary on the run page, the 100,000-entry tree | listed in docs/SECURITY_REVIEW.md §1 (T15) and §5 | as listed there |
+| The G7 visual review's remaining evidence: an independent explorer review of one commit, Firefox and WebKit, a real touch device, the sweeps as a repository check | no second browser engine or touch device here; the gate was skipped by the maintainer (2026-12-07) | issue #16 |
+| The comment page as a signed-in reader sees it: GitHub drawing the Mermaid graph inside `<details open>` | the sandbox is private and no browser here is signed in to GitHub; `body_html` only marks the block (C13.5) | the sandbox PR opened in a signed-in browser |
+| `release.yml` end to end: a release from a tag, its assets, and the major tag moved | no tag exists before C13.7; that `contents: write` covers creating a release and a ref is from a summary of GitHub's permissions table, not a verbatim read (ADR-0066) | the v0.1.0 tag (C13.7) |
+| `actions/download-artifact` v8 reading an artifact written by `upload-artifact` v7 | not run before the first release | the v0.1.0 release run |

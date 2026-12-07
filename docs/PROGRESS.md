@@ -474,7 +474,24 @@ Gate: G8
     - tag v0.1.0, then move the examples', README's and site's pins to its SHA with `# v0.1.0`;
     - bump to 0.1.1.dev0;
     - re-run the README's laptop commands at the release pin (they print 0.1.0.dev0 at 17f49f9 today).
-- [ ] C13.G gate G8
+- [ ] C13.G gate G8. **G8: FAIL** (2026-12-08, release candidate a743b73; TEST_REPORT "G8 evidence: final acceptance").
+  - **Failing items:**
+    - G7 is not passed (skipped by the maintainer's decision; issue #16 lists what a pass needs: an independent explorer review of one commit, Firefox and WebKit, a real touch device, the sweeps as a repository check);
+    - medium design findings remain open: CRITIQUE-2 #27, #28, #29 and #32 (deferred to C13, not done), and the 2.5.8 target-size item at 390 (issue #15).
+  - **Re-run today and holding:**
+    - verify on a fresh clone (9 steps) and in CI on Linux and Windows × Python 3.11 and 3.15;
+    - the tripwire, the self-check, both traversal oracles, the score properties and byte-identical reports;
+    - SPEC §14, all fourteen criteria;
+    - the four invariants;
+    - the final sandbox, cases a–i on PRs 27–33: one correct comment each, and each explorer artifact embeds the same report and opens cleanly in Chrome;
+    - the forged artifact (PR 34): the trusted notice only;
+    - a re-run giving a byte-identical report (PR 27);
+    - one workflow file (PR 35);
+    - the comment on PR 21: the protected-paths notice, correct, with the dogfood report equal to a local analysis;
+    - no secret or personal detail in 363 commits and 0 secret-scanning alerts;
+    - no issue or pull request from anyone else.
+  - **Housekeeping:** issue #13 is closed (fixed in 260f7c8). The "Not verified" table is completed.
+  - **Next:** C13.7 waits for a passing G8. The maintainer's decision: accept G7's skip and the open mediums for v0.1.0 by name, or run the missing G7 evidence (a touch device is needed) and fix #27, #28, #29, #32 and #15, then re-run G8.
 - [ ] C13.7 release
 
 ## Decisions
