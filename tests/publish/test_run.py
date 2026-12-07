@@ -456,3 +456,48 @@ def test_an_odd_or_failed_listing_means_no_line_never_a_failed_comment(answer: o
 def test_exactly_one_unexpired_explorer_means_a_line() -> None:
     listing = {"artifacts": [{"name": "prscope-explorer-1", "expired": False}]}
     assert has_explorer(cast(Client, _Client(listing)), REPO, RUN, 1) is True
+
+
+def test_a_push_during_the_publish_run_means_no_write(
+    api: tuple[FakeGitHub, FakeGitHub], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Two pushes seconds apart (C13.2): the older run passed its checks, then the head moved
+    before it wrote. It must not overwrite the newer run's comment, so the head is read again
+    right before the write and a moved head means nothing is written."""
+    server, storage = api
+    newer = server.add_comment(PR, MARKER + "\nthe newer head's report\n")
+    _artifact(server, storage, _valid_zip())
+    route = server.route_actions_and_pulls
+    reads = {"pull": 0}
+
+    def push_after_the_first_check(
+        method: str, path: str, query: dict[str, list[str]]
+    ) -> tuple[int, object, dict[str, str]] | None:
+        answer = route(method, path, query)
+        if path.rstrip("/").endswith(f"/pulls/{PR}"):
+            reads["pull"] += 1
+            server.pulls[PR] = _pull(head={"sha": "b" * 40})  # the second push lands
+        return answer
+
+    server.route_actions_and_pulls = push_after_the_first_check  # type: ignore[method-assign]
+    code, out = _run(tmp_path, capsys)
+    assert code == ExitCode.OK
+    assert out.startswith("report: every check holds\n")
+    assert "comment not written: the pull request's head moved" in out
+    assert reads["pull"] == 2  # decide's check, then the check right before the write
+    assert server.bodies(PR) == [MARKER + "\nthe newer head's report\n"]
+    assert not any(r.method in ("POST", "PATCH") for r in server.requests)
+    assert newer == server.comments[PR][0]["id"]
+
+
+def test_an_unchanged_head_is_read_again_and_the_write_goes_ahead(
+    api: tuple[FakeGitHub, FakeGitHub], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    server, storage = api
+    _artifact(server, storage, _valid_zip())
+    code, out = _run(tmp_path, capsys)
+    assert code == ExitCode.OK and "comment created" in out
+    pulls = [r for r in server.requests if r.path.rstrip("/").endswith(f"/pulls/{PR}")]
+    writes = [i for i, r in enumerate(server.requests) if r.method == "POST"]
+    assert len(pulls) == 2
+    assert server.requests.index(pulls[-1]) < writes[0]  # read again just before the write

@@ -146,11 +146,52 @@ def test_a_primary_rate_limit_waits_until_reset_within_the_cap(
     assert waits == [30.0]
 
 
-def test_a_retry_after_hint_is_honoured_up_to_the_cap(fake: FakeGitHub, waits: list[float]) -> None:
-    fake.script.append(Scripted("POST", 429, {"retry-after": "3600"}))
+def test_a_retry_after_hint_on_a_read_is_honoured_up_to_the_cap(
+    fake: FakeGitHub, waits: list[float]
+) -> None:
+    fake.script.append(Scripted("GET", 429, {"retry-after": "3600"}))
     assert _publish(_client(fake, waits)).action == "created"
     assert waits == [60.0]  # max_wait_seconds, not an hour
-    assert [r.method for r in fake.requests] == ["GET", "POST", "POST"]
+    assert [r.method for r in fake.requests] == ["GET", "GET", "POST"]
+
+
+def test_a_write_is_never_made_late(fake: FakeGitHub, waits: list[float]) -> None:
+    """A rate limit on the write that asks for more than the write-wait cap (ADR-0060): the
+    run gives up rather than write after a newer run may have written (C13.2)."""
+    fake.script.append(Scripted("POST", 429, {"retry-after": "3600"}))
+    with pytest.raises(GitHubError) as raised:
+        _publish(_client(fake, waits))
+    assert "nothing is written late" in raised.value.reason
+    assert waits == [] and [r.method for r in fake.requests] == ["GET", "POST"]
+
+
+def test_a_short_rate_limit_on_the_write_is_retried(fake: FakeGitHub, waits: list[float]) -> None:
+    fake.script.append(Scripted("POST", 429, {"retry-after": "3"}))
+    assert _publish(_client(fake, waits)).action == "created"
+    assert waits == [3.0] and [r.method for r in fake.requests] == ["GET", "POST", "POST"]
+
+
+def test_the_head_is_checked_again_before_a_retried_write(
+    fake: FakeGitHub, waits: list[float]
+) -> None:
+    """The second opinion's case: the edit fails with a 502, the head moves during the wait,
+    and no second PATCH is sent (C13.2, ADR-0060)."""
+    ours = fake.add_comment(PR, MARKER + "\nold report\n")
+    fake.script.append(Scripted("PATCH", 502))
+    answers = iter([True, False])
+    outcome = publish(
+        _client(fake, waits),
+        REPO,
+        PR,
+        BODY,
+        marker=MARKER,
+        max_bytes=60_000,
+        current=lambda: next(answers),
+    )
+    assert (outcome.action, outcome.comment_id) == ("superseded", ours)
+    assert waits == [1.0]
+    assert [r.method for r in fake.requests] == ["GET", "PATCH"]  # one PATCH, never a second
+    assert fake.bodies(PR) == [MARKER + "\nold report\n"]
 
 
 def test_a_403_on_the_write_is_a_notice(fake: FakeGitHub, waits: list[float]) -> None:
@@ -296,3 +337,21 @@ def test_the_test_suite_cannot_reach_the_network() -> None:
             probe.connect(("192.0.2.1", 443))  # TEST-NET-1: refused before any packet
     finally:
         probe.close()
+
+
+def test_a_superseded_body_is_not_written(fake: FakeGitHub, waits: list[float]) -> None:
+    """``current`` is asked after the comments are listed and before any write (C13.2)."""
+    ours = fake.add_comment(PR, MARKER + "\nthe newer report\n")
+    asked: list[int] = []
+
+    def current() -> bool:
+        asked.append(len(fake.requests))
+        return False
+
+    outcome = publish(
+        _client(fake, waits), REPO, PR, BODY, marker=MARKER, max_bytes=60_000, current=current
+    )
+    assert (outcome.action, outcome.comment_id) == ("superseded", ours)
+    assert asked == [1]  # after the one listing request
+    assert fake.bodies(PR) == [MARKER + "\nthe newer report\n"]
+    assert [r.method for r in fake.requests] == ["GET"]

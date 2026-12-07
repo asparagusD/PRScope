@@ -30,7 +30,7 @@ from prscope.github.context import (
     event_path,
     from_environment,
 )
-from prscope.github.run import Settings, decide, parse_event
+from prscope.github.run import Settings, decide, parse_event, still_head
 from prscope.model.paths import RepoPath
 from prscope.model.policy import (
     DEFAULT_COMMENT,
@@ -413,6 +413,8 @@ def _outcome_line(outcome: publisher.Outcome) -> str:
         others = f"; {outcome.others} other PRScope comment(s) left unchanged"
     if outcome.action == "skipped":
         return publisher.SKIPPED_NOTICE
+    if outcome.action == "superseded":
+        return "comment not written: the pull request's head moved; the newer run reports it"
     if outcome.action == "would-create":
         return "dry run: would create the comment"
     if outcome.action == "would-edit":
@@ -456,6 +458,7 @@ def _publish_run(args: argparse.Namespace) -> int:
         sys.stdout.write(f"{decision.kind}: {decision.reason}\n")
         if decision.kind == "nothing" or decision.number is None:
             return EXIT_OK
+        number = decision.number
         if decision.kind == "report" and decision.report is not None:
             body = markdown.render(
                 from_json(decision.report),
@@ -474,6 +477,7 @@ def _publish_run(args: argparse.Namespace) -> int:
             author=args.author,
             max_bytes=DEFAULT_COMMENT.comment_byte_budget,
             dry_run=args.dry_run,
+            current=lambda: still_head(client, context.repository, number, run, settings),
         )
     except (GitHubError, publisher.BodyRefused) as error:
         sys.stderr.write(f"prscope: publish failed: {terminal(str(error))}\n")

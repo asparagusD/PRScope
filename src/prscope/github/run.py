@@ -164,6 +164,16 @@ def _pr_matches(pr: object, run: WorkflowRun, settings: Settings) -> str | None:
     return None
 
 
+def still_head(
+    client: Client, repository: str, number: int, run: WorkflowRun, settings: Settings
+) -> bool:
+    """Read the pull request again right before the write: True only while checks 0, 2 and 3
+    still hold. Two pushes seconds apart can both pass ``decide``; the older run must not
+    overwrite the newer one's comment, so a moved head means it writes nothing (C13.2)."""
+    pr = client.request("GET", f"/repos/{repository}/pulls/{number}").json()
+    return _pr_matches(pr, run, settings) is None
+
+
 def _changes_protected(
     client: Client, repository: str, number: int, settings: Settings, policy: PublishPolicy
 ) -> bool:

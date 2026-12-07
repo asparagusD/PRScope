@@ -1158,6 +1158,11 @@
       "purpose": "ADR-0059: the demo pages' JavaScript cap is ADR-0049's derivation rounded down to the 100 B (81,600 B), frozen once the explorer reaches its budget"
     },
     {
+      "id": "docs/adr/ADR-0060-no-write-after-the-head-moves.md",
+      "layer": "docs",
+      "purpose": "ADR-0060: publish reads the pull request again before each write attempt and writes nothing once its head has moved; the write is retried by the publisher, never late (over 10 s)"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
@@ -1631,6 +1636,7 @@
         "prscope.github.run",
         "prscope.github.run.decide",
         "prscope.github.run.parse_event",
+        "prscope.github.run.still_head",
         "prscope.model.paths",
         "prscope.model.policy",
         "prscope.model.report_schema",
@@ -1824,9 +1830,11 @@
       "modules": [
         "__future__",
         "__future__.annotations",
+        "collections.abc",
         "dataclasses",
         "dataclasses.dataclass",
         "prscope.github.client",
+        "prscope.model.policy",
         "typing"
       ]
     },
@@ -8097,6 +8105,16 @@
     {
       "from": "src/prscope/github/publisher.py",
       "to": "src/prscope/github/client.py",
+      "kind": "python"
+    },
+    {
+      "from": "src/prscope/github/publisher.py",
+      "to": "src/prscope/model/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "src/prscope/github/publisher.py",
+      "to": "src/prscope/model/policy.py",
       "kind": "python"
     },
     {
