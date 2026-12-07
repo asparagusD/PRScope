@@ -695,6 +695,7 @@
   "web/src/explorer/state.test.ts": "Tests: the fragment round-trips every state, is empty for defaults, has one field order and turns hostile or stale values into defaults",
   "web/src/explorer/state.ts": "The explorer's shareable state in the URL fragment: parse with every value checked against closed sets or the report, write only non-defaults in a fixed order",
   "web/src/explorer/states.test.ts": "Tests: each content state on the real sample that shows it, with its words checked against the report; the guide, an opened sector and the plot caption on the 2,000 sample",
+  "web/src/explorer/status.test.ts": "Tests: one polite status region says how many modules a search or filter leaves, after typing pauses; silent on load and on selection (WCAG 4.1.3)",
   "web/src/explorer/sounding.test.ts": "Tests: the sounding on real samples; ring k holds exactly the report's modules and tests k hops away with their real count, opacity-only keyframes, skip by key or pointer and a click on a module end on the calm plot, reduced motion, no replay on a new layout or a view switch",
   "web/src/explorer/states.ts": "The explorer's content states from report records: no Python change, nothing affected, tests only, unparsed changes, a cut graph, the plot caption, the large-report guide, an opened sector",
   "web/src/explorer/words.test.ts": "Tests: findings, test relations, heuristic and untested lines and limitations equal the golden comment.md lines for every golden",

@@ -6196,6 +6196,19 @@
       "purpose": "The explorer's content states from report records: no Python change, nothing affected, tests only, unparsed changes, a cut graph, the plot caption, the large-report guide, an opened sector"
     },
     {
+      "id": "web/src/explorer/status.test.ts",
+      "layer": "web",
+      "purpose": "Tests: one polite status region says how many modules a search or filter leaves, after typing pauses; silent on load and on selection (WCAG 4.1.3)",
+      "modules": [
+        "@testing-library/svelte",
+        "@testing-library/user-event",
+        "node:fs",
+        "node:path",
+        "node:url",
+        "vitest"
+      ]
+    },
+    {
       "id": "web/src/explorer/words.test.ts",
       "layer": "web",
       "purpose": "Tests: findings, test relations, heuristic and untested lines and limitations equal the golden comment.md lines for every golden",
@@ -13904,6 +13917,11 @@
     },
     {
       "from": "web/src/explorer/Explorer.svelte",
+      "to": "web/src/ui/VisuallyHidden.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/Explorer.svelte",
       "to": "web/src/ui/marks/Key.svelte",
       "kind": "js"
     },
@@ -14955,6 +14973,36 @@
     {
       "from": "web/src/explorer/states.ts",
       "to": "web/src/ui/text.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/status.test.ts",
+      "to": "web/src/explorer/Explorer.svelte",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/status.test.ts",
+      "to": "web/src/explorer/data/read.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/status.test.ts",
+      "to": "web/src/explorer/data/view.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/status.test.ts",
+      "to": "web/src/explorer/list.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/status.test.ts",
+      "to": "web/src/ui/marks/basis.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/status.test.ts",
+      "to": "web/tests/support/browser.ts",
       "kind": "js"
     },
     {
