@@ -77,7 +77,8 @@ export const LIMITATION_TEXT: Readonly<Record<string, string>> = {
 };
 
 export const DIAGNOSTIC_TEXT: Readonly<Record<string, string>> = {
-  'shallow-history': 'No merge-base was found in this clone',
+  'shallow-history':
+    'No merge-base was found: the clone is shallow, or the two commits share no history',
   'ignored-status': 'Changes with a status PRScope does not handle were ignored',
   'path-rejected': 'Files whose names cannot be shown safely were skipped',
   'symlink-skipped': 'Symbolic links were not followed or read',

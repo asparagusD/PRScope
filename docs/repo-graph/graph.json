@@ -3381,6 +3381,7 @@
         "support.goldens.cli",
         "support.repo_builder",
         "support.repo_builder.build",
+        "support.repo_builder.git",
         "sys"
       ]
     },

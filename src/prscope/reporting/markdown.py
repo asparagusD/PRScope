@@ -102,7 +102,9 @@ LIMITATION_TEXT = {
     "unsupported-imports": "Some import forms are not supported.",
 }
 DIAGNOSTIC_TEXT = {
-    Code.SHALLOW_HISTORY: "No merge-base was found in this clone",
+    Code.SHALLOW_HISTORY: (
+        "No merge-base was found: the clone is shallow, or the two commits share no history"
+    ),
     Code.IGNORED_STATUS: "Changes with a status PRScope does not handle were ignored",
     Code.PATH_REJECTED: "Files whose names cannot be shown safely were skipped",
     Code.SYMLINK_SKIPPED: "Symbolic links were not followed or read",
