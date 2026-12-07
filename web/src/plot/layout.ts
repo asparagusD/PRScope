@@ -477,6 +477,12 @@ export function placeLabels(
             [cx, m.y + FOCUS_DROP, 'middle'],
             [cx, m.y - FOCUS_DROP, 'middle'],
           );
+        // A focused mark beside the ring labels' column: its name slides clear of the column,
+        // still under or over its mark (E03 at 1024, tools/report_schema.py).
+        const edge = layout.centre + (right ? 1 : -1) * (RING_LABEL_STRIP + half);
+        const sx = right ? Math.max(cx, edge) : Math.min(cx, edge);
+        if (focus && Math.abs(sx - m.x) < half)
+          spots.push([sx, m.y + FOCUS_DROP, 'middle'], [sx, m.y - FOCUS_DROP, 'middle']);
         for (const [x, y, anchor] of spots) {
           const box = textBox(x, y, text, anchor);
           const inside = box.left >= lo && box.top >= lo && box.right <= hi && box.bottom <= hi;
@@ -742,8 +748,11 @@ export function layoutWith(input: PlotInput, options: LayoutOptions, floor: bool
     });
   }
   marks.sort((a, b) => byCodePoint(a.path, b.path));
+  // An opened sector names no module (E09): its panel does, and the change keeps its count.
   const labelled =
-    marks.length <= o.labelLimit ? placeLabels(marks, aggregates, { size, centre, r0 }) : marks;
+    !o.open && marks.length <= o.labelLimit
+      ? placeLabels(marks, aggregates, { size, centre, r0 })
+      : marks;
   return {
     size,
     centre,

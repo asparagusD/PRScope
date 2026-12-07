@@ -4,7 +4,15 @@ import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { layoutPlot, layoutWith, type Layout, type PlotInput } from '$web/plot/layout';
+import {
+  layoutPlot,
+  layoutWith,
+  overlaps,
+  placeLabels,
+  type Box,
+  type Layout,
+  type PlotInput,
+} from '$web/plot/layout';
 import { aggregateName } from '$web/plot/names';
 import { parseReport } from './data/read';
 import { buildView } from './data/view';
@@ -176,6 +184,25 @@ describe('ring bands on large reports (ADR-0057 D)', () => {
   });
 });
 
+describe('a pinned ring at 1024 (E03, G7 round 6 item 4)', () => {
+  it.each([720, 576])('at %i ring 2 of 3541022 is named whole', (size) => {
+    const layout = layoutPlot(viewOf('prscope-3541022.json'), { size });
+    const ring = layout.marks.filter((m) => m.ring === 2);
+    expect(ring).toHaveLength(5);
+    const named = placeLabels(
+      layout.marks,
+      layout.aggregates,
+      layout,
+      new Set(ring.map((m) => m.path)),
+    ).filter((m) => m.ring === 2 && m.label);
+    expect(named.map((m) => m.path)).toEqual(ring.map((m) => m.path));
+    // No name under the ring labels' column, and none on another.
+    for (const [i, a] of named.entries())
+      for (const b of named.slice(i + 1))
+        expect(overlaps(a.label?.box as Box, b.label?.box as Box)).toBe(false);
+  });
+});
+
 describe('an opened sector (E09, pkg7)', () => {
   const big = () => viewOf('large-synthetic-2000.json');
   const KEY = 'source:pkg7';
@@ -205,6 +232,14 @@ describe('an opened sector (E09, pkg7)', () => {
       expect(spans.at(-1)?.[1]).toBe(5760 - 112);
       for (const [start, end] of spans) expect(end - start).toBeGreaterThan(0);
     }
+  });
+
+  it('names no module: the panel names them, and the change keeps its count (E09)', () => {
+    for (const size of [720, 600, 358])
+      expect(
+        layoutPlot(big(), { size, open: KEY }).marks.filter((m) => m.label),
+        `${size}`,
+      ).toEqual([]);
   });
 
   it('changes nothing when the key names no sector', () => {

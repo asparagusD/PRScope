@@ -14776,6 +14776,11 @@
     },
     {
       "from": "web/src/explorer/shell.test.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/shell.test.ts",
       "to": "web/tests/support/browser.ts",
       "kind": "js"
     },

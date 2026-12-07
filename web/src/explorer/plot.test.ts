@@ -465,6 +465,18 @@ describe('an opened sector is named on the plot (E09)', () => {
   });
 });
 
+describe('a two-line sector label at north (G7 round 9, "8 hops 6" beside "1 changed")', () => {
+  it.each([720, 600])('at %i its "n changed" line stays above the outer ring', (size) => {
+    const layout = layoutPlot(viewOf('large-synthetic-2000.json'), { size });
+    const top = layout.centre - (layout.rings.at(-1)?.outer ?? 0);
+    const north = anchorsFor(layout).sectorLabels.filter(
+      (l) => l.changed > 0 && l.anchor === 'middle' && l.y < layout.centre,
+    );
+    expect(north.map((l) => l.key)).toEqual(['source:pkg0']);
+    for (const label of north) expect(label.box.bottom).toBeLessThanOrEqual(top);
+  });
+});
+
 describe('the empty first ring says so (E10b)', () => {
   it('places "No other module imports the changed files." inside ring 1, under the change', () => {
     const layout = layoutPlot(viewOf('hostile-paths.json'), { size: 720 });

@@ -8,6 +8,7 @@ import { render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { tick } from 'svelte';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { layoutPlot } from '$web/plot/layout';
 import { setMedia } from '../../tests/support/browser';
 import { parseReport } from './data/read';
 import type { Report } from './data/report.gen';
@@ -447,5 +448,86 @@ describe('opening a sector (E09)', () => {
     await tick();
     expect(groups()).toBeGreaterThan(0);
     expect(open()).toBeUndefined();
+  });
+  const big = () =>
+    render(Explorer, { view: buildView(read('large-synthetic-2000.json')), fragment: false });
+  const stopOf = () => document.activeElement?.getAttribute('data-stop') ?? null;
+
+  it('keeps keyboard focus in the plot when a sector opens and when it closes (G7 round 10)', async () => {
+    const { container } = big();
+    const group = container.querySelector('[data-stop="a:4:source:pkg7"]') as SVGGElement;
+    group.focus();
+    group.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await tick();
+    await tick();
+    // The group is gone: focus is on the first of its modules, now a mark.
+    expect(stopOf()).toMatch(/^m:pkg7\//);
+    const mark = document.activeElement as SVGGElement;
+    expect(mark.getAttribute('data-ring')).toBe('4');
+    mark.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await tick();
+    mark.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await tick();
+    await tick();
+    expect(stopOf()).toBe('a:4:source:pkg7');
+  });
+
+  it('"Close sector" hands focus back to the plot', async () => {
+    const { container } = big();
+    (container.querySelector('[data-stop="a:4:source:pkg7"]') as SVGGElement).dispatchEvent(
+      new MouseEvent('click', { bubbles: true }),
+    );
+    await tick();
+    const close = screen.getByRole('button', { name: 'Close sector' });
+    close.focus();
+    close.click();
+    await tick();
+    await tick();
+    expect(stopOf()).not.toBeNull();
+    expect(container.querySelector('.plot')?.contains(document.activeElement)).toBe(true);
+  });
+
+  it('an open sector names no module, keeps "1 changed" at the centre and a shorter caption', async () => {
+    const { container } = big();
+    const line = () =>
+      [...container.querySelectorAll('.caption .now .part')].map((p) => p.textContent);
+    const rest = line();
+    expect(rest).toContain('761 at 4 hops');
+    (container.querySelector('[data-stop="a:4:source:pkg7"]') as SVGGElement).dispatchEvent(
+      new MouseEvent('click', { bubbles: true }),
+    );
+    await tick();
+    expect(container.querySelectorAll('.plot .mark-label')).toHaveLength(0);
+    expect(container.querySelector('.plot text.caption')?.textContent?.replace(/\s+/g, ' ')).toBe(
+      '1 changed',
+    );
+    // E09's line: the sector in place of the counts by hop, which the rings and the panel keep.
+    expect(line()).toEqual([
+      '2,000 modules plotted',
+      '1 changed',
+      'sector pkg7 opened',
+      '100 not reached',
+    ]);
+    // The line at rest still holds the caption's height, unseen, so the plot does not move.
+    expect(
+      [...container.querySelectorAll('.caption .rest .part')].map((p) => p.textContent),
+    ).toEqual(rest);
+    expect(container.querySelector('.caption .rest')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('a link to a module drawn only inside a group opens its sector', () => {
+    const view = buildView(read('large-synthetic-2000.json'));
+    const closed = layoutPlot(view, { size: 720 });
+    const path = closed.aggregates.find((a) => a.sector === 'source:pkg7' && a.count > 1)
+      ?.members[0] as string;
+    history.replaceState(null, '', `#sel=${encodeURIComponent(`m:${path}`)}`);
+    const { container } = render(Explorer, { view });
+    expect(container.querySelector('.sector-label.open')?.textContent?.trim()).toBe(
+      'pkg7 20 (open)',
+    );
+    expect(container.querySelector(`[data-path="${path}"]`)?.getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    history.replaceState(null, '', location.pathname);
   });
 });

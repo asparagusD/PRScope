@@ -95,9 +95,9 @@ const LINE_HEIGHT = 16;
 /** Half the 24 px desktop hit target (--hit-target). */
 const HIT_RADIUS = 12;
 const FRAME_PAD = 4;
-const BAR_PAD = 4;
-/** Half the aggregate bar's 3 px stroke (tokens.css --aggregate-bar-width). */
-const BAR_HALF = 1.5;
+const BAR_PAD = 2;
+/** Half the aggregate bar's 2 px stroke (tokens.css --aggregate-bar-width; E09). */
+const BAR_HALF = 1;
 const CAPTION_BELOW = 18;
 const CAPTION_HALF_WIDTH = 28; // "changed" or a four-digit count at 12 px
 /** The 34 px centre count (text is middle-aligned): its middle above the centre, the box above
@@ -253,7 +253,10 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
       const anchor = p.s > SIDE ? 'start' : p.s < -SIDE ? 'end' : 'middle';
       const left0 =
         anchor === 'start' ? p.x : anchor === 'end' ? p.x - width : p.x - Math.ceil(width / 2);
-      const top0 = p.y - LINE_HEIGHT / 2;
+      // Over the north of the sheet a second line would run down into the outer ring, beside its
+      // ring label ("8 hops 6" then "1 changed"): there the label stands on its last line (E09).
+      const lift = anchor === 'middle' && p.y < centre ? height - LINE_HEIGHT : 0;
+      const top0 = p.y - LINE_HEIGHT / 2 - lift;
       // A label too wide for the margin is pulled back inside the inner neatline, not dropped.
       const lo = FRAME_INNER + FRAME_PAD;
       const hi = size - FRAME_INNER - FRAME_PAD;
@@ -278,7 +281,7 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
         changed: sector.changed,
         open: isOpen,
         x: p.x + dx,
-        y: p.y + dy,
+        y: p.y - lift + dy,
         anchor,
         box,
       });
@@ -350,8 +353,8 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
     });
 
   // A bar buries a label where its stroke, not its bounding box, meets the label's box.
-  // 128 samples: under 2.5 px apart on the longest bar (a 1024 sheet's whole span), within
-  // the stroke's 3 px.
+  // 128 samples: a bar is no longer than its band (under 256 px on a 1024 sheet), so they lie
+  // under 2 px apart, within the stroke's 2 px.
   const crosses = (b: Box, l: Line) => {
     for (let i = 0; i <= 128; i += 1)
       if (

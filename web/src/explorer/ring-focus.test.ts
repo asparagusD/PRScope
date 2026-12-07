@@ -215,6 +215,16 @@ describe('a buried ring label (ADR-0057 F)', () => {
     expect(textOf(container, 4)).toBe('4');
   });
 
+  it('a pin shows it whole even after Escape put the numeral back (G7 round 10)', async () => {
+    const { container } = render(Plot, { layout: big(), notAnalysed: 0, changedCount: 1 });
+    const stop = container.querySelector('[data-stop="r:3"]') as SVGGElement;
+    stop.focus();
+    await fireEvent.keyDown(stop, { key: 'Escape' });
+    await fireEvent.keyDown(stop, { key: 'Enter' });
+    expect(stop.getAttribute('aria-pressed')).toBe('true');
+    expect(textOf(container, 3)).toMatch(/^3 hops \d+$/);
+  });
+
   it('hover shows it whole after the tooltip delay; Escape anywhere puts it back', async () => {
     vi.useFakeTimers();
     try {

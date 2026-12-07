@@ -126,10 +126,13 @@ export function plotCaptionParts(
   const parts = [
     `${plural(plotted + changed, 'module', 'modules')} plotted`,
     changedPhrase(changed, unparsed),
-    ...(open ? [`sector ${open} opened`] : []),
-    ...layout.rings.map(
-      (r) => `${r.count.toLocaleString('en-US')} at ${r.label} ${r.label === '1' ? 'hop' : 'hops'}`,
-    ),
+    // E09's line: an opened sector takes the place of the counts by hop (the rings keep them).
+    ...(open
+      ? [`sector ${open} opened`]
+      : layout.rings.map(
+          (r) =>
+            `${r.count.toLocaleString('en-US')} at ${r.label} ${r.label === '1' ? 'hop' : 'hops'}`,
+        )),
   ];
   if (unreached > 0) parts.push(`${unreached.toLocaleString('en-US')} not reached`);
   if (layout.unplotted.length > 0)

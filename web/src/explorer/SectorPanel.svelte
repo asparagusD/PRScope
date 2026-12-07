@@ -42,7 +42,7 @@
   </table>
   <div class="actions">
     {#if more > 0}
-      <Button variant="ghost" onclick={onlist}>and {more} more in the list</Button>
+      <Button variant="ghost" hang onclick={onlist}>and {more} more in the list</Button>
     {/if}
     <Button variant="secondary" icon="close" onclick={onclose}>Close sector</Button>
   </div>

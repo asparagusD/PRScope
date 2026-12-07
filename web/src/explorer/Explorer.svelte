@@ -263,19 +263,25 @@
   // The input depends on the report and the filters that change the plotted set, never on size
   // or search, so the band rule chosen for it is reused across a resize (ADR-0057 D).
   const plotInput = $derived(plotInputFor(view, { hidden, tests, query: '' }));
-  /** The opened sector (E09): a selected group opens its sector, which stays open while one of
-   *  its source modules is selected; any other selection closes it. */
+  /** The plot with no sector opened. */
+  const closed = $derived(layoutPlot(plotInput, { size, includeTests: tests }));
+  /** The opened sector (E09): a selected group opens its sector, and so does a selected module
+   *  the plot draws only inside a group (from the list or a link); it stays open while one of
+   *  its source modules is selected. Any other selection closes it. */
   let lastOpen: string | null = null;
   const openKey = $derived.by(() => {
     const s = selected ?? '';
+    const path = s.slice(2);
     return (lastOpen = s.startsWith('a:')
       ? s.slice(s.indexOf(':', 2) + 1)
-      : s.startsWith('m:') && `source:${view.byPath.get(s.slice(2))?.sector}` === lastOpen
+      : s.startsWith('m:') && `source:${view.byPath.get(path)?.sector}` === lastOpen
         ? lastOpen
-        : null);
+        : s.startsWith('m:')
+          ? (closed.aggregates.find((a) => a.ring > 0 && a.members.includes(path))?.sector ?? null)
+          : null);
   });
   const layout = $derived(
-    layoutPlot(plotInput, { size, includeTests: tests, open: openKey ?? undefined }),
+    openKey ? layoutPlot(plotInput, { size, includeTests: tests, open: openKey }) : closed,
   );
   const states = $derived(contentState(view));
   const guide = $derived(largeGuide(view, layout));
@@ -293,15 +299,17 @@
       Boolean(states.nothingAffected),
   );
   const sideTab = $derived(side === 'impact' && !impactShown ? 'findings' : side);
-  const caption = $derived(
+  const captionOf = (plot: typeof layout, open?: string) =>
     plotCaptionParts(
-      layout,
+      plot,
       view.counts.changedPython,
       notReached(view.report),
       states.unparsed.length,
-      openKey?.slice(openKey.indexOf(':') + 1),
-    ),
-  );
+      open,
+    );
+  const caption = $derived(captionOf(layout, openKey?.slice(openKey.indexOf(':') + 1)));
+  /** The line at rest, which holds the caption's height while a sector is open. */
+  const captionAtRest = $derived(openKey ? captionOf(closed) : null);
   /** Between the caption's counts: the spaces are where a line may break. */
   const SEP = ' · ';
   const inspection = $derived(selected ? inspect(view, selected) : null);
@@ -438,7 +446,12 @@
         sort = null;
         setSelection(null);
       }}
-      onclose={() => setSelection(null)}
+      onclose={async () => {
+        setSelection(null);
+        // The panel goes with its button: focus returns to the plot, which opened it.
+        await tick();
+        root?.querySelector<SVGElement>('.plot [tabindex="0"]')?.focus();
+      }}
     />
   {/if}
   {#if ring && !sector && !inspection}<RingPanel panel={ring} />{/if}
@@ -495,8 +508,16 @@
 
 {#snippet plotView()}
   <!-- Each count stays on one line: "24 at 7 hops" never breaks (C12.8, CRITIQUE-2 #19). -->
+  <!-- With a sector open the line is shorter (E09); the line at rest stays under it, unseen, so
+       the caption keeps its height and the plot does not move under the pointer. -->
   <p class="caption">
-    {#each caption as part, i (i)}{#if i > 0}{SEP}{/if}<span class="part">{part}</span>{/each}
+    {#each [captionAtRest, caption] as line, k (k)}
+      {#if line}
+        <span class={k ? 'now' : 'rest'} aria-hidden={k ? undefined : 'true'}>
+          {#each line as part, i (i)}{#if i > 0}{SEP}{/if}<span class="part">{part}</span>{/each}
+        </span>
+      {/if}
+    {/each}
   </p>
   <Plot
     openSector={openKey}
@@ -873,6 +894,19 @@
 
   .caption .part {
     white-space: nowrap;
+  }
+
+  .caption:has(.rest) {
+    display: grid;
+  }
+
+  .caption .rest,
+  .caption .rest + .now {
+    grid-area: 1 / 1;
+  }
+
+  .caption .rest {
+    visibility: hidden;
   }
 
   /* A sentence, so the lettering face; mono is for data such as the counts line above

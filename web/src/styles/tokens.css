@@ -145,7 +145,7 @@
   --neatline-inner-inset: 7px;
   --label-halo: 3.5px;
   /* An aggregate's radial bar on a large plot (E09): its length is the count, linear. */
-  --aggregate-bar-width: 3px;
+  --aggregate-bar-width: 2px;
   --hop-badge-size: 20px;
   --hop-badge-ring: 1.5px;
   --level-cell: 10px;

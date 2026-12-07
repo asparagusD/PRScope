@@ -17,7 +17,7 @@
   // the explorer's sequence draws by stroke-dashoffset (data-leg-reveal), so a dashed leg is
   // dashed from its first pixel. `retract` holds legs that play back after a deselect; they dim
   // nothing. With `courseMotion` the marks' dimming cross-fades; without it, it is instant.
-  import { onDestroy, untrack } from 'svelte';
+  import { onDestroy, tick, untrack } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import { byPointer, watchIntent } from '$web/motion/intent';
   import { createSequencer } from '$web/motion/sequencer';
@@ -315,8 +315,23 @@
       onring?.(pinnedRing);
       return;
     }
+    void follow(stop);
     selected = stop;
     onselect?.(stop, how);
+  }
+
+  /** A sector that opens or closes draws the focused stop afresh, as marks or as a group: focus
+   *  goes to the first stop that holds one of its modules, never to the page (WCAG 2.4.3). */
+  async function follow(stop: string) {
+    const held = new Set(aggregateById.get(stop)?.members ?? [stop.slice(2)]);
+    await tick();
+    if (elements.has(stop)) return;
+    const next = stops.find(
+      (s) => held.has(s.id.slice(2)) || aggregateById.get(s.id)?.members.some((m) => held.has(m)),
+    );
+    if (!next) return;
+    active = next.id;
+    elements.get(next.id)?.focus();
   }
 
   // A pointer's cross-fade lasts one ring-focus; after it the flag is off, so a search or a key
@@ -347,6 +362,7 @@
       }
       event.preventDefault();
       event.stopPropagation();
+      void follow(tabStop);
       selected = null;
       if (pinnedRing !== null) onring?.(null);
       pinnedRing = null;
@@ -684,10 +700,12 @@
         {@const stop = ringId(band.ring)}
         {@const at = labelAt.get(band.ring)}
         {#if at}
-          <!-- A buried label (ADR-0057 F) shows its numeral; hover, focus, emphasis and a pin show
-               it whole, on its halo, until Escape puts it back. -->
+          <!-- A buried label (ADR-0057 F) shows its numeral; hover, focus and emphasis show it
+               whole, on its halo, until Escape puts it back; a pin always shows it whole. -->
           {@const whole =
-            !at.buried || (dismissed !== stop && (hovered === stop || emphasis === band.ring))}
+            !at.buried ||
+            pinnedRing === band.ring ||
+            (dismissed !== stop && (hovered === stop || emphasis === band.ring))}
           {@const box = whole ? at.box : at.short}
           <g
             data-sound={band.ring}
