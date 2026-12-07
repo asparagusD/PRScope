@@ -803,6 +803,68 @@ Not checked: E03 pinned at 1024 after the caption move, E09 with a sector open, 
 
 Verdict: **G7: FAIL** (round 8). Items 1 and 2 are layout failures in the plot (rows and the north gutter), not styling.
 
+## C13.1 accessibility audit (2026-12-07)
+
+Target: WCAG 2.2 AA (PRODUCT.md "Accessibility & Inclusion"). Built from 1eee005 plus the C13.1 fixes: explorer pages written by `prscope render --html` for eight samples (prscope-3541022, large-synthetic-2000, hostile-paths, worked-example, chain, no-python-change, conditional-imports, syntax-error-hub), the site's production build under `astro preview`, and the comment Markdown rendered from the same reports. Tools: the playwright MCP server (keyboard-only runs, accessibility snapshots, scripted DOM checks, emulated media) and the chrome-devtools MCP server (Lighthouse accessibility), both on headless Chrome. No real screen reader was run (see the last table).
+
+### Keyboard-only tasks in the explorer (1440, then 390)
+
+| Task | Plot view | List view |
+|---|---|---|
+| Find the changed files | Tab reaches the plot as one stop; Home is the change; the centre's marks are named "…, changed in this pull request" | Left arrow from the default Direct tab to "Changed files 16"; rows sorted A to Z |
+| Read the direct dependents | Up arrow to ring 1 ("Ring 1 hop: 29 modules"), Left and Right along it; each mark named with its hops and basis in words | Direct tab: a grid with `th scope=col` headers and `aria-sort`; one roving row stop, Up, Down, Home, End |
+| Learn why a 3-hop module is listed | Up arrow three times, Right, Enter: the inspector lists each leg with its line, import and basis word; Tab goes on to Clear, Show in list, Copy path | Transitive tab, Enter on a row: the same inspector |
+| Read the score's factors | "Explain the score" opens a modal dialog with focus on its heading; a table with a caption, column and row headers; Escape returns focus to the button | the same button, in the same place |
+| Open the key | "Key" opens the popover; Tab reaches "Full key"; Escape closes it | the same |
+
+Focus is visible on every stop: a 2 px solid ink ring (inset inside segmented controls), and the plot's own focus ring and tooltip on marks. Focus order follows the page: theme, view, search, filters, Show tests, Key, plot or list, side column. Escape closes what it opened. Below 1024 the inspector is a native modal drawer (G7 round 16).
+
+### Checks
+
+| Check | Result | Evidence |
+|---|---|---|
+| Accessible names on marks and controls | pass | every `role=button` mark and ring label has an `aria-label` with its path, role, hops and basis in words; icon buttons are named ("Clear the selection"); the plot is a group named by its `<title>` and described by a text summary ("…37 potentially affected modules sit on 3 rings by hops…") |
+| Tables with real headers | pass | List tables: `role=grid` on a native table, `th scope=col`, `aria-sort`; the score dialog's table: caption, column and row headers |
+| Status messages (4.1.3) | **fail, fixed** | the page had no live region: a search or filter changed the counts silently. Fix: one polite `role=status` region, "N modules shown", 500 ms after the last change; silent on load and on selection, whose `aria-pressed` and `aria-selected` already announce it. Playwright: empty on load and while typing "reporting", "10 modules shown" after the pause |
+| Focus not obscured (2.4.11) | **fail, fixed** | at 1440, with a module selected, Tab past the Key popover's "Full key" landed on "Clear the selection", which the open popover covered entirely; at 390, Tab past the Filters popover landed on "Show tests" and "Key", both covered. Fix: a popover closes when focus leaves it for a control outside it (not for its own trigger, nor when the window loses focus). Playwright: the popover is closed when focus reaches each of those controls |
+| Content on focus dismissible (1.4.13) | **fail, fixed (issue #13)** | Escape left a keyboard-focus tooltip open, and a resting pointer kept its mark's tooltip while keys moved focus. Fix: Escape dismisses it and focus stays; a key that moves focus takes the tooltip with it |
+| Names read once | **fail, fixed** | the inspector read "3 hops hops from the change" (the badge's hidden unit, then the visible word); the visible word is now `aria-hidden` |
+| Text contrast, both themes | pass | every visible text node of 4 samples × Day and Night × Plot and List, measured against its composited ground: lowest 6.11:1 (Night secondary ink) and 6.23:1 (Day); none under 4.5:1 |
+| Contrast of the marks (1.4.11) | pass | against the darkest ring tint: Day ink 13.17, secondary ink 5.31, magenta 5.53; Night ink 8.56, secondary ink 4.98, magenta 4.90; ring rules (neutral guides) at least 3.30:1 |
+| 200% zoom (a 720 px viewport) | pass | no horizontal scroll and no clipped text, on 3 samples in both views |
+| Reflow at 320 px (1.4.10) | pass | no horizontal scroll; every section present (score, the List first, the Plot after it, findings, tests, limits); the List's tab strip scrolls inside itself with an edge cue; paths elide visibly and keep the full path as their name |
+| Reduced motion | pass | with `prefers-reduced-motion: reduce`, no animation at load or on a pointer selection, and popovers fade only (100 ms opacity); with no preference the sounding and course line run (120 ms steps) |
+| Forced colours (both schemes) | pass | the four bases keep their patterns and words (solid, dashed, dotted, hatched) in the filter chips, the Key, the List's basis chips and the plot (dashed conditional marks); the change keeps its fill, place and "changed" label; focus outlines are drawn in system colours |
+| Target size (2.5.8) | pass with one item open | controls are at least 24 px or spaced; plot marks (14 to 20 px) pass by the equivalent-control exception, because each List row (36 px) selects the same module. **Open:** at 390 a ring label is 17 px tall and closer than 12 px to marks, and its emphasis has no exact equivalent control (the List's Hops column gives the same modules); recorded in issue #15 |
+| Lighthouse accessibility | pass, 100 | explorer (prscope-3541022, desktop), home (mobile), docs/quick-start, demo/prscope-pr11 (desktop), 404 (snapshot mode, because a 404 status stops a navigation audit); reports in `build/a11y/lh-*/` (not committed) |
+
+### The site
+
+| Check | Result | Evidence |
+|---|---|---|
+| Headings in order | pass | 15 pages: one `h1` each, no skipped level among visible headings |
+| Landmarks | pass | header, main, footer and named navs ("Site", "Docs", "Previous and next", "On this page", "Footer"); the two "Docs" navs are the desktop and phone forms, and only one is rendered at a time |
+| Skip link | pass | "Skip to content" is the first focusable element on every page and points at `#main`, which exists |
+| Alt text | pass | every `img` has `alt`; SVG images are named; no unnamed SVG outside a named control |
+| Code blocks by keyboard | pass | every overflowing `pre` has `tabindex=0`, scrolls with the arrow keys and shows the focus ring; copy buttons are named per file ("Copy prscope-analyze.yml") |
+
+### The comment (Markdown)
+
+| Check | Result | Evidence |
+|---|---|---|
+| Reads as plain text | pass | the first line is the level and score in words ("Potential change impact: 68/100 · HIGH"), then the definition quote and a summary table; lists say "imports", "via" and "(2 hops)"; collapsed lists say how many more ("Show 19 more modules") |
+| Through its headings | pass | Findings, Changed files, Directly affected, Transitively affected, Test impact (By import, By heuristic, Changed modules no test imports), Potential change impact, Import graph, Limitations; the headline is a bold line above them, not a heading |
+| Basis in words | pass | every list row ends with its basis word ("confirmed", "conditional (type-checking)", "heuristic (naming)"); the Mermaid graph's dotted arrows are explained in words below it, and every edge is also listed in words |
+
+### Not verified here
+
+| What | Why | What would verify it |
+|---|---|---|
+| A real screen reader (NVDA, JAWS, VoiceOver, TalkBack) on the explorer, the site and the comment | none is installed or scriptable in this environment; the evidence is the browser's accessibility tree | a session with NVDA on Windows and VoiceOver on macOS |
+| Windows High Contrast itself | only emulated (`forced-colors: active` in Chromium) | a Windows machine with a contrast theme |
+| How GitHub exposes the comment's Mermaid diagram to assistive technology, and the raw Markdown in plain-text notification e-mails (escaped names such as `cli&#46;py`) | GitHub's renderer and mailer cannot be run here | a sandbox comment read with a screen reader, and a notification e-mail |
+| Touch gestures on a phone | emulated viewports only; the plot is display-only on touch (ADR-0053) | a physical phone |
+
 ## SPEC §11 test cases
 
 | # | Case | Test file | Status |

@@ -63,7 +63,8 @@
         <span>{inspection.role === 'test' ? 'Test module' : 'Source module'}</span>
         <span class="hops">
           <HopNumeral hops={inspection.hops} variant="badge" />
-          {inspection.hops === 1 ? 'hop' : 'hops'} from the change
+          <!-- The badge already says its unit to a screen reader; once is enough. -->
+          <span aria-hidden="true">{inspection.hops === 1 ? 'hop' : 'hops'}</span> from the change
         </span>
       {/if}
     </p>

@@ -24,6 +24,20 @@
       "port": 4321
     },
     {
+      "name": "a11y-pages",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4400",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "build/a11y"
+      ],
+      "port": 4400
+    },
+    {
       "name": "demo-film",
       "runtimeExecutable": "npx",
       "runtimeArgs": [

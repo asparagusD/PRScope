@@ -450,7 +450,7 @@ Gate: G7: **not passed; skipped by the maintainer's decision on 2026-12-07** aft
 ## C13 release
 Time: planned 8 / actual —
 Gate: G8
-- [ ] C13.1 accessibility
+- [x] C13.1 accessibility. Audit to WCAG 2.2 AA (TEST_REPORT "C13.1 accessibility audit"): the five explorer tasks by keyboard in Plot and List, names, tables, contrast of text and marks in both themes, 200% zoom, 320 px reflow, reduced motion, forced colours, the site (headings, landmarks, skip link, alt text, code blocks) and the comment as plain text; Lighthouse accessibility 100 on the explorer, home, docs, demo and 404. Four faults fixed, one commit each: no status messages (4.1.3), popovers covering the next focus (2.4.11), the tooltip Escape (1.4.13, issue #13), "hops" read twice. The demo pages needed 197 B for them: ADR-0059 rounds ADR-0049's derivation to the 100 B (81,600 B) and freezes it once the explorer reaches its budget (second opinion: agree with changes, adopted). Open: ring labels at 390 under 2.5.8 (issue #15). Not verified: a real screen reader, Windows High Contrast, GitHub's Mermaid and e-mail rendering, touch on a phone.
 - [ ] C13.2 performance
 - [ ] C13.3 security review
 - [ ] C13.4 spec coverage + audit
