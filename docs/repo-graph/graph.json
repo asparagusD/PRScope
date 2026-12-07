@@ -863,6 +863,11 @@
       "purpose": "Debug log: one entry per debug-protocol failure with reproduction, layer, root cause, fix and how to recognise it"
     },
     {
+      "id": "docs/FINAL_REPORT.md",
+      "layer": "docs",
+      "purpose": "Final report for v0.1.0: what was built against the spec and amendments, the fourteen C1 decisions and whether each held, planned against actual hours, cuts, user-facing benchmark numbers, what is not verified, follow-ups in priority order; names G7 and G8 as skipped"
+    },
+    {
       "id": "docs/MCP.md",
       "layer": "docs",
       "purpose": "MCP server table, exact install commands, licence and maintenance checks, safety rules and the GitHub auth decision"

@@ -2,9 +2,11 @@
 
 All notable changes to PRScope are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). Until 1.0.0, a minor version may change the report schema, the comment and the action inputs.
 
-## [0.1.0] - unreleased
+## [0.1.0] - 2026-12-08
 
-The first release. The tag, its commit SHA and the release notes are made in C13.7. Until then, the actions are pinned to pre-release commits and the README and site say so.
+The first release. Pin the actions by the full commit SHA of the `v0.1.0` tag.
+
+**Release gates.** G0 to G6 passed. G7 (fidelity to the design handoff) and G8 (final acceptance) did not pass, and the maintainer skipped both. What is open is tracked as issues: #15 and #16, and #27 to #30. [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md) and docs/TEST_REPORT.md give the evidence.
 
 ### Analysis
 

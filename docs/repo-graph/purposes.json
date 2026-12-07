@@ -59,6 +59,7 @@
   "examples/simple/prscope.yml": "Example single workflow for repositories without fork pull requests, with the tradeoff stated (THREAT_MODEL 5.5)",
   "docs/BENCHMARKS.md": "Benchmark tables (analysis time by size, memory, sandbox workflow duration, comment size, explorer size and render, animation frame times), filled only with measured numbers",
   "docs/DEBUG_LOG.md": "Debug log: one entry per debug-protocol failure with reproduction, layer, root cause, fix and how to recognise it",
+  "docs/FINAL_REPORT.md": "Final report for v0.1.0: what was built against the spec and amendments, the fourteen C1 decisions and whether each held, planned against actual hours, cuts, user-facing benchmark numbers, what is not verified, follow-ups in priority order; names G7 and G8 as skipped",
   "docs/MCP.md": "MCP server table, exact install commands, licence and maintenance checks, safety rules and the GitHub auth decision",
   "docs/PROGRESS.md": "Chunk checklist with planned and actual hours and gates, decisions D1-D14 with starting positions, cuts and follow-ups",
   "docs/SPEC.md": "PRScope build specification: product behaviour source of truth for sections 1-7 and 9-14",
