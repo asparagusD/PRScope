@@ -169,6 +169,23 @@ describe('the shell at 1024', () => {
 });
 
 describe('the Key', () => {
+  it('goes back to the view it was opened from, the List included (G7 round 15)', async () => {
+    history.replaceState(null, '', '#view=list&tab=transitive');
+    render(Explorer, { view: buildView(read('prscope-c8.json')) });
+    const trigger = screen.getByRole('button', { name: 'Key' });
+    const surface = document.getElementById(trigger.getAttribute('popovertarget') ?? '');
+    within(surface as HTMLElement)
+      .getByRole('button', { name: 'Full key', hidden: true })
+      .click();
+    await tick();
+    const page = screen.getByRole('article', { name: 'Key' });
+    within(page).getByRole('button', { name: /Back/ }).click();
+    await tick();
+    expect(location.hash).toBe('#view=list&tab=transitive');
+    expect(screen.getByRole('grid')).toBeInTheDocument();
+    history.replaceState(null, '', location.pathname);
+  });
+
   it('opens as a page from the popover, with the limits, and goes back', async () => {
     const user = userEvent.setup();
     const view = buildView(read('prscope-c8.json'));

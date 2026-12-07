@@ -582,7 +582,8 @@ describe('one-module nodes keep clear of each other (G7 round 14)', () => {
     ];
     let close = 0;
     for (const [i, a] of nodes.entries())
-      for (const b of nodes.slice(i + 1)) if (Math.hypot(a.x - b.x, a.y - b.y) < 8) close += 1;
+      // A node is 8 px with a 1.5 px outline; under 9 px two outlines cross.
+      for (const b of nodes.slice(i + 1)) if (Math.hypot(a.x - b.x, a.y - b.y) < 9) close += 1;
     return close;
   };
 
@@ -592,8 +593,14 @@ describe('one-module nodes keep clear of each other (G7 round 14)', () => {
     ['large-synthetic-2000.json', 576, undefined],
     ['large-synthetic-2600.json', 720, undefined],
     ['large-synthetic-2600.json', 576, undefined],
+    ['large-synthetic-2600.json', 720, 'source:pkg1'],
   ] as const)('%s at %i (open: %s): no two 8 px nodes overlap', (name, size, open) => {
     expect(pairs(name, size, open)).toBe(0);
+  });
+
+  it('130 sectors at 576 with one open: 2.2° each, so a pair on a 14 px band may touch', () => {
+    // Ring 6 is 14 px wide there: two neighbours have 7.6 px of arc and 4 px of band between them.
+    expect(pairs('large-synthetic-2600.json', 576, 'source:pkg1')).toBeLessThanOrEqual(2);
   });
 
   it('on a phone 100 sectors have less arc than a node: nodes may touch, never coincide', () => {
@@ -609,6 +616,23 @@ describe('one-module nodes keep clear of each other (G7 round 14)', () => {
         expect(anchors.hits.get(`${a.ring}:${a.sector}`), `${name} ${a.sector}`).toBeGreaterThan(0);
     }
   });
+});
+
+describe('an opened sector is always ruled (G7 round 15)', () => {
+  it.each([720, 576, 358])(
+    'at %i every sector of the 2,000 sample opens between two rules',
+    (size) => {
+      const view = viewOf('large-synthetic-2000.json');
+      // Every seventh sector: a layout of 2,000 modules per opened sector is slow to repeat 100 times.
+      for (const sector of layoutPlot(view, { size }).sectors.filter((_, i) => i % 7 === 0)) {
+        const layout = layoutPlot(view, { size, open: sector.key });
+        expect(
+          anchorsFor(layout, sector.key).ticks.filter((t) => t.open),
+          `${sector.key} at ${size}`,
+        ).toHaveLength(2);
+      }
+    },
+  );
 });
 
 describe('the empty first ring says so (E10b)', () => {

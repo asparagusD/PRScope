@@ -112,10 +112,6 @@ const LARGE_BELOW = 32;
 const LARGE_DIGIT_HALF = 10;
 const LARGE_HALF_MIN = 21;
 const MARK_HALF = 6;
-/** Two 8 px nodes with a hairline of ground between them. */
-const NODE_PITCH = 9;
-/** The least two nodes may be apart where there is no room for more: each keeps a hit circle. */
-const NODE_APART = 3;
 /** A node keeps this far inside its band: its 4 px radius and a pixel. */
 const NODE_EDGE = 5;
 const PLACE_TEXT_WIDTH = 96; // "Not analysed 2000"
@@ -225,7 +221,8 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
     const done = singles.get(barKey(a));
     if (done) return done;
     const mid = (a.start + a.end) / 2;
-    // Clear of the ring labels and a node's width from every node; failing that, clear of the
+    // Clear of the ring labels and a node's width from every node (then a pixel less, where a
+    // band is too narrow to stagger two neighbours); failing that, clear of the
     // labels and just off the other nodes (a phone's 3 px sectors); and where a sector beside
     // north lies wholly in the labels' column, clear of the nodes alone (the label then shows
     // its numeral, ADR-0057 F).
@@ -235,8 +232,9 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
     let at: Point = { x: a.x, y: a.y };
     // Nearest bearing to the middle first, inside its own sector only, at every radius.
     const span = Math.floor((a.end - a.start) / 2);
-    // A negative pitch: the pass that leaves the labels out.
-    search: for (const pitch of [NODE_PITCH, NODE_APART, -NODE_PITCH, -NODE_APART]) {
+    // Pitches in px: 10 keeps two outlined nodes apart, each next one is the most a tighter band
+    // allows, 3 still leaves each a hit circle. A negative pitch leaves the labels out.
+    search: for (const pitch of [10, 9, 8, 7, 6, 5, 4, 3, -10, -8, -6, -3]) {
       const labels = pitch > 0;
       if (clear(at, labels, pitch)) break;
       for (let k = 0; k <= span; k += 1) {
@@ -348,7 +346,10 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
   // A boundary tick only beside a labelled sector: a ring of unlabelled ticks reads as a bezel
   // (no radar costume, design-language), and a tick names nothing on its own (CRITIQUE-2 #8).
   const tickUnits = [
-    ...new Set(layout.sectors.flatMap((s) => (labels.has(s.key) ? [s.start, s.end] : []))),
+    ...new Set(
+      // The opened sector's two rules are always drawn, whether or not its label found room.
+      layout.sectors.flatMap((s) => (labels.has(s.key) || s.key === open ? [s.start, s.end] : [])),
+    ),
   ].sort((a, b) => a - b);
   // An opened sector's bounds run in from the disc: E09's two rules round pkg7.
   const opened = layout.sectors.find((s) => s.key === open);

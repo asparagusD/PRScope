@@ -85,6 +85,8 @@
   const shape = $derived(wide.current ? 'wide' : narrow.current ? 'narrow' : 'medium');
   let side = $state<'impact' | 'findings' | 'tests'>('impact');
   let keyOpen = $state(false);
+  /** The view the Key page was opened from: Back returns to it (E08b). */
+  let keyFrom: ExplorerView = 'plot';
   let theme = $state<'day' | 'night'>(
     typeof document !== 'undefined' &&
       (document.documentElement.dataset['theme'] === 'night' ||
@@ -615,6 +617,7 @@
               // Close the popover itself: it stays in the top layer over the Key page
               // otherwise (G7, E08b); its toggle event sets keyOpen.
               event.currentTarget.closest<HTMLElement>('[popover]')?.hidePopover?.();
+              keyFrom = mode;
               mode = 'key';
             }}
           >
@@ -630,7 +633,7 @@
   {/if}
 
   {#if mode === 'key'}
-    <KeyPage limitations={limits} onback={() => (mode = 'plot')} />
+    <KeyPage limitations={limits} onback={() => (mode = keyFrom)} />
   {:else}
     <div class="body">
       {#if wide.current}
