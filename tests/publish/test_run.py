@@ -131,7 +131,7 @@ def test_a_verified_run_posts_the_report(
     code, out = _run(tmp_path, capsys)
     assert code == ExitCode.OK and out.startswith("report: every check holds\ncomment created")
     body = server.bodies(PR)[0]
-    assert body.startswith(MARKER + "\n**Potential change impact: 43/100 · MEDIUM**")
+    assert body.startswith(MARKER + "\n**Potential change impact: 43/100 · Medium**")
     # The storage host got the download without the token; the API got every other call.
     assert [r.headers.get("authorization") for r in storage.requests] == [None]
     assert all(r.headers["authorization"] == f"Bearer {SENTINEL}" for r in server.requests)

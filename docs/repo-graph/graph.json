@@ -1188,6 +1188,11 @@
       "purpose": "ADR-0063: the publish concurrency keeps the default queue (actionlint rejects queue: max; the author-triggered suppression is a recorded residual) and the write requires the pull request unchanged since its files were judged (updated_at, C13.3 review)"
     },
     {
+      "id": "docs/adr/ADR-0064-comment-layout-to-the-design.md",
+      "layer": "docs",
+      "purpose": "ADR-0064: the comment takes the design's layout (sentence-case level, reach sentence, Related tests, reasons collapsed under the factor table, a basis-labelled graph of the nearest dependents, bare full commit ids) and keeps the SPEC disclaimer, the visible score statement and the count of distinct test files (C13.5)"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"

@@ -152,12 +152,13 @@ def test_markdown_comment(cwd: Path, pair: BuiltRepo) -> None:
     assert markdown.startswith("<!-- PRSCOPE_REPORT -->\n")
     lines = markdown.splitlines()
     assert (
-        lines[1] == f"**Potential change impact: 28/100 · LOW** · head <code>{pair.head[:7]}</code>"
+        lines[1] == f"**Potential change impact: 28/100 · Low** · head <code>{pair.head[:7]}</code>"
     )
-    assert f"base <code>{pair.base[:7]}</code>" in lines[-1]
+    assert f"base {pair.base} · head {pair.head} ·" in lines[-1]  # full ids, linked by GitHub
     assert SCORE_STATEMENT in markdown  # RISK_MODEL §1, verbatim, in every report
     assert "| Direct reach | 1 (full at 32) | 25 | 4 |" in markdown
-    assert "| Structural flags | 0 (full at 15) | 15 | 0 | No structural flags. |" in markdown
+    assert "| Structural flags | 0 (full at 15) | 15 | 0 |\n" in markdown
+    assert "- Structural flags: No structural flags." in markdown
     assert "#### Changed modules no test imports (1)\n\n- <code>a&#46;py</code>\n" in markdown
     assert "- <code>a&#46;py</code> · modified · +1 −1" in markdown
     direct = "### Directly affected (1)\n\n- <code>b&#46;py</code> imports <code>a&#46;py</code>"

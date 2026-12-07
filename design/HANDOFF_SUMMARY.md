@@ -269,7 +269,7 @@ The comparison is between M01 and the renderer's real output for 50edf97..354102
   - hatched only for not analysed;
   - magenta only for changed files and their labels and counts.
   - No violation remained after CD1.4.
-- **M01:** the Related tests cell now reads 55, matching its own sentence and the explorer. Its note said `:---:` for right alignment; it now says `---:`.
+- **M01:** the Related tests cell now reads 55, matching its own sentence and the explorer. *Corrected in C13.5 (ADR-0064):* 55 counts relations, and one test file has two (an import and a name match); the report and the explorer count 54 test files, and the comment keeps 54. Its note said `:---:` for right alignment; it now says `---:`.
 - **D02:** the reduced-motion row for first paint now says "none: the plot appears complete", matching the retirement note.
 - **T01 and `cd1.2-tokens.json`:**
   - score type 32/36 (was 44/44);

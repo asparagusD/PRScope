@@ -213,9 +213,12 @@ def test_every_test_entry_shows_its_relation_and_basis(
         return
     section = re.split(r"\n#{2,3} ", comment.split("### Related tests", 1)[1], maxsplit=1)[0]
     assert markdown.RELATED_MEANS in section, name
-    for line in section.splitlines():
+    # The test entries; the untested list after them names modules, not relations.
+    entries = section.split("#### Changed modules no test imports", 1)[0]
+    basis = r"(confirmed|conditional|heuristic \((naming|directory)\)|not analysed)$"
+    for line in entries.splitlines():
         if line.startswith("- "):
-            assert re.search(r"(confirmed|conditional|heuristic|not-analysed)\)?$", line), line
+            assert re.search(basis, line), line
 
 
 COVERS = re.compile(r"\bcover(s|ed|age)?\b|\bexercis(e|es|ed|ing)\b", re.I)

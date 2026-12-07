@@ -226,3 +226,17 @@ Changes to docs/SPEC.md §1–§7 and §9–§14. CLAUDE.md makes SPEC "as amend
   - Name-matching affected modules would relate tests to code by spelling alone, many hops away (HC3).
   - Per-file lists in the comment would crowd out the impact lists under the comment's byte budget (ADR-0011). The report keeps every path.
 - **Status:** accepted. Tested in C13.4: `test_markdown.py::test_test_relations_render_their_labels`, `::test_unparsable_files_are_listed_under_limitations`, `::test_unresolved_internal_imports_are_listed_under_limitations`, and `test_removed_modules.py` (`renamed-module`).
+
+## A36 The comment's layout after the design (C13.5)
+- **Spec says:** SPEC §5 F6 names the section "Test impact", gives the summary as one line of counts with "Risk **MEDIUM (43/100)**", and has a footer with short base and head ids. A15 and A31 write the level in capitals.
+- **Proposed (ADR-0064):**
+  - **Verdict.** The level is in sentence case ("Medium"). It is followed by one sentence of reach built from the report's counts. The sentence says "at least" when the score is a lower bound or files were not analysed.
+  - **Heading.** "Related tests" replaces "Test impact".
+  - **Score.** The factor table has no Reason column. The reasons are in a collapsed list under the table. RISK_MODEL §1's statement stays visible.
+  - **Graph.** The Mermaid graph shows the nearest dependents only: edges into a changed, deleted or renamed-away file, each labelled with its basis.
+  - **Footer.** It prints the full base and head ids, which GitHub links.
+  - **Unchanged.** The disclaimer stays verbatim, and the count of related test files stays as it was.
+- **Why:**
+  - It follows the design handoff (HANDOFF_SUMMARY §7) wherever no claim gets stronger.
+  - The reasons stay in the report, and the definition stays in view.
+- **Status:** accepted. Tested in C13.5: `test_markdown.py::test_the_reach_sentence_counts_modules_and_test_files_once`, `::test_the_reach_sentence_says_at_least_for_a_lower_bound`, `::test_the_reasons_are_collapsed_and_the_statement_stays_visible`, `::test_the_graph_shows_only_edges_into_changed_files_with_their_basis`, `::test_a_graph_over_the_cap_or_cut_says_so`, `::test_the_footer_prints_full_commit_ids_for_github_to_link`, and the goldens.

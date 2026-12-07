@@ -4,10 +4,12 @@ Renders from a ``ReportView`` (validated report.json) and nothing else, and adds
 fact the report does not hold. Every path, module name and version goes through
 ``escape``; every other word is fixed text here or in ``reporting/risk.py``.
 
-The order: the marker, a verdict line naming the head commit (ADR-0017), the
-disclaimer, a summary table, Findings, Changed files, Directly and Transitively
-affected, Test impact, Potential change impact, the Mermaid mini-graph, Limitations
-and a footer. Each item names its basis in words.
+The order (ADR-0064, after the design's M01): the marker, a verdict line naming the head
+commit (ADR-0017) and a sentence of reach, the disclaimer, a summary table, Findings,
+Changed files, Directly and Transitively affected, Related tests, Potential change impact
+(factor table, each factor's reason collapsed, the verbatim statement), the graph of the
+nearest dependents, Limitations and a footer with both full commit ids, which GitHub
+links. Each item names its basis in words.
 
 Lists longer than ``max_items_inline`` collapse into ``<details>``. Over the byte budget
 the mini-graph goes first, then rows leave the list with the most rendered bytes (ties by
@@ -60,6 +62,15 @@ NO_MERGE_BASE = (
     "history (fetch-depth: 0)."
 )
 MORE = "… and {n} more (see the full report)"
+GRAPH_NOTE = (
+    "Each arrow points from an importing module to the changed file it imports and is "
+    "labelled with its basis; thick borders are changed files; imports are read at the head, "
+    "and a deleted or renamed file's at the merge-base."
+)
+GRAPH_OMITTED = (
+    "The graph of the nearest dependents is not drawn: {why}. The lists above and the "
+    "explorer show every dependent."
+)
 # ADR-0047: the one link the comment builds, to the analyze run that holds the explorer
 # artifact. Worded after docs.github.com, "Downloading workflow artifacts": the run summary's
 # "Artifacts" section, where the artifact is clicked to download it (a zip, upload-artifact).
@@ -68,6 +79,8 @@ EXPLORER_LINE = (
     "download {name} (kept for up to 7 days), unzip it and open explorer.html in a browser.</sub>"
 )
 _SLUG = re.compile(r"[A-Za-z0-9._-]{1,100}/[A-Za-z0-9._-]{1,100}")
+# A full commit id, printed bare so that GitHub links it to the comment's own repository.
+_COMMIT = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 _MAX_ID = 10**15  # below 2**53, like every number PRScope reads (cli.MAX_NUMBER_DIGITS)
 
 
@@ -189,6 +202,9 @@ class _Writer:
         self.p = policy
         self.s = report.stats
         self.changed_paths = {c.path for c in report.changed}
+        # The graph's targets: also a renamed file's old path, whose importers it lost.
+        self.gone = {c.path: "deleted" for c in report.changed if c.kind is ChangeKind.DELETED}
+        self.gone |= {c.old_path: "renamed" for c in report.changed if c.old_path is not None}
         nodes = report.nodes
         self.first_line: dict[tuple[str, str], int] = {}
         for edge in report.edges:
@@ -206,12 +222,50 @@ class _Writer:
         risk = self.r.risk
         if risk is None:
             return f"**Analysis did not complete** · head {head}"
-        line = f"**Potential change impact: {risk.score}/100 · {risk.level.upper()}**"
+        line = f"**Potential change impact: {risk.score}/100 · {risk.level.capitalize()}**"
         if risk.note == "no-python-source-change":
             line += " · no Python source module changed"
         elif risk.lower_bound:
             line += " · a lower bound"
         return f"{line} · head {head}"
+
+    def reach(self) -> list[str]:
+        """The design's sentence of reach, from the report's counts (empty with no change)."""
+        s = self.s
+        if self.r.merge_base is None or not s["changed_python"]:
+            return []
+        direct, transitive = s["direct"], s["transitive"]
+        risk = self.r.risk
+        partial = s["not_analysed"] > 0 or (risk is not None and risk.lower_bound)
+        least = "at least " if partial else ""
+        if direct + transitive == 0:
+            words = "No module was found to depend on a changed file"
+        elif direct == 0:
+            words = f"{least.capitalize()}{_plural(transitive, 'module', 'modules')} depend"
+            words += f"{'s' if transitive == 1 else ''} on a changed file through other modules"
+        else:
+            verb = "depends" if direct == 1 else "depend"
+            words = f"{least.capitalize()}{_plural(direct, 'module', 'modules')} {verb} on a "
+            words += "changed file directly"
+            if transitive:
+                words += f" and {least}{transitive} more through them"
+        related = s["related_tests"]
+        if related == 0:
+            return [f"{words}; no related test file was found.", ""]
+        tests = f"{least}{_plural(related, 'test file is', 'test files are')} related"
+        if "tests" not in dict(self.r.truncation):
+            imports = (Relation.IMPORTS_CHANGED, Relation.IMPORTS_AFFECTED)
+            by_import = {t.path for t in self.r.tests if t.relation in imports}
+            by_name = {t.path for t in self.r.tests} - by_import
+            parts = []
+            if by_import:
+                verb = "imports" if len(by_import) == 1 else "import"
+                parts.append(f"{len(by_import)} {verb} a changed or affected module")
+            if by_name:
+                verb = "matches" if len(by_name) == 1 else "match"
+                parts.append(f"{len(by_name)} only {verb} by file name")
+            tests += ": " + " and ".join(parts)
+        return [f"{words}; {tests}.", ""]
 
     def summary(self) -> list[str]:
         s = self.s
@@ -234,43 +288,69 @@ class _Writer:
             lines += [NO_SOURCE_CHANGE, ""]
         else:
             lines += [
-                "| Factor | Value | Weight | Points | Reason |",
-                "|---|---:|---:|---:|---|",
+                "| Factor | Value | Weight | Points |",
+                "|---|---:|---:|---:|",
             ]
             for f in risk.factors:
                 lines.append(
                     f"| {FACTOR_TITLES[f.id]} | {f.raw} (full at {f.saturation}) | {f.weight} "
-                    f"| {f.points} | {reason_sentence(f, self.path)} |"
+                    f"| {f.points} |"
                 )
-            lines.append(f"| **Total** | | 100 | **{risk.pre_floor}** | |")
+            lines.append(f"| **Total** | | 100 | **{risk.pre_floor}** |")
             lines.append("")
             raised = floor_sentences(risk)
             if raised:
                 lines += [" ".join(raised), ""]
+            lines += [
+                "<details>",
+                "<summary>Why each factor scored</summary>",
+                "",
+                *(
+                    f"- {FACTOR_TITLES[f.id]}: {reason_sentence(f, self.path)}"
+                    for f in risk.factors
+                ),
+                "",
+                "</details>",
+                "",
+            ]
         return [*lines, f"> {SCORE_STATEMENT}", ""]
 
     def mermaid(self) -> list[str]:
-        nodes, edges = self.r.nodes, self.r.edges
-        if not edges or len(nodes) > self.p.mermaid_node_cap:
+        """The nearest dependents: only edges into a changed file, each with its basis."""
+        nodes = self.r.nodes
+        edges = sorted(
+            {
+                (e.src, e.dst, e.basis)
+                for e in self.r.edges
+                if nodes[e.dst] in self.changed_paths or nodes[e.dst] in self.gone
+            }
+        )
+        used = sorted({i for src, dst, _ in edges for i in (src, dst)})
+        if not edges:
             return []
-        lines = ["### Import graph", "", "```mermaid", "graph RL"]
-        for i, node in enumerate(nodes):
-            label = mermaid_label(middle(node, self.p.max_path_display))
-            lines.append(f'  n{i}["{label}"]')
-        for edge in edges:
-            arrow = "-->" if edge.basis is Basis.CONFIRMED else "-.->"
-            lines.append(f"  n{edge.src} {arrow} n{edge.dst}")
-        changed = [f"n{i}" for i, node in enumerate(nodes) if node in self.changed_paths]
-        if changed:
-            lines += ["  classDef changed stroke-width:3px", f"  class {','.join(changed)} changed"]
-        return [
-            *lines,
-            "```",
+        cut = {name for name, _ in self.r.truncation if name.startswith("graph.")}
+        if cut:
+            return [GRAPH_OMITTED.format(why="report.json's graph was cut to its size limit"), ""]
+        if len(used) > self.p.mermaid_node_cap:
+            why = f"it has {len(used)} files, over the limit of {self.p.mermaid_node_cap}"
+            return [GRAPH_OMITTED.format(why=why), ""]
+        lines = [
+            "<details open>",
+            "<summary>Graph of the nearest dependents</summary>",
             "",
-            "Arrows point from the importing file; dotted arrows are conditional imports; "
-            "thick borders are changed files.",
-            "",
+            "```mermaid",
+            "graph RL",
         ]
+        for i in used:
+            label = mermaid_label(middle(nodes[i], self.p.max_path_display))
+            gone = f" ({self.gone[nodes[i]]})" if nodes[i] in self.gone else ""
+            lines.append(f'  n{i}["{label}{gone}"]')
+        for src, dst, basis in edges:
+            arrow = "-->" if basis is Basis.CONFIRMED else "-.->"
+            lines.append(f"  n{src} {arrow}|{BASIS_WORDS[basis]}| n{dst}")
+        changed = [f"n{i}" for i in used if nodes[i] in self.changed_paths or nodes[i] in self.gone]
+        lines += ["  classDef changed stroke-width:3px", f"  class {','.join(changed)} changed"]
+        return [*lines, "```", "", GRAPH_NOTE, "", "</details>", ""]
 
     def limitations(self) -> list[str]:
         lines = ["### Limitations", ""]
@@ -308,10 +388,15 @@ class _Writer:
         r = self.r
         roots = ", ".join(self.path(root) for root in r.config_roots)
         return [
-            f"<sub>PRScope {code(r.tool_version)} · base {code(r.base[:7])} · head "
-            f"{code(r.head[:7])} · configuration: {SOURCE_WORDS.get(r.config_source, 'defaults')}"
-            f", roots {roots}</sub>",
+            f"<sub>PRScope {code(r.tool_version)} · base {self.commit(r.base)} · head "
+            f"{self.commit(r.head)} · configuration: "
+            f"{SOURCE_WORDS.get(r.config_source, 'defaults')}, roots {roots}</sub>",
         ]
+
+    @staticmethod
+    def commit(value: str) -> str:
+        """A full commit id, bare for GitHub to link; a short code for anything else."""
+        return value if _COMMIT.fullmatch(value) else code(value[:7])
 
     # --- lists -------------------------------------------------------------------------
 
@@ -440,7 +525,7 @@ class _Writer:
         imports = (Relation.IMPORTS_CHANGED, Relation.IMPORTS_AFFECTED)
         rows = [self._relation(t) for t in self.r.tests if t.relation in imports]
         return _List(
-            "### Test impact\n\n#### By import",
+            "### Related tests\n\n#### By import",
             rows,
             len(rows),
             "tests",
@@ -519,7 +604,7 @@ def render(
 ) -> str:
     """The comment; ``explorer`` adds the footer line naming the run with the explorer."""
     w = _Writer(report, policy)
-    head = [MARKER, w.verdict(), "", f"> {DISCLAIMER}", "", *w.summary(), ""]
+    head = [MARKER, w.verdict(), "", *w.reach(), f"> {DISCLAIMER}", "", *w.summary(), ""]
     lists: list[_List] = []
     body_after: list[str] = []
     if report.merge_base is None:

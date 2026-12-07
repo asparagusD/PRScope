@@ -40,7 +40,7 @@ def test_the_marker_is_first_and_the_verdict_names_the_head(
     report = _report(repo, "worked-example")
     lines = markdown.render_report(report).splitlines()
     assert lines[0] == markdown.MARKER
-    assert lines[1].startswith("**Potential change impact: 43/100 · MEDIUM**")
+    assert lines[1].startswith("**Potential change impact: 43/100 · Medium**")
     assert f"head <code>{report.pull_request.head[:7]}</code>" in lines[1]
 
 
@@ -82,7 +82,7 @@ def test_no_python_change_skips_the_impact_lists(repo: Callable[[str], BuiltRepo
     text = markdown.render_report(_report(repo, "no-python-change"))
     assert "no Python source module changed" in text.splitlines()[1]
     assert "No Python file changed." in text and "1 other file changed." in text
-    assert "### Directly affected" not in text and "### Test impact" not in text
+    assert "### Directly affected" not in text and "### Related tests" not in text
 
 
 def test_long_lists_collapse_and_the_budget_trims_rows_not_limitations() -> None:
@@ -250,3 +250,72 @@ def test_test_relations_render_their_labels(repo: Callable[[str], BuiltRepo]) ->
         "<code>tests/test&#95;tax&#46;py</code>: its file name matches "
         "<code>src/shop/tax&#46;py</code>; no import found · heuristic (naming)" in text
     )
+
+
+def test_the_reach_sentence_counts_modules_and_test_files_once(
+    repo: Callable[[str], BuiltRepo],
+) -> None:
+    lines = markdown.render_report(_report(repo, "worked-example")).splitlines()
+    assert lines[3] == (
+        "3 modules depend on a changed file directly and 1 more through them; "
+        "3 test files are related: 3 import a changed or affected module."
+    )
+    assert lines[5] == f"> {markdown.DISCLAIMER}"
+
+
+def test_the_reach_sentence_says_at_least_for_a_lower_bound(
+    repo: Callable[[str], BuiltRepo],
+) -> None:
+    view = from_json(json.loads((GOLDEN_DIR / "worked-example" / "report.json").read_bytes()))
+    assert view.risk is not None
+    bound = replace(view, risk=replace(view.risk, lower_bound=True))
+    line = markdown.render(bound).splitlines()[3]
+    assert line.startswith("At least 3 modules depend on a changed file directly and at least 1")
+
+
+def test_no_change_and_no_merge_base_print_no_reach_sentence(
+    repo: Callable[[str], BuiltRepo],
+) -> None:
+    lines = markdown.render_report(_report(repo, "no-python-change")).splitlines()
+    assert lines[3] == f"> {markdown.DISCLAIMER}"
+
+
+def test_the_reasons_are_collapsed_and_the_statement_stays_visible(
+    repo: Callable[[str], BuiltRepo],
+) -> None:
+    text = markdown.render_report(_report(repo, "worked-example"))
+    assert "| Factor | Value | Weight | Points |\n|---|---:|---:|---:|\n" in text
+    why = text.index("<summary>Why each factor scored</summary>")
+    assert "- Hub position: <code>src/auth&#46;py</code> is imported by 3 modules" in text[why:]
+    statement = text.index(f"> {SCORE_STATEMENT}")
+    assert statement > text.index("</details>", why)  # outside any collapsed block
+
+
+def test_the_graph_shows_only_edges_into_changed_files_with_their_basis(
+    repo: Callable[[str], BuiltRepo],
+) -> None:
+    text = markdown.render_report(_report(repo, "worked-example"))
+    graph = text[text.index("```mermaid") : text.index("```", text.index("```mermaid") + 3)]
+    arrows = [line for line in graph.splitlines() if "->" in line]
+    assert len(arrows) == 4 and all("|confirmed|" in line for line in arrows)
+    assert "src/main.py" not in graph  # two hops away: in the lists and the explorer only
+    assert '"src/notifications.py (deleted)"' in graph
+    assert "<details open>\n<summary>Graph of the nearest dependents</summary>" in text
+
+
+def test_a_graph_over_the_cap_or_cut_says_so(repo: Callable[[str], BuiltRepo]) -> None:
+    report = _report(repo, "worked-example")
+    small = markdown.render_report(report, CommentPolicy(mermaid_node_cap=2))
+    assert "```mermaid" not in small
+    assert "it has 5 files, over the limit of 2." in small
+    view = from_json(json.loads((GOLDEN_DIR / "worked-example" / "report.json").read_bytes()))
+    cut = markdown.render(replace(view, truncation=(("graph.edges", 9),)))
+    assert "```mermaid" not in cut and "graph was cut to its size limit" in cut
+
+
+def test_the_footer_prints_full_commit_ids_for_github_to_link() -> None:
+    view = from_json(json.loads((GOLDEN_DIR / "worked-example" / "report.json").read_bytes()))
+    footer = markdown.render(view).rstrip().splitlines()[-1]
+    assert f"base {view.base} · head {view.head} ·" in footer and "](" not in footer
+    odd = markdown.render(replace(view, base="v1)[x](y")).rstrip().splitlines()[-1]
+    assert "base <code>" in odd and "](" not in odd
