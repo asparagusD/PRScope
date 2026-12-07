@@ -216,3 +216,16 @@ def test_every_test_entry_shows_its_relation_and_basis(
     for line in section.splitlines():
         if line.startswith("- "):
             assert re.search(r"(confirmed|conditional|heuristic|not-analysed)\)?$", line), line
+
+
+COVERS = re.compile(r"\bcover(s|ed|age)?\b|\bexercis(e|es|ed|ing)\b", re.I)
+
+
+@pytest.mark.parametrize("name", sorted(CATALOGUE))
+def test_rendered_outputs_never_say_covers_or_exercises(
+    repo: Callable[[str], BuiltRepo], name: str
+) -> None:
+    """SPEC §11 case 15: a related test is never said to cover or exercise the change. The
+    one allowed use is the negative definition every test list carries (RELATED_MEANS)."""
+    for text in _outputs(repo(name)):
+        assert not COVERS.search(text.replace(markdown.RELATED_MEANS, "")), name

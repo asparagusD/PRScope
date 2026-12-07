@@ -202,3 +202,51 @@ def test_free_text_the_validator_would_refuse_still_renders_inert() -> None:
     for raw in ("evil.example", "@acme", "<img", "## Fake", "²"):
         assert raw not in comment
     assert "(line ?)" in comment and "Flags: ?." in comment
+
+
+def _limitations(text: str) -> list[str]:
+    return text.split("### Limitations", 1)[1].split("<sub>", 1)[0].strip().splitlines()
+
+
+def _named(report: Report, code: str) -> set[str]:
+    return {d.path.value for d in report.diagnostics if d.code.value == code and d.path}
+
+
+def test_unresolved_internal_imports_are_listed_under_limitations(
+    repo: Callable[[str], BuiltRepo],
+) -> None:
+    """SPEC §11 case 8: the import is listed under Limitations, with its file in report.json."""
+    report = _report(repo, "missing-module")
+    count = dict(report.stats.diagnostics_by_code)["unresolved-internal"]
+    line = f"- Imports name this repository but reach no file (`unresolved-internal`): {count}."
+    assert line in _limitations(markdown.render_report(report))
+    assert "src/app/main.py" in _named(report, "unresolved-internal")
+
+
+def test_unparsable_files_are_listed_under_limitations(repo: Callable[[str], BuiltRepo]) -> None:
+    """SPEC §11 case 12: files that could not be parsed are named in the Limitations by
+    diagnostic, with a count; their paths are in report.json (A35)."""
+    report = _report(repo, "syntax-error")
+    counts = dict(report.stats.diagnostics_by_code)
+    lines = _limitations(markdown.render_report(report))
+    assert (
+        f"- Files could not be parsed (syntax errors) (`syntax-error`): {counts['syntax-error']}."
+        in lines
+    )
+    assert "- Files contain NUL bytes and were not parsed (`null-bytes`): 1." in lines
+    assert "src/broken.py" in _named(report, "syntax-error")
+    assert _named(report, "null-bytes") == {"src/nul.py"}
+
+
+def test_test_relations_render_their_labels(repo: Callable[[str], BuiltRepo]) -> None:
+    """SPEC §11 case 15 with A35's wording: an import relation names what it imports and its
+    basis; a name match says no import was found and is labelled heuristic."""
+    text = markdown.render_report(_report(repo, "tests-importing"))
+    assert (
+        "<code>tests/helpers&#46;py</code> imports <code>src/shop/tax&#46;py</code> · confirmed"
+        in text
+    )
+    assert (
+        "<code>tests/test&#95;tax&#46;py</code>: its file name matches "
+        "<code>src/shop/tax&#46;py</code>; no import found · heuristic (naming)" in text
+    )

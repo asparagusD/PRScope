@@ -332,3 +332,15 @@ def test_finding_keeps_long_paths_in_module_and_target() -> None:
         (("line", "3"), ("module", "m"), ("target", long)),
     )
     assert found.sort_key == ("import-no-longer-resolves", _p("a.py"), found.evidence)
+
+
+def test_spec_case_3_four_level_chain_with_its_shortest_paths() -> None:
+    """SPEC §11 case 3: d -> c -> b -> a; changing a gives b direct, c and d transitive."""
+    found = dependents(_graph(("d.py", "c.py"), ("c.py", "b.py"), ("b.py", "a.py")), [_p("a.py")])
+    assert _rows(found) == [
+        ("b.py", 1, ("b.py", "a.py"), ("a.py",)),
+        ("c.py", 2, ("c.py", "b.py", "a.py"), ("a.py",)),
+        ("d.py", 3, ("d.py", "c.py", "b.py", "a.py"), ("a.py",)),
+    ]
+    assert [a.path.value for a in direct(found)] == ["b.py"]
+    assert [a.path.value for a in transitive(found)] == ["c.py", "d.py"]
