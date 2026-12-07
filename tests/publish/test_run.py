@@ -266,9 +266,13 @@ def test_no_artifact_and_no_unique_pull_request_posts_nothing(
 @pytest.mark.parametrize(
     ("conclusion", "status", "posted"),
     [
-        ("failure", "complete", False),
+        # C13.2 cancel drill: a run that uploaded its report and then failed, was cancelled
+        # or timed out vouches for nothing, but an older head's comment must not stay on
+        # show either: it gets the trusted "no analysis" notice (ADR-0017), never the report.
+        ("failure", "complete", True),
         ("failure", "incomplete", True),  # A21: an incomplete report replaces the comment
-        ("cancelled", "complete", False),
+        ("cancelled", "complete", True),
+        ("timed_out", "complete", True),
     ],
 )
 def test_the_conclusion_rule(
@@ -286,6 +290,9 @@ def test_the_conclusion_rule(
     _artifact(server, storage, _zip({"report.json": json.dumps(report).encode()}))
     _, out = _run(tmp_path, capsys, "--event", json.dumps(_event(conclusion=conclusion)))
     assert bool(server.bodies(PR)) == posted, out
+    if status == "complete":  # never the run's report: only the notice that vouches for nothing
+        assert out.startswith("no-analysis-notice:"), out
+        assert "Potential change impact" not in server.bodies(PR)[0]
 
 
 def _incomplete() -> dict[str, Any]:

@@ -146,7 +146,7 @@ The artifact carries `pull_request.number`, but under B2 that is just a claim. T
 
 **After the checks (ADR-0017).**
 - **PR files.** `GET /pulls/{n}/files` is read. If any changed path is under `protected_paths`, or the list reaches its 3,000-file cap, the job posts only a trusted notice that it cannot vouch for any output of this run.
-- **Missing artifact.** If there is no valid artifact (killed, cancelled or timed out), the PR is found with `GET /pulls?head=<owner>:<branch>&state=open` and checks 2 and 3 on each result. Exactly one match gets the trusted "No analysis is available for head `<sha7>`"; anything else gets nothing.
+- **Missing artifact.** If there is no valid artifact (killed, cancelled or timed out), or the artifact's run fails check 1 (cancelled, timed out or failed after its upload: its report is not used, C13.2), the PR is found with `GET /pulls?head=<owner>:<branch>&state=open` and checks 2 and 3 on each result. Exactly one match gets the trusted "No analysis is available for head `<sha7>`"; anything else gets nothing.
 - **Artifact choice.** The artifact is the triggering attempt's `prscope-report-<run_attempt>`, and more than one match counts as invalid.
 - **Head SHA.** Every comment's first visible line names its head SHA.
 

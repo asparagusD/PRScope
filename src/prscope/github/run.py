@@ -15,10 +15,11 @@ token and trusts a pull-request number only after every check holds:
 
 Then the pull request's files are read: a change under a protected path (or a list at
 GitHub's 3,000-file cap) gets only a trusted notice. With no valid artifact (killed,
-cancelled, timed out, forged), the open pull request is looked up by head branch; exactly
-one that passes checks 2 and 3 gets the trusted "no analysis" notice. Anything else posts
-nothing. Reasons are fixed words: no text from the event, the artifact or the API is
-echoed. Pure decision logic over the client; the CLI renders and posts.
+cancelled, timed out, forged), or a report from a run whose conclusion refuses it (check 1:
+a run cancelled or timed out after its upload, C13.2), the open pull request is looked up
+by head branch; exactly one that passes checks 2 and 3 gets the trusted "no analysis"
+notice. Anything else posts nothing. Reasons are fixed words: no text from the event, the
+artifact or the API is echoed. Pure decision logic over the client; the CLI renders and posts.
 """
 
 from __future__ import annotations
@@ -240,7 +241,9 @@ def decide(
     if not (
         run.conclusion == "success" or (run.conclusion == "failure" and status == "incomplete")
     ):
-        return Decision("nothing", "the run's conclusion does not allow a report")
+        # Failed, cancelled or timed out after its upload: the report is not used, as if there
+        # were none, so an older head's comment still gets replaced by the notice (C13.2).
+        return _lookup_by_head(client, repository, run, settings)
     problem = _pr_matches(
         client.request("GET", f"/repos/{repository}/pulls/{number}").json(), run, settings
     )
