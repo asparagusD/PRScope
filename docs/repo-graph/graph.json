@@ -3535,6 +3535,19 @@
       ]
     },
     {
+      "id": "tests/tools/test_bench.py",
+      "layer": "tests",
+      "purpose": "Tests for tools/bench.py, run as a subprocess: a child run times every stage once, reports output sizes and peak memory, and the budget flag fails a run over it",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "json",
+        "pathlib",
+        "subprocess",
+        "sys"
+      ]
+    },
+    {
       "id": "tests/tools/test_check_static_only.py",
       "layer": "tests",
       "purpose": "Tests for the static-only scan: every forbidden name and prefix, legitimate same-named calls, path exceptions, recursive AST helpers and self-recursion, tree scan and this repository",
@@ -4438,6 +4451,47 @@
         "tarfile",
         "urllib.request",
         "zipfile"
+      ]
+    },
+    {
+      "id": "tools/bench.py",
+      "layer": "tools",
+      "purpose": "dev.py bench (C13.2): analysis, report writing and both renderers on large_synthetic at 100, 1,000 and 5,000 modules, median per stage after a warm-up, peak memory per size, an optional end-to-end budget",
+      "modules": [
+        "__future__",
+        "__future__.annotations",
+        "argparse",
+        "collections",
+        "collections.abc",
+        "collections.defaultdict",
+        "ctypes",
+        "ctypes.wintypes",
+        "functools",
+        "json",
+        "os",
+        "pathlib",
+        "platform",
+        "prscope",
+        "prscope.git",
+        "prscope.git.runner",
+        "prscope.pipeline",
+        "prscope.reporting",
+        "prscope.reporting.html",
+        "prscope.reporting.markdown",
+        "prscope.reporting.report_json",
+        "prscope.reporting.validate",
+        "prscope.reporting.view",
+        "prscope.reporting.view.from_json",
+        "resource",
+        "statistics",
+        "subprocess",
+        "support.repo_builder",
+        "support.repo_builder.build",
+        "support.repo_builder.large_synthetic",
+        "sys",
+        "tempfile",
+        "time",
+        "typing"
       ]
     },
     {
@@ -11973,6 +12027,61 @@
     {
       "from": "tests/unit/test_config.py",
       "to": "src/prscope/model/policy.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench.py",
+      "to": "src/prscope/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench.py",
+      "to": "src/prscope/git/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench.py",
+      "to": "src/prscope/git/runner.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench.py",
+      "to": "src/prscope/pipeline.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench.py",
+      "to": "src/prscope/reporting/__init__.py",
+      "kind": "python-init"
+    },
+    {
+      "from": "tools/bench.py",
+      "to": "src/prscope/reporting/html.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench.py",
+      "to": "src/prscope/reporting/markdown.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench.py",
+      "to": "src/prscope/reporting/report_json.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench.py",
+      "to": "src/prscope/reporting/validate.py",
+      "kind": "python"
+    },
+    {
+      "from": "tools/bench.py",
+      "to": "src/prscope/reporting/view.py",
       "kind": "python"
     },
     {

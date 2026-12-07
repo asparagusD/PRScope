@@ -79,6 +79,7 @@ def workflows() -> int:
 
 
 GOLDENS_ABOUT = "rewrite golden files deliberately: goldens --update <case>... (via uv run)"
+BENCH_ABOUT = "time analysis, report and render at 100, 1,000, 5,000 modules (via uv run)"
 SAMPLES_ABOUT = "real reports for the explorer into web/samples/: samples [<name>...] (via uv run)"
 DOCS_ABOUT = "the site's configuration and CLI reference into web/site/src/generated/ (via uv run)"
 SHOTS_ABOUT = "lab screenshots at 1440/1024/390, Day and Night, into design/shots/ (Chrome)"
@@ -189,6 +190,7 @@ def main(argv: list[str]) -> int:
         *TASKS,
         "verify",
         "goldens",
+        "bench",
         "samples",
         "docs-data",
         "workflows",
@@ -202,6 +204,7 @@ def main(argv: list[str]) -> int:
             print(f"  {name:<12} {about}")
         print(f"  {'verify':<12} {VERIFY_ABOUT}")
         print(f"  {'goldens':<12} {GOLDENS_ABOUT}")
+        print(f"  {'bench':<12} {BENCH_ABOUT}")
         print(f"  {'samples':<12} {SAMPLES_ABOUT}")
         print(f"  {'docs-data':<12} {DOCS_ABOUT}")
         print(f"  {'workflows':<12} {WORKFLOWS_ABOUT}")
@@ -216,7 +219,7 @@ def main(argv: list[str]) -> int:
         return shots(argv[1:])
     if argv[0] == "explorer-browser":
         return explorer_browser()
-    if argv[0] in ("goldens", "samples", "docs-data"):
+    if argv[0] in ("goldens", "bench", "samples", "docs-data"):
         uv = shutil.which("uv")
         if uv is None:
             print(f"{argv[0]} FAIL: `uv` is not on PATH")
