@@ -281,9 +281,9 @@ describe('content states in the shell (E09, E10a-c)', () => {
     group?.focus();
     await user.keyboard('{Enter}');
     const panel = screen.getByRole('region', { name: /^Sector pkg7/ });
-    // E09: eight modules (and the header row), then how many more the list holds.
-    expect(within(panel).getAllByRole('row')).toHaveLength(9);
-    await user.click(within(panel).getByRole('button', { name: 'and 12 more in the list' }));
+    // E09: five modules (and the header row), then how many more the list holds.
+    expect(within(panel).getAllByRole('row')).toHaveLength(6);
+    await user.click(within(panel).getByRole('button', { name: 'and 15 more in the list' }));
     expect(screen.getByRole('searchbox', { name: 'Search paths' })).toHaveValue('pkg7/');
     expect(screen.getByRole('tab', { name: /^Transitive/ })).toHaveAttribute(
       'aria-selected',

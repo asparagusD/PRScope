@@ -332,7 +332,8 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
   const shed = new Set(
     layout.marks.flatMap((m) => {
       const box = m.label?.box;
-      return box && sectorBoxes.some((b) => !apart(grown(box), b)) ? [m.path] : [];
+      // A name gives way to a sector label and to the "Not analysed" place (fixed words).
+      return box && [...sectorBoxes, placeBox].some((b) => !apart(grown(box), b)) ? [m.path] : [];
     }),
   );
 

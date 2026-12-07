@@ -176,6 +176,16 @@
     inline-size: calc(var(--space-96) * 3);
   }
 
+  /* No "via" on this row: its cell gives its room to the path, so the file name is whole. */
+  .inner :global(.via) {
+    inline-size: 0;
+    padding-inline: 0;
+  }
+
+  .inner :global(.path) {
+    inline-size: auto;
+  }
+
   .panel,
   .na {
     font-size: var(--type-micro-size);

@@ -19,6 +19,8 @@
 
   const id = $props.id();
   let side = $state<Side>('top');
+  /** Bumped when the page scrolls, so the tooltip stays beside a focused stop. */
+  let scrolled = $state(0);
 
   const follow: Attachment<HTMLElement> = (tip) => {
     if (!anchor || lines.length === 0) {
@@ -26,6 +28,7 @@
       return;
     }
     if (!tip.matches(':popover-open')) tip.showPopover?.();
+    void scrolled;
     const box = anchor.getBoundingClientRect();
     const spot = place(
       box,
@@ -41,6 +44,8 @@
     tip.style.setProperty('--aim', `${box.left + box.width / 2 - spot.left}px`);
   };
 </script>
+
+<svelte:window onscroll={() => (scrolled += 1)} />
 
 <div
   {id}

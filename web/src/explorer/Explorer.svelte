@@ -108,8 +108,9 @@
   let query = $state(start.query);
   let selected = $state<string | null>(start.selected);
   /** The sounding plays once per load (ADR-0048): not again after a view switch remounts the
-   *  plot, and never for a page opened with a selection already in its fragment. */
-  let sounded = $state(start.selected !== null);
+   *  plot, and never for a page opened with a selection already in its fragment or in another
+   *  view (the score would wait for a sounding that no plot plays). */
+  let sounded = $state(start.selected !== null || start.view !== 'plot');
   /** The score assembles once per load, after the sounding (C12.4a). */
   let assembled = $state(false);
 
@@ -660,9 +661,8 @@
           {@render listView()}
           <section class="plot-section" aria-labelledby="plot-section-title">
             <h2 id="plot-section-title">Plot</h2>
-            <p class="lede">
-              The same modules, by hops from the change. Select a mark to see why it is here.
-            </p>
+            <!-- No "select a mark": on a touch screen the plot only shows (ADR-0053). -->
+            <p class="lede">The same modules, by hops from the change.</p>
             {#if states.noPython}{@render noPythonView()}{:else}{@render plotView()}{/if}
           </section>
         {:else if mode === 'plot' && states.noPython}

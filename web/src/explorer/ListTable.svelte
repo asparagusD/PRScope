@@ -370,6 +370,17 @@
     .col.path {
       inline-size: auto;
     }
+
+    /* The 1024 column (576 px): the chain takes 30%, so a name keeps its root and its file
+       name; the tests' relation goes, as on a phone (the Related tests panel groups by it). */
+    .col.via {
+      inline-size: 30%;
+    }
+
+    .of-tests .col.via,
+    .of-tests .cell.via {
+      display: none;
+    }
   }
 
   /* A phone-wide list (handoff E10f: one line per module): the path, its hops and its basis

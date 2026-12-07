@@ -412,6 +412,10 @@
     <desc id="{id}-desc">{summary}</desc>
     <defs>
       <HatchPattern id="{id}-place" kind="place" />
+      <!-- The caption's ground patch never leaves the disc (a phone's disc is narrower). -->
+      <clipPath id="{id}-disc">
+        <circle cx={layout.centre} cy={layout.centre} r={layout.r0} />
+      </clipPath>
     </defs>
 
     <g class="bands" aria-hidden="true">
@@ -670,6 +674,7 @@
       <g data-sound="0" aria-hidden="true">
         <rect
           class="knockout"
+          clip-path="url(#{id}-disc)"
           x={anchors.caption.box.x}
           y={anchors.caption.box.y}
           width={anchors.caption.box.width}

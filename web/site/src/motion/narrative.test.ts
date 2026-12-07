@@ -59,6 +59,8 @@ const CENTRE = [
   '.course-lines',
   '.course-labels',
   ".marks .mark:not([data-ring='0'])",
+  // Names are their own layer (G7 round 11); step 1 shows none but the change's.
+  ".mark-names > g:not([data-sound='0'])",
   // S01's step 1 is the disc alone: no ring rules beyond it, no "Not analysed" place (G7).
   ".rule:not([data-sound='0'])",
   '.place',

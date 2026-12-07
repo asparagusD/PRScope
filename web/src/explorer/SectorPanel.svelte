@@ -16,8 +16,8 @@
 
   let { sector, onlist, onclose }: Props = $props();
 
-  /** E09 lists eight, then how many more the list holds. */
-  const FIRST = 8;
+  /** E09 lists five, then how many more the list holds. */
+  const FIRST = 5;
   const shown = $derived(sector.modules.slice(0, FIRST));
   const more = $derived(sector.modules.length - shown.length);
 </script>

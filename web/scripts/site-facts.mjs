@@ -40,6 +40,7 @@ const CENTRE_CLASSES = [
   'aggregates',
   'ring-labels',
   'marks',
+  'mark-names',
   'rule',
   'place',
 ];

@@ -38,7 +38,7 @@ export function timeAt(progress: number, split: number, total: number): number {
 }
 
 /** The layers of ring k that the static step 1 hides (PlotFigure's `centre`): its band and rule,
- *  its label and count, its marks (not ring 0's, which are the change), its aggregates, and with
+ *  its label and count, its marks and their names (not ring 0's, the change), its aggregates, and with
  *  the last ring the sector ticks and labels and the "Not analysed" place. The disc, the caption
  *  and the neatline stay (S01). */
 export function ringLayers(root: ParentNode, ring: number): Element[] {
@@ -49,7 +49,7 @@ export function ringLayers(root: ParentNode, ring: number): Element[] {
     `.sectors${at}`,
     `.aggregates > g${at}`,
     `.ring-labels ${at}`,
-    ...(ring > 0 ? [`.marks > g${at}`, `.bands > .rule${at}`] : []),
+    ...(ring > 0 ? [`.marks > g${at}`, `.mark-names > g${at}`, `.bands > .rule${at}`] : []),
     // The sector labels carry the last ring's number; the place comes in with them.
     ...(root.querySelector(`.sectors${at}`) ? ['.place'] : []),
   ];

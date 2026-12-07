@@ -79,6 +79,7 @@ const { state, changedCount, notAnalysed, caption, show = 'all', summary } = Ast
   .centre :global(:is(.band, .tick, .sectors, .aggregates, .ring-labels)),
   .centre :global(:is(.course-lines, .course-labels)),
   .centre :global(.marks .mark:not([data-ring='0'])),
+  .centre :global(.mark-names > g:not([data-sound='0'])),
   .centre :global(:is(.rule:not([data-sound='0']), .place)) {
     visibility: hidden;
   }
