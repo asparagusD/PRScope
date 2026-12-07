@@ -34,11 +34,11 @@ const BASE = '/PRScope/';
 const SITE_URL = `https://asparagusd.github.io${BASE}`;
 /** gzip bytes of JavaScript per page: the C11 brief's "home page under 60 KB, documentation
  *  pages under 20 KB", measured as the bytes a browser transfers (GitHub Pages serves gzip). */
-const BUDGETS = { home: 60_000, demo: 81_000, other: 20_000 };
+const BUDGETS = { home: 60_000, demo: 81_600, other: 20_000 };
 /** The demo's pages hold the whole explorer (C11.3): its island and the Svelte runtime. The same
  *  code as one offline file is held to its own budget (build-explorer.mjs, ADR-0045); this cap is
- *  what a demo page weighs when the explorer reaches that budget (ADR-0049), so it keeps the
- *  island from growing unnoticed. */
+ *  what a demo page weighs when the explorer reaches that budget (ADR-0049), rounded down to the
+ *  100 B (ADR-0059), so it keeps the island from growing unnoticed. */
 const DEMO_PAGE = /^demo\/(?:[a-z0-9-]+\/)?index\.html$/;
 /** The Stageshow kit's class prefix: a page script carrying it carries demo code (ADR-0050). */
 const DEMO_CODE = /\bss-stage\b|__stageshow/;

@@ -1153,6 +1153,11 @@
       "purpose": "ADR-0058: the centre disc stays 0.105 of the sheet on every report; E09's 40 px disc stands, measured to show no module more and to narrow ring 1 through the band rule"
     },
     {
+      "id": "docs/adr/ADR-0059-demo-cap-rounding-and-terminal-rule.md",
+      "layer": "docs",
+      "purpose": "ADR-0059: the demo pages' JavaScript cap is ADR-0049's derivation rounded down to the 100 B (81,600 B), frozen once the explorer reaches its budget"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"

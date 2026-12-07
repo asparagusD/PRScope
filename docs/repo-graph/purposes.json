@@ -795,6 +795,7 @@
   "docs/adr/ADR-0054-demo-page-cap-rederived.md": "ADR-0054: the demo pages' gzip JavaScript cap derived again by ADR-0049's rule, 81,000 B, with the growth attributed",
   "docs/adr/ADR-0057-ring-bands-and-labels-on-large-reports.md": "ADR-0057 (accepted): ring bands chosen at 720 px per report with a ring-1 guard, buried ring labels shown as numerals and revealed on hover, focus and pin",
   "docs/adr/ADR-0058-centre-disc-keeps-the-written-rule.md": "ADR-0058: the centre disc stays 0.105 of the sheet on every report; E09's 40 px disc stands, measured to show no module more and to narrow ring 1 through the band rule",
+  "docs/adr/ADR-0059-demo-cap-rounding-and-terminal-rule.md": "ADR-0059: the demo pages' JavaScript cap is ADR-0049's derivation rounded down to the 100 B (81,600 B), frozen once the explorer reaches its budget",
   "docs/adr/ADR-0056-explorer-css-budget-measured-for-g7.md": "ADR-0056: the explorer CSS budget set to 73,000 B, the build with G7's named fixes rounded up to 500; the demo cap unchanged; a stop rule on re-deriving it",
   "docs/adr/ADR-0055-ring-bands-sqrt-rule-with-capacity-floor.md": "ADR-0055: ring bands by the handoff's √ rule, widened only where a ring's modules would not fit at the pitch; supersedes ADR-0014's population-scaled rings"
 }
