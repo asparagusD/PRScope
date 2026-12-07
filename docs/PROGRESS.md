@@ -492,7 +492,25 @@ Gate: G8
     - no issue or pull request from anyone else.
   - **Housekeeping:** issue #13 is closed (fixed in 260f7c8). The "Not verified" table is completed.
   - **Decision (2026-12-08):** the maintainer skipped G8 and asked for the open items as issues: #15 and #16 (existing), #27 to #30 (CRITIQUE-2 #27, #28, #29, #32). Recorded as **G8: not passed; skipped by decision**, not as a pass. C13.7 may proceed.
-- [ ] C13.7 release
+- [x] C13.7 release. The maintainer chose to release with G7 and G8 skipped and named (2026-12-08). The tag message, CHANGELOG and docs/FINAL_REPORT.md say so.
+  - **Final report:** docs/FINAL_REPORT.md (293a2ca). The release notes come from the annotated tag (1a6ac64).
+  - **Merge:** PR 21 merged as 82d52a8, `merge(C13): hardening, documentation and release`, after every check passed at 1a6ac64.
+  - **Tag:** `v0.1.0` (tag object f760d81) on 82d52a8. Release run 47942553594: verify, build and check, then publish, all success.
+  - **The release** (https://github.com/asparagusD/PRScope/releases/tag/v0.1.0) is immutable and holds:
+    - `prscope-0.1.0-py3-none-any.whl` (351,115 B, `ea8e510d…`);
+    - `prscope-0.1.0.tar.gz` (315,796 B, `164b5e71…`);
+    - `SHA256SUMS`, which verifies after download.
+    A local Windows build of 82d52a8 gives the same bytes as the CI build.
+  - **The `v0` tag** points at 82d52a8.
+  - **Dogfood** is pinned to 82d52a8 (7f1208b).
+  - **Sandbox:** main pins 82d52a8 `# v0.1.0`; PR 36 (case a) got "report: every check holds", with the footer "PRScope 0.1.0".
+  - **README laptop commands** re-run at 82d52a8 in a fresh clone: `prscope --version` gives "prscope 0.1.0", and the analyze and why outputs are unchanged.
+  - **Pre-release notices removed in this commit:**
+    - the site's `PRE_RELEASE` is false, and check-site now refuses the notice, the placeholder and any PRScope pin that is not the examples' release pin;
+    - the quick start's note and the README's notice are gone;
+    - the examples and README pin 82d52a8 `# v0.1.0`.
+  - **Repository:** description, website and eight topics set.
+  - **Next:** after this push, the Pages deployment and a Playwright check of the live site (reported in the session; not in this commit).
 
 ## Decisions
 Decided in C1.6 (C1.6 brief numbering). Each has an ADR in docs/adr/ with options, checked facts and a second opinion. The C0 table used different numbers. Its old D6 (licence: MIT) was settled in C0 by the repository itself. Its old D5 (public `prscope`, private `prscope-sandbox`) was settled in C0 for `prscope`; ADR-0012 changed the sandbox to public. Its comment identity, `__init__` edges, parser Python and explorer delivery now live in ADR-0012, ADR-0005, ADR-0001 and ADR-0013.

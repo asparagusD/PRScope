@@ -1,7 +1,5 @@
 # PRScope
 
-> **Pre-release: not released yet.** The install steps below will work from v0.1.0. Until then, the actions are pinned to a pre-release commit, and their inputs and the report may still change.
-
 PRScope is a GitHub Action and a Python command line that reads a pull request's Python imports, without running any of its code, and finds the modules and tests that depend on what changed. It posts one comment on the pull request and keeps it up to date: who imports the change, through which chain and on what basis, which tests are related, and a 0–100 *potential change impact* with every factor shown.
 
 <img alt="PRScope: How far does this pull request reach? Static import analysis for Python pull requests. Open source, no server. Beside it, the explorer's plot of one change: 12 changed files at the centre, 29 modules one import away, 5 at two hops and 3 at three, and the three-import chain from model/policy.py out to reporting/changes.py." src="web/site/public/social-image.png" width="640">
@@ -42,7 +40,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: asparagusD/PRScope/actions/analyze@17f49f94d272097acfae6c6e00500d91ab68256c # C13.3 pre-release
+      - uses: asparagusD/PRScope/actions/analyze@82d52a8ad5f687caeb36916e9bfc8404266622fa # v0.1.0
 ```
 
 ```yaml
@@ -62,12 +60,12 @@ jobs:
       actions: read
       pull-requests: write
     steps:
-      - uses: asparagusD/PRScope/actions/publish@17f49f94d272097acfae6c6e00500d91ab68256c # C13.3 pre-release
+      - uses: asparagusD/PRScope/actions/publish@82d52a8ad5f687caeb36916e9bfc8404266622fa # v0.1.0
         with:
           analyze-workflow-path: .github/workflows/prscope-analyze.yml
 ```
 
-- **Pins.** Pin each action by the full commit SHA of a release, with the version in a comment: `@<40-hex sha> # v0.1.0`. The pins above are a pre-release commit until v0.1.0 is tagged.
+- **Pins.** Pin each action by the full commit SHA of a release, with the version in a comment, as above. The [releases page](https://github.com/asparagusD/PRScope/releases) names each release's commit.
 - **The `v0` tag.** `@v0` also works and follows every 0.x release, which is convenient but weaker. A tag can be moved, so whoever controls this repository decides what runs in your workflow. A full SHA cannot change. Never pin by branch.
 - **When comments start.** GitHub runs `workflow_run` workflows only from the default branch, so comments start once both files are there. Until then, every run's job summary holds the report.
 
@@ -151,9 +149,9 @@ The [security model](https://asparagusd.github.io/PRScope/docs/security/) and [S
 The command line needs Python 3.11 or newer and git, and has no other runtime dependency. Run it from a clone of the repository you want to analyse. With [uv](https://docs.astral.sh/uv/), pinned to the same commit as the actions:
 
 ```shell
-uv tool install git+https://github.com/asparagusD/PRScope@17f49f94d272097acfae6c6e00500d91ab68256c
+uv tool install git+https://github.com/asparagusD/PRScope@82d52a8ad5f687caeb36916e9bfc8404266622fa
 prscope --version
-# prscope 0.1.0.dev0
+# prscope 0.1.0
 ```
 
 Each release also carries the wheel, the sdist and a `SHA256SUMS` file. Run the installed `prscope` command, or `python -I -m prscope`; never plain `python -m prscope` from inside a repository you are analysing, because that puts its files on the import path.

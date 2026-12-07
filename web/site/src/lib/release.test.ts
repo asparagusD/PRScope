@@ -1,6 +1,6 @@
 // @vitest-environment node
-// The release switch (C11.4): one flag, the notice's words, and install snippets that show the
-// placeholder before the release and the real pins after it.
+// The release switch (C11.4; off since v0.1.0, C13.7): one flag, the notice's words, and install
+// snippets that show the placeholder before a release and the real pins after it.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,8 +13,8 @@ const workflows = readdirSync(EXAMPLES, { recursive: true, encoding: 'utf8' })
   .map((f) => readFileSync(join(EXAMPLES, f), 'utf8'));
 
 describe('the release switch', () => {
-  test('is on until v0.1.0, with the notice the brief gives', () => {
-    expect(PRE_RELEASE).toBe(true);
+  test('is off since v0.1.0; the notice keeps its words for a next pre-release', () => {
+    expect(PRE_RELEASE).toBe(false);
     expect(PRE_RELEASE_NOTICE).toBe(
       'PRScope is not released yet; the install steps work from v0.1.0.',
     );

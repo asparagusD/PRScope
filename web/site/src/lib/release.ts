@@ -3,9 +3,9 @@
 // - every page carries the notice below (SiteLayout.astro);
 // - every install snippet (the examples/ workflows on the home page and in the docs) shows
 //   PIN_PLACEHOLDER where the action's commit pin goes, for the release to fill.
-// C13.7 sets PRE_RELEASE to false when v0.1.0 is tagged and examples/ pin it.
+// Off since v0.1.0 (C13.7): examples/ pin the release, so snippets show its SHA.
 
-export const PRE_RELEASE = true;
+export const PRE_RELEASE = false;
 
 export const PRE_RELEASE_NOTICE =
   'PRScope is not released yet; the install steps work from v0.1.0.';

@@ -30,4 +30,4 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: asparagusD/PRScope/actions/analyze@17f49f94d272097acfae6c6e00500d91ab68256c # C13.3 pre-release
+      - uses: asparagusD/PRScope/actions/analyze@82d52a8ad5f687caeb36916e9bfc8404266622fa # v0.1.0

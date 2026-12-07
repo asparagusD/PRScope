@@ -7,8 +7,6 @@ section: Getting started
 
 PRScope is two GitHub Actions workflows. The first reads each pull request and writes a report; the second posts it as one comment and keeps it up to date. Both run on GitHub's own runners with the workflow's own token. There is nothing to sign up for and no secret to add.
 
-> **Note:** PRScope is not released yet. Until v0.1.0, each action's pin below shows a placeholder, `<v0.1.0-commit-sha>`, that the release replaces with its full commit SHA.
-
 ## 1. Copy the two workflows
 
 Copy both files into `.github/workflows/` in your repository's default branch. They are the recommended, fork-safe set: [Fork-safe setup](../fork-safe-setup/) explains what each one may do.

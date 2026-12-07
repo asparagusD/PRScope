@@ -1,7 +1,7 @@
 // Checks the built site in web/dist/site (`npm run build:site` runs it after `astro build`). For
 // every page:
 // - the shell: lang, the OFL notice, the theme script in <head> before the body, the
-//   pre-release notice, and the skip link as the first focusable element;
+//   no pre-release notice and only the release's action pins, and the skip link as the first focusable element;
 // - no outside resource: every script, stylesheet, icon, image and font is a file of the site,
 //   under its Pages base (HC6). Links to GitHub are anchors, never loaded;
 // - every local resource the page names exists;
@@ -51,9 +51,15 @@ const FILM_NAMES = ['day', 'night'].flatMap((theme) =>
   ]),
 );
 const FILM_BUDGETS = { '.webm': 450_000, '.jpg': 150_000, total: 2_000_000 };
-/** lib/release.ts PRE_RELEASE_NOTICE; the notice and the placeholder go together. */
+/** lib/release.ts PRE_RELEASE_NOTICE: off since v0.1.0 (C13.7), so no page may carry it. */
 const PRE_RELEASE = 'PRScope is not released yet; the install steps work from v0.1.0.';
-const REAL_PIN = /asparagusD\/PRScope\/actions\/[a-z-]+@[0-9a-f]{40}/;
+const REAL_PIN = /asparagusD\/PRScope\/actions\/[a-z-]+@([0-9a-f]{40})/g;
+/** The release the examples pin: every install snippet on the site must show exactly this. */
+const RELEASE_PINS = new Set(
+  files(join(WEB, '..', 'examples')).flatMap((f) =>
+    [...readFileSync(f, 'utf8').matchAll(REAL_PIN)].map((m) => m[1]),
+  ),
+);
 /** React's runtime marks its elements with these symbols; any React build carries one. */
 const REACT = /Symbol\.for\(\s*["'`]react\.|react-dom|renderer-url="[^"]*react/;
 /** An absolute address a script would request: a static or dynamic import, or a request API
@@ -141,8 +147,10 @@ function checkPage(rel, html) {
   if (!head.includes(OFL)) out.push('no OFL notice in <head>');
   if (!/<script>\(function\(\)\{var r=document\.documentElement;/.test(head))
     out.push('the theme script is not in <head>');
-  if (!html.includes(PRE_RELEASE)) out.push('no pre-release notice');
-  if (REAL_PIN.test(html)) out.push('a real PRScope action pin before the release');
+  if (html.includes(PRE_RELEASE) || html.includes('&lt;v0.1.0-commit-sha&gt;'))
+    out.push('a pre-release notice or pin placeholder after the release');
+  for (const m of html.matchAll(REAL_PIN))
+    if (!RELEASE_PINS.has(m[1] ?? '')) out.push(`a PRScope pin that is not the release: ${m[1]}`);
   // The social card (handoff X01): an absolute address for link previews, never loaded here.
   const card = head.match(/<meta property="og:image" content="([^"]*)"/)?.[1] ?? '';
   const cardFile = card.startsWith(SITE_URL) ? fileOf(BASE + card.slice(SITE_URL.length)) : null;
