@@ -7,26 +7,27 @@ Measured with `python tools/dev.py bench` (C13.2) on generated repositories, unl
 `python tools/dev.py bench --repeat 5 --budget-seconds 10` builds `large_synthetic(n, seed=1)` for each size; its head change is to `pkg0/mod0.py`, a hub that every other module reaches (n − 1 affected). Each size runs in its own process: one warm-up, then the **median of 5** runs of what `prscope analyze --json --markdown --html` does: `pipeline.analyze`, the report writer and validator, and both renderers. Stages are timed by wrapping the pipeline's stage functions in the benchmark process only; a stage called inside another counts once. The CI job `bench` runs the same command on every push and pull request and fails over the ARCHITECTURE §9 budget.
 
 Machine A: AMD Ryzen 5 5600X (12 logical CPUs), 32 GB RAM, Windows 11 Pro (build 26300), Python 3.11.9, git 2.54.0.windows.1, commit d2cc6a9 plus `tools/bench.py`, 2026-12-07.
+Machine B: GitHub-hosted `ubuntu-latest` (image ubuntu26 20261129.15.1, 4 CPUs), Python 3.15.2, git 2.56.1: the CI job `bench` on pull request #21 (run 47792533565, `bench.json` artifact), merge commit cba0efd of a75d57b into main, 2026-12-07.
 
-| Stage (median, s) | 100 modules | 1,000 modules | 5,000 modules |
-|---|---:|---:|---:|
-| Changes (commits, merge-base, changed files, behind-base) | 0.088 | 0.087 | 0.089 |
-| Snapshots and parse (both trees listed, head parsed, merge-base's changed files) | 0.107 | 0.686 | 3.226 |
-| Index and graph (layouts, every record resolved) | 0.010 | 0.104 | 0.586 |
-| Blast radius | 0.002 | 0.027 | 0.170 |
-| Findings | 0.000 | 0.001 | 0.005 |
-| Test impact | 0.000 | 0.003 | 0.015 |
-| Score | 0.000 | 0.003 | 0.018 |
-| Report graph (capped subgraph) | 0.001 | 0.011 | 0.022 |
-| **`pipeline.analyze`** | **0.211** | **0.936** | **4.179** |
-| Write and validate `report.json` | 0.017 | 0.175 | 0.651 |
-| Markdown comment | 0.001 | 0.010 | 0.044 |
-| HTML explorer | 0.003 | 0.008 | 0.019 |
-| **End to end** | **0.233** | **1.128** | **4.897** |
-| Python files / affected | 105 / 99 | 1,050 / 999 | 5,250 / 4,999 |
-| `report.json` / comment (UTF-8) / explorer, bytes | 110,792 / 14,507 / 497,711 | 1,113,530 / 59,902 / 1,500,449 | 3,910,030 / 59,929 / 4,296,949 |
+| Stage (median of 5, s) | 100 A | 100 B | 1,000 A | 1,000 B | 5,000 A | 5,000 B |
+|---|---:|---:|---:|---:|---:|---:|
+| Changes (commits, merge-base, changed files, behind-base) | 0.088 | 0.013 | 0.087 | 0.013 | 0.089 | 0.013 |
+| Snapshots and parse (both trees listed, head parsed, merge-base's changed files) | 0.107 | 0.053 | 0.686 | 0.477 | 3.226 | 2.358 |
+| Index and graph (layouts, every record resolved) | 0.010 | 0.015 | 0.104 | 0.143 | 0.586 | 0.743 |
+| Blast radius | 0.002 | 0.003 | 0.027 | 0.038 | 0.170 | 0.208 |
+| Findings | 0.000 | 0.000 | 0.001 | 0.001 | 0.005 | 0.009 |
+| Test impact | 0.000 | 0.000 | 0.003 | 0.003 | 0.015 | 0.020 |
+| Score | 0.000 | 0.001 | 0.003 | 0.004 | 0.018 | 0.022 |
+| Report graph (capped subgraph) | 0.001 | 0.001 | 0.011 | 0.014 | 0.022 | 0.027 |
+| **`pipeline.analyze`** | **0.211** | **0.088** | **0.936** | **0.710** | **4.179** | **3.498** |
+| Write and validate `report.json` | 0.017 | 0.018 | 0.175 | 0.190 | 0.651 | 0.692 |
+| Markdown comment | 0.001 | 0.001 | 0.010 | 0.012 | 0.044 | 0.057 |
+| HTML explorer | 0.003 | 0.005 | 0.008 | 0.008 | 0.019 | 0.035 |
+| **End to end** | **0.233** | **0.112** | **1.128** | **0.922** | **4.897** | **4.273** |
 
-Against the budgets (ARCHITECTURE §9): 5,000 modules end to end in 4.897 s, under the 10 s budget on this machine; the budget itself is defined on `ubuntu-latest` (CI row below). Parsing is two thirds of the time (3.2 of 4.9 s) and was profiled in C4.G (`tools/bench_parse.py`): reading 5,250 blobs and `ast.parse` dominate. No budget is missed, so no stage was changed. The comment stays under its 60,000 B budget at every size (59,929 B at 5,000 modules, its lists cut with "… and N more (see the full report)").
+Both machines: 105 / 1,050 / 5,250 Python files, 99 / 999 / 4,999 affected; `report.json`, comment (UTF-8) and explorer bytes are 110,792 / 14,507 / 497,711, then 1,113,530 / 59,902 / 1,500,449, then 3,910,030 / 59,929 / 4,296,949 on A (B's are 10 B smaller: its git version string, `2.56.1` against `2.54.0.windows.1`, is shorter). Git's per-call start-up is most of "changes" on Windows (about 0.09 s against 0.013 s).
+
+Against the budgets (ARCHITECTURE §9): 5,000 modules end to end in **4.273 s on `ubuntu-latest`** (B), under the 10 s budget, which the CI job enforces on every push and pull request; 4.897 s on A. Parsing is the largest stage (2.4 of 4.3 s on B, 3.2 of 4.9 s on A) and was profiled in C4.G (`tools/bench_parse.py`): reading 5,250 blobs and `ast.parse` dominate. No budget is missed, so no stage was changed. The comment stays under its 60,000 B budget at every size (59,929 B at 5,000 modules, its lists cut with "… and N more (see the full report)").
 
 ## Git layer (C3.G, gate G1)
 
@@ -83,13 +84,13 @@ SPEC §11 case 16 (2,000 modules, two runs): `large_synthetic(2000, 1)` through 
 
 ## Peak memory (MiB)
 
-The PRScope process's peak resident memory through one warm-up and five runs of the end-to-end benchmark above (`tools/bench.py`: Windows, the peak working set from `GetProcessMemoryInfo`; Linux, `getrusage` `ru_maxrss`, which is in KiB there, checked against CPython's `resource` source with context7). On Linux it also reports the peak of the git child processes; Windows reports "not measured" for them.
+The PRScope process's peak resident memory through one warm-up and five runs of the end-to-end benchmark above (`tools/bench.py`: Windows, the peak working set from `GetProcessMemoryInfo`; Linux, `getrusage` `ru_maxrss`, which is in KiB there, checked against CPython's `resource` source with context7). Git's own peak is not measured: the first CI run also read `RUSAGE_CHILDREN`, and it equalled the parent's peak at every size (35.7/36.6, 56.7/56.7, 135.0/135.0 MiB), because on Linux a forked child's `ru_maxrss` starts from the parent's pages; that figure was dropped rather than recorded.
 
-| Modules | PRScope peak | git children peak | Commit | Machine |
-|---|---:|---:|---|---|
-| 100 | 31.1 MiB | not measured | d2cc6a9 + bench | A (Windows) |
-| 1,000 | 52.3 MiB | not measured | d2cc6a9 + bench | A (Windows) |
-| 5,000 | 102.5 MiB | not measured | d2cc6a9 + bench | A (Windows) |
+| Modules | A (Windows, Python 3.11) | B (`ubuntu-latest`, Python 3.15) |
+|---|---:|---:|
+| 100 | 31.1 MiB | 36.6 MiB |
+| 1,000 | 52.3 MiB | 56.7 MiB |
+| 5,000 | 102.5 MiB | 135.0 MiB |
 
 ## End-to-end workflow duration in the sandbox (seconds)
 

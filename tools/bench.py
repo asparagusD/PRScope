@@ -15,8 +15,10 @@ process only, and a stage called inside another timed stage counts once, for the
 product code reads a clock (HC4); timing lives in this tool alone.
 
 Peak memory is the child's peak resident set (Linux: getrusage, KiB; Windows: the peak working
-set from psapi) and, on Linux, the peak of its git children. Other platforms print "not
-measured". --budget-seconds fails (exit 1) when the largest size's median end-to-end time is
+set from psapi); other platforms print "not measured". Git's own peak is not measured: on
+Linux a forked child's ru_maxrss starts from the parent's pages at fork (seen in CI: the
+"children" figure equalled the parent's at every size), so RUSAGE_CHILDREN measures PRScope
+again, not git. --budget-seconds fails (exit 1) when the largest size's median end-to-end time is
 over the budget: ARCHITECTURE §9 says 5,000 modules in under 10 s on ubuntu-latest.
 """
 
@@ -62,7 +64,7 @@ OUTPUTS = ("write and validate", "markdown", "html")
 
 
 def _peak_memory() -> dict[str, int | None]:
-    """Peak resident memory of this process (and of its git children on Linux), in bytes."""
+    """Peak resident memory of this process, in bytes."""
     if sys.platform == "win32":
         import ctypes
         from ctypes import wintypes
@@ -94,15 +96,13 @@ def _peak_memory() -> dict[str, int | None]:
         ok = psapi.GetProcessMemoryInfo(
             kernel.GetCurrentProcess(), ctypes.byref(counters), counters.cb
         )
-        return {"self": int(counters.PeakWorkingSetSize) if ok else None, "git": None}
+        return {"self": int(counters.PeakWorkingSetSize) if ok else None}
     if sys.platform.startswith("linux"):
         import resource
 
         kib = 1024  # Linux reports ru_maxrss in KiB (checked: CPython resource.c, getrusage(2))
-        own = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * kib
-        git = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss * kib
-        return {"self": own, "git": git}
-    return {"self": None, "git": None}
+        return {"self": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * kib}
+    return {"self": None}
 
 
 def _child(size: int, repeat: int) -> dict[str, Any]:
@@ -254,7 +254,7 @@ def main(argv: list[str]) -> int:
         )
         for name, seconds in result["median_seconds"].items():
             print(f"  {name:<28} {seconds:8.3f} s   (max {result['max_seconds'][name]:.3f})")
-        print(f"  peak memory: PRScope {_mib(memory['self'])}, git {_mib(memory['git'])}")
+        print(f"  peak memory: PRScope {_mib(memory['self'])}")
         print("  outputs: " + ", ".join(f"{k} {v:,} B" for k, v in result["output_bytes"].items()))
     if args.json is not None:
         args.json.write_text(
