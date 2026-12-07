@@ -1,14 +1,32 @@
 # Benchmarks
 
-Measured with `python tools/dev.py bench` (arrives in a later chunk) on generated repositories, unless a row says otherwise. Record the machine, OS, Python version and PRScope commit with every run. Never enter a number that was not measured.
+Measured with `python tools/dev.py bench` (C13.2) on generated repositories, unless a row says otherwise. Record the machine, OS, Python version and PRScope commit with every run. Never enter a number that was not measured.
 
-## Analysis time by repository size (seconds)
+## End to end by repository size (C13.2)
 
-| Modules | Snapshot | Parse | Resolve | Graph | Traverse | Total | Commit | Machine |
-|---|---|---|---|---|---|---|---|---|
-| 100 | | | | | | | | |
-| 1,000 | | | | | | | | |
-| 5,000 | | | | | | | | |
+`python tools/dev.py bench --repeat 5 --budget-seconds 10` builds `large_synthetic(n, seed=1)` for each size; its head change is to `pkg0/mod0.py`, a hub that every other module reaches (n − 1 affected). Each size runs in its own process: one warm-up, then the **median of 5** runs of what `prscope analyze --json --markdown --html` does: `pipeline.analyze`, the report writer and validator, and both renderers. Stages are timed by wrapping the pipeline's stage functions in the benchmark process only; a stage called inside another counts once. The CI job `bench` runs the same command on every push and pull request and fails over the ARCHITECTURE §9 budget.
+
+Machine A: AMD Ryzen 5 5600X (12 logical CPUs), 32 GB RAM, Windows 11 Pro (build 26300), Python 3.11.9, git 2.54.0.windows.1, commit d2cc6a9 plus `tools/bench.py`, 2026-12-07.
+
+| Stage (median, s) | 100 modules | 1,000 modules | 5,000 modules |
+|---|---:|---:|---:|
+| Changes (commits, merge-base, changed files, behind-base) | 0.088 | 0.087 | 0.089 |
+| Snapshots and parse (both trees listed, head parsed, merge-base's changed files) | 0.107 | 0.686 | 3.226 |
+| Index and graph (layouts, every record resolved) | 0.010 | 0.104 | 0.586 |
+| Blast radius | 0.002 | 0.027 | 0.170 |
+| Findings | 0.000 | 0.001 | 0.005 |
+| Test impact | 0.000 | 0.003 | 0.015 |
+| Score | 0.000 | 0.003 | 0.018 |
+| Report graph (capped subgraph) | 0.001 | 0.011 | 0.022 |
+| **`pipeline.analyze`** | **0.211** | **0.936** | **4.179** |
+| Write and validate `report.json` | 0.017 | 0.175 | 0.651 |
+| Markdown comment | 0.001 | 0.010 | 0.044 |
+| HTML explorer | 0.003 | 0.008 | 0.019 |
+| **End to end** | **0.233** | **1.128** | **4.897** |
+| Python files / affected | 105 / 99 | 1,050 / 999 | 5,250 / 4,999 |
+| `report.json` / comment (UTF-8) / explorer, bytes | 110,792 / 14,507 / 497,711 | 1,113,530 / 59,902 / 1,500,449 | 3,910,030 / 59,929 / 4,296,949 |
+
+Against the budgets (ARCHITECTURE §9): 5,000 modules end to end in 4.897 s, under the 10 s budget on this machine; the budget itself is defined on `ubuntu-latest` (CI row below). Parsing is two thirds of the time (3.2 of 4.9 s) and was profiled in C4.G (`tools/bench_parse.py`): reading 5,250 blobs and `ast.parse` dominate. No budget is missed, so no stage was changed. The comment stays under its 60,000 B budget at every size (59,929 B at 5,000 modules, its lists cut with "… and N more (see the full report)").
 
 ## Git layer (C3.G, gate G1)
 
@@ -65,11 +83,13 @@ SPEC §11 case 16 (2,000 modules, two runs): `large_synthetic(2000, 1)` through 
 
 ## Peak memory (MiB)
 
-| Modules | Peak RSS | Commit | Machine |
-|---|---|---|---|
-| 100 | | | |
-| 1,000 | | | |
-| 5,000 | | | |
+The PRScope process's peak resident memory through one warm-up and five runs of the end-to-end benchmark above (`tools/bench.py`: Windows, the peak working set from `GetProcessMemoryInfo`; Linux, `getrusage` `ru_maxrss`, which is in KiB there, checked against CPython's `resource` source with context7). On Linux it also reports the peak of the git child processes; Windows reports "not measured" for them.
+
+| Modules | PRScope peak | git children peak | Commit | Machine |
+|---|---:|---:|---|---|
+| 100 | 31.1 MiB | not measured | d2cc6a9 + bench | A (Windows) |
+| 1,000 | 52.3 MiB | not measured | d2cc6a9 + bench | A (Windows) |
+| 5,000 | 102.5 MiB | not measured | d2cc6a9 + bench | A (Windows) |
 
 ## End-to-end workflow duration in the sandbox (seconds)
 
@@ -84,9 +104,12 @@ Job times are the jobs API's `started_at` to `completed_at` (whole seconds); "PR
 ## Comment size
 
 | Scenario | Characters | Bytes | Truncated? | Commit |
-|---|---|---|---|---|
-| Section 2 example | | | | |
-| Largest fixture | | | | |
+|---|---:|---:|---|---|
+| Section 2 example (`web/samples/worked-example.json`) | 3,954 | 3,975 | no | d2cc6a9 |
+| Largest sample (`web/samples/large-synthetic-2600.json`) | 59,061 | 59,960 | yes: lists end "… and 2147 more (see the full report)" | d2cc6a9 |
+| `large_synthetic(5000, 1)` (bench) | not counted | 59,929 | yes | d2cc6a9 + bench |
+
+Rendered with `prscope render --markdown`; the budget is 60,000 UTF-8 bytes (ADR-0011).
 
 ## Explorer
 
