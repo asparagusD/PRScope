@@ -7,7 +7,8 @@
 # - build (contents: read): `uv build` with the locked uv and the exact uv_build, then
 #   tools/wheel_check.py (a clean install runs --version, analyze and validate; no dependency;
 #   the explorer template; the wheel equals src/prscope byte for byte) and SHA256SUMS;
-# - publish (contents: write): a draft release with the wheel, the sdist and SHA256SUMS, then
+# - publish (contents: write): a draft release with the wheel, the sdist and SHA256SUMS (notes:
+#   the annotated tag's message, read through the API), then
 #   published; then the major tag (v0 for v0.1.0) is moved to the tagged commit.
 #
 # The checksums detect a damaged download. They are an integrity claim only with the
@@ -142,9 +143,15 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
+          # The notes are the annotated tag's message, read through the API (no checkout).
+          tag_object="$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq 'select(.object.type == "tag") | .object.sha')"
+          if [ -z "$tag_object" ]; then
+            echo "$TAG is not an annotated tag; its message is the release notes"
+            exit 1
+          fi
+          gh api "repos/$GH_REPO/git/tags/$tag_object" --jq .message > notes.md
           gh release create "$TAG" --verify-tag --draft --title "PRScope $TAG" \
-            --notes "See CHANGELOG.md. Pin the actions by this tag's full commit SHA." \
-            dist/*.whl dist/*.tar.gz dist/SHA256SUMS
+            --notes-file notes.md dist/*.whl dist/*.tar.gz dist/SHA256SUMS
           gh release edit "$TAG" --draft=false
 
       - name: Move the major tag to this commit
