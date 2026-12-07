@@ -36,6 +36,6 @@ jobs:
       actions: read
       pull-requests: write
     steps:
-      - uses: asparagusD/PRScope/actions/publish@e72edc2e1b9c755f359ba46c25d188d4767f1e7a # C8 pre-release
+      - uses: asparagusD/PRScope/actions/publish@17f49f94d272097acfae6c6e00500d91ab68256c # C13.3 pre-release
         with:
           analyze-workflow-path: .github/workflows/prscope-analyze.yml

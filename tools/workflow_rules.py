@@ -203,6 +203,20 @@ def dogfood_pins(root: Path = ROOT) -> set[str]:
     return pins
 
 
+# The examples users copy must pin a PRScope commit that has every publish security fix
+# (C13.3): `dev.py workflows` checks that this commit is an ancestor of each example pin and
+# each pin an ancestor of HEAD. Move it forward with every later security fix.
+EXAMPLE_PIN_FLOOR = "17f49f94d272097acfae6c6e00500d91ab68256c"
+
+
+def example_pins(root: Path = ROOT) -> set[str]:
+    """Every SHA the examples pin PRScope's own actions to."""
+    pins: set[str] = set()
+    for path in sorted((root / "examples").glob("*/*.yml")):
+        pins.update(_OWN_PIN.findall(path.read_text(encoding="utf-8")))
+    return pins
+
+
 def _dogfood(root: Path) -> list[Finding]:
     present = [name for name in DOGFOOD if (root / name).is_file()]
     if not present:

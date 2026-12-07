@@ -74,6 +74,16 @@ def workflows() -> int:
         if subprocess.call(ancestor, cwd=ROOT, stderr=subprocess.DEVNULL) != 0:
             print(f"workflows FAIL: dogfood pin {sha[:12]} is not an ancestor of HEAD")
             return 1
+    # C13.3: the examples users copy carry every publish security fix and our own history.
+    floor = workflow_rules.EXAMPLE_PIN_FLOOR
+    for sha in sorted(workflow_rules.example_pins(ROOT)):
+        for older, newer in ((floor, sha), (sha, "HEAD")):
+            ancestor = ["git", "merge-base", "--is-ancestor", older, newer]
+            if subprocess.call(ancestor, cwd=ROOT, stderr=subprocess.DEVNULL) != 0:
+                print(
+                    f"workflows FAIL: example pin {sha[:12]} is not between {floor[:12]} and HEAD"
+                )
+                return 1
     print(f"workflows OK: zizmor audited {len(audited)} files, then {len(steps)} more checks")
     return 0
 

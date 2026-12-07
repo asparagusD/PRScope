@@ -28,7 +28,7 @@ jobs:
       pull-requests: write
     steps:
       - id: analyze
-        uses: asparagusD/PRScope/actions/analyze@e72edc2e1b9c755f359ba46c25d188d4767f1e7a # C8 pre-release
+        uses: asparagusD/PRScope/actions/analyze@17f49f94d272097acfae6c6e00500d91ab68256c # C8 pre-release
         with:
           upload: "false"
 
