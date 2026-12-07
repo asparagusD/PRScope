@@ -83,6 +83,9 @@ export interface PlotAnchors {
     readonly large: boolean;
     readonly box: Rect;
   } | null;
+  /** Fixed words a course label and a focus's name keep off: the caption and the ring labels
+   *  (G7 round 13: "bench_snapshot.py:29" lay over "1 hop 29"). */
+  readonly fixed: readonly Box[];
 }
 
 const FRAME_OUTER = 0.75;
@@ -477,6 +480,7 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
     hits: hitRadii(layout, aggregateFocus),
     notAnalysed: { swatch, text: placeText },
     caption,
+    fixed: [...(caption && captionBox ? [captionBox] : []), ...ringBoxes],
     // E10b: one ring, drawn empty, around a change (its marks, or one counted dot, G7): the
     // middle of the ring, under the centre. E10a, with nothing changed, has neither.
     emptyNote:

@@ -14631,12 +14631,22 @@
     },
     {
       "from": "web/src/explorer/plot.test.ts",
+      "to": "web/src/explorer/inspect.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot.test.ts",
       "to": "web/src/plot/Plot.svelte",
       "kind": "js"
     },
     {
       "from": "web/src/explorer/plot.test.ts",
       "to": "web/src/plot/anchors.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/plot.test.ts",
+      "to": "web/src/plot/course.ts",
       "kind": "js"
     },
     {

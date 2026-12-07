@@ -371,12 +371,9 @@
       inline-size: auto;
     }
 
-    /* The 1024 column (576 px): the chain takes 30%, so a name keeps its root and its file
-       name; the tests' relation goes, as on a phone (the Related tests panel groups by it). */
-    .col.via {
-      inline-size: 30%;
-    }
-
+    /* The 1024 column (576 px): the path and the chain share it evenly, so a chain's
+       "file.py:23" stays whole; the tests' relation goes, as on a phone (the Related tests
+       panel groups by it), so a test's name is whole. */
     .of-tests .col.via,
     .of-tests .cell.via {
       display: none;
@@ -461,6 +458,11 @@
   table:not(.windowed) .cell.via .text {
     padding-block: var(--space-4);
     overflow-wrap: break-word;
+  }
+
+  /* A finding's title wraps rather than end in an ellipsis (G7 round 13, the phone). */
+  table:not(.windowed) .cell.change {
+    white-space: normal;
   }
 
   .text.plain {

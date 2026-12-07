@@ -138,18 +138,10 @@
     focusShown && tabStop?.startsWith('r:') ? Number(tabStop.slice(2)) : null,
   );
   const emphasis = $derived(pinnedRing ?? focusedRing);
-  /** The change's own words: its caption and its files' names, which a course label avoids. */
+  /** The change's own words (its caption, its files' names) and the ring labels, which a course
+   *  label avoids. */
   const captionBox = $derived([
-    ...(anchors.caption
-      ? [
-          {
-            left: anchors.caption.box.x,
-            top: anchors.caption.box.y,
-            right: anchors.caption.box.x + anchors.caption.box.width,
-            bottom: anchors.caption.box.y + anchors.caption.box.height,
-          },
-        ]
-      : []),
+    ...anchors.fixed,
     ...layout.marks.flatMap((m) => (m.changed && m.label ? [m.label.box] : [])),
   ]);
   /** The course line; its labels keep off the change's caption and off every leg (G7). */

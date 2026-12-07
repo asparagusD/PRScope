@@ -7,10 +7,12 @@ import { render } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { anchorsFor } from '$web/plot/anchors';
-import { layoutPlot, type Layout } from '$web/plot/layout';
+import { courseOf } from '$web/plot/course';
+import { layoutPlot, overlaps, textBox, type Layout } from '$web/plot/layout';
 import Plot from '$web/plot/Plot.svelte';
 import { parseReport } from './data/read';
 import { buildView } from './data/view';
+import { courseFor } from './inspect';
 
 const SAMPLES = resolve(dirname(fileURLToPath(import.meta.url)), '../../samples');
 
@@ -531,6 +533,37 @@ describe('a kept centre count and the names round it (G7 round 13 sweep)', () =>
         m.path,
       ).toBe(true);
     }
+  });
+});
+
+describe('a course label keeps off the ring labels (G7 round 13)', () => {
+  it.each([
+    ['prscope-3541022.json', 720],
+    ['prscope-3541022.json', 576],
+    ['large-synthetic-150.json', 576],
+    ['conditional-imports.json', 720],
+  ] as const)('%s at %i: every selection in turn', (name, size) => {
+    const view = viewOf(name);
+    const layout = layoutPlot(view, { size });
+    const anchors = anchorsFor(layout);
+    const rings = anchors.ringLabels.map(({ box }) => ({
+      left: box.x,
+      top: box.y,
+      right: box.x + box.width,
+      bottom: box.y + box.height,
+    }));
+    let labels = 0;
+    for (const mark of layout.marks) {
+      const legs = courseOf(courseFor(view, layout, `m:${mark.path}`), anchors.fixed, size);
+      for (const leg of legs) {
+        if (!leg.label) continue;
+        labels += 1;
+        const box = textBox(leg.label.x, leg.label.y, leg.label.text, leg.label.anchor);
+        for (const ring of rings)
+          expect(overlaps(box, ring), `${mark.path}: ${leg.label.text}`).toBe(false);
+      }
+    }
+    expect(labels).toBeGreaterThan(0);
   });
 });
 
