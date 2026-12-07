@@ -474,7 +474,7 @@ Gate: G8
     - tag v0.1.0, then move the examples', README's and site's pins to its SHA with `# v0.1.0`;
     - bump to 0.1.1.dev0;
     - re-run the README's laptop commands at the release pin (they print 0.1.0.dev0 at 17f49f9 today).
-- [ ] C13.G gate G8. **G8: FAIL** (2026-12-08, release candidate a743b73; TEST_REPORT "G8 evidence: final acceptance").
+- [ ] C13.G gate G8. **G8: not passed; skipped by decision** (first run: **G8: FAIL** 2026-12-08, release candidate a743b73; TEST_REPORT "G8 evidence: final acceptance").
   - **Failing items:**
     - G7 is not passed (skipped by the maintainer's decision; issue #16 lists what a pass needs: an independent explorer review of one commit, Firefox and WebKit, a real touch device, the sweeps as a repository check);
     - medium design findings remain open: CRITIQUE-2 #27, #28, #29 and #32 (deferred to C13, not done), and the 2.5.8 target-size item at 390 (issue #15).
@@ -491,7 +491,7 @@ Gate: G8
     - no secret or personal detail in 363 commits and 0 secret-scanning alerts;
     - no issue or pull request from anyone else.
   - **Housekeeping:** issue #13 is closed (fixed in 260f7c8). The "Not verified" table is completed.
-  - **Next:** C13.7 waits for a passing G8. The maintainer's decision: accept G7's skip and the open mediums for v0.1.0 by name, or run the missing G7 evidence (a touch device is needed) and fix #27, #28, #29, #32 and #15, then re-run G8.
+  - **Decision (2026-12-08):** the maintainer skipped G8 and asked for the open items as issues: #15 and #16 (existing), #27 to #30 (CRITIQUE-2 #27, #28, #29, #32). Recorded as **G8: not passed; skipped by decision**, not as a pass. C13.7 may proceed.
 - [ ] C13.7 release
 
 ## Decisions

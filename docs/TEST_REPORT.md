@@ -1020,6 +1020,16 @@ Verdict: **G8: FAIL**:
 
 Everything else holds.
 
+**The gate (2026-12-08).** After the FAIL above, the maintainer decided to skip G8 and track what is open as issues, as for G7. G8 is recorded as **not passed**, not as a pass:
+- #16 what a G7 pass still needs;
+- #15 the explorer below 1024 px, including the 2.5.8 target-size item at 390;
+- #27 docs at 390: three disclosures before the first sentence (CRITIQUE-2 #27);
+- #28 "Reading the report" without the plot or the comment (CRITIQUE-2 #28);
+- #29 the home page without the real score (CRITIQUE-2 #29);
+- #30 the film's generic browser mock (CRITIQUE-2 #32).
+
+Verdict: **G8: not passed; skipped by decision.**
+
 ## SPEC §14 acceptance criteria
 
 | # | Criterion | Evidence | Status |
