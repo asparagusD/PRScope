@@ -567,6 +567,50 @@ describe('a course label keeps off the ring labels (G7 round 13)', () => {
   });
 });
 
+describe('one-module nodes keep clear of each other (G7 round 14)', () => {
+  const pairs = (name: string, size: number, open?: string) => {
+    const layout = layoutPlot(viewOf(name), { size, open });
+    const anchors = anchorsFor(layout, open ?? null);
+    const single = new Set(
+      layout.aggregates
+        .filter((a) => a.ring > 0 && a.count === 1)
+        .map((a) => `${a.ring}:${a.sector}`),
+    );
+    const nodes = [
+      ...layout.marks.map((m) => ({ x: m.x, y: m.y })),
+      ...anchors.aggregateFocus.filter((f) => single.has(f.key)),
+    ];
+    let close = 0;
+    for (const [i, a] of nodes.entries())
+      for (const b of nodes.slice(i + 1)) if (Math.hypot(a.x - b.x, a.y - b.y) < 8) close += 1;
+    return close;
+  };
+
+  it.each([
+    ['large-synthetic-2000.json', 720, undefined],
+    ['large-synthetic-2000.json', 720, 'source:pkg7'],
+    ['large-synthetic-2000.json', 576, undefined],
+    ['large-synthetic-2600.json', 720, undefined],
+    ['large-synthetic-2600.json', 576, undefined],
+  ] as const)('%s at %i (open: %s): no two 8 px nodes overlap', (name, size, open) => {
+    expect(pairs(name, size, open)).toBe(0);
+  });
+
+  it('on a phone 100 sectors have less arc than a node: nodes may touch, never coincide', () => {
+    // At 358 a ring-1 sector is about 3 px of arc; the list is the control there (ADR-0053).
+    for (const [name, open] of [
+      ['large-synthetic-2000.json', undefined],
+      ['large-synthetic-2000.json', 'source:pkg7'],
+      ['large-synthetic-2600.json', undefined],
+    ] as const) {
+      const layout = layoutPlot(viewOf(name), { size: 358, open });
+      const anchors = anchorsFor(layout, open ?? null);
+      for (const a of layout.aggregates.filter((g) => g.ring > 0))
+        expect(anchors.hits.get(`${a.ring}:${a.sector}`), `${name} ${a.sector}`).toBeGreaterThan(0);
+    }
+  });
+});
+
 describe('the empty first ring says so (E10b)', () => {
   it('places "No other module imports the changed files." inside ring 1, under the change', () => {
     const layout = layoutPlot(viewOf('hostile-paths.json'), { size: 720 });

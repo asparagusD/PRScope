@@ -300,17 +300,15 @@
       Boolean(states.nothingAffected),
   );
   const sideTab = $derived(side === 'impact' && !impactShown ? 'findings' : side);
-  const captionOf = (plot: typeof layout, open?: string) =>
+  const caption = $derived(
     plotCaptionParts(
-      plot,
+      layout,
       view.counts.changedPython,
       notReached(view.report),
       states.unparsed.length,
-      open,
-    );
-  const caption = $derived(captionOf(layout, openKey?.slice(openKey.indexOf(':') + 1)));
-  /** The line at rest, which holds the caption's height while a sector is open. */
-  const captionAtRest = $derived(openKey ? captionOf(closed) : null);
+      openKey?.slice(openKey.indexOf(':') + 1),
+    ),
+  );
   /** Between the caption's counts: the spaces are where a line may break. */
   const SEP = ' · ';
   const inspection = $derived(selected ? inspect(view, selected) : null);
@@ -509,16 +507,10 @@
 
 {#snippet plotView()}
   <!-- Each count stays on one line: "24 at 7 hops" never breaks (C12.8, CRITIQUE-2 #19). -->
-  <!-- With a sector open the line is shorter (E09); the line at rest stays under it, unseen, so
-       the caption keeps its height and the plot does not move under the pointer. -->
-  <p class="caption">
-    {#each [captionAtRest, caption] as line, k (k)}
-      {#if line}
-        <span class={k ? 'now' : 'rest'} aria-hidden={k ? undefined : 'true'}>
-          {#each line as part, i (i)}{#if i > 0}{SEP}{/if}<span class="part">{part}</span>{/each}
-        </span>
-      {/if}
-    {/each}
+  <!-- With a sector open the line is shorter (E09). On a large report it keeps two lines' height
+       (`held`), so the plot does not move under the pointer when a sector opens at 1440. -->
+  <p class={['caption', { held: guide }]}>
+    {#each caption as part, i (i)}{#if i > 0}{SEP}{/if}<span class="part">{part}</span>{/each}
   </p>
   <Plot
     openSector={openKey}
@@ -896,17 +888,8 @@
     white-space: nowrap;
   }
 
-  .caption:has(.rest) {
-    display: grid;
-  }
-
-  .caption .rest,
-  .caption .rest + .now {
-    grid-area: 1 / 1;
-  }
-
-  .caption .rest {
-    visibility: hidden;
+  .caption.held {
+    min-block-size: calc(2 * var(--type-micro-line));
   }
 
   /* A sentence, so the lettering face; mono is for data such as the counts line above

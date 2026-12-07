@@ -45,8 +45,6 @@
     viewport > 0 ? Math.ceil(viewport / rowHeight) + 2 * OVERSCAN : FIRST_WINDOW,
   );
   const windowed = $derived(rows.length > WINDOW_FROM);
-  /** The Tests table: its first column's heading is the word every test carries elsewhere. */
-  const ofTests = $derived(columns[0]?.label === 'Test');
   const first = $derived(windowed ? Math.max(0, Math.floor(scrollTop / rowHeight) - OVERSCAN) : 0);
   const last = $derived(windowed ? Math.min(rows.length, first + visibleCount) : rows.length);
   const shown = $derived(rows.slice(first, last));
@@ -159,7 +157,7 @@
     aria-label={label}
     aria-rowcount={rows.length + 1}
     aria-colcount={columns.length}
-    class={{ windowed, 'of-tests': ofTests }}
+    class={{ windowed }}
     {onkeydown}
     data-columns={columns.map((c) => c.key).join(' ')}
   >
@@ -214,8 +212,7 @@
                       box={12}
                     />{/if}
                   <PathLabel path={row.path} test={row.test} strong fit />
-                  <!-- In the Tests table the column's heading is the word (E07). -->
-                  {#if row.test && !ofTests}<span class="word">test</span>{/if}
+                  {#if row.test}<span class="word">test</span>{/if}
                   {#if row.changed}<span class="word changed-word">changed</span>{/if}
                 </span>
               {:else if column.key === 'hops'}
@@ -329,7 +326,7 @@
 
   /* Tests: a whole test path, and the relation's path on one line under "imports" (E07). */
   @container (min-width: 600px) {
-    .of-tests .col.path {
+    [aria-label='Tests'] .col.path {
       inline-size: 46%;
     }
   }
@@ -374,8 +371,8 @@
     /* The 1024 column (576 px): the path and the chain share it evenly, so a chain's
        "file.py:23" stays whole; the tests' relation goes, as on a phone (the Related tests
        panel groups by it), so a test's name is whole. */
-    .of-tests .col.via,
-    .of-tests .cell.via {
+    [aria-label='Tests'] .col.via,
+    [aria-label='Tests'] .cell.via {
       display: none;
     }
   }
@@ -438,6 +435,12 @@
 
   .changed-word {
     color: var(--pull-request);
+  }
+
+  /* The Tests table (told by its name, list.ts TAB_LABEL): its column's heading is the word
+     every test carries elsewhere, so the rows do not repeat it (E07). */
+  [aria-label='Tests'] .word:not(.changed-word) {
+    display: none;
   }
 
   .text {

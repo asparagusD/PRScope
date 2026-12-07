@@ -112,6 +112,12 @@ const LARGE_BELOW = 32;
 const LARGE_DIGIT_HALF = 10;
 const LARGE_HALF_MIN = 21;
 const MARK_HALF = 6;
+/** Two 8 px nodes with a hairline of ground between them. */
+const NODE_PITCH = 9;
+/** The least two nodes may be apart where there is no room for more: each keeps a hit circle. */
+const NODE_APART = 3;
+/** A node keeps this far inside its band: its 4 px radius and a pixel. */
+const NODE_EDGE = 5;
 const PLACE_TEXT_WIDTH = 96; // "Not analysed 2000"
 const RING_TEXT_CHARS = 8; // "8+ hops " before the count
 const RING_ADVANCE = 7;
@@ -208,25 +214,45 @@ export function anchorsFor(layout: Layout, open: string | null = null): PlotAnch
     right: m.x + MARK_HALF,
     bottom: m.y + MARK_HALF,
   }));
-  // A group of one is drawn as its node at its group's place, unless a ring label is there
-  // (a sector at north sits under the ring labels' column): then it moves along its radius to
-  // the first place in its band clear of every ring label (CRITIQUE-2 #8).
-  const singleAt = (a: (typeof layout.aggregates)[number]) => {
+  // A group of one is drawn as its node at its group's place, unless a ring label or another
+  // node is there (a sector at north sits under the ring labels' column; two narrow sectors'
+  // nodes would print on each other, G7 round 14): then it takes the first place in its own
+  // sector and band clear of both, nearest its middle bearing (CRITIQUE-2 #8). Placed once, in
+  // the layout's order, so each node keeps clear of those before it.
+  const nodes: Point[] = layout.marks.map((m) => ({ x: m.x, y: m.y }));
+  const singles = new Map<string, Point>();
+  const singleAt = (a: (typeof layout.aggregates)[number]): Point => {
+    const done = singles.get(barKey(a));
+    if (done) return done;
     const mid = (a.start + a.end) / 2;
-    const clear = (p: { x: number; y: number }) =>
-      ringBoxes.every((b) => apart(grown(around(p.x, p.y, MARK_HALF)), b));
-    const at = { x: a.x, y: a.y };
-    if (clear(at)) return at;
+    // Clear of the ring labels and a node's width from every node; failing that, clear of the
+    // labels and just off the other nodes (a phone's 3 px sectors); and where a sector beside
+    // north lies wholly in the labels' column, clear of the nodes alone (the label then shows
+    // its numeral, ADR-0057 F).
+    const clear = (p: Point, labels: boolean, pitch: number) =>
+      (!labels || ringBoxes.every((b) => apart(grown(around(p.x, p.y, MARK_HALF)), b))) &&
+      nodes.every((n) => Math.hypot(n.x - p.x, n.y - p.y) >= Math.abs(pitch));
+    let at: Point = { x: a.x, y: a.y };
     // Nearest bearing to the middle first, inside its own sector only, at every radius.
     const span = Math.floor((a.end - a.start) / 2);
-    for (let k = 0; k <= span; k += 1) {
-      for (const units of k === 0 ? [mid] : [mid + k, mid - k]) {
-        for (let r = a.inner + MARK_HALF + 1; r <= a.outer - MARK_HALF - 1; r += 1) {
-          const p = point(centre, r, units);
-          if (clear(p)) return { x: p.x, y: p.y };
+    // A negative pitch: the pass that leaves the labels out.
+    search: for (const pitch of [NODE_PITCH, NODE_APART, -NODE_PITCH, -NODE_APART]) {
+      const labels = pitch > 0;
+      if (clear(at, labels, pitch)) break;
+      for (let k = 0; k <= span; k += 1) {
+        for (const units of k === 0 ? [mid] : [mid + k, mid - k]) {
+          for (let r = a.inner + NODE_EDGE; r <= a.outer - NODE_EDGE; r += 1) {
+            const p = point(centre, r, units);
+            if (clear(p, labels, pitch)) {
+              at = { x: p.x, y: p.y };
+              break search;
+            }
+          }
         }
       }
     }
+    nodes.push(at);
+    singles.set(barKey(a), at);
     return at;
   };
   // A one-module group's node is an obstacle to a sector label, as a mark is (G7 round 11).

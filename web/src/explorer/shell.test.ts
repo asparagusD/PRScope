@@ -491,8 +491,7 @@ describe('opening a sector (E09)', () => {
 
   it('an open sector names no module, keeps "1 changed" at the centre and a shorter caption', async () => {
     const { container } = big();
-    const line = () =>
-      [...container.querySelectorAll('.caption .now .part')].map((p) => p.textContent);
+    const line = () => [...container.querySelectorAll('.caption .part')].map((p) => p.textContent);
     const rest = line();
     expect(rest).toContain('761 at 4 hops');
     (container.querySelector('[data-stop="a:4:source:pkg7"]') as SVGGElement).dispatchEvent(
@@ -510,11 +509,8 @@ describe('opening a sector (E09)', () => {
       'sector pkg7 opened',
       '100 not reached',
     ]);
-    // The line at rest still holds the caption's height, unseen, so the plot does not move.
-    expect(
-      [...container.querySelectorAll('.caption .rest .part')].map((p) => p.textContent),
-    ).toEqual(rest);
-    expect(container.querySelector('.caption .rest')?.getAttribute('aria-hidden')).toBe('true');
+    // The caption keeps two lines' height on a large report, so the plot does not move.
+    expect(container.querySelector('.caption')?.classList.contains('held')).toBe(true);
   });
 
   it('a link to a module drawn only inside a group opens its sector', () => {
