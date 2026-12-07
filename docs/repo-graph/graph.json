@@ -1148,6 +1148,11 @@
       "purpose": "ADR-0057 (accepted): ring bands chosen at 720 px per report with a ring-1 guard, buried ring labels shown as numerals and revealed on hover, focus and pin"
     },
     {
+      "id": "docs/adr/ADR-0058-centre-disc-keeps-the-written-rule.md",
+      "layer": "docs",
+      "purpose": "ADR-0058: the centre disc stays 0.105 of the sheet on every report; E09's 40 px disc stands, measured to show no module more and to narrow ring 1 through the band rule"
+    },
+    {
       "id": "docs/architecture/ARCHITECTURE.md",
       "layer": "docs",
       "purpose": "System architecture: context and container diagrams, pipeline stages with failure behaviour, the four invariants, layer rules, run lifecycle, snapshots, frontend delivery, performance budgets and non-goals"
