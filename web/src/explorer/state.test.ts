@@ -96,3 +96,36 @@ describe('the fragment', () => {
     expect(parsed.query).toHaveLength(1024);
   });
 });
+
+describe('a link to an opened sector (E09)', () => {
+  const big = (() => {
+    const r = parseReport(readFileSync(join(SAMPLES, 'large-synthetic-2000.json'), 'utf8'));
+    if (!r.ok) throw new Error('large-synthetic-2000');
+    return buildView(r.report);
+  })();
+  const sel = (id: string) => parseFragment(`#sel=${encodeURIComponent(id)}`, big).selected;
+
+  it("keeps a group the report holds: a source sector's modules at that hop", () => {
+    expect(sel('a:4:source:pkg7')).toBe('a:4:source:pkg7');
+    expect(sel('a:1:source:pkg7')).toBe('a:1:source:pkg7');
+  });
+
+  it('drops a sector, hop or form the report does not hold', () => {
+    for (const id of [
+      'a:4:source:nope',
+      'a:9:source:pkg7',
+      'a:0:source:pkg7',
+      'a:4:test:pkg7',
+      'a:x:source:pkg7',
+      'a:4:source:',
+      'a:04:source:pkg7',
+    ])
+      expect(sel(id), id).toBeNull();
+  });
+
+  it('round-trips through the fragment', () => {
+    const state = parseFragment('#sel=a%3A4%3Asource%3Apkg7', big);
+    expect(state.selected).toBe('a:4:source:pkg7');
+    expect(parseFragment(toFragment(state), big)).toEqual(state);
+  });
+});

@@ -2,6 +2,7 @@
 // view, the list's tab and sort, the filters and the selection. The fragment is untrusted
 // input: every field is checked against a closed set or against the report, and anything
 // else falls back to its default, so a hand-made link can only choose among real states.
+import { DEFAULTS } from '$web/plot/layout';
 import { BASES, isBasis, type Basis } from '$web/ui/marks/basis';
 import type { View } from './data/view';
 import { allRows, DEFAULT_SORT, LIST_TABS, type ListTab, type Sort, type SortKey } from './list';
@@ -71,7 +72,23 @@ export function parseFragment(fragment: string, view: View): ExplorerState {
   };
 }
 
+/** A plot group's id, "a:<ring>:source:<sector>": a link opens its sector (E09). */
+const GROUP = /^a:([1-9]\d*):source:(.+)$/;
+
+/** A list row's target, or a group the report holds: a source module of that sector at that
+ *  ring (rings past the last merge into it, as the plot draws them). */
 function knownId(view: View, id: string): boolean {
+  const group = GROUP.exec(id);
+  if (group)
+    return view.rings.some((r) =>
+      r.modules.some(
+        (m) =>
+          !m.changed &&
+          m.role !== 'test' &&
+          m.sector === group[2] &&
+          String(Math.min(r.hops, DEFAULTS.maxRings)) === group[1],
+      ),
+    );
   const rows = allRows(view);
   return LIST_TABS.some((tab) => rows[tab].some((row) => row.target === id));
 }

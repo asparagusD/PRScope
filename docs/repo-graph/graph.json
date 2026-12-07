@@ -14861,6 +14861,11 @@
     },
     {
       "from": "web/src/explorer/state.ts",
+      "to": "web/src/plot/layout.ts",
+      "kind": "js"
+    },
+    {
+      "from": "web/src/explorer/state.ts",
       "to": "web/src/ui/marks/basis.ts",
       "kind": "js"
     },
