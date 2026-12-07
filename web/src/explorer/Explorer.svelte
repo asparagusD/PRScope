@@ -784,6 +784,17 @@
     outline-offset: var(--focus-offset);
   }
 
+  /* C03 "Text link": hover is a 2 px underline, active the body ink (G7 round 17). */
+  @media (hover: hover) and (pointer: fine) {
+    .key-link:hover {
+      text-decoration-thickness: var(--space-2);
+    }
+  }
+
+  .key-link:active {
+    color: var(--text-body);
+  }
+
   .body {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

@@ -363,6 +363,17 @@
     outline-offset: var(--focus-offset);
   }
 
+  /* C03 "Text link": hover is a 2 px underline, active the body ink (G7 round 17). */
+  @media (hover: hover) and (pointer: fine) {
+    .github:hover {
+      text-decoration-thickness: var(--space-2);
+    }
+  }
+
+  .github:active {
+    color: var(--text-body);
+  }
+
   .hint {
     padding: var(--space-12) var(--space-16);
     border: var(--border-hairline) solid var(--rule);

@@ -141,8 +141,15 @@ a.text-link {
 @media (hover: hover) and (pointer: fine) {
   .prose a:hover,
   a.text-link:hover {
-    text-decoration-thickness: var(--border-ink);
+    /* C03 "Text link": a 2 px underline (the two border tokens are both 1 px, G7 round 17). */
+    text-decoration-thickness: var(--space-2);
   }
+}
+
+/* C03 "Text link", active: the body ink. */
+.prose a:active,
+a.text-link:active {
+  color: var(--text-body);
 }
 
 /* Visually hidden, still read (the same rule as web/src/ui/VisuallyHidden.svelte). */

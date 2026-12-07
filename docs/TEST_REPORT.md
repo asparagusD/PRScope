@@ -13,7 +13,7 @@ Status values: `pass`, `fail`, `not run`, `not verified`. Evidence is a command 
 | G4 | C6.G | **pass** | see "G4 evidence" below; CI run 47199073546 |
 | G5 | C7.G | **pass** | see "G5 evidence" below; CI runs with the C7 pull request |
 | G6 | C8.G | **pass** | see "G6 evidence" below; sandbox runs (private repository) |
-| G7 | C12.G | **fail** (first run, re-run, rounds 3 to 10) | see "G7 evidence", "G7 re-run" and rounds 3 to 10 below |
+| G7 | C12.G | **not passed; skipped by the maintainer's decision (2026-12-07)** after 17 rounds. Tokens, states, mark grammar, motion, honesty and offline pass; fidelity did not reach a clean round | see "G7 evidence", "G7 re-run" and rounds 3 to 17 below; open items in issues #13 to #18 |
 | G8 | C13.G | not run | |
 
 ## G0 evidence (2026-12-03)
@@ -437,7 +437,7 @@ Each is a deliberate change, with its reason. Every other difference from the fi
 | S03 demo, details | At 390 the comment's two tables scroll sideways inside their frame; the embedded explorer has no Day/Night switch; "Search paths" | The comment is shown as GitHub renders it, and GitHub scrolls wide tables in place; the site's header owns the theme for the whole page (DemoExplorer: `themeToggle={false}`); search as in the explorer |
 | S04 not found | The pre-release notice and the footer are on the page; the paragraph keeps the docs measure | The notice and the footer are the site layout's, on every page (C11.4) |
 | C01 loading button | A loading button shows its spinner alone at its locked width; C01 keeps the label and grows the button (88 to 106 px) | D01: "spinner opacity; width locked". A button that grows moves its neighbours; the accessible name is kept and `aria-busy` is set |
-| Lab against C01/C03, D02 | The States sheet shows Tree row and Table row, not C03's plot node, ring label, sector label, text link and finding row; the Overlays popover lists basis codes; the Motion page's course demo draws each leg on its own 90 ms | The plot's stops have their states on the lab's Plot pages (hover, focus, selected, pinned), a text link and a finding row on Surfaces. The lab is a development page: its Motion demo predates ADR-0052, and the shipped explorer follows the plan (measured: one eased stroke split by leg length). Follow-up in PROGRESS |
+| Lab against C01/C03, D02 | The States sheet shows Tree row and Table row, not C03's plot node, ring label, sector label, text link and finding row; the Overlays popover lists basis codes; the Motion page's course demo draws each leg on its own 90 ms | The plot's stops have their states on the lab's Plot pages (hover, focus, selected, pinned). **Corrected at round 17:** the lab has no sheet for a text link or a finding row (this row said Surfaces had them); finding rows show only inside the lab's Explorer and List pages (issue #17). The lab is a development page: its Motion demo predates ADR-0052, and the shipped explorer follows the plan (measured: one eased stroke split by leg length). Follow-up in PROGRESS |
 | E09 open sector, details | "and 15 more in the list" is a ghost button (13 px, medium, ink) where E09 sets a 12 px secondary line; at 1024 and 390 the opened sector's rule passes within 3 px of a neighbouring one-module node | The line is the action that shows the rest in the list, so it is a button with a button's states; the rule is the sector's true bound, and the neighbour's node sits at its own sector's middle, which at 3.5° is that close |
 | E10b, E10c panels | E10c's findings are in the left column, with the score leading the right; E10b's "Nothing affected" note is above the score | The columns hold the same panels in the same order on every report (Findings left, score right); a note about the whole result leads its column so it is read before the number it explains |
 | E01 to E04 type details | Limits list 13 px (E01: 12), so the page is 926 px tall at 1440 x 900; "6 factors" 13 px; the inspector hint 14 px on three lines; "n changed modules have no importing test:" in ink; ring label counts regular (E01: semibold); "Not analysed 0" at 14 px medium ink with its swatch after; the Key's "Ring: hops from the change" on two lines | 12 px is the smallest text and is kept for data and marks; running sentences use the small step (13) or body (14) of T01's scale, and the limits are always printed whole (honest-impact). A ring label is one string, read whole by its tests and its tooltip. "Not analysed" is a named place, never blank, at the plot's body size |
@@ -542,7 +542,28 @@ Not checked: E02/E03 Night, E04, E09, E10a-e as pages, E11, the score dialog and
 
 Verdict: **G7: FAIL** (round 4). Items 1 and 2 show on every explorer screen, item 1 on every home plot too.
 
-## G7 re-run, round 16: explorer (2026-12-07)
+## G7 re-run, round 17, and the gate skipped (2026-12-07)
+
+After round 16's fixes (2a0724a). `python tools/dev.py shots`: OK, 270 shots, smoke on 19 samples over 114 pages, contract `{"reduce":"pass","no-preference":"pass"}`. Two fresh-context sub-agents were started, read-only.
+
+**Site and system boards (build/g7-r17/review-site/): FAIL on three items; no regression and no visual failure.** Holding, re-measured: the home page's four plots at 1440 and 390, static and scrubbed, in both themes; names in their own layer; the centre patch; the tooltip in page coordinates; the modal drawer at 800 and 390 (focus in, Tab inside, Escape returning focus); the focus hand-back at 1440; tokens against T01 in both themes and the motion tokens against MOTION_PLAN; reduced motion; X01's hash; 72 loads without sideways scroll, clipped text, text under 12 px or a request off origin; the site's keyboard path at 1440 and 390.
+1. C03 "Text link": hover and active states were missing on every text link (the site's hover set a 1 px underline over a 1 px one; the explorer's three links had a focus rule only). **Fixed:** hover is a 2 px underline, active the body ink, on the site's prose, footer, header menu and docs links and on the explorer's "Explain the score", "Full key" and the GitHub link (measured on the footer's "Source": 1 px to 2 px under a real hover). CSS only.
+2. Escape does not dismiss a keyboard-focus tooltip, and a resting pointer keeps its tooltip while keys move focus. **Open:** a fix was written and passes the tests, but it puts the demo pages 19 B over their cap (81,019 of 81,000 B), so it is not in this commit: issue #13, with the budget decision in issue #14.
+3. A stands row said the lab's Surfaces sheet shows a text link and a finding row; it does not. **Corrected** (table above).
+4 to 6. C03's finding row states, S01 step 1's list size, the 390 hero lede's size, two small touch targets: issues #17 and #15.
+
+**Explorer: the review was stopped before it reported.** Round 16's two keyboard fixes (the focus hand-back, the modal drawer) therefore have the measurements in round 16's section and the site reviewer's check of the demo, and no independent explorer review.
+
+**The gate.** After 17 rounds the maintainer decided to stop the review loop, skip G7 and track what is open as issues. G7 is recorded as **not passed**, not as a pass:
+- #13 the tooltip's Escape (accessibility);
+- #14 the demo pages' JavaScript cap (80,999 of 81,000 B);
+- #15 the explorer below 1024 px: focus, touch targets, crowding;
+- #16 what a G7 pass still needs (an independent explorer review of one commit, Firefox and WebKit, a real touch device, the sweeps as a repository check);
+- #17 round 17's differences without a recorded reason;
+- #18 follow-ups recorded during G7.
+
+Verdict: **G7: not passed; skipped by decision.**
+
 
 After round 15's fixes (05700f6). `python tools/dev.py shots`: OK, 270 shots, smoke on 19 samples over 114 pages, contract `{"reduce":"pass","no-preference":"pass"}`. One fresh-context sub-agent, read-only (build/g7-r16/review-explorer/).
 
