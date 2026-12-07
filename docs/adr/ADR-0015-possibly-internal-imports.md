@@ -1,6 +1,6 @@
 # ADR-0015 Detect imports that are probably internal under wrong roots
 
-Status: superseded by ADR-0026 · Date: 2026-12-03 · Chunk: C1.G · Extends ADR-0004
+Status: accepted; its "namespace directories included" rule for a name's own portions superseded by ADR-0026 · Date: 2026-12-03 · Chunk: C1.G · Extends ADR-0004
 
 ## Context
 The G0 review (weak point W1) found that wrong roots fail silently. Take a Django layout with `backend/core/__init__.py` and no root configured, where the code does `from core.models import X`. The index only knows `backend.core.models`, so `core` is classified external, with no edge and no diagnostic (IR §7 rule 4). Relative imports keep `roots-suspect` quiet, and a change to a module with 80 importers scores LOW. Unknown reach is shown as a confident LOW (HC3). Configuration comes from the merge-base (ADR-0010), so the PR cannot fix its own report.

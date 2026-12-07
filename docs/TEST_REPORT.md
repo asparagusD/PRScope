@@ -904,26 +904,66 @@ Focus is visible on every stop: a 2 px solid ink ring (inset inside segmented co
 
 ## SPEC §11 test cases
 
-| # | Case | Test file | Status |
+Checked clause by clause in C13.4 (2026-12-08). Fixtures are Python data in `tests/support/catalogue.py`, built as git objects (A33); goldens are compared byte for byte by `tests/test_goldens.py`. "As amended" names the amendment that changed the clause. Every test named passes in `python tools/dev.py verify` (2102 passed, 2 skipped).
+
+| # | Case | Fixture | Tests | Status |
+|---|---|---|---|---|
+| 1 | One file importing another | `pair` | `tests/integration/test_blast_fixtures.py` (`pair`), golden `pair` | pass |
+| 2 | Multiple direct dependents, sorted by path | `chain`, `fan-in` | `test_blast_fixtures.py` (`chain`), `tests/integration/test_gate_g4.py::test_spec_f3_example`, goldens `chain`, `fan-in` | pass |
+| 3 | Multi-level chain d → c → b → a with shortest paths | built in the test | `tests/unit/analysis/test_blast_radius.py::test_spec_case_3_four_level_chain_with_its_shortest_paths` (C13.4), `::test_long_chain_does_not_recurse`, `test_gate_g4.py::test_traversal_equals_the_relaxation_oracle` | pass |
+| 4 | Circular imports: terminates, reports b and c, excludes a | `cycle` | `test_gate_g4.py::test_the_cycle_fixture_terminates`, `::test_no_changed_file_is_ever_listed_as_affected`, `test_blast_radius.py::test_cycle_through_the_origin_terminates_and_never_lists_the_origin`, golden `cycle` | pass |
+| 5 | Relative imports; beyond the top-level package unresolved, no crash | `relative` | `tests/integration/test_resolution_fixtures.py` (`relative`), `tests/integration/test_gate_g3.py` (e05, e06, e09), `tests/test_cli_graph.py::test_explain_relative_and_unresolved_imports` | pass |
+| 6 | Absolute imports, submodule, attribute, aliases, parent `__init__` edges | `absolute` | `test_resolution_fixtures.py` (`absolute`), `test_gate_g3.py` (e01–e04) | pass |
+| 7 | External and stdlib imports: no edge, classified | `external-lookalike` | `test_resolution_fixtures.py` (`external-lookalike`), `test_gate_g3.py` (e11) | pass |
+| 8 | Missing module: unresolved internal, no edge, listed under limitations | `missing-module` | `test_resolution_fixtures.py` (`missing-module`), `test_gate_g3.py` (e13), `tests/unit/reporting/test_markdown.py::test_unresolved_internal_imports_are_listed_under_limitations` (C13.4) | pass |
+| 9 | Deleted module: importer direct through a ghost, counted in the score | `deleted-module` | `tests/integration/test_removed_modules.py`, `test_gate_g3.py` (e20), `tests/integration/test_changeset_fixtures.py::test_the_score_from_git`, golden `deleted-module` | pass, as amended: A31 replaces `deleted_or_renamed` with change breadth, the `import-no-longer-resolves` flag and its floor |
+| 10 | Renamed module: `renamed` with old and new paths, both importers | `renamed-module`, `renamed-module-updated` | `test_removed_modules.py`, `tests/integration/test_gate_g1.py::test_every_fixture_matches_an_independent_computation`, golden `renamed-module` | pass, as amended (A35): the updated importer is a changed file, so it is listed under changed files, never as affected |
+| 11 | Multiple changed files: union, minimum distances, changed files not affected | `multi-change` | `test_blast_radius.py::test_two_origins_union_without_duplicates_and_the_nearest_origin_wins`, `test_gate_g4.py::test_no_changed_file_is_ever_listed_as_affected`, golden `multi-change` | pass |
+| 12 | Syntax error and NUL bytes listed; the rest completes | `syntax-error` | `tests/unit/analysis/test_parser.py`, `tests/integration/test_parse_stage.py::test_one_syntax_error_leaves_every_other_outcome_intact`, `test_markdown.py::test_unparsable_files_are_listed_under_limitations` (C13.4) | pass, as amended (A35): the comment gives a count per diagnostic; the paths are in report.json and the explorer |
+| 13 | Package `__init__.py`: package edges, init change, relative base | `init-packages` and variants, `relative` | `test_gate_g3.py` (e04, e07, e18, e19), `test_changeset_fixtures.py::test_raw_factors_of_an_init_change_from_git`, `tests/unit/analysis/test_risk.py` (R7, R8) | pass, as amended: A5/ADR-0016 replace `package_init_changed` with the `init-changed` finding and two flags |
+| 14 | Namespace packages | `namespace-packages` | `test_gate_g3.py` (e10), `tests/integration/test_index_fixtures.py` | pass |
+| 15 | Tests importing changed modules; labels; never "covers" or "exercises" | `tests-importing`, `fan-in` | `test_changeset_fixtures.py::test_import_confirmed_test_impact_from_git`, `test_markdown.py::test_test_relations_render_their_labels` (C13.4), `tests/integration/test_gate_g5.py::test_rendered_outputs_never_say_covers_or_exercises` (C13.4) | pass, as amended (A35): the labels read "imports …" and "its file name matches …; no import found" |
+| 16 | 2,000 modules within budget, byte-identical | `large_synthetic(2000)` | `tests/integration/test_large.py::test_two_thousand_modules_in_budget_and_byte_identical` | pass (under 20 s on every CI leg) |
+| — | Risk algorithm in isolation | hand-built inputs | `tests/unit/analysis/test_score.py` (band edges 29/30, 59/60, custom weights, clamping, `test_structural_flags_at_zero_below_at_and_above_the_cap`, `test_transitive_reach_at_zero_below_at_and_above_its_saturation`, C13.4), `tests/property/test_score.py`, `test_risk.py` (R0–R8b), `tests/unit/test_config.py` (invalid values fall back per key, ADR-0010) | pass, as amended: A31 recomputes the §2 example to 33 (R0); 43 is the DATA_MODEL §11 cross-check |
+| — | No affected modules | `hostile-paths` (eight changed leaves) | golden `hostile-paths` ("None found." for both lists), `test_markdown.py::test_every_fixture_renders_with_its_limitations_and_statement`, `::test_zero_affected_and_zero_tests_read_plainly` | pass |
+| — | No Python changes | `no-python-change` | `test_markdown.py::test_no_python_change_skips_the_impact_lists`, golden `no-python-change` | pass |
+| — | Escaping of ``we`ird\|<b>@user.py`` | `hostile-paths` | `test_markdown.py::test_hostile_paths_cannot_form_markup`, `tests/unit/reporting/test_escape.py`, golden `hostile-paths` | pass |
+| — | Publishing against a fake HTTP layer | fake API | `tests/publish/test_publisher.py` (create, edit, pagination, other authors, 403), `tests/test_cli_publish.py` | pass, as amended (A9): the job summary is always written by analyze, not a 403 fallback |
+| — | Security regression scan | this repository | `tests/tools/test_check_static_only.py` | pass |
+
+## SPEC §5 and §9 coverage
+
+Checked bullet by bullet in C13.4 (2026-12-08) against the code and SPEC_AMENDMENTS. "Changed" names the amendment or ADR that replaced the bullet. Module paths are under `src/prscope/`; tests under `tests/`.
+
+| Bullet | Implemented | Tested | Status |
 |---|---|---|---|
-| 1 | One file importing another | `tests/integration/test_gate_g3.py` (E1), `tests/unit/analysis/test_graph.py` | pass at graph level (G3); blast radius in C6 |
-| 2 | Multiple direct dependents | `tests/integration/test_blast_fixtures.py` (`chain`), `tests/integration/test_gate_g4.py` | pass (G4): three direct dependents of `auth` |
-| 3 | Multi-level chains | `tests/unit/analysis/test_blast_radius.py` (F3 example, a 3,000-long chain), `tests/integration/test_blast_fixtures.py` | pass (G4) |
-| 4 | Circular imports | `tests/integration/test_gate_g4.py` (`cycle` fixture, a 5,000-node cycle), `tests/unit/analysis/test_blast_radius.py` | pass (G4): terminates, the changed file is never listed |
-| 5 | Relative imports | `tests/integration/test_gate_g3.py` (E5–E9), `relative` fixture in `tests/integration/test_resolution_fixtures.py` | pass at graph level (G3), including beyond the top-level package |
-| 6 | Absolute imports | `tests/integration/test_gate_g3.py` (E1–E4), `absolute` fixture | pass at graph level (G3), with `__init__` edges |
-| 7 | External package imports | `tests/integration/test_gate_g3.py` (E11, E12, E23), `external-lookalike` fixture | pass at graph level (G3): no edge, never by file name |
-| 8 | Missing modules | `tests/integration/test_gate_g3.py` (E13), `missing-module` fixture | pass at graph level (G3): `unresolved-internal`, no edge |
-| 9 | Deleted modules | `tests/integration/test_removed_modules.py`, `tests/integration/test_gate_g4.py` | pass (G4): ghosts keep stale importers, one finding per importing line |
-| 10 | Renamed modules | `tests/integration/test_removed_modules.py`, `tests/integration/test_gate_g4.py` | pass (G4): stale importers only; none when references were updated |
-| 11 | Multiple changed files | `tests/unit/analysis/test_blast_radius.py`, `tests/golden/multi-change` | pass (G4): one multi-source search, nearest origin wins, every origin listed |
-| 12 | Files with syntax errors | `tests/unit/analysis/test_parser.py`, `tests/integration/test_parse_stage.py` | pass at parse level (G2): a syntax error and NUL bytes are not analysed with their diagnostic, every other file's outcome is intact, and the report completes; the report section wording comes in C8.2 |
-| 13 | Packages containing `__init__.py` | `tests/integration/test_gate_g3.py` (E2, E3, E18, E19, E21, E22), `init-packages` fixture | pass at graph level (G3) |
-| 14 | Namespace packages | `tests/integration/test_gate_g3.py` (E10), `namespace-packages` fixture | pass at graph level (G3): no file, no init edge, open namespace external |
-| 15 | Test files importing modified modules | `tests/integration/test_changeset_fixtures.py` (`tests-importing`, `conftest-scope`), `tests/unit/analysis/test_test_impact.py`, `tests/unit/analysis/test_related_tests.py`, `tests/integration/test_gate_g5.py` (F4) | pass (G5): import relations with hops and basis, name matches labelled heuristic, conftest scope |
-| 16 | Large dependency graphs | `tests/integration/test_large.py`, docs/BENCHMARKS.md "Blast radius" | pass (C8.G): 2,000 modules under 20 s, two runs byte-identical |
-| — | Risk algorithm in isolation | `tests/unit/analysis/test_score.py`, `tests/unit/analysis/test_risk.py`, `tests/property/test_score.py` | pass (G5): RISK_MODEL §9 R0–R8b and DATA_MODEL §11 to the point; P1, P3–P7 under `prscope-ci` |
-| — | Report with no affected modules | golden `no-python-change`; sandbox PR 4 (docs only) and PR 6 (added file, "None found.") | pass (G6) |
+| **F1** merge-base diff, `-z`, renames at 50%, argument lists | `git/changes.py` (`changed_files`, `parse_raw`, `_diff_args`), `git/runner.py` | `unit/git/test_changes.py`, `integration/test_gate_g1.py` | done; changed by A1/ADR-0003 (explicit merge-base) |
+| F1 status map, type changes, other statuses | `git/changes.py` (`_KIND`), `model/changes.py` | `test_changes.py::test_every_change_kind_maps_exactly`, `::test_a_py_file_turned_symlink_is_type_changed_and_skipped` | changed by A30 (own kind) and ADR-0002 (`ignored-status` diagnostic) |
+| F1 Python filter; `.py`→`.txt` deleted, `.txt`→`.py` added | `model/changes.py::is_python_change`, `analysis/changeset.py::origins` | `test_changes_and_diagnostics.py::test_python_filter_follows_spec_f1`, `unit/analysis/test_changeset.py::test_origins_by_change_kind`, `::test_a_text_file_renamed_to_python_is_an_added_origin` (C13.4) | done |
+| F1 changed files matching `exclude` dropped | not implemented: excluded files leave the index and the graph, but a changed excluded file is still listed and counted | none | **gap**, issue #20 |
+| F1 binary counts; no-Python report | `git/changes.py` (`numstat-unknown`), `reporting/markdown.py` | `test_changes.py`, `unit/reporting/test_markdown.py::test_no_python_change_skips_the_impact_lists` | changed by ADR-0002 (unknown, not 0) and A31 (score 0 with its statement) |
+| **F2** bytes, PEP 263, `ast.parse`; every import form; relative anchors | `analysis/parser.py`, `analysis/imports.py` (iterative walk), `analysis/resolver.py` | `unit/analysis/test_parser.py`, `test_imports.py::test_spec_f2_forms`, `test_resolver.py` (IR rows) | done; conditional imports changed by A4/ADR-0006 (basis) |
+| F2 nodes, internal edges, stdlib, external, unresolved internal, `shadows-stdlib` | `analysis/graph.py`, `analysis/resolver.py` | `unit/analysis/test_graph.py`, `test_resolver.py`, `integration/test_gate_g3.py` | done (A28 for open namespaces) |
+| F2 exclusions, symlinks, size cap | `analysis/roots.py`, `git/snapshot.py`, `analysis/parser.py` | `test_roots.py`, `unit/git/test_snapshot.py`, `integration/test_parse_stage.py` | done (A18, A24) |
+| **F3** reverse multi-source BFS, ghosts, cycles, changed files never affected, distances, one path | `analysis/blast_radius.py`, `analysis/changeset.py` | `unit/analysis/test_blast_radius.py`, `integration/test_gate_g4.py`, `property/test_traversal.py` | done; ties changed by ADR-0006 (stronger basis first); package-init and type-only dependents by A5 |
+| **F4** test patterns and `conftest.py`; import relations | `analysis/classify.py`, `analysis/test_impact.py` | `test_classify.py`, `test_test_impact.py`, `integration/test_changeset_fixtures.py` | done; `tests.py` added by A34 |
+| F4 name matches, the untested list, conftest scope, wording | `analysis/test_impact.py`, `reporting/markdown.py` (`RELATED_MEANS`) | `test_related_tests.py`, `integration/test_gate_g5.py` | changed by ADR-0008, A12 and A35 (changed modules only; labels) |
+| **F5** deterministic additive score, configurable weights, statement, levels | `analysis/risk.py`, `config.py`, `reporting/risk.py` | `unit/analysis/test_score.py`, `test_risk.py`, `unit/test_config.py`, `unit/reporting/test_risk_text.py` | changed by A31/ADR-0009/ADR-0016 (structural factors; the §2 example is 33) and A15 (statement) |
+| **F6** marker, sections, escaping, `<details>`, byte budget, footer, goldens | `reporting/markdown.py`, `reporting/escape.py` | `test_markdown.py`, `test_escape.py`, `test_goldens.py` | done; budget in bytes by A14; Limitations give counts per diagnostic (A35) |
+| **§9** module index, roots, longest-root own name, absolute and relative resolution | `analysis/roots.py`, `analysis/resolver.py` | `test_roots.py`, `test_resolver.py`, `test_gate_g3.py` (E1–E23) | done; ambiguity changed by A26, default roots by A32, projects by A29 |
+| §9 the report states the unsupported forms | `reporting/limitations.py` (C13.4) | `tools/test_limitations.py`, goldens | done (C13.4a) |
+| §9 cycles, deleted and renamed modules, dropped imports | `analysis/blast_radius.py`, `analysis/findings.py` | `test_blast_radius.py`, `integration/test_removed_modules.py` | done; changed by A6/ADR-0007 (`import-no-longer-resolves`, `import-dropped-in-change`) |
+| §9 monorepos: 5,000 files under 60 s | `tools/bench.py`, CI `bench` | `integration/test_large.py`; BENCHMARKS (4.273 s) | done |
+| §9 monorepos: README says explicit `source_roots` are needed | — | — | **open**: README rewrite is C13.5 |
+| §9 dynamic imports: detected, literal ones resolved conditionally, named in Limitations | `analysis/dynamic.py`, `analysis/imports.py` | `test_dynamic.py`, `test_changeset.py::test_dynamic_imports_in_a_changed_file` | changed by A27 (literal targets get conditional edges) and A35 (counts) |
+
+**Repo graph, C13.4.** Purposes re-read; four stale ones rewritten (`pipeline.py`, `model/report.py`, `README.md`, the parked Impeccable hooks). `graph-check` OK, 1,364 files. 203 files have no modelled incoming reference, and each is accounted for:
+- entry points: `__main__.py`, `py.typed`, `tools/*.py` run by `dev.py` or by hand, Vite, Astro and Svelte configs, Astro pages, the lab;
+- data read by glob or convention: `web/samples/*.json` through `lab/main.ts` and `layout.test.ts`, fonts through `fonts.css` and `tools/subset_fonts.py`, the site's content pages and demo films, snapshot files;
+- design and decision records: `design/`, `docs/design/`, `PREMORTEM.md`, `DESIGN.md`, `PRODUCT.md`;
+- type stubs (`web/scripts/jsdom.d.ts`, through `tsconfig.json`'s `scripts` include).
+
+None was deleted. The differential self-check (`tests/integration/test_self_graph.py`) passes.
 
 ## SPEC §14 acceptance criteria
 

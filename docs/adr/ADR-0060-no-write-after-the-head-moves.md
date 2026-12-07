@@ -1,6 +1,6 @@
 # ADR-0060 No comment write after the head moves
 
-Status: accepted · Date: 2026-12-07 · Chunk: C13.2 · Extends ADR-0017 decision 8 (concurrency), does not supersede it
+Status: accepted · Date: 2026-12-07 · Chunk: C13.2 · Extends ADR-0017 decision 8 (concurrency), does not supersede it · Extended by ADR-0063 (`updated_at` binding)
 
 ## Context
 C13.2's drill "two pushes within seconds": the older run must not overwrite the newer run's comment. The analyze workflow's concurrency (one group per PR, cancel-in-progress) usually cancels the older analyze, and its publish then posts nothing because the PR's head is no longer the run's (THREAT_MODEL §5.4 check 2). A race remains when the older analyze had already finished. Its publish passes `decide()`, then lists the PR's files (up to 30 pages) and its comments before writing. The two publish runs share no concurrency group, since ADR-0017 keys the group by head SHA. If the newer run's analyze and publish both complete inside that gap, the older write lands last. The client also retried a failed write by itself: twice, after up to 60 s for a rate limit, so the gap could reach minutes (second opinion). THREAT_MODEL T17 said "a run for an older head gets nothing posted", which was not true in that race. CLAUDE.md HC3: a comment for an old head shown as current is a false report.

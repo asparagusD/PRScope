@@ -1,13 +1,13 @@
 """Wire the stages together: git -> analysis -> report (ARCHITECTURE.md §3).
 
 This is the only module besides cli that may use both git and analysis (ARCHITECTURE §5).
-The git stages are real (C3.5): both commits are resolved and the changed files come from
-the merge-base. The parse stage is real (C4.5): the head snapshot is parsed in ADR-0007's
-order through a blob-keyed cache. The head graph is real (C5.5): roots from the head tree
-(configuration arrives in C7.5), every record resolved. The blast radius, its findings and
-the report's graph are real (C6.5). ``blast_at`` adds the blast
-radius, with ghosts as seeds, and the imports that no longer resolve (C6.3). The report's
-blast radius, tests and score are still stubs, so the report is ``incomplete``.
+``analyze`` resolves both commits, lists the changed files from the merge-base, reads the
+configuration from the merge-base (A7), parses the head snapshot in ADR-0007's order through
+a blob-keyed cache, builds the head graph with ghosts for removed modules, finds the blast
+radius, its findings, the related tests and the potential change impact, and writes the
+report with its capped graph. A stage that cannot finish gives an ``incomplete`` report with
+its diagnostics (A21). ``blast_at``, ``risk_at``, ``why_at``, ``graph_at``, ``explain_file``
+and ``inspect_file`` serve the CLI's other subcommands.
 """
 
 from __future__ import annotations

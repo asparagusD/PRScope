@@ -36,11 +36,11 @@ We model what a static reader can know from two git trees and the configuration 
 
 The index is built per snapshot, from the snapshot's tree entries only (A18):
 - **Files.** For each root `R` and each `.py` file below it, the path relative to `R` gives a dotted name: `R/a/b/c.py` is `a.b.c`, and `R/a/b/__init__.py` is `a.b` (a **regular package**).
-- **Valid names only.** A path component that is not a Python identifier (`str.isidentifier()` is false, or `keyword.iskeyword()` is true), or a file stem containing a dot, gets no name under that root. Such files are still graph nodes, but nothing can import them. Their relative imports get `not-importable`.
+- **Valid names only.** A path component that is not a Python identifier (`str.isidentifier()` is false, or `keyword.iskeyword()` is true), or a file stem containing a dot, gets no name under that root. Such files are still graph nodes, but nothing can import them. Their relative imports get `unresolved-relative` with detail `not-importable` (§6). The code `not-importable` itself is reserved: defined in model/diagnostics.py, never emitted (C13.4).
 - **Namespace portions.** A directory below `R` that has no `__init__.py` but contains `.py` files at any depth is a **namespace portion** (PEP 420). It has a name but no file, so it can never be an edge target.
 - **Package before module.** Within one directory, a package beats a module of the same name. PEP 420 says the scan first checks for "`<directory>/foo/__init__.py`" and only "if not" a "`<directory>/foo.{py,…}`" module. The losing `foo.py` gets `shadowed-module`.
 - **Across roots, the first root that has the top-level name wins.** It must have it as a regular package or a module; namespace portions are combined only when no root does. PEP 420: "If the scan completes without returning a module or package, and at least one directory was recorded, then a namespace package is created." Submodules of a regular package come only from that package's directory. Submodules of a namespace package come from all of its portions, in root order.
-- **Not in the index.** Excluded files (SPEC §5 F2 exclusions and `exclude` globs) are left out, and an import that would reach one is recorded as `excluded-target` with no edge. Symlinks and submodules were dropped at the snapshot stage; an import that would reach one gives `unresolved-internal` with the note "target is a symlink or submodule, not followed".
+- **Not in the index.** Excluded files (SPEC §5 F2 exclusions and `exclude` globs) are left out. An import that would reach one finds no index entry, so it is `unresolved-internal` when its top-level name is internal, or external when the top-level name is unknown; either way there is no edge. The code `excluded-target` is reserved: defined in model/diagnostics.py, never emitted (C13.4). Symlinks and submodules were dropped at the snapshot stage, and an import that would reach one is handled the same way, with no note text.
 - **Still in the index.** Oversize and unparseable files stay in. They are valid targets, and their own imports are unknown (basis `not-analysed`, §8).
 - **Ghost names (A6, SPEC §9).** For every Python file deleted, renamed or type-changed by the PR (ADR-0007), the merge-base names are kept as ghost entries. They are used only when the head index has no entry for that name.
 
@@ -104,7 +104,7 @@ Classification happens in this order, on the first component (the top-level name
 
 **Never by file name.** Resolution looks up dotted names relative to roots, never file stems. `import requests` cannot resolve to `src/utils/requests.py`, whose name is `utils.requests`.
 
-**Shadowing.** When an internal top-level module or package has a name that is also in `sys.stdlib_module_names`, we resolve to the local file as Python would with the root first on `sys.path` (SPEC §5 F2), and record `shadows-stdlib`. When it matches a distribution named in the configuration snapshot's `[project] dependencies`, we record `shadows-dependency`. The match is approximate (name lowercased, `-` → `_`) and only produces a diagnostic.
+**Shadowing.** When an internal top-level module or package has a name that is also in `sys.stdlib_module_names`, we resolve to the local file as Python would with the root first on `sys.path` (SPEC §5 F2), and record `shadows-stdlib`. The resolver can also record `shadows-dependency` when the name matches a distribution in `[project] dependencies` (name lowercased, `-` → `_`), but the pipeline does not read `[project] dependencies`, so it is never emitted. The code is reserved: defined in model/diagnostics.py, never emitted (C13.4).
 
 ## 8. Context and basis
 
@@ -184,18 +184,18 @@ Not a limit on imports, but often taken for one: a file that stopped importing a
 
 ## 11. Diagnostics introduced here
 
-`bad-root`, `other-project`, `not-importable`, `shadowed-module`, `excluded-target`, `unresolved-internal`, `unresolved-relative`, `namespace-open`, `shadows-stdlib`, `shadows-dependency`, `ambiguous-module`, `dynamic-import`, `roots-suspect`, `possibly-internal`. Each carries the path and line, never source text (static-only 9). DATA_MODEL.md (C1.3) fixes their schema.
+`bad-root`, `other-project`, `shadowed-module`, `unresolved-internal`, `unresolved-relative`, `namespace-open`, `shadows-stdlib`, `ambiguous-module`, `dynamic-import`, `roots-suspect`, `possibly-internal`. Reserved, defined in model/diagnostics.py and never emitted (C13.4): `not-importable`, `excluded-target`, `shadows-dependency`. None carries source text (static-only 9). Import diagnostics carry the importer's path and line; `shadowed-module` carries the shadowed file; `bad-root` (detail: the configuration key) and `roots-suspect` carry neither path nor line; `possibly-internal` carries its first candidate as path and no line. DATA_MODEL.md (C1.3) fixes their schema.
 
 **Where the details travel (C5).** A diagnostic's `detail` is a fixed word or a number (DATA_MODEL §3), so the facts this file says a diagnostic "names" or "lists" ride beside it:
 - the longest prefix and the missing names of `unresolved-internal`: `Resolution.prefix`, `Resolution.missing` and the graph's `UnresolvedImport`;
 - every candidate of `ambiguous-module`: `Resolution.candidates`;
 - the strength, match count and at most 20 candidates of `possibly-internal`: `PossiblyInternal`. The diagnostic's path is the first candidate, and its detail is `strong` or `weak`.
 
-`prscope graph --explain` prints them. Their report fields are part of the report contract (C8.1, ADR-0011).
+`prscope graph --explain` prints them. report.json does not carry them: its diagnostics hold only code, severity, path, line and detail, and `stats.unresolved_imports` gives the count of unresolved imports (C8.1, ADR-0011).
 
 ## 12. Worked examples
 
-Each example becomes a case, verbatim, in a fixture module of TEST_STRATEGY.md §3; `ir-NN-<slug>` is its case id, and the git-object builder (A33) builds it. Unless stated otherwise, the roots are the default `["src", "."]`, there are no projects, every file is unconditional top-level code, and edges are written `importer → target · kind · basis [reason]`. Edges not listed do not exist.
+Each example is a case, verbatim, in `EXAMPLES` of `tests/integration/test_gate_g3.py`, keyed `eNN_<slug>` (for example `e01_attribute`; variants are separate keys such as `e08a_parent_name_submodule` and `e20_ghost_deletion`), and the git-object builder (A33) builds it. The `ir-NN-<slug>` labels below are the examples' names in this file. Unless stated otherwise, the roots are the default `["src", "."]`, there are no projects, every file is unconditional top-level code, and edges are written `importer → target · kind · basis [reason]`. Edges not listed do not exist.
 
 ### E1 Attribute from-import (SPEC §2) · `ir-01-attribute`
 ```text
@@ -309,7 +309,7 @@ src/app.py             import os
                        import numpy as np
                        from utils import requests as http
 ```
-- `os` is standard library. `requests` and `numpy` are external. None of them gets an edge: `requests` never matches `utils/requests.py`.
+- `os` is standard library. `requests` and `numpy` are external. None of them gets an edge: `requests` never matches `utils/requests.py`. Because `requests` equals that module's stem, it gets a weak `possibly-internal` (information only, §7 rule 4).
 - `src/app.py → src/utils/requests.py` · import · confirmed
 - `src/app.py → src/utils/__init__.py` · package-init · confirmed
 

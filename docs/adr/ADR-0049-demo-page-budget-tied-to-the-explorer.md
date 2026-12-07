@@ -1,6 +1,6 @@
 # ADR-0049 The demo pages' JavaScript budget follows the explorer's own budget
 
-Status: accepted, figure amended by ADR-0054 (81,000 B, the same rule re-measured), rounding amended by ADR-0059 (to the 100 B, 81,600 B, with a terminal rule) · Date: 2026-12-06 · Chunk: C12.4d
+Status: accepted, figure amended by ADR-0054 (81,000 B, the same rule re-measured), rounding amended by ADR-0059 (to the 100 B, 81,600 B, with a terminal rule), tour-page budget settled by ADR-0050 · Date: 2026-12-06 · Chunk: C12.4d
 
 ## Context
 The site's five demo pages mount the real explorer as an island. C11.3 capped them at 75,000 B gzip (70.5 KB measured then) in `web/scripts/check-site.mjs`. C12 added the explorer's motion:

@@ -1,6 +1,6 @@
 # ADR-0016 Impact model: import-time reach through `__init__` counts
 
-Status: accepted · Date: 2026-12-03 · Chunk: C1.G · Supersedes ADR-0009
+Status: accepted · Date: 2026-12-03 · Chunk: C1.G · Amends ADR-0009 (active `__init__` changes)
 
 ## Context
 ADR-0009 excluded `package_init_only` dependents from every score count, so that version bumps would not look like hub changes. The G0 review (W2) showed that this made package-root side effects the cheapest LOW. Adding `from . import _compat; _compat.patch()` to `mypkg/__init__.py` scored 12 with 400 importers, although Python runs `__init__` for every `import mypkg.x` (Language Reference §5, as quoted in IR §5). A second review showed two more gaps: editing `_compat.py`, which `__init__` already imports, bypassed a rule that only looked at `__init__` edits; and the inert list was open-ended ("such as").
